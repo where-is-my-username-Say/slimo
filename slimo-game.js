@@ -23,7 +23,16 @@ const palette = [
   { body: 0x26977e, light: 0x9bf2cc, dark: 0x145e65, hud: '#57d5af' },
   { body: 0xcc5449, light: 0xffc5a2, dark: 0x843747, hud: '#ff856f' },
   { body: 0x855bc6, light: 0xdbbbff, dark: 0x4d3f8f, hud: '#b995ff' },
-  { body: 0xd49936, light: 0xffdc88, dark: 0x98602d, hud: '#ffd16e' }
+  { body: 0xd49936, light: 0xffdc88, dark: 0x98602d, hud: '#ffd16e' },
+  // Solo-only colours. Online play uses the first four.
+  { body: 0xe86aa6, light: 0xffc4e2, dark: 0x973468, hud: '#ff9acb' },
+  { body: 0x3f7fd6, light: 0xb5dcff, dark: 0x274a94, hud: '#82bbff' },
+  { body: 0x86bb32, light: 0xe6ff9c, dark: 0x4a7426, hud: '#c4ee68' },
+  { body: 0x9fcbe0, light: 0xffffff, dark: 0x4f88ad, hud: '#cdeeff' },
+  { body: 0xd04a24, light: 0xffc06a, dark: 0x7c1f1c, hud: '#ff8a52' },
+  { body: 0x4a4063, light: 0xbfb0ee, dark: 0x241d38, hud: '#b0a2dc' },
+  { body: 0x7f82d8, light: 0xf3edff, dark: 0x42408f, hud: '#c8c6ff' },
+  { body: 0xc4566a, light: 0xffd6c2, dark: 0x7c3145, hud: '#ff9fa6' }
 ];
 const actions = ['slap', 'spit', 'dash', 'nova', 'jump'];
 const coarse = matchMedia('(pointer:coarse)').matches || matchMedia('(hover:none) and (any-pointer:coarse)').matches;
@@ -47,7 +56,7 @@ const config = [
   ]],
   ['Camera', [
     ['fov', 'Field of view', 45, 85, 1], ['dist', 'Camera distance', 5, 11, .25], ['shake', 'Screen shake', 0, 1.5, .1],
-    ['cinema', 'Cinematic knockouts'], ['reduced', 'Reduce motion']
+    ['cinema', 'Cinematic knockouts'], ['frames', 'Impact frames (black-and-white flashes)'], ['reduced', 'Reduce motion']
   ]],
   ['Audio & vibration', [['vol', 'Master volume', 0, 1, .05], ['music', 'Background music', 0, 1, .05], ['sfx', 'Combat sounds', 0, 1, .05], ['alerts', 'Charge, Nova and low-health sound cues'], ['haptic', 'Mobile vibration']]],
   ['Graphics', [
@@ -59,7 +68,7 @@ const config = [
 const defaults = {
   sens: 1, sensY: 1, dyn: .35, smooth: .24, inv: false, floating: true, stickSize: 1, dead: .1, btn: 1, btnOp: 1,
   assist: .32, hold: true, autoLock: true, fov: 56, dist: 7.25, shake: prefersReduced ? 0 : .85,
-  cinema: !prefersReduced, reduced: prefersReduced, vol: .85, music: .25, sfx: .90, alerts: true, haptic: true,
+  cinema: !prefersReduced, frames: !prefersReduced, reduced: prefersReduced, vol: .85, music: .25, sfx: .90, alerts: true, haptic: true,
   quality: coarse ? 1 : 2, parts: 1, crowd: true, adaptive: true, dmg: true, vig: true, cross: true, fps: false, bot: 1
 };
 function readStore(key, fallback) {
@@ -86,7 +95,7 @@ if (readStore('slimeRomeSound', true) === false && stored.vol === undefined) set
 const savedProfile = readStore('slimeRomeProfile', {});
 let profile = {
   name: typeof savedProfile.name === 'string' ? savedProfile.name.slice(0, 16) : 'Jade',
-  color: clamp(Math.round(Number(savedProfile.color) || 0), 0, palette.length - 1)
+  color: clamp(Math.round(Number(savedProfile.color) || 0), 0, 3)
 };
 let chosen = profile.color;
 $('playerName').value = profile.name;
@@ -117,7 +126,8 @@ function overlayInert(open) {
   $('hud').inert = open || (!$('draftPanel').hidden);
 }
 
-function isLandscape() { return innerWidth >= innerHeight; }
+let upright = false; // Solo players may choose to play in portrait.
+function isLandscape() { return innerWidth >= innerHeight || upright && (mode === 'bot' || pending?.type === 'bot'); }
 function setStatus(message) { $('status').textContent = message; }
 function toast(message) {
   const el = $('toast');
@@ -409,7 +419,9 @@ const ROOM_EMOTES = [
   { key: 'sit', label: 'Sit', duration: 0 },
   { key: 'wave', label: 'Wave', duration: 1.65 },
   { key: 'spin', label: 'Spin', duration: 1.15 },
-  { key: 'bounce', label: 'Bounce', duration: 1.45 }
+  { key: 'bounce', label: 'Bounce', duration: 1.45 },
+  { key: 'bow', label: 'Royal bow', duration: 1.65, royal: true },
+  { key: 'meteor', label: 'Meteor', duration: 1.9, royal: true }
 ];
 const emoteCodes = Object.fromEntries(ROOM_EMOTES.map((emote, index) => [emote.key, index]));
 const disallowedControls = /[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu;
@@ -545,7 +557,7 @@ try {
   renderer = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
 } catch (error) {
   setStatus('This game needs WebGL. Open it in a browser with hardware acceleration enabled.');
-  for (const id of ['practice', 'practiceSetup', 'host', 'openMeadow', 'join', 'openSet', 'friends', 'openGuide']) $(id).disabled = true;
+  for (const id of ['practiceSetup', 'host', 'openMeadow', 'join', 'openSet', 'friends', 'openGuide']) $(id).disabled = true;
   throw error;
 }
 renderer.outputEncoding = T.sRGBEncoding;
@@ -785,12 +797,15 @@ function instances(geometry, material, transforms, castShadow = false) {
 
 const sky = addMesh(new T.SphereGeometry(148, 40, 20), new T.ShaderMaterial({
   side: T.BackSide, depthWrite: false, fog: false,
+  // uPlain mixes in an arena theme's sky. At zero this is the original sunset.
+  uniforms: { uLow: { value: new T.Color() }, uHigh: { value: new T.Color() }, uSun: { value: new T.Color() },
+    uCloudLit: { value: new T.Color() }, uCloudDark: { value: new T.Color() }, uStars: { value: 0 }, uPlain: { value: 0 } },
   vertexShader: [
     'varying vec3 vSky;',
     'void main(){ vSky=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }'
   ].join('\n'),
   fragmentShader: [
-    'varying vec3 vSky;',
+    'varying vec3 vSky; uniform vec3 uLow,uHigh,uSun,uCloudLit,uCloudDark; uniform float uStars,uPlain;',
     'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
     'float n(vec2 p){vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}',
     'void main(){',
@@ -803,6 +818,13 @@ const sky = addMesh(new T.SphereGeometry(148, 40, 20), new T.ShaderMaterial({
     ' color=mix(color,mix(vec3(.25,.12,.22),vec3(.88,.40,.21),pow(s,8.)),cloudMask*.52);',
     ' color+=vec3(.26,.12,.055)*pow(s,155.);',
     ' color=mix(color,vec3(1.,.81,.51),smoothstep(.9985,.9991,s));',
+    ' if(uPlain>.5){',
+    '  color=mix(uLow,uHigh,smoothstep(-.04,.58,h));',
+    '  color+=uSun*(pow(s,9.)*.34+pow(s,120.)*.5);',
+    '  color=mix(color,mix(uCloudDark,uCloudLit,clamp(.3+h*1.4+pow(s,6.),0.,1.)),cloudMask*.72);',
+    '  vec2 cell=vec2(atan(v.z,v.x)*34.,h*62.); float star=hash(floor(cell)); vec2 at=fract(cell)-.5;',
+    '  color+=vec3(1.,.96,.86)*uStars*step(.955,star)*smoothstep(.17,.0,length(at))*smoothstep(.02,.28,h);',
+    ' }',
     ' gl_FragColor=vec4(color,1.);',
     '}'
   ].join('\n')
@@ -1075,12 +1097,13 @@ function animateArena(time, dt) {
   crowdUniform.cheer.value = Math.max(0, crowdUniform.cheer.value - dt * .68);
   if (settings.quality > 0 && time - flagUpdateAt >= 1 / 36) {
     flagUpdateAt = time;
+    const gust = 1 + (globalThis.SlimoMotion?.gust || 0) * 1.6;
     for (const { geo, rest, offset } of pennants) {
       const pos = geo.attributes.position;
       for (let i = 0; i < pos.count; i++) {
         const k = i * 3;
         const weight = (1.94 - rest[k + 1]) * .27;
-        pos.setXYZ(i, rest[k], rest[k + 1], Math.sin(time * 1.75 + rest[k] * 2.25 + offset) * weight * .23);
+        pos.setXYZ(i, rest[k], rest[k + 1], Math.sin(time * 1.75 + rest[k] * 2.25 + offset) * weight * .23 * gust + Math.sin(time * 17 + rest[k + 1] * 3 + offset) * weight * .12 * (gust - 1));
       }
       pos.needsUpdate = true;
     }
@@ -1380,7 +1403,7 @@ driftMeadow.frustumCulled = false;
 groveRoot.add(driftMeadow);
 
 function inMeadow() {
-  return mode === 'lobby' || mode === 'public' || (mode === 'bot' && practiceOptions.arena === 'meadow');
+  return mode === 'lobby' || mode === 'public' || (mode === 'bot' && (globalThis.SlimoHooks?.arena?.() || practiceOptions.arena) === 'meadow');
 }
 
 // Extra free-roam grove: one instanced canopy batch, no draw call per tree.
@@ -1482,7 +1505,7 @@ const meadowBounds = { x: MEADOW_X, z: MEADOW_Z };
 const romanBounds = { x: ARENA_X, z: ARENA_Z };
 function arenaSize() { return inMeadow() ? meadowBounds : romanBounds; }
 function showEnvironment() {
-  const name = inMeadow() ? 'meadow' : 'rome';
+  const name = inMeadow() ? 'meadow' : mode === 'bot' ? globalThis.SlimoHooks?.arena?.() || practiceOptions.arena : 'rome';
   if (name === activeEnvironment) return;
   activeEnvironment = name;
   const meadow = name === 'meadow';
@@ -1504,6 +1527,8 @@ function showEnvironment() {
   sun.shadow.camera.bottom = meadow ? -49 : -30;
   sun.shadow.camera.updateProjectionMatrix();
   renderer.shadowMap.needsUpdate = true;
+  globalThis.SlimoHooks?.environment?.(name);
+  if (typeof SlimoGraphics === 'object') SlimoGraphics.environment(name);
   document.body.classList.toggle('meadow', meadow);
 }
 function animateMeadow(time) {
@@ -1679,6 +1704,9 @@ function meadowPose(p, dt, m) {
     height = 1.03 + Math.cos(beat * 2) * .20 * motion;
     width = 1 / Math.sqrt(height);
     arm = .31 + Math.sin(beat) * .22 * motion;
+  } else if (pose.kind === 'bow' || pose.kind === 'meteor') {
+    const royal = globalThis.SlimoMotion?.emotePose(pose.kind, pose.age, motion);
+    if (royal) ({ y, roll, yaw, width, height, arm, wave } = royal);
   }
   const tap = m.playTapAt === undefined || p.attack || m.rag ? 0 : clamp((performance.now() - m.playTapAt) / 425, 0, 1);
   const ripple = tap > 0 && tap < 1 ? Math.sin(tap * Math.PI * 2.6) * (1 - tap) * .14 * motion : 0;
@@ -1702,8 +1730,8 @@ const skinGeometry = new T.LatheGeometry([
 const bellyGeometry = new T.CircleGeometry(.49, 44);
 bellyGeometry.rotateX(Math.PI / 2);
 bellyGeometry.translate(0, .042, 0);
-const ink = new T.MeshBasicMaterial({ color: 0x130f1b, side: T.BackSide, toneMapped: false });
-const gelInk = new T.MeshBasicMaterial({ color: 0x142322, side: T.BackSide, toneMapped: false });
+const ink = new T.MeshBasicMaterial({ color: 0x6a4a30, side: T.BackSide, toneMapped: false });
+const gelInk = new T.MeshBasicMaterial({ color: 0x2c5a50, side: T.BackSide, toneMapped: false });
 const gelDetail = texture(256, 256, (ctx, width, height) => {
   const random = seeded(744821);
   const depth = ctx.createLinearGradient(0, height, 0, 0);
@@ -1730,22 +1758,47 @@ const gelDetail = texture(256, 256, (ctx, width, height) => {
   }
 });
 
+const gelBubbles = texture(256, 256, (c, w, h) => {
+  const random = seeded(90417);
+  c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 46; i++) {
+    const x = random() * w, y = random() * h, r = 2 + Math.pow(random(), 2.4) * 11;
+    for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) {
+      const g = c.createRadialGradient(x + ox, y + oy, r * .2, x + ox, y + oy, r);
+      g.addColorStop(0, '#2223'); g.addColorStop(.72, '#555a'); g.addColorStop(.9, '#ddde'); g.addColorStop(1, '#0000');
+      c.fillStyle = g; c.fillRect(x + ox - r, y + oy - r, r * 2, r * 2);
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(x + ox - r * .32, y + oy + r * .34, r * .17, 0, TAU); c.fill();
+    }
+  }
+}, false);
+gelBubbles.wrapS = gelBubbles.wrapT = T.RepeatWrapping;
+// Jelly: deep colour through the middle, light leaking through the edges and
+// far side, bubbles hanging at two depths, and a thin wet film on top.
 function addGelScattering(shader) {
-  shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+  shader.uniforms.gelBubbles = { value: gelBubbles };
+  shader.fragmentShader = 'uniform sampler2D gelBubbles;\n' + shader.fragmentShader.replace('#include <emissivemap_fragment>', `
     #include <emissivemap_fragment>
     vec3 gelView = normalize(vViewPosition);
     float gelFacing = clamp(dot(normal, gelView), 0.0, 1.0);
-    float gelEdge = pow(1.0 - gelFacing, 2.2);
-    float gelBacklight = 0.0;
+    float gelEdge = pow(1.0 - gelFacing, 2.0);
+    vec3 gelBase = diffuseColor.rgb;
+    vec3 gelDeep = gelBase * gelBase * 1.5;
+    diffuseColor.rgb = mix(gelDeep + gelBase * 0.26, gelBase * 0.95, smoothstep(0.0, 0.85, 1.0 - gelFacing));
     #if NUM_DIR_LIGHTS > 0
-      gelBacklight = max(dot(-gelView, directionalLights[0].direction), 0.0);
+      vec3 gelSun = directionalLights[0].direction;
+      vec3 gelSunColor = directionalLights[0].color;
+      float gelThrough = pow(clamp(dot(gelView, -normalize(gelSun + normal * 0.45)), 0.0, 1.0), 2.5);
+      float gelFarSide = pow(clamp(dot(normal, -gelSun) * 0.6 + 0.4, 0.0, 1.0), 2.4);
+      totalEmissiveRadiance += gelBase * gelSunColor * (gelThrough * 0.34 + gelFarSide * 0.10 + gelEdge * 0.16);
     #endif
-    totalEmissiveRadiance += diffuseColor.rgb * gelEdge * (0.11 + 0.40 * gelBacklight);
+    totalEmissiveRadiance += gelBase * gelEdge * 0.10;
+    vec2 gelUv = vUv * vec2(3.0, 1.0);
+    float gelNear = texture2D(gelBubbles, gelUv - gelView.xy * 0.10).r;
+    float gelFar = texture2D(gelBubbles, gelUv * 1.6 + 0.37 - gelView.xy * 0.26).r;
+    totalEmissiveRadiance += (gelBase + 0.10) * (gelNear * 0.26 + gelFar * 0.12) * smoothstep(0.1, 0.6, gelFacing);
   `).replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', `
-    // A broad, sky-facing reflection complements the sharp direct-light clearcoat.
-    vec3 gelReflected = inverseTransformDirection(reflect(-gelView, normal), viewMatrix);
-    float skyBand = smoothstep(-0.13, 0.32, gelReflected.y);
-    outgoingLight += vec3(0.62, 0.78, 0.87) * skyBand * (0.021 + gelEdge * 0.23);
+    vec3 gelFilm = 0.5 + 0.5 * cos(6.2832 * (gelFacing * 1.3 + vec3(0.0, 0.33, 0.67)));
+    outgoingLight += gelFilm * gelEdge * 0.05 + gelBase * gelEdge * 0.10;
     gl_FragColor = vec4( outgoingLight, diffuseColor.a );
   `);
 }
@@ -1785,6 +1838,7 @@ function curveTube(points, width, material, parent) {
   const path = new T.CatmullRomCurve3(points.map(point => new T.Vector3(...point)));
   return addMesh(new T.TubeGeometry(path, 12, width, 6, false), material, parent);
 }
+const skinInk = () => gelInk.clone();
 function makeFighter(index) {
   const root = new T.Group();
   const tilt = new T.Group();
@@ -1796,16 +1850,17 @@ function makeFighter(index) {
   jelly.add(face);
 
   const fill = new T.MeshPhysicalMaterial({
-    color: 0xffffff, map: gelDetail, roughness: .25, metalness: 0,
-    clearcoat: .82, clearcoatRoughness: .19,
-    emissive: 0x102945, emissiveIntensity: .19
+    color: 0xffffff, map: gelDetail, roughness: .34, metalness: 0,
+    clearcoat: 1, clearcoatRoughness: .07, envMapIntensity: .42,
+    emissive: 0x102945, emissiveIntensity: .1
   });
   fill.onBeforeCompile = addGelScattering;
+  const gelInk = skinInk(), softInk = gelInk;
   const body = addMesh(skinGeometry, fill, jelly);
   body.castShadow = true;
   body.receiveShadow = true;
   addMesh(bellyGeometry, fill, jelly);
-  const shell = outline(body, 1.014, gelInk);
+  const shell = outline(body, 1.009, gelInk);
   shell.position.y = -.008;
 
   const eyes = [];
@@ -1814,7 +1869,7 @@ function makeFighter(index) {
     eye.position.set(side * .338, 1.119, .91);
     eye.rotation.y = side * .26;
     face.add(eye);
-    ellipsoid(eye, eyeDark, 0, 0, .017, .26, .291, .116);
+    ellipsoid(eye, eyeDark, 0, 0, .017, .241, .266, .112);
     ellipsoid(eye, white, 0, .007, .072, .225, .247, .123);
     const pupil = new T.Group();
     pupil.position.set(.018, .003, .168);
@@ -1869,20 +1924,20 @@ function makeFighter(index) {
     shoulder.position.set(side * .83, .62, .03);
     jelly.add(shoulder);
     const limb = ellipsoid(shoulder, fill, side * .24, 0, 0, .37, .158, .178);
-    outline(limb, 1.038, gelInk);
+    outline(limb, 1.022, gelInk);
     const palm = new T.Group();
     palm.position.set(side * .56, 0, 0);
     shoulder.add(palm);
     const hand = ellipsoid(palm, fill, 0, 0, 0, .267, .253, .143);
-    outline(hand, 1.036, gelInk);
+    outline(hand, 1.022, gelInk);
     for (let f = 0; f < 3; f++) {
       const digit = ellipsoid(palm, fill, (f - 1) * .138, .192 + (f === 1 ? .034 : 0), .015, .088, .145, .085, smallSphere);
       digit.rotation.z = (1 - f) * .14;
-      outline(digit, 1.045, gelInk);
+      outline(digit, 1.026, gelInk);
     }
     const thumb = ellipsoid(palm, fill, -side * .235, .014, .041, .098, .139, .091, smallSphere);
     thumb.rotation.z = side * .56;
-    outline(thumb, 1.05, gelInk);
+    outline(thumb, 1.028, gelInk);
     arms.push({ side, shoulder, palm });
   }
 
@@ -1894,10 +1949,10 @@ function makeFighter(index) {
   dizzy.visible = false;
   scene.add(dizzy);
   const shadow = addMesh(new T.PlaneGeometry(3.55, 3.55), new T.MeshBasicMaterial({
-    map: shadeTexture, color: 0x25162a, transparent: true, opacity: .66, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3
+    map: shadeTexture, color: 0x2f3a2c, transparent: true, opacity: .3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3
   }), scene, 0, .024 + .002 * index, 0);
   shadow.rotation.x = -Math.PI / 2;
-  return { root, tilt, jelly, face, fill, eyes, mouth, smile, pout, tongue, teeth, arms, crown, shadow, dizzy,
+  return { root, tilt, jelly, face, fill, ink: softInk, eyes, mouth, smile, pout, tongue, teeth, arms, crown, shadow, dizzy,
     x: 0, z: 0, yaw: 0, inkColor: -1, bob: 0, hopPhase: 0, wobble: 0, wobbleSpeed: 0, hitX: 0, hitZ: 0, rag: null };
 }
 const fighters = [makeFighter(0), makeFighter(1)];
@@ -1906,6 +1961,7 @@ function setFighterColor(m, index) {
   const color = palette[index] || palette[0];
   m.fill.color.setHex(color.body);
   m.fill.emissive.setHex(color.dark);
+  m.ink.color.setHex(color.dark).lerp(tempColor.setHex(color.body), .35); // A darker shade of the slime, never black.
   m.inkColor = index;
 }
 function snapFighters() {
@@ -1922,65 +1978,12 @@ function snapFighters() {
   });
 }
 
-function animateRag(m, dt, audible = true) {
-  const rag = m.rag;
-  rag.age += dt;
-  if (!rag.rest) {
-    rag.vy -= 19 * dt;
-    rag.x += rag.vx * dt;
-    rag.y += rag.vy * dt;
-    rag.z += rag.vz * dt;
-    const bounds = arenaSize();
-    const edge = Math.hypot(rag.x / bounds.x, rag.z / bounds.z);
-    if (edge > 1) {
-      rag.x /= edge;
-      rag.z /= edge;
-      rag.vx *= -.33;
-      rag.vz *= -.33;
-    }
-    for (const o of runCover()) {
-      const dx = rag.x - o.x, dz = rag.z - o.z, d = Math.hypot(dx, dz), size = o.r + .72;
-      if (d >= size || rag.y > o.height || d < .001) continue;
-      const nx = dx / d, nz = dz / d;
-      rag.x = o.x + nx * size;
-      rag.z = o.z + nz * size;
-      const inward = Math.min(0, rag.vx * nx + rag.vz * nz);
-      rag.vx -= inward * nx * 1.55;
-      rag.vz -= inward * nz * 1.55;
-    }
-    rag.rx += rag.spinX * dt;
-    rag.rz += rag.spinZ * dt;
-    if (rag.y < .09 && rag.vy < 0) {
-      const speed = -rag.vy;
-      rag.y = .09;
-      if (speed > 2.0) {
-        rag.vy = speed * .37;
-        rag.vx *= .59;
-        rag.vz *= .59;
-        rag.spinX *= .45;
-        rag.spinZ *= .45;
-        rag.squash = .35;
-        if (rag.bounces++ < 2 && audible) {
-          playSound('bounce', rag.x, rag.z);
-          particles(rag.x, .23, rag.z, 15, 0xdca279, 4, 1.4, .46, 'dust');
-          shockRing(rag.x, .037, rag.z, .42, 2.25, 0xffd3a0, .33, .48);
-        }
-      } else {
-        rag.rest = true;
-        rag.restX = Math.round(rag.rx / TAU) * TAU + .13;
-        rag.restZ = Math.round(rag.rz / TAU) * TAU + Math.sign(rag.rz || 1) * 1.28;
-      }
-    }
-  } else {
-    rag.rx = lerp(rag.rx, rag.restX, damp(8, dt));
-    rag.rz = lerp(rag.rz, rag.restZ, damp(8, dt));
-  }
-  rag.squash = Math.max(0, rag.squash - dt * 1.82);
-}
+function animateRag(m, dt, audible = true) { SlimoKnockout.move(m, dt, audible); }
 const rotatedCenter = new T.Vector3();
 function animateFighters(dt, time) {
   for (const [i, m] of fighters.entries()) {
     const p = renderedPose(i);
+    globalThis.SlimoKnockout?.tidy(m);
     const present = p.active && !(mode === 'public' && i === 1);
     m.root.visible = m.shadow.visible = present;
     m.dizzy.visible = false;
@@ -2055,7 +2058,7 @@ function animateFighters(dt, time) {
     m.crown.rotation.z = -.06 + pose * -.22 * side + Math.sin(time * 4 + i) * .018 + m.wobble * .20;
     m.shadow.position.set(rootX, .024 + .002 * i, rootZ);
     m.shadow.scale.setScalar(physicalSize + (ragY + p.air) * .11);
-    m.shadow.material.opacity = .67 / (1 + (ragY + p.air) * .7);
+    m.shadow.material.opacity = (inMeadow() ? .26 : .34) / (1 + (ragY + p.air) * .7);
     setFighterColor(m, p.color);
     slimoLook(m,p,time);
     if(ownerWave?.slot===i&&ownerWave.until>performance.now()&&p.owner) m.jelly.rotation.z+=Math.sin(time*19)*.22;
@@ -2063,7 +2066,7 @@ function animateFighters(dt, time) {
     if (isSpit && fire) m.fill.emissive.setHex(0xf05d25);
     else if (p.chill > 0) m.fill.emissive.setHex(0x258fc0);
     else m.fill.emissive.setHex(palette[p.color].dark);
-    m.fill.emissiveIntensity = isSpit && fire ? .30 + puff * fire * .26 : p.hit > .08 ? .50 : isNova ? .34 + flex * .56 : .19;
+    m.fill.emissiveIntensity = isSpit && fire ? .30 + puff * fire * .26 : p.hit > .08 ? .50 : isNova ? .34 + flex * .56 : .1;
 
     const rival = state.p[1 - i];
     const glance = mode === 'lobby' ? -.14 : clamp(angleDiff(m.yaw, Math.atan2(rival.x - p.x, rival.z - p.z)) * .26, -.24, .24);
@@ -2119,6 +2122,8 @@ function animateFighters(dt, time) {
         arm.shoulder.rotation.set(Math.sin(knock.age * 18 + arm.side) * flail, arm.side * .36, arm.side * (1.03 + Math.sin(knock.age * 16) * flail));
       }
     }
+    if (knock) { globalThis.SlimoMotion?.release(m); SlimoKnockout.pose(m, p, i, dt, time); }
+    else globalThis.SlimoMotion?.fighter(m, p, i, dt, time);
   }
 }
 
@@ -2159,6 +2164,7 @@ let queued = [{}, {}];
 function event(type, x, z, data = {}) {
   const fx = { id: ++state.serial, type, x, z, ...data };
   state.fx.push(fx);
+  globalThis.SlimoHooks?.event?.(fx);
   if (['jump','airCharge','airDive','airSlam','suplex','atomic','ownerWave','start', 'dash', 'slap', 'spit', 'splat', 'return', 'nova', 'hit', 'ko', 'perfect', 'pickup', 'skill', 'waveCue', 'wave', 'spell'].includes(type)) networkDirty = true;
   if (state.fx.length > 25) state.fx.shift();
   return fx;
@@ -2184,6 +2190,7 @@ function startRound() {
     state.p.forEach((p, i) => { if (state.run.recent[i] === 'colossus') p.growth = 1.8; });
     primeStage();
   }
+  globalThis.SlimoHooks?.roundStart?.();
 }
 function restartMatch() {
   state.duelMatch++;
@@ -2193,7 +2200,7 @@ function restartMatch() {
   if (state.format === 'rogue') state.run = newRun();
   if (mode === 'bot' || state.format === 'rogue') {
     state.p = state.p.map((p, i) => freshPlayer(i, { ...p,
-      ranks: mode === 'bot' ? i === 0 ? practiceOptions.ranks : chooseBotBuild() : {} }));
+      ranks: mode === 'bot' ? i === 0 ? globalThis.SlimoHooks?.loadout?.() || practiceOptions.ranks : chooseBotBuild() : {} }));
   }
   startRound();
 }
@@ -2249,7 +2256,7 @@ function damagePlayer(i, damage, nx, nz, options) {
     emitSkill(i, 'guard');
   }
   if (anchor && power >= 4) emitSkill(i, 'anchor');
-  damage = Math.max(1, Math.round(damage * (1 - shell) * (1 - bubble)));
+  damage = Math.max(1, Math.round(damage * (1 - shell) * (1 - bubble) * (globalThis.SlimoHooks?.might?.(i, source) || 1)));
   AIR.cancel(p);
   p.hp = Math.max(0, p.hp - damage);
   p.lastDamage = source;
@@ -2263,7 +2270,7 @@ function damagePlayer(i, damage, nx, nz, options) {
   p.comboLanded = false;
   cancelAttack(p);
   gainEnergy(p, launch ? 12 : 7, i);
-  gainEnergy(attacker, source === 'slap' ? 19 : ['nova', 'after', 'echo'].includes(source) ? 0 : 13, 1 - i);
+  gainEnergy(attacker, source === 'slap' ? 19 : ['nova', 'after', 'echo', 'hazard', 'mob'].includes(source) ? 0 : 13, 1 - i);
   const reserve = skillValue(p, 'second', 'heal');
   if (reserve && !p.secondUsed && p.hp > 0 && p.hp < p.maxHp * .34) {
     p.secondUsed = true;
@@ -2570,8 +2577,8 @@ function contain(p) {
 function drivePlayer(p, input, dt, air = p.air > 0 || p.vy > 0) {
   if(p.suplex||p.suplexTime>0)return;
   const baseSpeed = p.stun > 0 ? 1.15 : p.air>0 ? 7.35 : p.attack ? (p.attack === 'nova' ? .5 : 3.9) : p.dashTime > 0 ? .54 : 7.35;
-  const speed = baseSpeed * (p.chill > 0 ? 1 - p.chillAmount : 1);
-  const traction = state.run && stageIndex() === 2 ? .61 : 1;
+  const speed = baseSpeed * (p.chill > 0 ? 1 - p.chillAmount : 1) * (p.rush > 0 ? 1.32 : 1);
+  const traction = state.run && stageIndex() === 2 ? .61 : globalThis.SlimoHooks?.traction?.() || 1;
   const len = Math.max(1, Math.hypot(input.x, input.z));
   const control = 1;
   const turn = damp((p.dashTime > 0 ? 28 : 19) * traction, dt);
@@ -2675,7 +2682,7 @@ function simulate(dt) {
   if (mode === 'bot') updateBot(dt);
   fightTime += dt;
   if (state.format !== 'sandbox') state.timer -= dt;
-  for (let i = 0; i < 2; i++) advancePlayer(i, dt);
+  for (let i = 0; i < 2; i++) advancePlayer(i, dt * (globalThis.SlimoHooks?.pace?.(i, 'move') || 1));
   const [a, b] = state.p;
   const dx = b.x - a.x, dz = b.z - a.z, gap = Math.hypot(dx, dz);
   const separation = .975 * (a.size + b.size);
@@ -2688,8 +2695,8 @@ function simulate(dt) {
     contain(b);
   }
   contacts.length = 0;
-  resolveAttack(0, dt);
-  resolveAttack(1, dt);
+  resolveAttack(0, dt * (globalThis.SlimoHooks?.pace?.(0, 'attack') || 1));
+  resolveAttack(1, dt * (globalThis.SlimoHooks?.pace?.(1, 'attack') || 1));
   for (const contact of contacts) {
     const { i, damage, nx, nz, source } = contact;
     const landed = damagePlayer(1 - i, damage, nx, nz, contact);
@@ -2702,6 +2709,7 @@ function simulate(dt) {
   advanceBullets(dt);
   tickStage(dt);
   SlimoRogueSpells.tick(state,dt,{damage:damagePlayer,blocked:hasCover});
+  globalThis.SlimoHooks?.tick?.(dt);
   if (a.hp <= 0 || b.hp <= 0) finishRound();
   else if ((state.run || mode === 'bot' && state.format === 'classic') && state.timer <= 0) {
     const difference = a.hp / a.maxHp - b.hp / b.maxHp;
@@ -2722,6 +2730,7 @@ function updateBot(dt) {
     if (practiceOptions.ai === 'mirror') input.a = { ...inputs[0].a };
     return;
   }
+  if (globalThis.SlimoHooks?.think) { globalThis.SlimoHooks.think(dt); return; }
   const blocked = hasCover(p.x, p.z, rival.x, rival.z, .24);
   const go = distance > 3.15 || blocked ? 1 : distance > 2.2 ? .19 : -.32;
   const strafe = (blocked ? .92 : .44) * bot.direction;
@@ -2764,7 +2773,7 @@ function updateBot(dt) {
 
 const FX_CAP = 620;
 const bits = Array.from({ length: FX_CAP }, () => ({ life: 0 }));
-const bitGeo = new T.IcosahedronGeometry(1, 0);
+const bitGeo = new T.SphereGeometry(1, 9, 7);
 const bitMaterial = new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
 const bitMesh = new T.InstancedMesh(bitGeo, bitMaterial, FX_CAP);
 bitMesh.frustumCulled = false;
@@ -2900,6 +2909,7 @@ function removeSplash(i) {
   m.material.dispose();
 }
 function word(q, text, color, damage = false) {
+  if (!damage && globalThis.SlimoHooks?.hushWord?.()) return; // Solo builds hit many times a second.
   if (marks.length >= 14) marks.shift().el.remove();
   const el = document.createElement('div');
   el.className = damage ? 'damage' : 'impact-word';
@@ -2941,7 +2951,8 @@ function showEffect(q) {
       break;
     }
     case 'ownerWave':
-      ownerWave={slot:q.i,until:performance.now()+1600};
+      if (q.style) globalThis.SlimoMotion?.emote(q.i, q.style);
+      else ownerWave={slot:q.i,until:performance.now()+1600};
       break;
     case 'start':
       startBanner = .68;
@@ -3012,6 +3023,7 @@ function showEffect(q) {
     case 'nova':
       playSound('nova', q.x, q.z);
       const bonus = (q.radius || 6.6) - 6.6;
+      globalThis.SlimoFlash?.(q.x, 2.2, q.z, 0xffb765, 8);
       shockRing(q.x, .062, q.z, 1.1, 8.4 + bonus, 0xffbb71, .46, .89);
       shockRing(q.x, .39, q.z, 1.4, 6.9 + bonus, 0xffebba, .35, .92, true);
       shockRing(q.x, .04, q.z, 1.3, 9.3 + bonus, colors.light, .62, .66);
@@ -3034,19 +3046,19 @@ function showEffect(q) {
         m.wobbleSpeed = q.heavy ? -9 : -5.7;
       }
       crowdUniform.cheer.value = Math.max(crowdUniform.cheer.value, q.heavy ? 1.14 : .55);
-      if (affected && !settings.reduced && mode !== 'public') hitFreeze = Math.max(hitFreeze, q.heavy ? .098 : spit ? .027 : .053);
-      if (affected) kickCamera(q.heavy ? .31 : .137, q.heavy ? .027 : .015, q.nz);
+      if (affected) kickCamera(q.heavy ? .24 : .1, q.heavy ? .027 : .015, q.nz);
       particles(q.x, height, q.z, q.heavy ? 27 : 13, 0xffdf9b, q.heavy ? 12.6 : 9.2, 3.5, .43, 'line', Math.atan2(q.nx, q.nz));
       particles(q.x, height, q.z, q.heavy ? 24 : 14, colors.light, 5.9, q.heavy ? 6.5 : 3.9, .67, 'drop');
       if (spit) goo(q.x, q.z, q.source === 'fire' ? impactColor : colors.body, .91);
       starburst(q.x, height + .12, q.z, impactColor, q.heavy);
+      globalThis.SlimoFlash?.(q.x, height + .6, q.z, impactColor, q.heavy ? 5.5 : 2.2);
       if (q.heavy) {
         shockRing(q.x, .04, q.z, .70, 4.65, 0xffc67f, .34, .78);
         shockRing(q.x, .10, q.z, 1.10, 6.4, inMeadow() ? 0xcee6a0 : 0xf2ad69, .44, .56);
         impactDebris(q.x, q.z, q.nx, q.nz);
         if (affected && !settings.reduced) impactTint = Math.max(impactTint, .51);
       }
-      if(q.chain) slimoImpactFrame(q.chain);
+      globalThis.SlimoMotion?.impact(q, affected, m);
       if (q.chain === 3 && affected) playSound('combo', q.x, q.z);
       if (!q.finish && !q.quiet) {
         const lines = q.source === 'fire' ? ['TOAST!', 'SIZZLE!', 'FWOOSH!', 'HOT!'] : spit ? ['SPLOT!', 'PLOP!', 'BLEH!', 'SPLAT!'] : ['WHAP!', 'PAF!', 'SMACK!', 'PLAP!'];
@@ -3096,7 +3108,10 @@ function showEffect(q) {
       playSound('bounce', q.x, q.z);
       break;
     case 'ko':
-      if(!startSlimoFinish(q)) beginKnockout(q);
+      beginKnockout(q);
+      slimoImpactFrame(3);
+      globalThis.SlimoMotion?.push(q.nx, q.nz, 9);
+      globalThis.SlimoMotion?.spray(q.x, 1 + (q.height || 0), q.z, q.nx, q.nz, 3, 0xffd98a);
       break;
   }
 }
@@ -3109,15 +3124,12 @@ function impactDebris(x, z, nx = 0, nz = 1) {
 function beginKnockout(q, m = fighters[q.i], cinematic = true) {
   if (!m) return;
   const nx = q.nx || .001, nz = q.nz || 0;
-  m.rag = {
-    x: q.x, y: .23 + (q.height || 0), z: q.z, vx: nx * (q.source === 'spit' ? 7.8 : 10.1),
-    vz: nz * (q.source === 'spit' ? 7.8 : 10.1), vy: 7.95,
-    rx: 0, rz: 0, spinX: nz * 9.9 + 1.5, spinZ: -nx * 11, age: 0, bounces: 0, squash: 0, rest: false
-  };
+  // The main fighters have the full model. Others in Open Meadow use the simple launch.
+  m.rag = SlimoKnockout.begin(q, m, !m.crown, globalThis.SlimoMotion?.royalAttacker(q));
   playSound('ko', q.x, q.z);
-  particles(q.x, .89 + (q.height || 0), q.z, 42, 0xffd58f, 12.7, 7.1, .73, 'line', Math.atan2(nx, nz));
-  particles(q.x, 1.1, q.z, 33, (palette[q.color] || palette[0]).light, 10.6, 6.4, .87, 'drop');
-  shockRing(q.x, .041, q.z, 1.12, 7.3, 0xffcb81, .55, .9);
+  particles(q.x, .89 + (q.height || 0), q.z, 12, 0xe9b65c, 11, 5.4, .45, 'line', Math.atan2(nx, nz));
+  particles(q.x, 1.1, q.z, 26, (palette[q.color] || palette[0]).body, 6.4, 6.4, .8, 'drop');
+  shockRing(q.x, .041, q.z, 1.12, 5.4, 0xffe0aa, .45, .7);
   starburst(q.x, 1.04 + (q.height || 0), q.z, 0xffdfa4, true);
   crowdUniform.cheer.value = 1.8;
   calloutTime = 0;
@@ -3127,7 +3139,6 @@ function beginKnockout(q, m = fighters[q.i], cinematic = true) {
     hitFreeze = Math.max(hitFreeze, .125);
     impactTint = .85;
   }
-  impactDebris(q.x, q.z, nx, nz);
   if (cinematic) {
     kickCamera(.45, .032, nz);
     startFinishCamera(q);
@@ -3487,12 +3498,15 @@ function animateRoomFighter(m, p, dt, time, selected) {
     arm.rotation.z = side * gesture * .35;
     arm.scale.set(.28 + swing * .22, .21 + swing * .16, .27 + swing * .34);
   }
+  globalThis.SlimoMotion?.room(m, p, dt, time, publicRoom.roster.get(p.id)?.royal);
   if (m.rag) {
     animateRag(m, dt, selected);
     const q = m.rag;
-    m.root.position.set(q.x, q.y + .81 * p.size, q.z);
-    m.root.rotation.set(q.rx, 0, q.rz);
-    m.jelly.position.y = -.81 * p.size;
+    const middle = .81 * p.size * q.high;
+    m.root.position.set(q.x, q.y + middle, q.z);
+    m.root.rotation.set(q.flip * q.nz, 0, -q.flip * q.nx);
+    m.jelly.position.y = -middle;
+    m.jelly.scale.set(m.size * q.wide, m.size * q.high, m.size * q.wide);
     m.shadow.position.set(q.x, .035, q.z);
   }
 }
@@ -3575,22 +3589,25 @@ function aimCamera(dt, realDt) {
   if (mode === 'lobby') {
     const portrait = innerHeight > innerWidth;
     const slide = Math.sin(clock * .36) * (settings.reduced ? 0 : .58);
-    cameraSpot.set(1.15 + slide, 2.68 + Math.sin(clock * .28) * (settings.reduced ? 0 : .13), 8.84);
-    cameraTarget.set(portrait ? .65 : -.72, portrait ? -.55 : 1.62, 1.35);
-    fov = portrait ? 46 : 47;
+    const wide = camera.aspect;
+    // Keep your slime clear of the menu: left of it when wide, above it when tall.
+    const aside = portrait ? 0 : Math.min(3.3, wide * 1.42);
+    cameraSpot.set(2.2 + aside + slide, 2.5 + Math.sin(clock * .28) * (settings.reduced ? 0 : .1), portrait ? 10.6 : 8.6);
+    cameraTarget.set(2.2 + aside, portrait ? -.72 : 1.16, 1.35);
+    fov = portrait ? 44 : 45;
   } else {
     const own = renderedPose(localSlot), rival = renderedPose(1 - localSlot);
     const selfModel = fighters[localSlot];
     const racing = own.dashTime > 0 ? 1 : 0;
     const range = Math.hypot(rival.x - own.x, rival.z - own.z);
     const close = view.lock && rival.active ? 1 - smooth(2.1, 6.8, range) : 0;
-    const back = settings.dist + racing * .62 - close * .52 + (own.size - 1) * 3.1;
+    const back = settings.dist + (camera.aspect < 1 ? 2.6 : 0) + racing * .62 - close * .52 + (own.size - 1) * 3.1 + (globalThis.SlimoHooks?.zoom?.() || 0);
     const fx = Math.sin(view.yaw), fz = Math.cos(view.yaw);
     const rx = -fz, rz = fx;
     view.anchorX = lerp(view.anchorX, selfModel.x, damp(21, dt));
     view.anchorZ = lerp(view.anchorZ, selfModel.z, damp(21, dt));
     const shoulder = view.lock ? 1.48 + close * 2.85 : .98;
-    normalSpot.set(view.anchorX - fx * back + rx * shoulder, 2.68 + close * .58 + view.pitch * 3.8 + own.air * .40 + (own.size - 1) * 1.8,
+    normalSpot.set(view.anchorX - fx * back + rx * shoulder, 2.68 + close * .58 + view.pitch * 3.8 + own.air * .40 + (own.size - 1) * 1.8 + (globalThis.SlimoHooks?.zoom?.() || 0) * .38,
       view.anchorZ - fz * back + rz * shoulder);
     if (view.lock && rival.active) {
       const lead = clamp(range * .67 + .16, 1.48, 8);
@@ -3610,26 +3627,27 @@ function aimCamera(dt, realDt) {
       else {
         if (!state.paused) finish.age += realDt;
         const age = finish.age;
-        mix = smooth(0, .31, age) * (1 - smooth(2.37, 3.22, age));
+        mix = smooth(0, .15, age) * (1 - smooth(3.35, 3.8, age));
         const rag = fighters[finish.loser].rag;
         const x = rag?.x ?? finish.x, z = rag?.z ?? finish.z;
         const y = rag?.y ?? 0;
-        const focusX = lerp(finish.x, x, .79), focusZ = lerp(finish.z, z, .79);
-        const swing = smooth(.0, 2.25, age);
-        const d = lerp(7.3, 6.15, swing);
-        cinemaSpot.set(focusX + finish.axisZ * d * finish.side - finish.axisX * (3.8 - swing * 1.28),
-          2.12 + y * .49 + swing * .54, focusZ - finish.axisX * d * finish.side - finish.axisZ * (3.8 - swing * 1.28));
+        const focusX = lerp(finish.x, x, .94), focusZ = lerp(finish.z, z, .94);
+        const swing = smooth(.9, 2.5, age);
+        const d = lerp(7.4, 5.3, swing);
+        cinemaSpot.set(focusX + finish.axisZ * d * finish.side + finish.axisX * (.6 + swing * 1.5),
+          2.0 + y * .4 + swing * .35, focusZ - finish.axisX * d * finish.side + finish.axisZ * (.6 + swing * 1.5));
         cameraLimit(focusX, 1.10 + y * .5, focusZ, cinemaSpot);
-        cinemaTarget.set(focusX - finish.axisX * .55, .97 + y * .75, focusZ - finish.axisZ * .55);
+        cinemaTarget.set(focusX, 1.42 + y * .58 - swing * .12, focusZ);
         cameraSpot.lerp(cinemaSpot, mix);
         cameraTarget.lerp(cinemaTarget, mix);
-        fov = lerp(fov, 46 + swing * 4.5, mix);
-        if (age > 3.28) view.finish = null;
+        fov = lerp(fov, 48, mix);
+        if (age > 3.85) view.finish = null;
       }
     }
     view.shake *= Math.exp(-realDt * 13.8);
     view.roll *= Math.exp(-realDt * 10.3);
     view.fov *= Math.exp(-realDt * 10.7);
+    if (globalThis.SlimoMotion) { cameraSpot.x += SlimoMotion.shove.x; cameraSpot.z += SlimoMotion.shove.z; }
     if (!settings.reduced && view.shake > .001) {
       cameraSpot.x += Math.sin(clock * 82.5) * view.shake * .54;
       cameraSpot.y += Math.sin(clock * 98.2) * view.shake * .37;
@@ -3642,7 +3660,7 @@ function aimCamera(dt, realDt) {
     camera.fov = fov;
     view.fresh = false;
   } else {
-    camera.position.lerp(cameraSpot, damp(mix > .1 ? 14 : mode === 'lobby' ? 4.7 : 17, dt));
+    camera.position.lerp(cameraSpot, damp(mix > .1 ? 24 : mode === 'lobby' ? 4.7 : 17, dt));
     camera.fov = lerp(camera.fov, fov, damp(12, dt));
   }
   camera.lookAt(cameraTarget);
@@ -3657,7 +3675,7 @@ function visualDelta(realDt) {
     return realDt * .09;
   }
   const age = view.finish?.age;
-  if (Number.isFinite(age) && age < 1.02 && !state.paused) return realDt * lerp(.26, 1, smooth(.29, 1.02, age));
+  if (Number.isFinite(age) && age < .8 && !state.paused) return realDt * lerp(.3, 1, smooth(.22, .8, age));
   return realDt;
 }
 
@@ -3921,6 +3939,7 @@ function resizeView() {
 function applySettings(key) {
   if (key === 'quality' || key === 'adaptive' || !key) {
     resolutionScale = 1;
+    if (typeof SlimoGraphics === 'object') SlimoGraphics.reset();
     updateQuality();
   }
   const root = document.documentElement.style;
@@ -3938,7 +3957,7 @@ function updateQuality() {
   const q = settings.quality;
   renderer.setPixelRatio(Math.min(devicePixelRatio, [1, 1.25, coarse ? 1.5 : 1.8][q]) * resolutionScale);
   renderer.shadowMap.enabled = q > 0;
-  const size = q === 2 ? 1536 : 1024;
+  const size = q === 2 ? 2048 : 1024;
   if (sun.shadow.mapSize.x !== size) {
     sun.shadow.mapSize.set(size, size);
     sun.shadow.map?.dispose();
@@ -3957,7 +3976,7 @@ function samplePerformance(dt) {
   if (settings.adaptive && mode !== 'lobby' && !state.paused && fps < (coarse ? 33 : 40) && resolutionScale > .72) {
     resolutionScale = Math.max(.71, resolutionScale - .095);
     updateQuality();
-  }
+  } else if (settings.adaptive && mode !== 'lobby' && !state.paused && fps < 30 && typeof SlimoGraphics === 'object') SlimoGraphics.ease();
   perfTime = 0;
   perfFrames = 0;
 }
@@ -3991,7 +4010,7 @@ function healthCards() {
   $('theirEnergy').parentElement.classList.toggle('full', other.active && other.en >= 100);
   for (const [id, index] of [['myScore', localSlot], ['theirScore', 1 - localSlot]]) {
     const score = state.score[index], el = $(id);
-    setText(el, mode === 'public' ? '' : run ? score + (score === 1 ? ' win' : ' wins') : '◆'.repeat(score) + '◇'.repeat(Math.max(0, 3 - score)));
+    setText(el, mode === 'public' || globalThis.SlimoHooks?.hideScore?.(index) ? '' : run ? score + (score === 1 ? ' win' : ' wins') : '◆'.repeat(score) + '◇'.repeat(Math.max(0, 3 - score)));
     el.setAttribute('aria-label', mode === 'public' ? '' : run ? score + ' bouts won' : score + ' of 3 rounds won');
   }
 }
@@ -4014,9 +4033,9 @@ function banner() {
   } else if (style === 'countdown') {
     title = String(Math.max(1, Math.ceil(state.wait)));
     const total = boutTotal();
-    label = state.format === 'sandbox' ? 'Free training' : run || mode === 'bot' ?
+    label = globalThis.SlimoHooks?.label?.() || state.format === 'sandbox' ? globalThis.SlimoHooks?.label?.() || 'Free training' : run || mode === 'bot' ?
       state.round > total ? 'Overtime' : 'Bout ' + state.round + ' of ' + total : 'Round ' + state.round;
-    detail = run || mode === 'bot' ? '' : 'First to three rounds';
+    detail = globalThis.SlimoHooks?.countdown?.() || (run || mode === 'bot' ? '' : 'First to three rounds');
     if (!state.paused && view.lastCountdown !== title) {
       playSound('tick');
       view.lastCountdown = title;
@@ -4039,6 +4058,8 @@ function banner() {
       const lines = jokes[fall.source] || jokes.slap;
       detail = lines[fall.id % lines.length];
     }
+  } else if (style === 'over' && globalThis.SlimoHooks?.ownsResult?.()) {
+    title = '';
   } else if (style === 'over') {
     title = winner < 0 ? 'Draw' : winning ? 'Hail, champion' : 'A noble splat';
     if (run) label = 'Run complete';
@@ -4065,15 +4086,16 @@ function drawHud() {
   $('duelFriends').hidden=mode!=='host';
   $('ownerWave').hidden=!canEmote || !slimoAccount?.owner || mode==='public';
   $('atomicEmote').hidden=!canEmote || !slimoAccount?.atomic;
+  $('bowEmote').hidden=$('meteorEmote').hidden=!canEmote || !slimoAccount?.atomic || mode==='public';
   $('aSpit').style.setProperty('--charge',spitHold===null?'0%':(clamp((performance.now()-spitHold-130)/710,0,1)*100)+'%');
   healthCards();
   const self = state.p[localSlot], other = state.p[1 - localSlot];
   const seconds = Math.max(0, Math.ceil(state.timer));
   setText($('clock'), Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0'));
   const run = state.run;
-  const stage = stageOf(state);
+  const stage = globalThis.SlimoHooks?.stage?.() || stageOf(state);
   const total = boutTotal();
-  setText($('roundText'), run ? state.round > total ? 'Overtime' : 'Bout ' + state.round + '/' + total :
+  setText($('roundText'), globalThis.SlimoHooks?.label?.() ? globalThis.SlimoHooks.label() : run ? state.round > total ? 'Overtime' : 'Bout ' + state.round + '/' + total :
     state.format === 'sandbox' ? 'Free training' : mode === 'bot' ? 'Bout ' + state.round + '/' + total :
       state.timer < 0 ? 'Sudden death' : 'Round ' + state.round);
   $('battleSkills').hidden = !run && mode !== 'bot';
@@ -4143,6 +4165,7 @@ function triggerRogueSpells(i,move,aim) {
 }
 
 function stageIndex(round = state.round) {
+  if (globalThis.SlimoHooks?.plainStage?.()) return 0;
   if (round <= 1) return 0;
   if (round > boutTotal()) return 7;
   if (round === boutTotal()) return 6;
@@ -4189,6 +4212,7 @@ function startDraft(now = performance.now()) {
   state.phase = 'draft';
   state.wait = 0;
   state.bullets.length = 0;
+  globalThis.SlimoHooks?.draft?.(run.draft);
   if (run.draft.locked.every(Boolean)) finishDraft();
 }
 function lockDraft(slot, id, skillId, now = performance.now()) {
@@ -4209,6 +4233,7 @@ function finishDraft() {
     return chosen;
   });
   run.draft = null;
+  if (globalThis.SlimoHooks?.draftAgain?.()) { startDraft(); return; } // A beaten boss gives a second pick.
   state.round++;
   startRound();
 }
@@ -4252,6 +4277,7 @@ function submitDraftChoice() {
 }
 function finishBoutTransition() {
   if (practiceRespawn()) return;
+  if (globalThis.SlimoHooks?.boutOver?.()) return;
   const [a, b] = state.score;
   const limit = boutTotal();
   if (state.format !== 'rogue') {
@@ -4296,7 +4322,7 @@ function gainEnergy(p, amount, i) {
 }
 function queueWave(i, id, x, z, delay) {
   const p = state.p[i], rank = skillRank(p, id);
-  if (!rank) return;
+  if (!rank || !state.run) return; // Waves live on a run; Classic has none.
   const { damage, radius } = skills[id].levels[rank - 1];
   state.run.waves.push({ id, owner: i, x, z, delay, damage, radius, rank });
   event('waveCue', x, z, { i, skill: id, rank, color: p.color, radius, delay });
@@ -4413,6 +4439,7 @@ function cardSkill(key, rank, index) {
   shortcut.textContent = index + 1;
   shortcut.setAttribute('aria-hidden', 'true');
   card.append(art, meta, title, description, shortcut);
+  globalThis.SlimoHooks?.dressCard?.(card, key, rank);
   card.onclick = () => selectDraftCard(key);
   return card;
 }
@@ -4435,8 +4462,9 @@ function drawDraft() {
     draftSelection = draft.picks[localSlot] || draft.offers[localSlot][0];
     $('draftCards').replaceChildren(...draft.offers[localSlot].map((key, i) => cardSkill(key, skillRank(state.p[localSlot], key) + 1, i)));
     const next = stages[stageIndex(state.round + 1)];
-    setText($('draftRound'), 'After bout ' + state.round);
-    setText($('draftNext'), next.name + ' · ' + next.note);
+    const solo = globalThis.SlimoHooks?.draftText?.();
+    setText($('draftRound'), solo?.label || 'After bout ' + state.round);
+    setText($('draftNext'), solo?.next || next.name + ' · ' + next.note);
     resetInputs();
     if (document.activeElement && !$('draftLock').disabled) $('draftLock').focus({ preventScroll: true });
   }
@@ -4454,11 +4482,12 @@ function drawDraft() {
     const focused = document.activeElement;
     if (focused === $('draftLock') || [...$('draftCards').children].includes(focused)) $('draftExit').focus({ preventScroll: true });
   }
-  setText($('draftRival'), (mode === 'bot' ? 'Cassius' : 'Rival') + (draft.locked[1 - localSlot] ? ' is ready' : ' is choosing'));
+  setText($('draftRival'), globalThis.SlimoHooks?.draftText?.()?.hideRival ? '' : (mode === 'bot' ? state.p[1].name : 'Rival') + (draft.locked[1 - localSlot] ? ' is ready' : ' is choosing'));
   for (const card of $('draftCards').children) {
     card.setAttribute('aria-pressed', String(card.dataset.skill === draftSelection));
     card.disabled = locked || sending || secs <= 0;
   }
+  globalThis.SlimoHooks?.drawDraft?.(draft);
   $('draftPreview').hidden = !draftSelection;
   if (draftSelection) {
     const rank = skillRank(state.p[localSlot], draftSelection) + 1;
@@ -4469,12 +4498,13 @@ function showSkillBook() {
   const content = $('skillCatalog');
   content.replaceChildren();
   const own = mode !== 'lobby' && state.format === 'rogue' ? state.p[localSlot] : null;
-  for (const group of groups) {
+  const solo = globalThis.SlimoHooks?.book?.(); // Solo fights list the solo powers.
+  for (const group of solo ? solo.groups : groups) {
     const list = document.createElement('section');
     const title = document.createElement('h3');
     title.textContent = group;
     list.append(title);
-    for (const key of allSkillIds.filter(id => skills[id].group === group)) {
+    for (const key of solo ? solo.list(group) : allSkillIds.filter(id => skills[id].group === group)) {
       const skill = skills[key], current = own ? skillRank(own, key) : 0;
       const entry = document.createElement('details');
       const head = document.createElement('summary');
@@ -4482,6 +4512,7 @@ function showSkillBook() {
       entry.append(head);
       if (current) entry.open = true;
       for (const [i, level] of skill.levels.entries()) {
+        if (skill.fusion && i) break;
         const row = document.createElement('p');
         row.textContent = ['I', 'II', 'III'][i] + ' · ' + level.text + ' ' + skill.animations[i];
         entry.append(row);
@@ -5545,13 +5576,13 @@ function showAudioCredits() {
 const storedPractice = readStore('slimeMeadowPractice', {});
 let practiceOptions = {
   format: ['rogue', 'classic', 'sandbox'].includes(storedPractice.format) ? storedPractice.format : 'rogue',
-  arena: storedPractice.arena === 'rome' ? 'rome' : 'meadow',
+  arena: ['rome', 'candy', 'frost', 'volcano', 'midnight'].includes(storedPractice.arena) ? storedPractice.arena : 'meadow',
   bouts: Number.isInteger(storedPractice.bouts) ? clamp(storedPractice.bouts, 1, 15) : 7,
   seconds: Number.isInteger(storedPractice.seconds) ? clamp(storedPractice.seconds, 20, 180) : 48,
   ai: ['active', 'dummy', 'mirror'].includes(storedPractice.ai) ? storedPractice.ai : 'active',
   difficulty: Number.isInteger(storedPractice.difficulty) ? clamp(storedPractice.difficulty, 0, 2) : settings.bot,
   rivals: ['standard', 'mirror', 'blaze', 'titan', 'phantom'].includes(storedPractice.rivals) ? storedPractice.rivals : 'standard',
-  ranks: cleanBuild(storedPractice.ranks, skillIds.length*3)
+  ranks: globalThis.SlimoPowers?.clean(storedPractice.ranks, 400, skillIds) || cleanBuild(storedPractice.ranks, skillIds.length*3)
 };
 let buildContext = 'practice';
 let editableBuild = {};
@@ -5591,7 +5622,7 @@ function collectPractice() {
 function openPractice() {
   unlockAudio();
   practiceDraft = { ...practiceOptions, ranks: { ...practiceOptions.ranks },
-    format: mode === 'lobby' ? lobbyFormat : practiceOptions.format };
+    format: practiceOptions.format };
   practiceFormValues();
   openOverlay('practiceOverlay');
 }
@@ -5607,11 +5638,6 @@ function startCustomPractice() {
   }
   requestEnter('bot', '', practiceOptions.format);
 }
-function runPracticeQuick() {
-  practiceOptions = { ...practiceOptions, format: lobbyFormat };
-  preservePractice();
-  requestEnter('bot', '', lobbyFormat);
-}
 function beginPractice(format) {
   state = freshMatch(format);
   state.p[0] = freshPlayer(0, { active: true, name: profile.name, color: chosen });
@@ -5625,9 +5651,11 @@ function beginPractice(format) {
   resetViewForRound();
   lastBanner = '';
 }
-function boutTotal() { return mode === 'bot' ? practiceOptions.bouts : RUN_BOUTS; }
-function boutDuration() { return mode === 'bot' ? practiceOptions.seconds : BOUT_SECONDS; }
+function boutTotal() { return mode === 'bot' ? globalThis.SlimoHooks?.bouts?.() || practiceOptions.bouts : RUN_BOUTS; }
+function boutDuration() { return mode === 'bot' ? globalThis.SlimoHooks?.seconds?.() || practiceOptions.seconds : BOUT_SECONDS; }
 function chooseBotBuild() {
+  const solo = globalThis.SlimoHooks?.rivalBuild?.();
+  if (solo) return { ...solo };
   if (practiceOptions.rivals === 'mirror') return { ...practiceOptions.ranks };
   return { ...practiceKits[practiceOptions.rivals] };
 }
@@ -5637,24 +5665,26 @@ function practiceRespawn() {
   startRound();
   return true;
 }
-function buildLimit() { return buildContext === 'room' ? BUILD_POINTS : skillIds.length*3; }
+function buildLimit() { return buildContext === 'room' ? BUILD_POINTS : buildContext === 'road' ? globalThis.SlimoHooks.perkPoints() : 400; }
 function openBuild(context) {
   buildContext = context;
   if (context === 'practice') {
     if ($('practiceOverlay').hidden === false) practiceDraft = collectPractice();
     editableBuild = { ...(practiceDraft || practiceOptions).ranks };
   } else if (context === 'room' && mode === 'public') editableBuild = cleanBuild(publicRoom.roster.get(publicRoom.id)?.ranks);
+  else if (context === 'road') editableBuild = globalThis.SlimoHooks.perks();
   else editableBuild = roomBuild();
-  selectedBuildSkill = Object.keys(editableBuild)[0] || 'colossus';
+  selectedBuildSkill = Object.keys(editableBuild)[0] || (context === 'room' ? 'colossus' : 'molten');
   buildButtons = new Map();
   const grid = $('buildGrid');
   grid.replaceChildren();
-  for (const group of groups.filter(g => context !== 'room' || g !== 'Arcane')) {
+  const own = context === 'room' ? null : globalThis.SlimoHooks?.shelf?.(context);
+  for (const group of own ? own.groups : groups.filter(g => context !== 'room' || g !== 'Arcane')) {
     const section = document.createElement('section');
     const heading = document.createElement('h3');
     heading.textContent = group;
     section.append(heading);
-    for (const key of (context === 'room' ? passiveSkillIds : skillIds).filter(id => skills[id].group === group)) {
+    for (const key of own ? own.list(group) : (context === 'room' ? passiveSkillIds : skillIds).filter(id => skills[id].group === group)) {
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'build-item';
@@ -5670,12 +5700,12 @@ function openBuild(context) {
   }
   const presets = $('buildPresets');
   presets.replaceChildren();
-  for (const [id, name] of buildShortcuts) {
+  for (const [id, name] of own ? own.presets : buildShortcuts) {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = name;
     button.onclick = () => {
-      editableBuild = { ...practiceKits[id] };
+      editableBuild = { ...(own?.kits[id] || practiceKits[id]) };
       selectedBuildSkill = Object.keys(editableBuild)[0];
       drawBuild();
     };
@@ -5685,16 +5715,16 @@ function openBuild(context) {
     const starter=document.createElement('button');starter.type='button';starter.textContent='Starter';
     starter.onclick=()=>{editableBuild={...WORLD.starterBuild};selectedBuildSkill='power';drawBuild();};presets.append(starter);
   }
-  $('buildAll').hidden = context === 'room';
-  setText($('buildTitle'), context === 'room' ? 'Open Meadow build' : 'Practice build');
-  setText($('buildSave'), context === 'room' ? 'Equip build' : 'Save build');
+  $('buildAll').hidden = context !== 'practice';
+  setText($('buildTitle'), context === 'room' ? 'Open Meadow build' : context === 'road' ? 'Your perks' : 'Practice build');
+  setText($('buildSave'), context === 'room' ? 'Equip build' : context === 'road' ? 'Equip perks' : 'Save build');
   drawBuild();
   openOverlay('buildOverlay');
 }
 function drawBuild() {
   const key = selectedBuildSkill, data = skills[key], current = editableBuild[key] || 0;
   const cost = buildCost(editableBuild), limit = buildLimit();
-  setText($('buildBudget'), cost + '/' + limit + ' ranks equipped');
+  setText($('buildBudget'), (buildContext === 'practice' ? cost : cost + '/' + limit) + ' ranks equipped');
   for (const [id, { card, badge }] of buildButtons) {
     const rank = editableBuild[id] || 0;
     setText(badge, ['—', 'I', 'II', 'III'][rank]);
@@ -5708,7 +5738,7 @@ function drawBuild() {
   setText($('buildAnimation'), data.animations[level - 1]);
   for (const button of document.querySelectorAll('[data-build-rank]')) {
     const rank = Number(button.dataset.buildRank);
-    button.disabled = cost - current + rank > limit;
+    button.disabled = cost - current + rank > limit || !!data.fusion && rank > 1;
     button.setAttribute('aria-pressed', String(rank === current));
   }
 }
@@ -5731,6 +5761,8 @@ function finishBuild(save) {
     if (!practiceDraft) practiceDraft = { ...practiceOptions };
     practiceFormValues();
     openOverlay('practiceOverlay');
+  } else if (context === 'road') {
+    globalThis.SlimoHooks.savePerks(save ? editableBuild : null);
   } else {
     if (save) {
       const ranks = cleanBuild(editableBuild);
@@ -6005,7 +6037,7 @@ async function openPublicConnection() {
         players.set(p.id, {
           id: p.id, name: p.name.slice(0, 16), ranks, color: Number.isInteger(p.color) ? clamp(p.color, 0, 3) : 0,
           maxHp: 100 + skillValue({ ranks }, 'colossus', 'hp'), size: 1 + skillValue({ ranks }, 'colossus', 'size'),
-          wins: Number.isInteger(p.wins) ? Math.max(0, p.wins) : 0, hat:p.hat, accent:p.accent, owner:p.owner===true
+          wins: Number.isInteger(p.wins) ? Math.max(0, p.wins) : 0, hat:p.hat, accent:p.accent, owner:p.owner===true, royal:p.royal===true
         });
       }
       for (const id of room.roster.keys()) {
@@ -6483,6 +6515,10 @@ function drawRoomBubbles() {
   }
 }
 function updateEmoteButtons() {
+  for (const { key, label, royal } of ROOM_EMOTES) if (royal) {
+    const button = emoteButtons.get(key), open = slimoAccount?.atomic === true;
+    button.disabled = !open; button.textContent = open ? label : label + ' (locked)'; button.title = open ? '' : 'Beat the Owner in a friend duel to unlock';
+  }
   const current = ROOM_EMOTES[publicRoom.prediction?.emote || 0]?.key;
   for (const [key, button] of emoteButtons) button.setAttribute('aria-pressed', String(current === key));
 }
@@ -6577,6 +6613,7 @@ function leave(message = '') {
   clearFx();
   document.body.classList.remove('playing', 'cinema');
   $('lobby').hidden = false;
+  globalThis.SlimoHooks?.left?.();
   $('hud').hidden = true;
   $('touchControls').hidden = true;
   $('landscape').hidden = true;
@@ -6653,7 +6690,7 @@ function attach(connection, hostSide, token) {
   link = connection;
   lastRemote = lastSnapshot = performance.now();
   let authorizing=false;
-  let rivalEmoteAt=-Infinity;
+  let rivalEmoteAt=-Infinity, rivalRoyalAt=-Infinity;
   const timeout = setTimeout(() => {
     if (token !== netAttempt || link !== connection || welcomed) return;
     if (hostSide) dropRival('Your rival’s connection timed out. The room is still open.');
@@ -6732,6 +6769,8 @@ function attach(connection, hostSide, token) {
       const now=performance.now(), rival=slimoDuel?.guest;
       if(packet.key==='atomic' && rival?.atomic && now-rivalEmoteAt>=20000){
         rivalEmoteAt=now; const castId=startAtomic(1); event('atomic',0,0,{i:1,color:rival.color,castId}); broadcastState();
+      }else if(['bow','meteor'].includes(packet.key) && rival?.atomic && now-rivalRoyalAt>=1700){
+        rivalRoyalAt=now; event('ownerWave',0,0,{i:1,color:rival.color,style:packet.key}); broadcastState();
       }else if(packet.key==='wave' && rival?.owner){
         event('ownerWave',0,0,{i:1,color:rival.color}); broadcastState();
       }
@@ -6763,7 +6802,7 @@ function attach(connection, hostSide, token) {
 }
 const phases = ['waiting', 'countdown', 'fight', 'round', 'draft', 'over'];
 const eventTypes = ['jump','airCharge','airDive','airSlam','suplex','spell','atomic','ownerWave','start', 'wind', 'slap', 'chargeSpit', 'spit', 'splat', 'dash', 'perfect', 'return', 'chargeNova', 'nova', 'hit', 'land', 'ko', 'skill', 'waveCue', 'wave', 'pickup', 'hazard', 'burn'];
-const validColor = n => Number.isInteger(n) && n >= 0 && n < palette.length;
+const validColor = n => Number.isInteger(n) && n >= 0 && n < 4;
 const validSlot = n => n === 0 || n === 1;
 const validPoint = p => p && Number.isFinite(p.x) && Number.isFinite(p.z) && Math.abs(p.x) < 100 && Math.abs(p.z) < 100;
 function validSnapshot(s) {
@@ -6878,6 +6917,7 @@ async function fullscreen(toggle = false) {
 function updateOrientation() {
   const blocked = (pending || mode !== 'lobby') && !isLandscape();
   $('landscape').hidden = !blocked;
+  $('playUpright').hidden = !(mode === 'bot' || pending?.type === 'bot');
   if (blocked) resetInputs();
   if (pending?.ready && !blocked) {
     const { type, code, format } = pending;
@@ -6886,7 +6926,8 @@ function updateOrientation() {
   }
 }
 async function requestEnter(type, code = '', format = lobbyFormat) {
-  if (pending || mode !== 'lobby' || !slimoAccount?.username) return;
+  if (pending || mode !== 'lobby') return;
+  if (type !== 'bot' && !slimoAccount?.username) { globalThis.SlimoHooks?.signIn?.(); return; } // Only online play needs an account.
   unlockAudio();
   closeOverlay(false);
   profile = { name: $('playerName').value.trim().slice(0, 16) || 'Jade', color: chosen };
@@ -6905,6 +6946,7 @@ function prepareLobby() {
   state = freshMatch();
   state.p[0] = Object.assign(freshPlayer(0,{hat:slimoAccount?.hat,accent:slimoAccount?.accent,owner:slimoAccount?.owner}), { x: 2.2, z: 2.1, r: .13 });
   state.p[1] = Object.assign(freshPlayer(1), { x: 4.16, z: -.45, r: -.61, active: true, color: (chosen + 1) % 4 });
+  globalThis.SlimoHooks?.lobby?.();
   snapFighters();
   resetViewForRound();
   lastBanner = '';
@@ -6933,6 +6975,7 @@ function enter(type, code, format = lobbyFormat) {
   $('addFriend').hidden = type === 'bot' || type === 'public';
   $('practiceAdjust').hidden = type !== 'bot';
   $('fieldBuild').hidden = $('fieldMap').hidden = type !== 'public';
+  globalThis.SlimoHooks?.entered?.(type);
   if (type === 'bot') beginPractice(format);
   else if (type === 'public') {
     document.body.classList.add('public-play');
@@ -6953,7 +6996,6 @@ $('classicMode').onclick = () => chooseFormat('classic');
 $('skillBook').onclick = $('battleSkills').onclick = showSkillBook;
 $('draftLock').onclick = submitDraftChoice;
 $('draftExit').onclick = () => leave();
-$('practice').onclick = runPracticeQuick;
 $('practiceSetup').onclick = $('practiceAdjust').onclick = openPractice;
 $('practiceLaunch').onclick = startCustomPractice;
 $('practiceBuild').onclick = () => openBuild('practice');
@@ -6969,7 +7011,7 @@ $('buildCancel').onclick = () => finishBuild(false);
 $('buildClear').onclick = () => { editableBuild = {}; drawBuild(); };
 $('buildAll').onclick = () => {
   if (buildContext !== 'practice') return;
-  editableBuild = Object.fromEntries(skillIds.map(id => [id, 3]));
+  editableBuild = Object.fromEntries((globalThis.SlimoHooks?.shelf?.('practice')?.all || skillIds).map(id => [id, skills[id].fusion ? 1 : 3]));
   drawBuild();
 };
 for (const button of document.querySelectorAll('[data-build-rank]')) button.onclick = () => setBuildRank(Number(button.dataset.buildRank));
@@ -7004,6 +7046,8 @@ $('setReset').onclick = () => {
 $('friends').onclick = slimoOpenSocial;
 $('ownerWave').onclick=()=>slimoActivateEmote('wave');
 $('atomicEmote').onclick=()=>slimoActivateEmote('atomic');
+$('bowEmote').onclick=()=>slimoActivateEmote('bow');
+$('meteorEmote').onclick=()=>slimoActivateEmote('meteor');
 $('invite').onclick = openShare;
 $('copyInvite').onclick = copyInvite;
 $('shareInvite').onclick = shareInvite;
@@ -7011,6 +7055,7 @@ $('addFriend').onclick = slimoOpenSocial;
 $('lock').onclick = () => lockOn(mode === 'public' ? !publicRoom.locked : !view.lock);
 $('fs').onclick = () => fullscreen(true);
 $('quit').onclick = $('cancelJoin').onclick = () => leave();
+$('playUpright').onclick = () => { upright = true; updateOrientation(); };
 $('rotateFull').onclick = async () => {
   await fullscreen();
   updateOrientation();
@@ -7040,6 +7085,7 @@ for (const button of swatches) button.onclick = () => {
   chosen = Number(button.dataset.color);
   state.p[0].color = chosen;
   state.p[1].color = (chosen + 1) % 4;
+  globalThis.SlimoHooks?.swatch?.(chosen);
   updateSwatches();
 };
 const inviteCode = parseRoom(location.hash);
@@ -7136,7 +7182,7 @@ function frame(now) {
     inputs[localSlot] = readInput();
     if (mode !== 'guest') {
       state.paused = !inputs[localSlot].ready || (mode === 'host' && welcomed && !remoteReady);
-      accumulator = state.paused ? 0 : Math.min(.15, accumulator + dt);
+      accumulator = state.paused ? 0 : Math.min(.15, accumulator + (mode === 'bot' && hitFreeze > 0 && !settings.reduced ? dt * .1 : dt)); // Solo fights really pause on contact.
       while (accumulator >= STEP) {
         simulate(STEP);
         simulationTick++;
@@ -7159,6 +7205,7 @@ function frame(now) {
   worldTime += vdt;
   animateArena(worldTime, vdt);
   animateStage(worldTime);
+  globalThis.SlimoHooks?.frame?.(dt, worldTime);
   animateFightRing(worldTime);
   audioFrame();
   animateFighters(state.paused && mode !== 'lobby' ? 0 : vdt, worldTime);
@@ -7166,6 +7213,7 @@ function frame(now) {
   aimCamera(Math.min(dt, .068), dt);
   batchRoomFighters();
   animateEffects(vdt, dt);
+  globalThis.SlimoMotion?.frame(vdt, dt);
   animateWords(dt);
   safeZone.visible = state.phase === 'fight' && safeScale() < .999;
   if (safeZone.visible) {
@@ -7180,11 +7228,10 @@ function frame(now) {
     shadowAt = now;
     renderer.shadowMap.needsUpdate = true;
   }
-  drawSlimoFinish(now);
   drawSlimoImpact(now);
   drawAtomic(now);
   if(inMeadow())groveSky.position.copy(camera.position);
-  sunLighting.render({meadow:inMeadow(),player:state.p[localSlot],sunOffset:meadowSun,quality:settings.quality,reduced:settings.reduced});
+  (typeof SlimoGraphics === 'object' ? SlimoGraphics : sunLighting).render({meadow:inMeadow(),player:state.p[localSlot],sunOffset:meadowSun,quality:settings.quality,reduced:settings.reduced});
   requestAnimationFrame(frame);
 }
 slimoInitAccount();

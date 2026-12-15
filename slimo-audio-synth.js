@@ -31,7 +31,17 @@ const SlimoAudioSynth = (() => {
     bounce: [note(125, .15, 0, 48, .35, .25)],
     upgrade: [note(440, .12), note(660, .12, .09), note(880, .25, .18)],
     start: [note(330, .12), note(440, .12, .09), note(660, .24, .18)],
-    tick: [note(630, .07, 0, 480, .24)]
+    tick: [note(630, .07, 0, 480, .24)],
+    // Solo powers.
+    zap: [note(1500, .09, 0, 320, .22, .45), note(95, .14, .02, 60, .24, .5)],
+    boom: [note(92, .42, 0, 30, .52, .5), note(48, .34, .03, 32, .3)],
+    freeze: [note(1250, .12, 0, 1750, .16), note(1880, .18, .05, 2250, .13), note(2500, .16, .1, 2600, .08)],
+    pop: [note(260, .09, 0, 620, .28, .2), note(140, .1, .03, 70, .2, .6)],
+    ping: [note(980, .08, 0, 1380, .17)],
+    spike: [note(150, .14, 0, 62, .34, .65)],
+    hole: [note(210, .7, 0, 38, .34, .1), note(316, .6, .04, 52, .16)],
+    slow: [note(520, .5, 0, 120, .28), note(260, .55, .05, 60, .2)],
+    slice: [note(1700, .1, 0, 620, .18, .7)]
   };
   function createBuffers(ctx, names = Object.keys(definitions)) {
     const sampleRate = 22050;

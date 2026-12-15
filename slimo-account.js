@@ -24,11 +24,13 @@ function slimoStatus(text) { $('accountStatus').textContent = text; }
 function slimoUseProfile(p) {
   slimoAccount = p;
   const ready = !!p?.username;
-  $('accountGate').hidden = ready;
+  // Solo play never needs an account, so the sign-in card opens only on request.
+  if(ready) $('accountGate').hidden = true;
   $('usernameForm').hidden = !p || ready;
   $('googleSlot').hidden = !!p;
   $('retryGoogle').hidden = !!p;
   $('accountTools').hidden = !ready;
+  globalThis.SlimoHooks?.account?.(ready ? p : null);
   if(!ready) return;
   profile.name = p.username;
   profile.color = p.color;
@@ -36,7 +38,7 @@ function slimoUseProfile(p) {
   $('playerName').value = p.username;
   $('playerName').readOnly = true;
   $('accountName').textContent = p.username + (p.owner ? ' · Owner' : '');
-  $('accountAward').textContent = p.beatenOwner ? 'Beat the Owner · Atomic unlocked' : p.atomic ? 'Atomic unlocked' : '';
+  $('accountAward').textContent = p.beatenOwner ? 'Beat the Owner · Owner animations unlocked' : p.atomic ? 'Owner animations' : '';
   $('slimeHat').value = p.hat;
   $('slimeAccent').value = p.accent;
   if(mode === 'lobby') {
@@ -45,6 +47,7 @@ function slimoUseProfile(p) {
     state.p[0].accent = p.accent;
     state.p[0].owner = p.owner;
     updateSwatches();
+    globalThis.SlimoHooks?.lobby?.();
   }
 }
 async function slimoGoogle(config) {
@@ -115,7 +118,7 @@ async function slimoRefreshSocial() {
     $('duelFriends').textContent=$('friends').textContent;
     const notice = data.notifications.find(item=>!slimoNoticeIds.has(item.id));
     slimoNoticeIds = new Set(data.notifications.map(item=>item.id));
-    if(notice) toast(notice.kind==='duel' ? notice.username + ' invited you to duel. Open Friends.' : 'Beat the Owner · Atomic unlocked');
+    if(notice) toast(notice.kind==='duel' ? notice.username + ' invited you to duel. Open Friends.' : 'You beat the Owner! Owner animations unlocked for good.');
     if(activeOverlay==='friendsOverlay') slimoRenderSocial(data);
   } catch { /* The next poll retries. */ }
   finally { slimoSocialBusy=false; }

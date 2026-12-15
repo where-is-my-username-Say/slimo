@@ -8,8 +8,10 @@ import { MeadowCombat } from './slimo-meadow-combat.js';
 const WORLD = globalThis.SlimoWorld;
 const NETWORK = globalThis.SlimoNetwork;
 const CAP=50, PROTOCOL=WORLD.protocol, INPUT=54, STATE=55, PLAYER_BYTES=WORLD.playerBytes, GLOB_BYTES=28;
-const EMOTES=['none','dance','sit','wave','spin','bounce'];
-const EMOTE_DURATION_MS=[0,0,0,1650,1150,1450];
+const EMOTES=['none','dance','sit','wave','spin','bounce','bow','meteor'];
+const ROYAL_EMOTES=new Set(['bow','meteor']); // Owner set: the Owner, or accounts that beat the Owner.
+const RANDOM_EMOTES=5;
+const EMOTE_DURATION_MS=[0,0,0,1650,1150,1450,1650,1900];
 const cors={ 'Access-Control-Allow-Origin':'*', 'Access-Control-Allow-Methods':'GET, OPTIONS', 'Content-Type':'application/json' };
 const response=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:cors});
 const bounded=(v,lo,hi)=>Math.min(hi,Math.max(lo,Number.isFinite(v)?v:0));
@@ -26,7 +28,7 @@ export class GameRoom extends DurableObject {
     this.loop=null; this.combat=new MeadowCombat(this.players);
   }
   atomicState(p){return p.atomicAt ? {castId:p.atomicAt,ageMs:Math.min(16000,Math.max(0,Date.now()-p.atomicAt))} : null;}
-  roster(){return [...this.players.values()].filter(p=>p.joined).map(p=>({id:p.id,name:p.name,color:p.color,ranks:p.ranks,wins:p.wins||0,hat:p.profile.hat,accent:p.profile.accent,owner:p.profile.owner,atomic:this.atomicState(p)}));}
+  roster(){return [...this.players.values()].filter(p=>p.joined).map(p=>({id:p.id,name:p.name,color:p.color,ranks:p.ranks,wins:p.wins||0,hat:p.profile.hat,accent:p.profile.accent,owner:p.profile.owner,royal:!!p.profile.atomic,atomic:this.atomicState(p)}));}
   broadcast(data){const raw=JSON.stringify(data);for(const p of this.players.values())if(p.joined)try{p.ws.send(raw);}catch{}}
   async fetch(req){
     if(req.headers.get('Upgrade')?.toLowerCase()!=='websocket')return response({ok:true,protocol:PROTOCOL,capacity:CAP,players:this.roster().length});
@@ -122,8 +124,9 @@ export class GameRoom extends DurableObject {
         this.combat.startMove(p,'slap');
         return;
       }
-      const next=m.key==='random'?1+Math.floor(Math.random()*(EMOTES.length-1)):EMOTES.indexOf(m.key);
+      const next=m.key==='random'?1+Math.floor(Math.random()*RANDOM_EMOTES):EMOTES.indexOf(m.key);
       if(next<0)return;
+      if(ROYAL_EMOTES.has(EMOTES[next])&&!p.profile.atomic)return;
       p.emote=p.emote===next?0:next;
       p.emoteAge=0;
       const duration=EMOTE_DURATION_MS[p.emote];

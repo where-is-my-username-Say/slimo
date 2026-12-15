@@ -84,6 +84,13 @@ test('Worker authorizes Atomic, enforces cooldown and broadcasts the same cast t
  p.atomicAt-=20001;await r.webSocketMessage(ws,request);assert.equal(sent.length,count+1);
 });
 
+test('Worker refuses owner emotes to locked players, allows unlocked ones, and shares who has the set',async()=>{
+ const {r,p,ws}=room(),say=key=>r.webSocketMessage(ws,JSON.stringify({t:'emote',key}));
+ p.profile.atomic=false;p.emote=0;await say('bow');assert.equal(p.emote,0);await say('meteor');assert.equal(p.emote,0);assert.equal(r.roster()[0].royal,false);
+ for(let i=0;i<60;i++){p.emote=0;await say('random');assert.ok(p.emote>=1&&p.emote<=5);}
+ p.profile.atomic=true;p.emote=0;await say('bow');assert.equal(p.emote,6);await say('meteor');assert.equal(p.emote,7);assert.ok(p.emoteUntil>Date.now()+1500);assert.equal(r.roster()[0].royal,true);
+});
+
 test('Worker retains Atomic aura state for late joiners and periodically repairs missed cast events',async()=>{
  const {r,p,ws,sent}=room();p.profile.atomic=true;p.atomicAt=0;
  await r.webSocketMessage(ws,JSON.stringify({t:'emote',key:'atomic'}));

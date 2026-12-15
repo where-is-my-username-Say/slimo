@@ -77,31 +77,42 @@ globalThis.SlimoSunlight=(()=>{
       sceneTarget.texture.encoding=T.sRGBEncoding;sceneTarget.depthTexture=new T.DepthTexture(size.x,size.y,T.UnsignedShortType);
       lightTarget=new T.WebGLRenderTarget(Math.max(1,Math.ceil(size.x/4)),Math.max(1,Math.ceil(size.y/4)),{minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false,stencilBuffer:false});
     }
-    function render({meadow,player,sunOffset,quality,reduced}){
-      if(disposed)return;
+    function follow({meadow,player,sunOffset}){
       if(meadow){
         focus.set(Math.round(player.x/2)*2,0,Math.round(player.z/2)*2);
         if(!sun.target.position.equals(focus))renderer.shadowMap.needsUpdate=true;
         sun.target.position.copy(focus);sun.position.copy(sunOffset).add(focus);sun.target.updateMatrixWorld();
       }else if(wasMeadow){sun.target.position.set(0,0,0);sun.target.updateMatrixWorld();renderer.shadowMap.needsUpdate=true;}
       wasMeadow=meadow;
+    }
+    // Trace shafts for another renderer's depth. Values are square roots, as in the composite above.
+    function trace(depth,steps){
+      renderer.getDrawingBufferSize(size);const w=Math.max(1,Math.ceil(size.x/4)),h=Math.max(1,Math.ceil(size.y/4));
+      if(!lightTarget||lightTarget.width!==w||lightTarget.height!==h){lightTarget?.dispose();oldSize.set(-1,-1);lightTarget=new T.WebGLRenderTarget(w,h,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false,stencilBuffer:false});}
+      prepare(depth,steps);quad.material=volume;renderer.setRenderTarget(lightTarget);renderer.render(quadScene,quadCamera);return lightTarget.texture;
+    }
+    function prepare(depth,steps){
+      const u=volume.uniforms;u.sceneDepth.value=depth;u.shadowDepth.value=sun.shadow.map.texture;
+      u.inverseProjection.value.copy(camera.projectionMatrixInverse);u.cameraWorld.value.copy(camera.matrixWorld);
+      u.shadowMatrix.value.copy(sun.shadow.matrix);u.eye.value.setFromMatrixPosition(camera.matrixWorld);
+      direction.copy(sun.position).sub(sun.target.position).normalize();u.sunDirection.value.copy(direction);u.sunColor.value.copy(sun.color).multiplyScalar(sun.intensity);
+      u.shadowTexel.value.set(1/sun.shadow.mapSize.x,1/sun.shadow.mapSize.y);u.steps.value=steps;
+    }
+    function render(options){
+      if(disposed)return;const {meadow,quality,reduced}=options;follow(options);
       if(!supported||!meadow||quality===0||reduced){renderer.render(scene,camera);return;}
       resize();const prior=renderer.getRenderTarget(),autoClear=renderer.autoClear;
       try{
         renderer.autoClear=true;renderer.setRenderTarget(sceneTarget);renderer.render(scene,camera);
         if(!sun.shadow.map){renderer.setRenderTarget(prior);renderer.render(scene,camera);return;}
-        const u=volume.uniforms;u.sceneDepth.value=sceneTarget.depthTexture;u.shadowDepth.value=sun.shadow.map.texture;
-        u.inverseProjection.value.copy(camera.projectionMatrixInverse);u.cameraWorld.value.copy(camera.matrixWorld);
-        u.shadowMatrix.value.copy(sun.shadow.matrix);u.eye.value.setFromMatrixPosition(camera.matrixWorld);
-        direction.copy(sun.position).sub(sun.target.position).normalize();u.sunDirection.value.copy(direction);u.sunColor.value.copy(sun.color).multiplyScalar(sun.intensity);
-        u.shadowTexel.value.set(1/sun.shadow.mapSize.x,1/sun.shadow.mapSize.y);u.steps.value=quality===2?20:12;
+        prepare(sceneTarget.depthTexture,quality===2?20:12);
         quad.material=volume;renderer.setRenderTarget(lightTarget);renderer.render(quadScene,quadCamera);
         const c=composite.uniforms;c.sceneColor.value=sceneTarget.texture;c.sceneDepth.value=sceneTarget.depthTexture;c.lightColor.value=lightTarget.texture;
         c.lightTexel.value.set(1/lightTarget.width,1/lightTarget.height);c.nearFar.value.set(camera.near,camera.far);
         quad.material=composite;renderer.setRenderTarget(prior);renderer.render(quadScene,quadCamera);
       }finally{renderer.setRenderTarget(prior);renderer.autoClear=autoClear;}
     }
-    return {render,get supported(){return supported;},dispose(){disposed=true;sceneTarget?.dispose();lightTarget?.dispose();quad.geometry.dispose();volume.dispose();composite.dispose();}};
+    return {render,follow,trace,get supported(){return supported;},dispose(){disposed=true;sceneTarget?.dispose();lightTarget?.dispose();quad.geometry.dispose();volume.dispose();composite.dispose();}};
   }
   return Object.freeze({create});
 })();

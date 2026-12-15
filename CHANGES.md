@@ -1,3 +1,47 @@
+# Powers: the solo roguelike, rebuilt
+
+- 29 new powers with three ranks and 12 gold fusions replace the old stat upgrades in Champion Road, the Gauntlet and Practice. Every power changes how you slap, spit, dodge, use Nova or survive. Examples: homing magma shards, chain lightning, black holes, ghost fists, lava trails, slime families, exploding slimelings, turrets and bullet time.
+- Owning both halves of a fusion offers it as a gold card. Cards say what they combine with.
+- Fire, ice, storm and toxic react with each other: Steam, Overload, Deep Freeze, Combust and Outbreak.
+- Runs start with a pick. The Gauntlet has rerolls, and beating a boss gives a second pick and another reroll. Solo card screens have no clock.
+- Enemies scale up instead of powers scaling down: five kinds of small slime, bigger and faster waves, eight elite modifiers (up to four at once), and bosses that call for help, use more attacks in later cycles and have a final phase.
+- Old perks on Champion Road are refunded as points to spend on powers.
+- Rules are in `slimo-powers.js`, the simulation in `slimo-run.js` and the drawing in `slimo-run-view.js`. They run only in solo fights. Friend duels and Open Meadow keep their skills, protocols and results.
+- Full-screen impact frames now have at least 0.9 s between them, so fast builds do not flicker.
+
+# Jiggle physics, impact frames, menu motion and the Owner set
+
+- Spring-damper secondary motion (`slimo-motion.js`) on the body, every hat and its tip, laurel leaves, halo, horns and arms. It reacts to starts, stops, jumps, landings and hits, has hard limits, and hats can lift but never sink into the head.
+- Impact frames last 1 to 3 drawn frames, with a 450 ms minimum gap and their own switch in Settings. Added hit-stop by weight (solo fights pause on contact), camera shove along the blow, sharp sparks and flag gusts.
+- Buttons press, spring back and throw small sparks. Menus pop, slide and blur in and out (`slimo-ui-motion.js`, `slimo-ui-motion.css`). Reduce motion turns these off.
+- Owner animations: idle, walk, finisher, Royal bow and Meteor. They use the existing server flag that is set when both duel clients agree that an account beat the Owner. The Worker refuses locked emotes and adds `royal` to the Meadow roster. **Deploy the Worker** for Open Meadow emotes to work. Protocols are unchanged.
+
+# Knockouts and softer shading
+
+- New knockouts in `slimo-knockout.js`: launch and melt, pop into mini slimes, and pancake, chosen by the finishing hit. The hat flies off and a small ghost leaves. Reduce motion shows a simple melt.
+- The knockout camera stays on the loser, buttons fade out and the K.O. text sits above the action. The old staged finish moves and the black flash over knockouts are gone.
+- Slime outlines use the slime's own colour, ground shadows are lighter and hard dark reflections are removed.
+
+# New renderer
+
+- `slimo-graphics.js` adds sky reflections, contact shadows, light shafts in every arena, glow, a colour grade per arena and edge smoothing.
+- Jelly shading for slimes, stone and soil relief, animated lava, mirrored ice and glossy floors, flame shaders, a crowd of small slimes, dense wind-blown grass and leafier trees.
+- Quality 0 and browsers without WebGL 2 draw the scene directly. If the frame rate stays low, adaptive mode lowers resolution first, then drops the costly passes.
+- Fight rules, timing and online protocols are unchanged.
+
+# Champion Road: solo campaign, gauntlet, arenas and rewards
+
+- Solo play no longer needs an account. Sign-in opens only for online modes.
+- Champion Road: 12 rivals in four worlds, each with its own fighting style, look and star goal. Four bosses have a special power and speed up at half health.
+- Endless Gauntlet: health carries over (28% heal per wave), one skill draft per wave, a boss every fifth wave, saved best.
+- Four arenas built on the Colosseum: Candy Coliseum, Frostbite Rink, Ember Pit and Midnight Court, each with a rule. All are selectable in Practice.
+- XP, levels, perk points, coins, three daily quests, and a wardrobe of 12 colours, 15 hats and 7 trails. Progress is saved in the browser (`slimoSolo1`).
+- Rivals use jump slams, charged spits and baits, marked with a "!" first. Practice rivals use the same AI.
+- New phone-first lobby, combo counter and results screen. Solo fights can also be played upright.
+- Fixed: Slap Echo or Afterparty in a Classic practice threw an error on the third slap or Nova and froze the game.
+- Solo code connects through `SlimoHooks` and does nothing online. Meadow protocol 5 and duel protocol 8 are unchanged. Rebuild and deploy the Worker to update `/api/slimo/play`.
+- New files: `slimo-solo.js`, `slimo-solo-ui.js`, `slimo-solo.css`, `slimo-arenas.js`, `slimo-wardrobe.js`, `solo.test.mjs`.
+
 # Bouncy jump combat, upward spits and Suplex City counters
 
 - Triple jump height with full-speed air movement.

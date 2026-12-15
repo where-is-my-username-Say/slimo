@@ -893,6 +893,8 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
 #hud #duelTools button{font-size:12px;padding:7px 11px}
 </style>
 <link rel="stylesheet" href="./slimo-ui.css">
+<link rel="stylesheet" href="./slimo-solo.css">
+<link rel="stylesheet" href="./slimo-ui-motion.css">
 </head>
 <body>
 <div id="stage" aria-label="Three-dimensional Roman arena"></div>
@@ -904,14 +906,57 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
 <div id="playerLabels" aria-hidden="true"></div>
 <div id="speechBubbles" aria-hidden="true"></div>
 
-<main id="lobby">
+<main id="lobby" data-view="duel">
+  <header class="home-bar">
+    <button id="homeBack" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg>Back</button>
+    <span class="wordmark" aria-hidden="true">SLIMO</span>
+    <span class="home-gap"></span>
+    <span id="levelChip" class="chip" role="img"><b id="levelText">Level 1</b><span class="bar"><i id="levelBar"></i></span></span>
+    <span class="chip coins"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14q4 4 8 0M9 9v1m6-1v1"/></svg><b id="coinText">0</b><span class="sr-only">coins</span></span>
+    <button id="signInChip" type="button" hidden>Sign in</button>
+    <button id="homeSettings" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></svg></button>
+  </header>
+  <section id="homeView" class="solo-view" aria-label="Play" hidden>
+    <div id="namePlate" class="name-plate"></div>
+    <div class="home-cards">
+      <button id="goRoad" class="mode-card road" type="button"><span class="card-text"><strong>Champion Road</strong><span id="roadNext"></span><em id="roadStars"></em></span><span id="roadFace" class="card-face"></span></button>
+      <button id="goGauntlet" class="mode-card gauntlet" type="button"><strong>Endless Gauntlet</strong><span id="gauntletBest"></span></button>
+      <button id="goOnline" class="mode-card online" type="button"><strong>Play online</strong><span>Friends and Open Meadow</span></button>
+      <div class="home-tools"><button id="practiceSetup" type="button">Practice</button><button id="goWardrobe" type="button">Wardrobe</button><button id="goQuests" type="button">Quests<i id="questDot" hidden></i></button></div>
+    </div>
+  </section>
+  <section id="roadView" class="solo-view" aria-label="Champion Road" hidden>
+    <div id="roadList" class="road-list"></div>
+    <div class="road-detail">
+      <div class="road-who"><span id="roadPortrait"></span><div><h2 id="roadName"></h2><p id="roadTitle"></p></div></div>
+      <p id="roadTip"></p>
+      <ul id="roadGoals" class="goals"></ul>
+      <p id="roadRule" class="fine"></p>
+      <div class="road-go"><button id="roadPerks" type="button"></button><button id="roadFight" class="primary" type="button">Fight</button></div>
+    </div>
+  </section>
+  <section id="wardrobeView" class="solo-view" aria-label="Wardrobe" hidden>
+    <div class="side-panel">
+      <div class="wardrobe-head"><input id="slimeName" type="text" maxlength="16" autocomplete="off" aria-label="Slime name"><div class="mode-select" role="group" aria-label="Item type"><button type="button" data-shelf="skin">Colour</button><button type="button" data-shelf="hat">Hat</button><button type="button" data-shelf="trail">Trail</button><button type="button" data-shelf="royal">Owner</button></div></div>
+      <div id="wardrobeGrid" class="wardrobe-grid"></div>
+      <button id="wardrobeBuy" class="primary" type="button" hidden></button>
+    </div>
+  </section>
+  <section id="questView" class="solo-view" aria-label="Quests" hidden>
+    <div class="side-panel">
+      <h2>Today’s quests</h2>
+      <div id="questList"></div>
+      <h2>Your record</h2>
+      <dl id="careerStats" class="stat-grid"></dl>
+    </div>
+  </section>
   <div class="lobby-content">
     <header class="lobby-brand">
       <div class="brand"><span class="crest" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 25V14a10 10 0 0 1 20 0v11M12 25V14a4 4 0 0 1 8 0v11M3 25h26M4 8h24"/></svg></span> CIRCUIT DE ROME</div>
       <h1 id="title">SLIMO</h1>
     </header>
     <section class="lobby-deck" aria-labelledby="playTitle">
-      <h2 id="playTitle">Play</h2>
+      <h2 id="playTitle">Play online</h2>
       <div class="deck-section">
         <label class="deck-label" for="playerName">Your slime</label>
         <div class="profile">
@@ -935,7 +980,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
           <button id="rogueMode" type="button" aria-pressed="true">Roguelike run</button>
           <button id="classicMode" type="button" aria-pressed="false">Classic duel</button>
         </div>
-        <div class="entry-buttons"><button id="practice" class="primary">Practice duel <span aria-hidden="true">→</span></button><button id="host">Friend duel</button></div>
+        <div class="entry-buttons"><button id="host" class="primary">Friend duel <span aria-hidden="true">→</span></button></div>
         <div class="meadow-entry">
           <button id="openMeadow" type="button"><strong>Join Open Meadow</strong><span id="publicCount">—/50</span></button>
         </div>
@@ -944,7 +989,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
         <label class="deck-label" for="joinCode">Join by invite</label>
         <form id="joinForm" class="join-line"><input id="joinCode" type="text" maxlength="1024" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="Invite link or room code"><button id="join">Join</button></form>
         <p id="status" role="status"></p>
-        <nav class="lobby-links" aria-label="Lobby tools"><button id="practiceSetup" type="button">Practice setup</button><button id="openGuide">How to play</button><button id="skillBook">Skills</button><button id="roomBuild">Meadow build</button><button id="friends">Friends</button><button id="openSet">Settings</button><button id="soundToggle" type="button" aria-pressed="true" aria-label="Mute game audio">Sound on</button></nav>
+        <nav class="lobby-links" aria-label="Lobby tools"><button id="openGuide">How to play</button><button id="skillBook">Skills</button><button id="roomBuild">Meadow build</button><button id="friends">Friends</button><button id="openSet">Settings</button><button id="soundToggle" type="button" aria-pressed="true" aria-label="Mute game audio">Sound on</button></nav>
       </div>
     </section>
   </div>
@@ -964,13 +1009,14 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
       <div class="energy" aria-hidden="true"><i id="theirEnergy"></i></div>
     </div>
   </div>
-  <div id="connection"></div><div class="account-row" id="duelTools" style="position:absolute;top:20%;left:12px;pointer-events:auto" hidden><button id="duelFriends">Friends</button><button id="ownerWave" hidden>Wave</button><button id="atomicEmote" hidden>Atomic</button></div>
+  <div id="connection"></div><div class="account-row" id="duelTools" style="position:absolute;top:20%;left:12px;pointer-events:auto" hidden><button id="duelFriends">Friends</button><button id="ownerWave" hidden>Wave</button><button id="atomicEmote" hidden>Atomic</button><button id="bowEmote" hidden>Bow</button><button id="meteorEmote" hidden>Meteor</button></div>
   <div id="publicHud" hidden>
     <div><strong>Open Meadow</strong><b id="fieldCount">—/50</b></div>
     <span id="fieldKills"></span><span id="fieldStatus"></span>
     <strong id="fieldRespawn" hidden></strong>
     <span id="fieldZone" aria-live="polite"></span>
   </div>
+  <div id="buildStrip" class="power-strip" hidden aria-label="Your powers"></div>
   <div id="stageRule" hidden><strong id="stageName"></strong><span id="stageNote"></span></div>
   <div id="reticle" aria-hidden="true"></div>
   <div id="bearing" aria-hidden="true"></div>
@@ -1014,6 +1060,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
   <section class="modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
     <h2 id="guideTitle">How to play</h2>
     <p>In Roguelike Run, win the most bouts and draft a skill after each one. You have 30 seconds, and the next bout starts when both players lock in. The first card is picked automatically at zero. Classic Duel is first to three wins. Lock-on keeps your rival in view. Drag to aim manually.</p>
+    <p>In solo fights you collect powers instead. Two powers that belong together unlock a gold fusion card. Fire, ice, storm and toxic react when they meet on one enemy. Rivals bring small slimes, and the coloured rings under a rival show its modifiers.</p>
     <p>In Open Meadow, both players have to be inside the gold ring for attacks to deal damage. View chat with <kbd>T</kbd>, or type instantly with <kbd>Enter</kbd>, and open emotes with <kbd>B</kbd>.</p>
     <dl class="guide">
       <div><dt>Move <kbd>WASD</kbd></dt><dd>Strafe or close the gap. Use the left joystick on touch. Jump with F or Jump; tap Slap in the air to dive, or hold then release for a charged slam. Spits can hit you in the air.</dd></div>
@@ -1030,7 +1077,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
     <h2 id="practiceTitle">Practice setup</h2>
     <div class="setup-fields">
       <label>Format<select id="practiceFormat"><option value="rogue">Roguelike with drafts</option><option value="classic">Classic rounds</option><option value="sandbox">Free training</option></select></label>
-      <label>Arena<select id="practiceArena"><option value="meadow">Open Meadow</option><option value="rome">Colosseum</option></select></label>
+      <label>Arena<select id="practiceArena"><option value="meadow">Open Meadow</option><option value="rome">Colosseum</option><option value="candy">Candy Coliseum</option><option value="frost">Frostbite Rink</option><option value="volcano">Ember Pit</option><option value="midnight">Midnight Court</option></select></label>
       <label>Bouts<input id="practiceBouts" type="number" min="1" max="15" value="7"></label>
       <label>Seconds per bout<input id="practiceSeconds" type="number" min="20" max="180" value="48"></label>
       <label>Opponent<select id="practiceAI"><option value="active">Active rival</option><option value="dummy">Training dummy</option><option value="mirror">Copy my attacks</option></select></label>
@@ -1091,9 +1138,11 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
       <div id="draftMeter" aria-label="Seconds remaining"><strong id="draftSeconds">30s</strong></div>
     </header>
     <p id="draftNext"></p>
+    <div id="draftBuild" class="power-strip" aria-label="Your build"></div>
     <div id="draftCards" class="draft-cards"></div>
     <div class="draft-footer">
       <div><p id="draftPreview"></p><span id="draftRival" aria-live="polite"></span></div>
+      <button id="draftReroll" type="button" hidden>Reroll</button>
       <button id="draftLock" class="primary">Lock in skill</button>
     </div>
     <button id="draftExit" type="button">Leave run</button>
@@ -1130,17 +1179,30 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
 <div id="landscape" class="overlay" hidden>
   <section class="modal" role="dialog" aria-modal="true" aria-labelledby="rotateTitle">
     <h2 id="rotateTitle">Rotate to play</h2><p>Turn your device sideways to enter the arena.</p>
-    <div class="modal-actions"><button id="rotateFull" class="primary">Try fullscreen</button><button id="cancelJoin">Back to lobby</button></div>
+    <div class="modal-actions"><button id="rotateFull" class="primary">Try fullscreen</button><button id="playUpright" type="button" hidden>Play upright</button><button id="cancelJoin">Back to lobby</button></div>
   </section>
 </div>
+<div id="comboMeter" aria-hidden="true" hidden><strong id="comboHits"></strong><span>hits</span><em id="comboDamage"></em><i></i></div>
+<section id="soloResult" aria-labelledby="resultTitle" hidden>
+  <div class="result-card">
+    <div class="result-grade"><strong id="resultGrade"></strong><span id="resultGradeLabel"></span></div>
+    <div class="result-main">
+      <h2 id="resultTitle"></h2><p id="resultSub"></p>
+      <ul id="resultGoals" class="goals"></ul>
+      <dl id="resultStats" class="stat-grid"></dl>
+      <p id="resultReward" class="reward"></p><div id="resultExtra"></div>
+    </div>
+    <div class="result-go"><button id="resultHome" type="button">Menu</button><button id="resultAgain" type="button">Replay</button><button id="resultNext" class="primary" type="button"></button></div>
+  </div>
+</section>
 <div id="toast" role="status" hidden></div>
 <div id="slimoImpact" aria-hidden="true" hidden></div>
-<div id="accountGate"><section class="account-card" aria-labelledby="accountTitle">
+<div id="accountGate" hidden><section class="account-card" aria-labelledby="accountTitle">
 <div class="brand"><span class="crest" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 25V14a10 10 0 0 1 20 0v11M12 25V14a4 4 0 0 1 8 0v11M3 25h26M4 8h24"/></svg></span> CIRCUIT DE ROME</div>
-<h1 id="accountTitle">SLIMO</h1><p>Sign in to customize your slime, invite friends, and enter the arena.</p>
+<h1 id="accountTitle">SLIMO</h1><p>Sign in to duel friends and join Open Meadow. You don’t need an account to play solo.</p>
 <div id="googleSlot"></div>
 <form id="usernameForm" hidden><div class="account-row"><label for="newUsername">Unique username</label><input id="newUsername" minLength="3" maxLength="16" pattern="[A-Za-z0-9_]{3,16}" autocomplete="username" autocapitalize="off" spellcheck="false" required><button class="primary">Create account</button></div></form>
-<p id="accountStatus" role="status">Connecting to Slimo…</p><button id="retryGoogle" type="button">Retry sign-in</button>
+<p id="accountStatus" role="status">Connecting to Slimo…</p><div class="gate-actions"><button id="retryGoogle" type="button">Retry sign-in</button><button id="gateSolo" class="primary" type="button">Play solo</button></div>
 </section></div>
 <script src="./three-r128.min.js"></script>
 <script src="./slimo-audio-files.js"></script>
@@ -1157,6 +1219,17 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
 <script src="./slimo-rogue-spells.js"></script>
 <script src="./slimo-sunlight.js"></script>
 <script src="./slimo-network.js"></script>
+<script src="./slimo-solo.js"></script>
+<script src="./slimo-powers.js"></script>
 <script src="./slimo-game.js"></script>
+<script src="./slimo-arenas.js"></script>
+<script src="./slimo-wardrobe.js"></script>
+<script src="./slimo-knockout.js"></script>
+<script src="./slimo-motion.js"></script>
+<script src="./slimo-graphics.js"></script>
+<script src="./slimo-run.js"></script>
+<script src="./slimo-run-view.js"></script>
+<script src="./slimo-solo-ui.js"></script>
+<script src="./slimo-ui-motion.js"></script>
 </body>
 </html>

@@ -4,6 +4,10 @@ Live updated game: **https://slimo-ten.vercel.app/api/slimo/play**. Reload this 
 
 The existing Cloudflare `slimo-meadow` Worker serves accounts, Open Meadow, an authenticated friend-duel relay, and a matching browser client through Vercel's existing API rewrite. Recorded audio is included as MP3 files beside `index.html`. The slime model and basic slap/spit/dodge/Nova parameters are retained.
 
+## Solo modes
+
+Champion Road, the Endless Gauntlet and Practice run in the browser without an account. `slimo-solo.js` holds the rivals, rewards and AI as plain data and functions; change a rival's `hp`, `might` (how hard it hits) or `style` there. `slimo-arenas.js` holds the arena themes, `slimo-wardrobe.js` the hats and trails, and `slimo-solo-ui.js` the menus, arena rules and boss powers. `slimo-powers.js` lists every solo power, fusion, elite modifier and enemy wave with its numbers; `slimo-run.js` runs them and `slimo-run-view.js` draws them.
+
 ## Atomic cinematic and flat layout
 
 `slimo-atomic.js` preserves the uploaded charge, implosion, detonation and aftermath, at three times its original size. A violet particle aura follows the caster after the cinematic and lasts until they leave, including through rounds and rematches. It replaces the old ring effect and remains editable through `ATOMIC_CONFIG`. Meadow authorizes casts and enforces the cooldown on the server, then broadcasts to the room. Friend duels relay requests to the host, which checks permission and cooldown and broadcasts the cast. The procedural visuals render on each player’s device. Atomic remains cosmetic and does not change damage or the slime model.
@@ -67,7 +71,7 @@ All game assets, libraries, build commands and tests now live in this one folder
 
 ## Validation limits
 
-115 automated tests pass. Both sunlight shader programs compiled and linked with Mesa OpenGL ES. A rendered depth/shadow test produced scattering for visible light, none for blocked light, and less scattering when foreground depth shortened the ray. Optional reproduction on Linux with Mesa/EGL:
+149 automated tests pass. Both sunlight shader programs compiled and linked with Mesa OpenGL ES. A rendered depth/shadow test produced scattering for visible light, none for blocked light, and less scattering when foreground depth shortened the ray. Optional reproduction on Linux with Mesa/EGL:
 
 ```sh
 node export-sunlight-shaders.mjs /tmp/slimo-shaders.json
