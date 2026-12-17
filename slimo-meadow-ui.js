@@ -5,16 +5,17 @@ function roomBuild() { return cleanBuild(Object.fromEntries(Object.entries(readS
 function toggleMeadowMap() { meadowMapOpen = !meadowMapOpen; }
 // Map scale, shared by drawing and tapping.
 const mapPlace = canvas => ({ x: x => canvas.width/2+x/WORLD.x*(canvas.width*.47), z: z => canvas.height/2+z/WORLD.z*(canvas.height*.47), back: { x: x => (x-canvas.width/2)/(canvas.width*.47)*WORLD.x, z: z => (z-canvas.height/2)/(canvas.height*.47)*WORLD.z } });
-function guideTo(x,z,name,color) { SlimoGuide.set({x,z,name,color,near:name===WORLD.town.name?6:10}); meadowMapOpen=false; toast('Follow the arrows to '+name+'.'); }
+function guideTo(x,z,name,color) { SlimoGuide.set({x,z,name,color,near:name===WORLD.town.name?6:WORLD.inTown(x,z)?2.5:10}); meadowMapOpen=false; toast('Follow the arrows to '+name+'.'); }
 function prepareMeadowMapControls() {
   $('fieldMap').onclick=toggleMeadowMap;
   $('mapClose').onclick=()=>{meadowMapOpen=false;(document.body.classList.contains('in-land')?$('landMap'):$('fieldMap')).focus({preventScroll:true});};
   // Pick a place on the map, then travel there at once or follow the arrow. Travel works for places you have visited.
-  $('mapRing').onclick=()=>{const p=mapTarget();guideTo(p.x,p.z||(p.id?0:WORLD.spawn.z),p.name);};
+  $('mapRing').onclick=()=>{const q=globalThis.SlimoCityMap?.open&&SlimoCityMap.M.pick;if(q)return guideTo(q.go.x,q.go.z,q.name);const p=mapTarget();guideTo(p.x,p.z||(p.id?0:WORLD.spawn.z),p.name);};
   $('mapGo').onclick=()=>{const p=mapTarget(),L=globalThis.SlimoLand;if(!L?.canTravel(p.id||'town'))return;meadowMapOpen=false;mapPick=null;L.travel(p.id||'town');};
   $('ringCompass').onclick=()=>{SlimoGuide.set(null);};
   $('meadowMapCanvas').onclick=event=>{
     const canvas=$('meadowMapCanvas'),box=canvas.getBoundingClientRect(),to=mapPlace(canvas),x=(event.clientX-box.left)/box.width*canvas.width,z=(event.clientY-box.top)/box.height*canvas.height;
+    if(globalThis.SlimoCityMap?.open)return SlimoCityMap.tap(canvas,x,z);
     const spots=[WORLD.town,...WORLD.zones],best=spots.reduce((a,b)=>Math.hypot(to.x(b.x)-x,to.z(b.z)-z)<Math.hypot(to.x(a.x)-x,to.z(a.z)-z)?b:a);
     mapPick=best;meadowMapAt=-Infinity;playSound('ui');
   };
@@ -27,7 +28,7 @@ function showBossDrops(id){
   for(const b of list){const f=document.createElement('figure'),i=document.createElement('img'),t=document.createElement('figcaption');i.alt=G.bases[b].name;i.src=SlimoArmory.photo({b,r:4,l:1,u:0,a:[]});t.textContent=Math.round(G.SPECIAL[G.bases[b].slot]*100)+'%';f.append(i,t);f.title=G.bases[b].name;row.append(f);}
   say.textContent='Within '+G.SURE+' wins you always get one.';box.append(name,row,say);
 }
-const mapTarget=()=>{if(mapPick)return mapPick;const p=state.p[0];if(!WORLD.inTown(p.x,p.z))return WORLD.town;return WORLD.zones.filter(z=>z.level<=(globalThis.SlimoSave?.get().world.level||1)).pop();};
+const mapTarget=()=>{if(globalThis.SlimoCityMap?.open)return WORLD.town;if(mapPick)return mapPick;const p=state.p[0];if(!WORLD.inTown(p.x,p.z))return WORLD.town;return WORLD.zones.filter(z=>z.level<=(globalThis.SlimoSave?.get().world.level||1)).pop();};
 // Ground, zones, roads, water and buildings never change, so they are painted once.
 function paintMap(canvas) {
   const base=document.createElement('canvas');base.width=canvas.width;base.height=canvas.height;const c=base.getContext('2d'),to=mapPlace(canvas),w=canvas.width,h=canvas.height,k=w*.47/WORLD.x,U=w/512,TOWN=WORLD.town.half;
@@ -94,7 +95,7 @@ function drawMeadowMapHud() {
   }
   if(!meadowMapOpen||now-meadowMapAt<100)return;meadowMapAt=now;
   const canvas=$('meadowMapCanvas'),c=canvas.getContext('2d');if(!c)return;const to=mapPlace(canvas);
-  c.clearRect(0,0,canvas.width,canvas.height);c.drawImage(meadowMapBase||=paintMap(canvas),0,0);
+  c.clearRect(0,0,canvas.width,canvas.height);if(globalThis.SlimoCityMap?.open){SlimoCityMap.draw(canvas,c,now);$('mapGo').disabled=!globalThis.SlimoLand?.canTravel('town')||WORLD.inTown(self.x,self.z);setText($('mapGo'),'Travel to Slimo City');return;}c.drawImage(meadowMapBase||=paintMap(canvas),0,0);
   for(const p of room.frames.at(-1)?.poses.values()||[]){if(p.id===room.id)continue;c.fillStyle='#8fd8ff';c.beginPath();c.arc(to.x(p.x),to.z(p.z),canvas.width/73,0,TAU);c.fill();}
   globalThis.SlimoLegendUI?.map(c,to,canvas.width/512);
   const x=to.x(self.x),z=to.z(self.z);c.save();c.translate(x,z);c.rotate(Math.PI-view.yaw);{const u=canvas.width/512,beat=1+Math.sin(now/260)*.12;c.fillStyle='#58ddba55';c.beginPath();c.arc(0,0,20*u*beat,0,TAU);c.fill();c.scale(u,u);}c.fillStyle='#fff';c.strokeStyle='#0f1a13';c.lineWidth=3;c.beginPath();c.moveTo(0,-15);c.lineTo(11,11);c.lineTo(0,5);c.lineTo(-11,11);c.closePath();c.fill();c.stroke();c.restore();

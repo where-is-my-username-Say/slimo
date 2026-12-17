@@ -17,7 +17,7 @@ globalThis.SlimoLegendUI = (() => {
   }
   const count = (k, n = 1) => { const c = hero().counts ||= {}; c[k] = (c[k] || 0) + n; };
   function receive(q) {
-    if (globalThis.SlimoSecretsUI?.receive(q)) return true;
+    if (globalThis.SlimoPlaysUI?.receive(q) || globalThis.SlimoSecretsUI?.receive(q)) return true;
     if (q.t === 'gain') { bounty('hunt', q.kind); errandKill(); later(); return false; }
     if (q.t === 'chest') { count('chests'); later(); return false; } if (q.t === 'combo') { count('finishers'); bounty('combo'); later(); return false; }
     if (q.t === 'streak') { if (q.lost >= 25) toast('Streak over: ' + q.lost + ' hits.'); return true; }
@@ -192,7 +192,7 @@ globalThis.SlimoLegendUI = (() => {
   // ------------------------------------------------------------ one panel for the board, the stone and a chat
   // What you can use right here. slimo-land.js shows it on the same button as the shopkeepers.
   function reach() {
-    const p = me(); if (busy()) return null; const secret = globalThis.SlimoSecretsUI?.reach(); if (secret) return secret; for (const t of U.totems) if (t.at === 0 && far(t, p) < 4.2) return U.atTotem?.id === t.id ? U.atTotem : U.atTotem = { id: t.id, text: 'Wake the cursed totem', run() { if (publicRoom.ws?.readyState === 1) publicRoom.ws.send(JSON.stringify({ t: 'totem', id: t.id })); } };
+    const p = me(); if (busy()) return null; const secret = globalThis.SlimoSecretsUI?.reach() || globalThis.SlimoPlaysUI?.reach(); if (secret) return secret; for (const t of U.totems) if (t.at === 0 && far(t, p) < 4.2) return U.atTotem?.id === t.id ? U.atTotem : U.atTotem = { id: t.id, text: 'Wake the cursed totem', run() { if (publicRoom.ws?.readyState === 1) publicRoom.ws.send(JSON.stringify({ t: 'totem', id: t.id })); } };
     if (W.inTown(p.x, p.z)) for (const e of L.errands) if (far(e.at, p) < 2.6) return e.prompt ||= { id: e.id, text: (coarse ? 'Tap to talk to ' : 'Talk to ') + e.name, run: () => chat(e) }; return null;
   }
   function openBoard(title, note) { resetInputs(); $('boardPanel').hidden = false; document.body.classList.add('in-board'); LAND.pause(true); setText($('boardTitle'), title); setText($('boardNote'), note || ''); $('boardTabs').replaceChildren(); $('boardBody').replaceChildren(); playSound('ui'); $('boardClose').focus({ preventScroll: true }); return $('boardBody'); }
@@ -239,11 +239,11 @@ globalThis.SlimoLegendUI = (() => {
   document.addEventListener('visibilitychange', () => { if (document.hidden && slimoAccount?.username) void cloud(); });
 
   // ------------------------------------------------------------ the map, and the rest
-  function map(c, to, unit) { globalThis.SlimoSecretsUI?.map(c, to, unit); for (const t of W.totems) { const live = U.totems.find(q => q.id === t.id); c.save(); c.translate(to.x(t.x), to.z(t.z)); c.rotate(Math.PI / 4); c.fillStyle = live?.at === 2 ? '#6a6476' : '#c06bff'; c.strokeStyle = '#1d1026'; c.lineWidth = unit * 2; c.beginPath(); c.rect(-5 * unit, -5 * unit, 10 * unit, 10 * unit); c.fill(); c.stroke(); c.restore(); } for (const [x, z, raid] of U.beams) { c.fillStyle = raid ? '#3fe0a0' : '#ffd23c'; c.strokeStyle = '#1a1408'; c.lineWidth = unit * 2.5; c.beginPath(); for (let i = 0; i < 10; i++) { const r = (i % 2 ? 5 : 11) * unit, a = i * Math.PI / 5; c.lineTo(to.x(x) + Math.sin(a) * r, to.z(z) - Math.cos(a) * r); } c.closePath(); c.fill(); c.stroke(); } }
+  function map(c, to, unit) { globalThis.SlimoSecretsUI?.map(c, to, unit); globalThis.SlimoPlaysUI?.map(c, to, unit); for (const t of W.totems) { const live = U.totems.find(q => q.id === t.id); c.save(); c.translate(to.x(t.x), to.z(t.z)); c.rotate(Math.PI / 4); c.fillStyle = live?.at === 2 ? '#6a6476' : '#c06bff'; c.strokeStyle = '#1d1026'; c.lineWidth = unit * 2; c.beginPath(); c.rect(-5 * unit, -5 * unit, 10 * unit, 10 * unit); c.fill(); c.stroke(); c.restore(); } for (const [x, z, raid] of U.beams) { c.fillStyle = raid ? '#3fe0a0' : '#ffd23c'; c.strokeStyle = '#1a1408'; c.lineWidth = unit * 2.5; c.beginPath(); for (let i = 0; i < 10; i++) { const r = (i % 2 ? 5 : 11) * unit, a = i * Math.PI / 5; c.lineTo(to.x(x) + Math.sin(a) * r, to.z(z) - Math.cos(a) * r); } c.closePath(); c.fill(); c.stroke(); } }
   const title = m => U.affix.has(m.id) ? L.affixes[U.affix.get(m.id)].name + ' ' : '';
   $('boardClose').onclick = () => closeBoard(); $('mutLater').onclick = () => { U.later = true; setTimeout(() => { U.later = false; }, 90000); closeMut(); };
   for (const id of ['boardPanel', 'mutPanel']) $(id).addEventListener('pointerdown', e => { if (e.target === $(id)) id === 'boardPanel' ? closeBoard() : $('mutLater').click(); });
   addEventListener('keydown', e => { if ($('boardPanel').hidden && $('mutPanel').hidden) return; if (['Tab', 'Enter', ' '].includes(e.key)) { e.stopImmediatePropagation(); return; } if (e.key === 'Escape') { $('boardPanel').hidden ? $('mutLater').click() : closeBoard(); e.preventDefault(); } e.stopImmediatePropagation(); }, true);
   function joined() { Object.assign(U, { joinedAt: performance.now(), later: false, streak: 0, tier: 0, pace: 1, totems: [], beams: [], curse: null }); U.affix.clear(); U.pets.clear(); news(); contracts(); }
-  return { U, view, receive, event, draw, frame, joined, treeTabs, fuseStall, reach, thing, map, title, post, cloud, drawCloud, openMut, closeMut, contracts, folk, closeBoard, C, get open() { return !$('boardPanel').hidden || !$('mutPanel').hidden; }, get owed() { return L.owed(hero().muts, hero().level).length; } };
+  return { U, view, receive, event, draw, frame, joined, treeTabs, fuseStall, reach, thing, map, title, post, cloud, drawCloud, openMut, closeMut, contracts, folk, openBoard, closeBoard, C, get open() { return !$('boardPanel').hidden || !$('mutPanel').hidden; }, get owed() { return L.owed(hero().muts, hero().level).length; } };
 })();

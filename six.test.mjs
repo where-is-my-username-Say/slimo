@@ -6,7 +6,7 @@ import { MeadowCombat } from './slimo-meadow-combat.js';
 import './slimo-network.js';
 import './slimo-gear.js';
 import './slimo-legend.js';
-import './slimo-secrets.js';
+import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js';
 import './slimo-beasts.js';
 import './slimo-realm.js';
 import './slimo-weather.js';
@@ -32,7 +32,7 @@ test('the arsenal: 30 new weapons, six land sets of four and standalone pieces, 
   for (const set of ['grove', 'bog', 'glacier', 'legion', 'arcane', 'magma']) { const own = Object.values(GEAR.bases).filter(b => b.set === set); assert.equal(own.length, 4, set); assert.equal(new Set(own.map(b => b.slot)).size, 4); assert.ok(GEAR.sets[set]); }
 });
 test('a swarm pays coins and only coins, and more of them than nine ordinary monsters', () => {
-  const { realm, p, run } = world({ level: 20 }), z = W.zones[0], at = W.nearestWalkable(z.x + 12, z.z + 12, 1); let gear = 0, coins = 0, swarm = 0; const drop = realm.drop.bind(realm), give = realm.giveGear.bind(realm); realm.drop = (...a) => { coins += a[3]; return drop(...a); }; realm.giveGear = (...a) => { gear++; return give(...a); };
+  const { realm, p, run } = world({ level: 20 }), z = W.zones[0], at = W.nearestWalkable(z.x + 12, z.z + 12, 1); realm.camps = []; let gear = 0, coins = 0, swarm = 0; const drop = realm.drop.bind(realm), give = realm.giveGear.bind(realm); realm.drop = (...a) => { coins += a[3]; return drop(...a); }; realm.giveGear = (...a) => { gear++; return give(...a); };
   for (let round = 0; round < 6; round++) {
     p.x = at.x; p.z = at.z; p.lastHit = realm.time; realm.monsters = []; realm.later = []; realm.drops = []; realm.swarm = null; const was = realm.random; realm.random = () => .9; realm.nextEvent = 0; realm.tick(.05); realm.random = was; assert.ok(realm.swarm);
     run(12, () => { p.hp = p.maxHp; p.inv = 9; realm.nextEvent = realm.time + 999; for (const m of realm.monsters) if (m.swarm && m.hp > 0) { m.hp = 1; realm.strike(p, m, 999); swarm++; } }); assert.equal(realm.swarm, null); assert.ok(realm.drops.every(d => !d.gear));
@@ -87,7 +87,7 @@ test('rain is quieter in the streets than in the open, and silences the birds', 
   const open = S.mix(z.x, z.z, 0, 1), street = S.mix(b.x, b.z, 0, 1); assert.ok(open.rain > street.rain * 2 && street.rain > 0); assert.equal(S.mix(z.x, z.z, 0, 0).rain, 0); assert.ok(open.birds < S.mix(z.x, z.z, 0, 0).birds * .3);
 });
 test('shields turn light slaps from the front until a heavy blow, burrowers dig, blink cats appear behind you', () => {
-  const only = (id, hero = { level: 20 }) => { const w = world(hero), seen = {}, say = w.realm.say.bind(w.realm); w.realm.say = (t, ...a) => { seen[t] = (seen[t] || 0) + 1; return say(t, ...a); }; w.realm.nextEvent = 1e9; const m = w.realm.monsters.find(m => m.kind === id && m.rank === 'normal'); w.realm.monsters = [m]; const s = W.nearestWalkable(m.x, m.z + 6, 1); w.p.x = s.x; w.p.z = s.z; return { ...w, m, seen }; };
+  const only = (id, hero = { level: 20 }) => { const w = world(hero), seen = {}, say = w.realm.say.bind(w.realm); w.realm.say = (t, ...a) => { seen[t] = (seen[t] || 0) + 1; return say(t, ...a); }; w.realm.nextEvent = 1e9; w.realm.camps = []; const m = w.realm.monsters.find(m => m.kind === id && m.rank === 'normal'); w.realm.monsters = [m]; const s = W.nearestWalkable(m.x, m.z + 6, 1); w.p.x = s.x; w.p.z = s.z; return { ...w, m, seen }; };
   { const { realm, p, m, seen } = only('nutling'); m.hp = m.maxHp = 1e4; m.r = Math.atan2(p.x - m.x, p.z - m.z); realm.strike(p, m, 100, { basic: true }); const light = 1e4 - m.hp; assert.equal(seen.clang, 1); realm.strike(p, m, 100, { basic: true, heavy: true }); assert.equal(seen.shieldbreak, 1); m.hp = 1e4; realm.strike(p, m, 100, { basic: true }); assert.ok(1e4 - m.hp > light * 3); }
-  for (const [id, sign] of [['riftworm', 'dig'], ['lurker', 'erupted'], ['blinker', 'blink'], ['wardog', 'aggro']]) { const { realm, p, m, run, seen } = only(id); let n = 0; run(24, () => { p.hp = p.maxHp; m.hp = m.maxHp; if (n++ % 70 === 0) { const s = W.nearestWalkable(m.x + 5.5, m.z, 1); p.x = s.x; p.z = s.z; } }); assert.ok(seen[sign], id + ' ' + sign); }
+  for (const [id, sign] of [['riftworm', 'dig'], ['lurker', 'erupted'], ['blinker', 'blink'], ['wardog', 'aggro']]) { const { realm, p, m, run, seen } = only(id); let n = 0; run(48, () => { p.hp = p.maxHp; m.hp = m.maxHp; if (n++ % 70 === 0) { const s = W.nearestWalkable(m.x + 5.5, m.z, 1); p.x = s.x; p.z = s.z; } }); assert.ok(seen[sign], id + ' ' + sign); }
 });

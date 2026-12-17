@@ -3,7 +3,7 @@
 // Pure state and rules. It never touches the page or Three.js, so the same class runs in your browser when
 // you host, in the Worker, and in the tests. Needs slimo-combat-core.js first.
 globalThis.SlimoRealm = (() => {
-  const GEAR = globalThis.SlimoGear, LEGEND = globalThis.SlimoLegend, SECRETS = globalThis.SlimoSecrets, BEASTS = globalThis.SlimoBeasts;
+  const GEAR = globalThis.SlimoGear, LEGEND = globalThis.SlimoLegend, SECRETS = globalThis.SlimoSecrets, BEASTS = globalThis.SlimoBeasts, PLAYS = globalThis.SlimoPlays, FIGHTS = globalThis.SlimoFights;
   const W = globalThis.SlimoWorld, { MeadowCombat, segmentCircle, BUFFER } = globalThis.SlimoCombatCore;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, Number.isFinite(v) ? v : 0)), far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -84,7 +84,7 @@ globalThis.SlimoRealm = (() => {
     smith: M('Forge Smith', .92, 1.35, 1.25, 3.6, 'slam', 2.8, 2.8, 0xc9794a), drone: M('Spark Drone', .6, .85, 1.1, 5.2, 'shot', 12, 2.1, 0xd8a24a),
     brigand: M('Shadow Brigand', 1.6, .85, .9, 4.6, 'boss', 3.2, 2, 0x3f7f4a), abomination: M('Sewer Abomination', 2.1, 1, .9, 3.2, 'boss', 3.6, 2, 0x7fae3a), necromancer: M('Necromancer', 1.7, .95, 1.05, 3.6, 'boss', 3.4, 2, 0x7a4fc0),
     commander: M('Renegade Commander', 1.8, 1.05, 1.05, 4, 'boss', 3.5, 2, 0xd0342c), mage: M('Corrupted Mage', 1.7, 1, 1.15, 4, 'boss', 3.4, 2, 0x9a5fe8), warlord: M('Ironclad Warlord', 2.2, 1.15, 1.25, 3.3, 'boss', 4, 2, 0x8a8f9c),
-    mimic: M('Runaway Chest', .62, 1, 0, 7.5, 'flee', 0, 9, 0xc98a3c), raid: M('Colossal Slime', 4.2, 1, .8, 2.6, 'boss', 5.5, 2.2, 0x56c98f), ...BEASTS.list
+    mimic: M('Runaway Chest', .62, 1, 0, 7.5, 'flee', 0, 9, 0xc98a3c), raid: M('Colossal Slime', 4.2, 1, .8, 2.6, 'boss', 5.5, 2.2, 0x56c98f), ...BEASTS.list, target: M('Target', .7, 1, 0, 0, 'none', 0, 9, 0xff5a4a)
   };
   const kindIds = Object.keys(kinds), roster = { // Eleven kinds live in each land: seven here, four from slimo-beasts.js, and its boss last. The first two guard the base.
     meadow: ['bandit', 'archer', 'sprout', 'bee', 'ladybug', 'shroom', 'puff', 'brigand'], hollow: ['sludge', 'rat', 'frog', 'crab', 'snail', 'jelly', 'bubbler', 'abomination'], lake: ['skeleton', 'cultist', 'yeti', 'ghost', 'wisp', 'mummy', 'pumpkin', 'necromancer'],
@@ -94,7 +94,7 @@ globalThis.SlimoRealm = (() => {
   for (const land of Object.keys(roster)) roster[land].splice(7, 0, ...BEASTS.of(land));
   // Health and defence per tier. cap is the most one hit may take, so nothing ever dies in one blow.
   const tiers = [null, { hp: 70, def: 3, atk: 9, xp: 9, coins: [1, 3] }, { hp: 118, def: 8, atk: 17, xp: 17, coins: [3, 5] }, { hp: 164, def: 15, atk: 28, xp: 30, coins: [6, 9] }, { hp: 200, def: 24, atk: 42, xp: 48, coins: [10, 14] }, { hp: 238, def: 35, atk: 58, xp: 72, coins: [16, 23] }];
-  const ranks = { normal: { hp: 1, atk: 1, size: 1, xp: 1, coins: 1, cap: 4, aggro: 9, leash: 22, back: 12 }, elite: { hp: 3.3, atk: 1.35, size: 1.4, xp: 4.5, coins: 3.5, cap: 15, aggro: 11, leash: 24, back: 40 }, boss: { hp: 15, atk: 1.5, size: 1, xp: 26, coins: 18, cap: 45, aggro: 13, leash: 27, back: 75 } };
+  const ranks = { normal: { hp: 1, atk: 1, size: 1, xp: 1, coins: 1, cap: 4, aggro: 9, leash: 22, back: 12 }, elite: { hp: 3.3, atk: 1.35, size: 1.4, xp: 4.5, coins: 3.5, cap: 15, aggro: 11, leash: 24, back: 40 }, boss: { hp: 15, atk: 1.5, size: 1.18, xp: 26, coins: 18, cap: 45, aggro: 13, leash: 27, back: 75 } };
   const rankIds = Object.keys(ranks), SWARM = Object.freeze({ each: 3, prize: 34 }); // Swarms give coins and nothing else: three times each, and a big pile at the end.
 
   // ------------------------------------------------------------ hero: what your save brings into the world
@@ -194,7 +194,7 @@ globalThis.SlimoRealm = (() => {
       if (m.swarm) return; // A swarm pays in coins only.
       p.slain = (p.slain || 0) + 1; const first = p.slain === 2 && !p.hero.gear.weapon ? 'weapon' : p.slain === 5 && !p.hero.gear.armor ? 'armor' : ''; if (!first && this.random() >= GEAR.DROP[m.rank]) return;
       if (m.rank === 'boss') this.dropSpecial(p, m);
-      for (let i = 0; i < (m.rank === 'boss' ? 2 : 1); i++) { const item = GEAR.roll(this.random, m.tier, p.hero.level, m.rank, first, m.node?.zone, first ? 0 : 3), a = this.random() * 6.28, at = W.nearestWalkable(m.x + Math.sin(a) * 1.2, m.z + Math.cos(a) * 1.2, .4); this.drops.push({ id: ++this.uid, to: p.id, x: at.x, z: at.z, coins: 0, gear: item, born: this.time, until: this.time + 60 }); }
+      for (let i = 0; i < (m.rank === 'boss' ? 2 : 1); i++) { const item = first || m.rank === 'boss' || !m.kind ? GEAR.roll(this.random, m.tier, p.hero.level, m.rank, first, m.node?.zone, first ? 0 : 3) : GEAR.rollKind(this.random, m.kind, m.tier, p.hero.level, m.rank), a = this.random() * 6.28, at = W.nearestWalkable(m.x + Math.sin(a) * 1.2, m.z + Math.cos(a) * 1.2, .4); this.drops.push({ id: ++this.uid, to: p.id, x: at.x, z: at.z, coins: 0, gear: item, born: this.time, until: this.time + 60 }); }
     }
     dropSpecial(p, m) {
       if (!GEAR.bossItems[m.kind]) return; const luck = p.hero.luck ||= {}, item = GEAR.special(this.random, m.kind, m.tier, p.hero.level, luck[m.kind] || 0); luck[m.kind] = item ? 0 : Math.min(GEAR.SURE - 1, (luck[m.kind] || 0) + 1); this.tell(p, { t: 'luck', kind: m.kind, n: luck[m.kind] }); if (!item) return;
@@ -530,6 +530,6 @@ u: [...this.players.values()].filter(q => q.joined && (q.beam || q.ward > 0 || q
     takeFx() { return this.fx.splice(0); }
     takeMail() { return this.mail.splice(0); }
   }
-  const Full = SECRETS.extend(LEGEND.extend(BEASTS.extend(Realm, { kinds, ranks, tiers }), { tiers, ranks, kinds, roster, KINDS, GEAR, COMBO_WINDOW }), { tiers, roster, kinds });
+  const Full = FIGHTS.extend(PLAYS.extend(SECRETS.extend(LEGEND.extend(BEASTS.extend(Realm, { kinds, ranks, tiers }), { tiers, ranks, kinds, roster, KINDS, GEAR, COMBO_WINDOW }), { tiers, roster, kinds }), { tiers, roster, kinds, KINDS }), { kinds });
   return Object.freeze({ SWARM, Realm: Full, tree, treeIds, branches, ROW_NEEDS, MAX_RANK, skills, skillIds, combos, COMBO_WINDOW, kinds, kindIds, rankIds, ranks, tiers, roster, moves, KINDS, treats, TREAT_TIME, treatCost, relics, RELIC_MAX, relicCost, LEVELS, xpFor, cleanHero, gift, spent, points, blocked, comboWith, finalDamage });
 })();

@@ -37,9 +37,20 @@ globalThis.SlimoPC = (() => {
   addEventListener('beforeunload', event => { if (mode !== 'lobby' && P.ctrl && performance.now() - P.ctrl < 4000) { event.preventDefault(); event.returnValue = ''; } });
   // A button you clicked must not take the next Space or Enter.
   addEventListener('click', event => { if (!coarse && mode !== 'lobby' && !windowOpen() && event.detail > 0 && event.target.closest?.('button')) event.target.closest('button').blur(); });
+  // One thin strip with a picture and the key for everything you can do. Only with a mouse and keyboard, and it can be clicked.
+  const strip = $('pcKeys'), KEYS = [['nova', 'Nova', 'Q', '.ability[data-action=nova]'], ['dash', 'Dodge', 'Shift', '.ability[data-action=dash]'], ['jump', 'Jump', 'Space', '.ability[data-action=jump]'], ['lock', 'Lock', 'Ctrl', '#aLock, .pad[data-pad=lock]'], ['use', 'Use', 'E', ''], ['bag', 'Bag', 'I', '#landBag'], ['tree', 'Skills', 'K', '#landSkills'], ['map', 'Map', 'M', '#landMap']], cells = {};
+  const DRAWN = { lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M12 9v6M9 12h6"/></svg>', use: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4zM8 9h8M8 12h5"/></svg>' };
+  function doKey(id) { if (id === 'nova' || id === 'dash' || id === 'jump') return trigger(id); if (id === 'lock') return lockOn(mode === 'public' ? !publicRoom.locked : !view.lock); if (id === 'use') return $('landPrompt').hidden ? null : $('landPrompt').click(); $({ bag: 'landBag', tree: 'landSkills', map: 'landMap' }[id]).click(); }
+  function build() {
+    const left = document.createElement('div'), right = document.createElement('div'); left.className = right.className = 'key-group'; for (const [id, name, key, from] of KEYS) { const b = document.createElement('button'), k = document.createElement('kbd'), i = document.createElement('i'); b.type = 'button'; b.className = 'pc-key'; b.dataset.key = id; b.setAttribute('aria-label', name + ', key ' + key); b.title = name; k.textContent = key; const art = DRAWN[id] ? null : document.querySelector(from)?.querySelector('img, svg'); if (art) b.append(art.cloneNode(true)); else b.innerHTML = DRAWN[id] || ''; b.append(i, k); b.addEventListener('mousedown', e => e.preventDefault()); b.onclick = () => doKey(id); cells[id] = b; (['bag', 'tree', 'map'].includes(id) ? right : left).append(b); }
+    strip.append($('landBar'), left, right); document.body.classList.add('has-strip');
+  }
+  function keys(now) {
+    const on = mode === 'public' && document.body.classList.contains('in-land') && !now; strip.hidden = !on; if (!on) return; if (!cells.nova) build(); const me = state.p[0], full = me.en >= 100 && !WORLD.inTown(me.x, me.z); cells.nova.classList.toggle('full', full); cells.nova.style.setProperty('--full', Math.min(100, me.en || 0) + '%'); cells.dash.classList.toggle('wait', me.dash > 0); cells.lock.classList.toggle('on', !!publicRoom.locked); cells.use.classList.toggle('on', !$('landPrompt').hidden);
+  }
   let open = true;
   function frame() {
-    if (coarse) return; const now = windowOpen(); if (now && caught()) { P.back = true; document.exitPointerLock(); } else if (!now && open && P.back) { P.back = false; grab(false); } open = now;
+    if (coarse) return; const now = windowOpen(); if (now && caught()) { P.back = true; document.exitPointerLock(); } else if (!now && open && P.back) { P.back = false; grab(false); } open = now; keys(now);
     hint.hidden = now || caught() || P.refused || mode === 'lobby'; document.body.classList.toggle('mouse-look', caught());
   }
   return { down, frame, grab, P, get caught() { return caught(); } };

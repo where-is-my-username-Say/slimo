@@ -1,3 +1,29 @@
+# 6.4: Things to do
+
+**Every land has something of its own**
+
+- Whispering Woods: the Lantern Song. Murky Swamp: fishing, with six things to catch. Frozen Peaks: the Ice Dash, twelve gates against the clock. Crimson Barracks: target practice. Arcane Wastes: Star Hop. Forge Wastes: push the last cart home while monsters attack.
+- 17 monster camps with a fire, tents and a chest. 30 lost slimes in soap bubbles: one slap sets them free, and they move into the city.
+- Small slimes call for help, and stars fall from the sky. Healing flowers, bouncy bubbles, icy gusts, shells and geysers, depending on the land.
+- The Adventure log on the map shows everything with check marks, and can show you the way.
+- A tune for every land, the city and boss fights.
+
+**Fighting**
+
+- Fixed: the Nova button did nothing outside the duel ring. A full Nova now always goes off, also in the middle of a swing, in a dodge and in the air. A ring around you shows when it is full.
+- While nobody is after you, a dodge in the air carries you much further.
+- Bosses are bigger, leap after you when you keep away, aim along the way you run and stay inside their arena. Leave the arena and they go home and heal.
+- Every monster carries its own gear. The weakest monster of a land drops only its own, the others now and then something from a weaker one. Epic and better gear is rarer.
+
+**The city**
+
+- Slap a citizen: nobody gets hurt, but it complains and runs off for a few seconds. Citizens talk about your bosses, your gear, the rain and your coins.
+- City map: the wall, the gates, every house, shop and stand. Tap a name and be led there.
+
+**On a computer**
+
+- A strip with pictures and keys for your skills, Nova, Dodge, Jump, Lock, Use, Bag, Skills and Map.
+
 # 6.3.2
 
 **Playing on a computer**

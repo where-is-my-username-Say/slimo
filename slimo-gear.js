@@ -277,15 +277,37 @@
   // One number to compare items in the same slot.
   function score(i) { const s = stats(i); return Math.round(s.attack * 1.5 + s.defence * 1.8 + s.life * .5 + (s.might * 1.2 + s.crit + s.haste + s.guard * 1.6 + s.block * 1.6 + s.greed * .5 + s.reap * .5 + s.pace * 2 + s.reach * .12 + (bases[i.b].fx ? .12 : 0)) * (60 + i.l * 8)); }
   const worth = i => (6 + i.l * 3.2) * [1, 2, 4.5, 11, 28, 70][i.r] * (1 + .35 * i.u), value = i => Math.max(1, Math.round(worth(i) * .35)), price = i => Math.round(worth(i) * 4.2 / 5) * 5, /* what you get, what it costs */ upgradeCost = i => Math.round((18 + i.l * 7) * [1, 1.4, 2, 3, 4.5, 7][i.r] * (1 + i.u * .9) / 5) * 5;
-  const chances = { normal: [60, 28, 10, 1.8, .2], elite: [28, 38, 24, 8.5, 1.5], boss: [0, 14, 50, 28, 8], shop: [34, 38, 21, 6, 1] };
+  const chances = { normal: [67, 25.4, 6.7, .82, .08], elite: [38, 39, 18.5, 4, .5], boss: [0, 26, 52, 18, 4], shop: [38, 40, 18, 3.6, .4] };
+  const lines = (random, r) => { const a = [], left = [...affixIds]; for (let i = 0; i < AFFIX_COUNT[r]; i++) a.push(left.splice(Math.floor(random() * left.length), 1)[0]); return a; };
   // Swords more than three levels above you do not drop. Each land gives its own things more often.
   function roll(random, tier, level, source = 'normal', slot = '', land = '', ahead = 3) {
     const list = chances[source], sum = list.reduce((a, b) => a + b); let n = random() * sum, r = 0; while (r < 4 && (n -= list[r]) >= 0) r++;
     let pool = baseIds.filter(id => !bases[id].boss && bases[id].tier <= tier && bases[id].least <= r && bases[id].minLevel <= level + ahead && id !== 'twig' && id !== 'potlid' && (!slot || bases[id].slot === slot)); if (!slot) { const s = slotIds[Math.floor(random() * slotIds.length)], own = pool.filter(id => bases[id].slot === s); if (own.length) pool = own; }
     // Newer finds are more likely than old ones.
     const weights = pool.map(id => (1 + bases[id].tier * .6 + bases[id].least * .5) * (land && bases[id].land === land ? 5 : 1)); let w = random() * weights.reduce((a, b) => a + b, 0), at = 0; while (at < pool.length - 1 && (w -= weights[at]) >= 0) at++;
-    const a = [], left = [...affixIds]; for (let i = 0; i < AFFIX_COUNT[r]; i++) a.push(left.splice(Math.floor(random() * left.length), 1)[0]);
+    const a = lines(random, r);
     return { b: pool[at], r, l: Math.round(clamp(Math.min(level, [0, 1, 5, 10, 15, 20][tier] + 5 + Math.floor(random() * 4) + (source === 'boss' ? 3 : 0)), 1, MAX_LEVEL)), u: 0, a };
+  }
+  // Every monster carries its own kind of gear. Here they stand from the weakest to the strongest of each land. Most drops
+  // are the monster's own things; the rest come from weaker monsters of the same land, so the weakest one drops only its own.
+  const SET = id => baseIds.filter(b => bases[b].set === id && !bases[b].boss), L = s => s.split(' ').flatMap(n => n[0] === '+' ? SET(n.slice(1)) : n);
+  const loot = {
+    meadow: { bee: L('+bee flowerband vest'), sprout: L('pencil bookshield leafcap vest clover'), puff: L('mallet roundshield conehat barrel'), owl: L('baguette bookshield leafcap feather'), archer: L('shortsword roundshield bucket chain'), druid: L('candycane roundshield flowerband feather'), shroom: L('pan roundshield leafcap acorn'), bandit: L('+pirate bucket'), ladybug: L('pan roundshield bucket chain'), nutling: L('pitchfork conehat barrel acorn'), boar: L('+grove pitchfork barrel') },
+    hollow: { rat: L('plunger doorshield gladiator bubblewrap piggy'), jelly: L('banana fishbowl bubblewrap bell'), bubbler: L('banana turtle fishbowl bubblewrap'), heron: L('trident turtle gladiator plate'), bloat: L('+pumpkin plunger'), frog: L('rapier doorshield fishbowl frogcharm'), crab: L('+shark cleaver doorshield'), gulper: L('smackerel turtle gladiator plate'), sludge: L('scimitar doorshield gladiator plate piggy'), lurker: L('+bog cleaver'), snail: L('bonecleaver turtle witchhat mosscloak') },
+    lake: { ghost: L('rapier doorshield gladiator snowglobe'), wisp: L('banana doorshield fishbowl bell'), shaman: L('tideblade turtle gladiator snowglobe cleaver'), penguin: L('smackerel turtle sharkhood sharksuit plunger'), cultist: L('scimitar doorshield gladiator plate'), skeleton: L('cleaver doorshield gladiator plate'), pumpkin: L('+pumpkin cleaver'), tombguard: L('claymore turtle gladiator plate'), mummy: L('+viking doorshield'), yeti: L('+glacier cleaver'), mammoth: L('claymore iceshield yetihood yeticoat') },
+    ruins: { medic: L('+candy guitar'), bat: L('+ninja pike'), bomber: L('guitar kite knighthelm tuxedo medal'), wardog: L('skullmace kite knighthelm samuraiplate fang'), scarab: L('+pharaoh warhammer'), mole: L('bellhammer kite knighthelm samuraiplate'), soldier: L('pike kite knighthelm tuxedo'), thorn: L('katana sakura kite samuraiplate fang'), pikeman: L('pike towershield legionhelm legionplate'), golem: L('warhammer frostfang galeblade kite medal'), guard: L('+legion pike') },
+    crystals: { stareye: L('amethyst mirrorshield crystalhelm crystalplate runecharm'), hopper: L('+robot'), apprentice: L('+arcane'), blinker: L('+clockwork glaive mirrorshield'), prism: L('amethyst aegis crystalhelm crystalplate'), idol: L('moonslab sunsabre mirrorshield goldcrown heartgem'), crawler: L('chainsaw gearshield robothead robotsuit'), riftworm: L('+frostking stormpiercer'), glassknight: L('colossus aegis crystalhelm crystalplate'), geode: L('odachi moonslab mirrorshield goldcrown heartgem'), armor: L('runeblade colossus runeshield starhat starrobe') },
+    obsidian: { bellows: L('pistonblade gateshield royalcape emberheart'), drone: L('buster gateshield furnaceshield pistonblade'), imp: L('+shadow'), skull: L('+shadow voidreaver'), ashhawk: L('+angel'), fusecrab: L('+dragon'), cinder: L('+dragon prismblade'), hound: L('dawnbreaker starblade dragonhelm dragonplate'), smith: L('+magma pistonblade'), brute: L('+magma worldender'), furnace: L('+cosmic +magma') }
+  }, orders = Object.fromEntries(Object.entries(loot).map(([z, o]) => [z, Object.keys(o)])), OWN = .82, lands = Object.keys(loot), homeOf = kind => lands.find(z => loot[z][kind]);
+  // The rarity is rolled first and is the same for every monster. Then comes the thing itself, out of what the monster carries.
+  function lootOf(kind) { const z = homeOf(kind); if (!z) return null; const order = orders[z], at = order.indexOf(kind), out = [{ kind, share: at ? OWN : 1, items: loot[z][kind] }]; let sum = 0; for (let i = 0; i < at; i++) sum += 2 ** -(at - 1 - i); for (let i = at - 1; i >= 0; i--) out.push({ kind: order[i], share: (1 - OWN) * 2 ** -(at - 1 - i) / sum, items: loot[z][order[i]] }); return out; }
+  function rollKind(random, kind, tier, level, source = 'normal', ahead = 3) {
+    const list = lootOf(kind); if (!list) return roll(random, tier, level, source); const c = chances[source]; let n = random() * c.reduce((a, b) => a + b), r = 0; while (r < 4 && (n -= c[r]) >= 0) r++;
+    const fits = ids => ids.filter(id => bases[id].least <= r && bases[id].minLevel <= level + ahead), groups = list.map(g => ({ ...g, items: fits(g.items) })).filter(g => g.items.length);
+    // Nothing this common in the whole land: its smaller cousins further down the road have some.
+    for (let z = lands.indexOf(homeOf(kind)) - 1; !groups.length && z >= 0; z--) for (const k of orders[lands[z]]) { const items = fits(loot[lands[z]][k]); if (items.length) groups.push({ kind: k, share: 1, items }); }
+    if (!groups.length) return roll(random, tier, level, source); let w = random() * groups.reduce((a, g) => a + g.share, 0), g = groups[0]; for (g of groups) if ((w -= g.share) < 0) break;
+    return { ...roll(random, tier, level, source), b: g.items[Math.floor(random() * g.items.length)], r, a: lines(random, r) };
   }
   // Three items of the same rarity become one of the next. The kind comes from one of the three, the level from the best.
   const FUSE = [{ coins: 60, cores: 0 }, { coins: 160, cores: 0 }, { coins: 420, cores: 1 }, { coins: 1100, cores: 3 }, { coins: 3000, cores: 8 }], fuseCost = r => FUSE[r] || null;
@@ -304,5 +326,5 @@
     const r = random() < .25 ? 4 : 3, left = [...affixIds], a = []; while (a.length < AFFIX_COUNT[r]) a.push(left.splice(Math.floor(random() * left.length), 1)[0]);
     return { b: list.find(id => bases[id].slot === slot), r, l: Math.round(clamp(Math.min(level, [0, 1, 5, 10, 15, 20][tier] + 8 + Math.floor(random() * 4)), 1, MAX_LEVEL)), u: 0, a };
   }
-  globalThis.SlimoGear = Object.freeze({ sets, worn, slots, slotIds, rarities, bases, baseIds, affixes, MAX_UP, BAG, DROP, clean, cleanSet, minLevel, locked, stats, total, soak, score, value, price, upgradeCost, roll, cleanLuck, special, SPECIAL, SURE, specialChance, bossItems, MYTHIC, perks, perkIds, fuseCost, fuse });
+  globalThis.SlimoGear = Object.freeze({ sets, worn, slots, slotIds, rarities, bases, baseIds, affixes, MAX_UP, BAG, DROP, clean, cleanSet, minLevel, locked, stats, total, soak, score, value, price, upgradeCost, roll, chances, loot, lootOf, rollKind, cleanLuck, special, SPECIAL, SURE, specialChance, bossItems, MYTHIC, perks, perkIds, fuseCost, fuse });
 })();

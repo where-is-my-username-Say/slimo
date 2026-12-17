@@ -16,5 +16,12 @@ const AUDIO_FILES = {
   "start-fx": "./start-fx.mp3",
   "tick-fx": "./tick-fx.mp3",
   "fight-music-1": "./fight-music-1.mp3",
-  "fight-music-2": "./fight-music-2.mp3"
+  "fight-music-2": "./fight-music-2.mp3",
+  "music-town": "./music-town.mp3",
+  "music-hollow": "./music-hollow.mp3",
+  "music-lake": "./music-lake.mp3",
+  "music-ruins": "./music-ruins.mp3",
+  "music-crystals": "./music-crystals.mp3",
+  "music-obsidian": "./music-obsidian.mp3",
+  "music-boss": "./music-boss.mp3"
 };

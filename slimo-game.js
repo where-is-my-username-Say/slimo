@@ -3623,7 +3623,7 @@ function trigger(action) {
   if (mode === 'public') {
     if (!publicRoom.id || state.p[0].hp <= 0) return;
     if (globalThis.SlimoLand?.busy) return;
-    if (!roomCanFight() && action === 'nova') {
+    if (!roomCanFight() && action === 'nova' && (globalThis.SlimoLand?.safe() ?? true)) { // Only the streets are peaceful. Out in the lands Nova always works.
       if (clock - lastSafeHint > 1.35) {
         lastSafeHint = clock;
         toast('No fighting in town. Step outside first.');
@@ -5217,25 +5217,26 @@ function loadAudioClip(name) {
 }
 function prepareMusic() {
   // Start tracks only after a user interaction to respect mobile autoplay policies.
-  for (const name of [lobbyTrack, ...fightTracks]) {
-    const url = AUDIO_FILES[name];
-    if (!url) continue;
-    const track = document.createElement('audio');
-    track.loop = true;
-    track.playsInline = true;
-    track.preload = 'metadata';
-    track.src = url;
-    const gain = audio.ctx.createGain();
-    gain.gain.value = 0;
-    audio.ctx.createMediaElementSource(track).connect(gain).connect(audio.music);
-    const info = { track, gain, level: 0, fadeTimer: 0, starting: false, retryAt: 0, failures: 0, error: false };
-    track.addEventListener('error', () => {
-      info.error = true;
-      info.retryAt = performance.now() + 15000;
-      updateAudioControls();
-    });
-    audio.tracks.set(name, info);
-  }
+  for (const name of [lobbyTrack, ...fightTracks]) addTrack(name);
+}
+function addTrack(name) {
+  const url = AUDIO_FILES[name];
+  if (!url || audio.tracks.has(name)) return;
+  const track = document.createElement('audio');
+  track.loop = true;
+  track.playsInline = true;
+  track.preload = 'metadata';
+  track.src = url;
+  const gain = audio.ctx.createGain();
+  gain.gain.value = 0;
+  audio.ctx.createMediaElementSource(track).connect(gain).connect(audio.music);
+  const info = { track, gain, level: 0, fadeTimer: 0, starting: false, retryAt: 0, failures: 0, error: false };
+  track.addEventListener('error', () => {
+    info.error = true;
+    info.retryAt = performance.now() + 15000;
+    updateAudioControls();
+  });
+  audio.tracks.set(name, info);
 }
 function startMusic(info, gesture = false) {
   if (!info || info.starting || !info.track.paused || (!gesture && performance.now() < info.retryAt)) return;
@@ -5324,7 +5325,7 @@ function selectMusic() {
   if (inRing && !audio.inRing) audio.ringTrack = (audio.ringTrack + 1) % fightTracks.length;
   audio.inRing = inRing;
   if (mode === 'lobby' || state.phase !== 'fight' || state.paused) return lobbyTrack;
-  if (mode === 'public') return inRing ? fightTracks[audio.ringTrack] : lobbyTrack;
+  if (mode === 'public') return inRing ? fightTracks[audio.ringTrack] : globalThis.SlimoMusic?.pick() || lobbyTrack;
   const round = Number.isInteger(state.round) && state.round > 0 ? state.round : 1;
   return fightTracks[(round - 1) % fightTracks.length];
 }
@@ -6067,8 +6068,9 @@ function predictPublicAttack(attack) {
     if (p.dash > 0) return;
     const aim = roomInput(), len = Math.hypot(aim.x, aim.z);
     p.dashTime = moves.dash.time;
-    p.kx = (len > .12 ? aim.x / len : -Math.sin(aim.aim)) * moves.dash.speed;
-    p.kz = (len > .12 ? aim.z / len : -Math.cos(aim.aim)) * moves.dash.speed;
+    const far = moves.dash.speed * (globalThis.SlimoPlaysUI?.leap(p) || 1);
+    p.kx = (len > .12 ? aim.x / len : -Math.sin(aim.aim)) * far;
+    p.kz = (len > .12 ? aim.z / len : -Math.cos(aim.aim)) * far;
     p.predictedDash = performance.now() + 175;
     playSound('dash', p.x, p.z);
     return;
