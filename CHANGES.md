@@ -1,3 +1,15 @@
+# 7.0: Save your chicken!
+
+The story, as its owner wrote it.
+
+- Two films at the start: what went wrong in the world, and how somebody took your chicken. Skip them or watch them again in the Adventure log.
+- Six good slimes lost their minds. Beat them and they remember who they were, move into the city and leave you something: a mysterious key, fire spit, ice spit, the two halves of a tool, and the black aura.
+- The key fits one door in the city. Behind it is the workbench for the tool. Fire, ice and the black aura together make the final spit, the only thing that burns away the black fog in front of the castle.
+- The Dark Castle in the north-west: four yards and four new bosses. You can see its towers from far away.
+- Two endings. After either of them, three freed slimes walk with you and clear the lands.
+- Lands nobody has freed yet look gloomy. The goal box leads you through the story, and the Adventure log has a page for it with check marks.
+- The castle has its own tune.
+
 # 6.4: Things to do
 
 **Every land has something of its own**

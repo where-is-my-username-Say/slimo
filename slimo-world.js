@@ -270,7 +270,22 @@ globalThis.SlimoWorld = (() => {
   for (const c of cover) for (let a = Math.floor((c.x - c.r) / 8); a <= Math.floor((c.x + c.r) / 8); a++) for (let b = Math.floor((c.z - c.r) / 8); b <= Math.floor((c.z + c.r) / 8); b++) { const k = key(a, b); if (!coverCells.has(k)) coverCells.set(k, []); coverCells.get(k).push(c); }
   // Solid things within reach of a point, without walking the whole list.
   function coverNear(px, pz, reach = 8) { const found = new Set(); for (let a = Math.floor((px - reach) / 8); a <= Math.floor((px + reach) / 8); a++) for (let b = Math.floor((pz - reach) / 8); b <= Math.floor((pz + reach) / 8); b++) for (const c of coverCells.get(key(a, b)) || []) found.add(c); return [...found]; }
+  // The dark castle stands in the far north-west corner, behind the mountains: four round yards in a row with a gate before
+  // each. s runs along the row, away from the middle of the world; t to its right.
+  const castle = (() => {
+    const D = Math.SQRT1_2, at = (s, t = 0) => ({ x: -D * (s - t), z: -D * (s + t) }), along = (px, pz) => ({ s: -(px + pz) * D, t: (px - pz) * D }), stage = (id, name, s, r) => ({ id, name, s, r, ...at(s) });
+    const stages = [stage('door', 'The Castle Door', 300, 13), stage('yard', 'The Inner City', 334, 14), stage('hall', 'The Great Hall', 368, 14), stage('throne', 'The Throne Room', 401, 13)], gates = [281, 316.5, 351, 385], half = 4.4;
+    function inside(px, pz, c = 0) { const q = along(px, pz); if (q.s < 276 || q.s > 416) return false; return stages.some(y => Math.hypot(q.s - y.s, q.t) < y.r - c) || q.s < 401 && Math.abs(q.t) < half - c; }
+    // Keeps something inside the walls: the closest spot in a yard, in the passage, or in front of the castle. False where the castle is not.
+    function hold(p, c = .9) {
+      const q = along(p.x, p.z); if (q.s < 284 || q.s > 440 || Math.abs(q.t) > 40 || inside(p.x, p.z, c)) return q.s >= 284 && q.s <= 440 && Math.abs(q.t) <= 40; let s = 284, t = q.t, least = q.s - 284;
+      for (const y of stages) { const d = Math.hypot(q.s - y.s, q.t) || 1, off = d - (y.r - c); if (off < least) { least = off; s = y.s + (q.s - y.s) / d * (y.r - c); t = q.t / d * (y.r - c); } }
+      if (q.s < 400) { const off = Math.abs(q.t) - (half - c); if (off < least) { least = off; s = q.s; t = Math.sign(q.t) * (half - c); } } const o = at(s, t); p.x = o.x; p.z = o.z; p.kx *= .6; p.kz *= .6; return true;
+    }
+    return { name: 'The Dark Castle', stages, gates, half, at, along, inside, hold, yaw: Math.PI * 1.25, door: at(276), near: (px, pz, pad = 0) => { const q = along(px, pz); return q.s > 262 - pad && Math.abs(q.t) < 26 + pad; } };
+  })();
   function isPositionWalkable(px, pz, clearance = .9) {
+    if (castle.inside(px, pz, clearance)) return true;
     if (!Number.isFinite(px) || !Number.isFinite(pz) || Math.hypot(px / (x - clearance), pz / (z - clearance)) > 1) return false;
     return coverNear(px, pz, clearance + 1).every(c => Math.hypot(c.x - px, c.z - pz) >= c.r + clearance);
   }
@@ -395,7 +410,7 @@ globalThis.SlimoWorld = (() => {
   }
   // Props placed later may stand on a monster's home; move the home to free ground.
   for (const n of nodes) if (!isPositionWalkable(n.x, n.z, 1.45)) Object.assign(n, nearestWalkable(n.x, n.z, 1.5));
-  return Object.freeze({ x, z, ring, rocks, trees, cover, structures, landmarks, town, zones, zoneAt, landAt, roads, spurs, roadDistance, buildings, buildingAt, stands, houses, towers, gates, blocks, bridges, stream, lava, boards, fissures, ice, banks, npcs, props, lamps, ponds, walls, nodes, chests, totems, shrines, secrets, dens, plaza, inTown, coverNear, isPositionWalkable, nearestWalkable, grid: { width: GW, height: GH, at, kinds: { FREE, SOLID, WATER, ROAD, PLAZA, KEEP } }, spells, passives, stat, buildKeys, cleanBuild, insideRing, wallSegments,
+  return Object.freeze({ x, z, castle, ring, rocks, trees, cover, structures, landmarks, town, zones, zoneAt, landAt, roads, spurs, roadDistance, buildings, buildingAt, stands, houses, towers, gates, blocks, bridges, stream, lava, boards, fissures, ice, banks, npcs, props, lamps, ponds, walls, nodes, chests, totems, shrines, secrets, dens, plaza, inTown, coverNear, isPositionWalkable, nearestWalkable, grid: { width: GW, height: GH, at, kinds: { FREE, SOLID, WATER, ROAD, PLAZA, KEEP } }, spells, passives, stat, buildKeys, cleanBuild, insideRing, wallSegments,
     starterBuild: Object.freeze({power:2,swift:2,colossus:1,guard:1,fire:1,frost:1}),
     spawn: Object.freeze({x: 0, z: 18.5}), protocol: 10, duelProtocol: 8, playerBytes: 40, buildPoints: 18 });
 })();

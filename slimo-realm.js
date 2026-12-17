@@ -3,7 +3,7 @@
 // Pure state and rules. It never touches the page or Three.js, so the same class runs in your browser when
 // you host, in the Worker, and in the tests. Needs slimo-combat-core.js first.
 globalThis.SlimoRealm = (() => {
-  const GEAR = globalThis.SlimoGear, LEGEND = globalThis.SlimoLegend, SECRETS = globalThis.SlimoSecrets, BEASTS = globalThis.SlimoBeasts, PLAYS = globalThis.SlimoPlays, FIGHTS = globalThis.SlimoFights;
+  const GEAR = globalThis.SlimoGear, LEGEND = globalThis.SlimoLegend, SECRETS = globalThis.SlimoSecrets, BEASTS = globalThis.SlimoBeasts, PLAYS = globalThis.SlimoPlays, FIGHTS = globalThis.SlimoFights, STORY = globalThis.SlimoStory;
   const W = globalThis.SlimoWorld, { MeadowCombat, segmentCircle, BUFFER } = globalThis.SlimoCombatCore;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, Number.isFinite(v) ? v : 0)), far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -84,13 +84,13 @@ globalThis.SlimoRealm = (() => {
     smith: M('Forge Smith', .92, 1.35, 1.25, 3.6, 'slam', 2.8, 2.8, 0xc9794a), drone: M('Spark Drone', .6, .85, 1.1, 5.2, 'shot', 12, 2.1, 0xd8a24a),
     brigand: M('Shadow Brigand', 1.6, .85, .9, 4.6, 'boss', 3.2, 2, 0x3f7f4a), abomination: M('Sewer Abomination', 2.1, 1, .9, 3.2, 'boss', 3.6, 2, 0x7fae3a), necromancer: M('Necromancer', 1.7, .95, 1.05, 3.6, 'boss', 3.4, 2, 0x7a4fc0),
     commander: M('Renegade Commander', 1.8, 1.05, 1.05, 4, 'boss', 3.5, 2, 0xd0342c), mage: M('Corrupted Mage', 1.7, 1, 1.15, 4, 'boss', 3.4, 2, 0x9a5fe8), warlord: M('Ironclad Warlord', 2.2, 1.15, 1.25, 3.3, 'boss', 4, 2, 0x8a8f9c),
-    mimic: M('Runaway Chest', .62, 1, 0, 7.5, 'flee', 0, 9, 0xc98a3c), raid: M('Colossal Slime', 4.2, 1, .8, 2.6, 'boss', 5.5, 2.2, 0x56c98f), ...BEASTS.list, target: M('Target', .7, 1, 0, 0, 'none', 0, 9, 0xff5a4a)
+    mimic: M('Runaway Chest', .62, 1, 0, 7.5, 'flee', 0, 9, 0xc98a3c), raid: M('Colossal Slime', 4.2, 1, .8, 2.6, 'boss', 5.5, 2.2, 0x56c98f), ...BEASTS.list, target: M('Target', .7, 1, 0, 0, 'none', 0, 9, 0xff5a4a), ...STORY.kinds(M)
   };
   const kindIds = Object.keys(kinds), roster = { // Eleven kinds live in each land: seven here, four from slimo-beasts.js, and its boss last. The first two guard the base.
     meadow: ['bandit', 'archer', 'sprout', 'bee', 'ladybug', 'shroom', 'puff', 'brigand'], hollow: ['sludge', 'rat', 'frog', 'crab', 'snail', 'jelly', 'bubbler', 'abomination'], lake: ['skeleton', 'cultist', 'yeti', 'ghost', 'wisp', 'mummy', 'pumpkin', 'necromancer'],
     ruins: ['soldier', 'guard', 'scarab', 'golem', 'bat', 'mole', 'thorn', 'commander'], crystals: ['apprentice', 'armor', 'crawler', 'prism', 'geode', 'idol', 'hopper', 'mage'], obsidian: ['smith', 'drone', 'imp', 'cinder', 'brute', 'hound', 'skull', 'warlord'] },
     // The first move of each boss is its own. It learns the others as the fight goes on.
-    moves = { brigand: ['knives', 'charge', 'ring'], abomination: ['puddles', 'ring', 'charge'], necromancer: ['raise', 'ring', 'rain'], commander: ['volley', 'charge', 'ring'], mage: ['twin', 'rain', 'charge'], warlord: ['lanes', 'charge', 'rain'], raid: ['puddles', 'twin', 'rain'] }, KINDS = 11;
+    moves = { brigand: ['knives', 'charge', 'ring'], abomination: ['puddles', 'ring', 'charge'], necromancer: ['raise', 'ring', 'rain'], commander: ['volley', 'charge', 'ring'], mage: ['twin', 'rain', 'charge'], warlord: ['lanes', 'charge', 'rain'], raid: ['puddles', 'twin', 'rain'], ...STORY.moves }, KINDS = 11;
   for (const land of Object.keys(roster)) roster[land].splice(7, 0, ...BEASTS.of(land));
   // Health and defence per tier. cap is the most one hit may take, so nothing ever dies in one blow.
   const tiers = [null, { hp: 70, def: 3, atk: 9, xp: 9, coins: [1, 3] }, { hp: 118, def: 8, atk: 17, xp: 17, coins: [3, 5] }, { hp: 164, def: 15, atk: 28, xp: 30, coins: [6, 9] }, { hp: 200, def: 24, atk: 42, xp: 48, coins: [10, 14] }, { hp: 238, def: 35, atk: 58, xp: 72, coins: [16, 23] }];
@@ -113,7 +113,7 @@ globalThis.SlimoRealm = (() => {
     for (const id of Object.keys(relics)) { const r = Math.floor(clamp(raw?.relics?.[id], 0, RELIC_MAX)); if (r) hero.relics[id] = r; }
     if (Object.hasOwn(treats, String(raw?.meal))) hero.meal = String(raw.meal); hero.muts = LEGEND.cleanMuts(raw?.muts, level); if (Object.hasOwn(LEGEND.souls, String(raw?.soul))) hero.soul = String(raw.soul); if (Object.hasOwn(LEGEND.pets, String(raw?.pet))) hero.pet = String(raw.pet);
     for (const [slot, id] of Object.entries(raw?.look || {}).slice(0, 10)) if (/^[a-z]{2,8}$/.test(slot) && (/^[a-z0-9]{1,16}$/.test(id) || Number.isInteger(id) && id >= 0 && id < 12)) hero.look[slot] = id;
-    hero.luck = GEAR.cleanLuck(raw?.luck);
+    hero.luck = GEAR.cleanLuck(raw?.luck); if (raw?.st) hero.st = Math.floor(clamp(raw.st, 0, 8191));
     return hero;
   }
   // Damage and health that come from points alone.
@@ -276,7 +276,7 @@ globalThis.SlimoRealm = (() => {
       super.tickBullets(dt);
       for (const [q, from] of before) {
         const p = this.players.get(q.owner); if (!this.alive(p) || q.spent) continue; q.seen ||= new Set();
-        for (const m of this.monsters) { if (m.hp <= 0 || q.seen.has(m.id) || Math.abs(m.air + m.size * .6 - (q.y ?? .83)) > 1.6 || segmentCircle(from.x, from.z, q.x, q.z, m.x, m.z, m.size * .9 + .35) === Infinity) continue; q.seen.add(m.id); this.link(p); this.strike(p, m, (q.damage || 11) * (q.charged ? 1.9 : 1), { push: 4, stun: .12, basic: true, heavy: q.charged }); this.emit('splat', m.x, m.z, { i: p.id, color: q.color }); if (!q.charged) { q.life = 0; q.spent = true; break; } }
+        for (const m of this.monsters) { if (m.hp <= 0 || q.seen.has(m.id) || Math.abs(m.air + m.size * .6 - (q.y ?? .83)) > 1.6 || segmentCircle(from.x, from.z, q.x, q.z, m.x, m.z, m.size * .9 + .35) === Infinity) continue; q.seen.add(m.id); this.link(p); this.strike(p, m, (q.damage || 11) * (q.charged ? 1.9 : 1), { push: 4, stun: .12, basic: true, heavy: q.charged, spit: true }); this.emit('splat', m.x, m.z, { i: p.id, color: q.color }); if (!q.charged) { q.life = 0; q.spent = true; break; } }
       }
       this.bullets = this.bullets.filter(q => q.life > 0);
     }
@@ -434,7 +434,7 @@ globalThis.SlimoRealm = (() => {
         for (const m of this.monsters) { if (m.hp <= 0 || m.under || m.state === 'return' || m.air > 1) continue; const dx = m.x - p.x, dz = m.z - p.z, min = m.size * .95 + .8; if (Math.abs(dx) > min || Math.abs(dz) > min) continue; const d = Math.hypot(dx, dz); if (d >= min) continue; const nx = d > .01 ? dx / d : Math.sin(p.r || 0), nz = d > .01 ? dz / d : Math.cos(p.r || 0), gap = min - d, mine = { normal: .15, elite: .6, boss: 1 }[m.rank]; m.x += nx * gap * (1 - mine); m.z += nz * gap * (1 - mine); if (W.isPositionWalkable(p.x - nx * gap * mine, p.z - nz * gap * mine, .7)) { p.x -= nx * gap * mine; p.z -= nz * gap * mine; } } }
     }
     settle(m) { // Never inside a wall, in the water, or in town.
-      const e = Math.hypot(m.x / (W.x - 2), m.z / (W.z - 2)); if (e > 1) { m.x /= e; m.z /= e; } m.blocked = false;
+      const e = Math.hypot(m.x / (W.x - 2), m.z / (W.z - 2)); if (!W.castle.hold(m, Math.min(2, m.size || 1)) && e > 1) { m.x /= e; m.z /= e; } m.blocked = false;
       for (const c of W.coverNear(m.x, m.z, 3)) { const dx = m.x - c.x, dz = m.z - c.z, d = Math.hypot(dx, dz), min = c.r + m.size * .72; if (d < min) { m.x = c.x + (d > .001 ? dx / d : 1) * min; m.z = c.z + (d > .001 ? dz / d : 0) * min; m.blocked = true; } }
       const t = Math.max(Math.abs(m.x), Math.abs(m.z)), edge = W.town.half + 1.5 + m.size; if (t < edge) { if (Math.abs(m.x) > Math.abs(m.z)) m.x = edge * Math.sign(m.x || 1); else m.z = edge * Math.sign(m.z || 1); }
     }
@@ -530,6 +530,6 @@ u: [...this.players.values()].filter(q => q.joined && (q.beam || q.ward > 0 || q
     takeFx() { return this.fx.splice(0); }
     takeMail() { return this.mail.splice(0); }
   }
-  const Full = FIGHTS.extend(PLAYS.extend(SECRETS.extend(LEGEND.extend(BEASTS.extend(Realm, { kinds, ranks, tiers }), { tiers, ranks, kinds, roster, KINDS, GEAR, COMBO_WINDOW }), { tiers, roster, kinds }), { tiers, roster, kinds, KINDS }), { kinds });
+  const Full = STORY.extend(FIGHTS.extend(PLAYS.extend(SECRETS.extend(LEGEND.extend(BEASTS.extend(Realm, { kinds, ranks, tiers }), { tiers, ranks, kinds, roster, KINDS, GEAR, COMBO_WINDOW }), { tiers, roster, kinds }), { tiers, roster, kinds, KINDS }), { kinds }), { tiers });
   return Object.freeze({ SWARM, Realm: Full, tree, treeIds, branches, ROW_NEEDS, MAX_RANK, skills, skillIds, combos, COMBO_WINDOW, kinds, kindIds, rankIds, ranks, tiers, roster, moves, KINDS, treats, TREAT_TIME, treatCost, relics, RELIC_MAX, relicCost, LEVELS, xpFor, cleanHero, gift, spent, points, blocked, comboWith, finalDamage });
 })();

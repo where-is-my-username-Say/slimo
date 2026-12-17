@@ -93,12 +93,13 @@ globalThis.SlimoSunlight=(()=>{
   function breathe(place,sun,sky,fog,dome,night,cloud,T){
     const id=place?.id||'meadow',L=LAND[id],k=.1;air.fog||=new T.Color(LAND.meadow[2]);air.on+=((place?.deep||0)-air.on)*k;for(let i=0;i<3;i++){air.sun[i]+=(L[0][i]-air.sun[i])*k;air.sky[i]+=(L[1][i]-air.sky[i])*k;}air.fog.lerp(new T.Color(L[2]),k);
     const m=(c,v)=>{c.r*=1+(v[0]-1)*air.on;c.g*=1+(v[1]-1)*air.on;c.b*=1+(v[2]-1)*air.on;};m(sun,air.sun);m(sky,air.sky);fog.lerp(air.fog,air.on*.4*(1-night*.8));
+    const gloom=globalThis.SlimoCinema?.on?0:globalThis.SlimoStoryUI?.gloom||0;if(gloom>.01){const ink=new T.Color(0x6f5aa0);sun.lerp(ink,gloom*.26);sky.lerp(ink,gloom*.2);fog.lerp(ink,gloom*.34*(1-night*.8));} // Nobody has freed this land yet.
     if(cloud>0){const gray=new T.Color(0x93a3ad).multiplyScalar(1-night*.75);sun.lerp(new T.Color(0xcfdcea),cloud*.7*(1-night*.6));sky.lerp(new T.Color(0xb4c4d6),cloud*.5*(1-night));fog.lerp(gray,cloud*.62);}
     if(dome.uniforms.land){dome.uniforms.land.value.copy(air.fog);dome.uniforms.landOn.value=air.on*(1-night*.8)*(1-cloud*.7);}
   }
   function paint({sun,hemisphere,rim,fog,sky,renderer},ms,live=true,place=null,cloud=0){
     const T=globalThis.THREE,c=n=>new T.Color(n);base||={sun:sun.color.clone(),sky:hemisphere.color.clone(),ground:hemisphere.groundColor.clone(),fog:fog.color.clone(),nightSun:c(0x8fa8ff),nightSky:c(0x7f93d8),nightGround:c(0x2c3a5c),nightFog:c(0x26375c),warmSun:c(0xffa05a),warmSky:c(0xe8b8b0),warmFog:c(0xc99a86)};
-    const {night,warm}=live?daylight(ms):{night:0,warm:0},mix=(out,day,w,n)=>out.copy(day).lerp(w,warm*.75).lerp(n,night);now.night=night;now.warm=warm;
+    const {night,warm}=live?globalThis.SlimoCinema?.light||daylight(ms):{night:0,warm:0},mix=(out,day,w,n)=>out.copy(day).lerp(w,warm*.75).lerp(n,night);now.night=night;now.warm=warm;
     mix(sun.color,base.sun,base.warmSun,base.nightSun);mix(hemisphere.color,base.sky,base.warmSky,base.nightSky);mix(hemisphere.groundColor,base.ground,base.ground,base.nightGround);mix(fog.color,base.fog,base.warmFog,base.nightFog);
     // The day values are the ones slimo-graphics.js sets for the meadow.
     breathe(live?place:null,sun.color,hemisphere.color,fog.color,sky,night,cloud,T);sun.baseFog||=fog.density;fog.density=sun.baseFog*(1+cloud*.5);

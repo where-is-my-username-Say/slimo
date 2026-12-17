@@ -6,7 +6,7 @@ import { MeadowCombat } from './slimo-meadow-combat.js';
 import './slimo-network.js';
 import './slimo-gear.js';
 import './slimo-legend.js';
-import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js';
+import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';
 import './slimo-beasts.js';
 import './slimo-realm.js';
 import './slimo-weather.js';

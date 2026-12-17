@@ -29,7 +29,7 @@ globalThis.SlimoTalk = (() => {
   // ------------------------------------------------------------ words
   const bubbles = [], spare = [], spot = new T.Vector3(), MOST = 4;
   // who: anything that names the speaker. where: { x, z, y } that may keep moving.
-  function say(who, where, text, seconds = 0, loud = false) {
+  function say(who, where, text, seconds = 0, loud = false) { if (globalThis.SlimoCinema?.on) return;
     const p = state.p[localSlot]; if (!p || Math.hypot(where.x - p.x, where.z - p.z) > 15 || !text) return false; const old = bubbles.find(b => b.who === who); if (!old && !loud && bubbles.some(b => Math.hypot(b.where.x - where.x, b.where.z - where.z) < 3.4)) return false; if (!old && bubbles.length >= MOST) return false;
     const b = old || { el: spare.pop() || document.createElement('div') }; b.el.className = 'talk'; b.el.textContent = text; b.el.hidden = false; if (!b.el.parentNode) $('worldText').append(b.el); Object.assign(b, { who, where, age: 0, time: seconds || 1.5 + text.length * .052 }); b.el.style.animation = 'none'; void b.el.offsetWidth; b.el.style.animation = ''; if (!old) bubbles.push(b); return true;
   }

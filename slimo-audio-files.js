@@ -23,5 +23,6 @@ const AUDIO_FILES = {
   "music-ruins": "./music-ruins.mp3",
   "music-crystals": "./music-crystals.mp3",
   "music-obsidian": "./music-obsidian.mp3",
-  "music-boss": "./music-boss.mp3"
+  "music-boss": "./music-boss.mp3",
+  "music-castle": "./music-castle.mp3"
 };

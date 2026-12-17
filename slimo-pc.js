@@ -7,7 +7,7 @@ globalThis.SlimoPC = (() => {
   hint.id = 'mouseHint'; hint.hidden = true; hint.textContent = 'Click or press Ctrl to look around. Esc frees the mouse.'; $('pcHint').after(hint);
   const caught = () => document.pointerLockElement === canvas;
   // Whenever something is open that you click on, the mouse is yours.
-  const windowOpen = () => mode === 'lobby' || !!activeOverlay || state.paused || !['fight', 'countdown'].includes(state.phase) || !!globalThis.SlimoLand?.busy || typeof meadowMapOpen !== 'undefined' && meadowMapOpen || !$('quickChatBar').hidden || document.body.classList.contains('menu-open') || !$('landInvite').hidden || !!globalThis.SlimoPad?.editing;
+  const windowOpen = () => mode === 'lobby' || !!globalThis.SlimoStoryUI?.busy || !!activeOverlay || state.paused || !['fight', 'countdown'].includes(state.phase) || !!globalThis.SlimoLand?.busy || typeof meadowMapOpen !== 'undefined' && meadowMapOpen || !$('quickChatBar').hidden || document.body.classList.contains('menu-open') || !$('landInvite').hidden || !!globalThis.SlimoPad?.editing;
   function refuse() { if (!caught()) P.refused = true; }
   function grab(byClick) { if (P.refused || coarse || caught() || windowOpen() || !canvas.requestPointerLock) return false; P.want = true; try { const r = canvas.requestPointerLock(); r?.catch?.(e => { if (byClick && e?.name !== 'AbortError' && e?.name !== 'InvalidStateError') refuse(); P.want = false; }); } catch { refuse(); } return true; }
   // The game asks this first for every press on the world. True means it was handled here.

@@ -150,7 +150,7 @@ const SlimoTrees = (() => {
   // Beyond the edge of the world the woods go on: three staggered rows, the far ones taller, so the skyline is never empty.
   // Nobody can walk there, so these trees exist only in the picture.
   for (let row = 0; row < 3; row++) for (let i = 0; i < 150; i++) {
-    const a = (i + row * .37 + (pick() - .5) * .7) / 150 * TAU, d = 1.03 + row * .055 + pick() * .03, x = Math.sin(a) * WORLD.x * d, z = Math.cos(a) * WORLD.z * d, land = WORLD.landAt(x, z)?.id, dense = { meadow: 1, hollow: .85, lake: .8, crystals: .4, ruins: .25, obsidian: .25 }[land] || 0; if (pick() > dense) continue;
+    const a = (i + row * .37 + (pick() - .5) * .7) / 150 * TAU, d = 1.03 + row * .055 + pick() * .03, x = Math.sin(a) * WORLD.x * d, z = Math.cos(a) * WORLD.z * d, land = WORLD.landAt(x, z)?.id, dense = { meadow: 1, hollow: .85, lake: .8, crystals: .4, ruins: .25, obsidian: .25 }[land] || 0; if (pick() > dense) continue; if (WORLD.castle.near(x, z, 6)) { pick(); pick(); pick(); continue; }
     const roll = pick(), kind = land === 'lake' ? 'snowpine' : land === 'hollow' ? roll < .5 ? 'willow' : 'bogoak' : land === 'crystals' ? 'violet' : land === 'ruins' ? 'scrub' : land === 'obsidian' ? 'charred' : roll < .45 ? 'oak' : roll < .75 ? 'pine' : roll < .9 ? 'birch' : 'maple'; plant(kind, x, z, 1.05 + row * .3 + pick() * .35, 1 + pick() * .2); plants[plants.length - 1].outer = true;
   }
 

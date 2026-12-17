@@ -1212,7 +1212,7 @@ for (let i = 0; i < 33; i++) {
   const colors = outer ? [0x769f99, 0x80a6a3, 0x76969b, 0x6d9a94] : [0x719559, 0x8ba768, 0x7ba163, 0x66916d];
   hillTops.push([x, outer ? -.8 : -2.7, z, angle, 15 + meadowRand() * 17, 4 + meadowRand() * (outer ? 15 : 8), 10 + meadowRand() * 16, ({ lake: [0xe4eef6, 0xcbdbe8], ruins: [0xc47a54, 0xb0684a], obsidian: [0x9c6248, 0x86584a], crystals: [0x9584b0, 0x8a78ac] })[WORLD.landAt(x, z).id]?.[i % 2] ?? colors[i % colors.length]]);
 }
-groveBatch(hillGeo, standard(0xffffff), hillTops).renderOrder = 30;
+groveBatch(hillGeo, standard(0xffffff), hillTops.filter(q => !WORLD.castle.near(q[0], q[2], 30))).renderOrder = 30;
 const ridgeGeometry = new T.IcosahedronGeometry(1, 1);
 const rockColors = [0x879584, 0xa5ae95, 0x74877b, 0xadb29b, 0x829480, 0x929c89];
 const cliffPieces = [];
@@ -1223,7 +1223,7 @@ for (let i = 0; i < 29; i++) {
   cliffPieces.push([x, -1 + meadowRand() * 3, z, a, 3.2 + meadowRand() * 8, 5 + meadowRand() * 13, 2.4 + meadowRand() * 6,
     { lake: [0xdfeaf4, 0xb4c6d8], ruins: [0xb5623c, 0xd0825a], obsidian: [0x9c5638, 0x6f5a52], crystals: [0x8a76a8, 0x9f90c0] }[WORLD.landAt(x, z).id]?.[i % 2] ?? rockColors[i % rockColors.length], (meadowRand() - .5) * .4]);
 }
-groveBatch(ridgeGeometry, standard(0xffffff, { flatShading: true }), cliffPieces);
+groveBatch(ridgeGeometry, standard(0xffffff, { flatShading: true }), cliffPieces.filter(q => !WORLD.castle.near(q[0], q[2], 10)));
 
 // Trees and bushes are in slimo-trees.js.
 const openGround = (x, z) => WORLD.grid.at(x, z) === WORLD.grid.kinds.FREE;
@@ -2453,7 +2453,7 @@ function advanceBullets(dt) {
 function contain(p) {
   const bounds = arenaSize();
   const edge = Math.hypot(p.x / bounds.x, p.z / bounds.z);
-  if (edge > 1) {
+  if (!(inMeadow() && WORLD.castle.hold(p)) && edge > 1) {
     p.x /= edge;
     p.z /= edge;
     p.kx *= .45;
@@ -3472,6 +3472,7 @@ function cameraLimit(anchorX, anchorY, anchorZ, point) {
     const f = Math.max(.24, first - .081);
     point.set(lerp(anchorX, point.x, f), lerp(anchorY, point.y, f) + .12, lerp(anchorZ, point.z, f));
   }
+  if (inMeadow()) { const q = { x: point.x, z: point.z }; if (WORLD.castle.hold(q, .5)) { point.x = q.x; point.z = q.z; return; } } // Between the walls of the castle.
   const bounds = arenaSize();
   const limit = Math.hypot(point.x / (bounds.x + .70), point.z / (bounds.z + .62));
   if (limit > 1) {
@@ -3564,6 +3565,7 @@ function aimCamera(dt, realDt) {
   camera.lookAt(cameraTarget);
   if (mode !== 'lobby' && !settings.reduced) camera.rotateZ(view.roll + mix * .026 * (view.finish?.side ?? 0));
   camera.updateProjectionMatrix();
+  globalThis.SlimoCinema?.aim(camera);
   camera.updateMatrixWorld();
 }
 function visualDelta(realDt) {
@@ -7133,7 +7135,7 @@ function frame(now) {
   } else accumulator = 0;
 
   meadowExpansion.visible = inMeadow();
-  if(meadowExpansion.visible)meadowExpansion.update(state.p[localSlot],worldTime,settings,camera);
+  if(meadowExpansion.visible)meadowExpansion.update(globalThis.SlimoCinema?.spot||state.p[localSlot],worldTime,settings,camera);
   magicView.update(state.format==='rogue'&&mode!=='public'&&state.run?{effects:state.run.spellEffects||[],receivedAt:mode==='guest'&&!state.paused?lastSnapshot:performance.now()}:null,performance.now(),state.p[localSlot],settings);
   $('meadowMapPanel').hidden=mode!=='public'||!meadowMapOpen;
   const vdt = visualDelta(Math.min(.068, dt)) * (globalThis.SlimoBubbles?.timeScale ?? 1); // Time slows while you pick a skill.
@@ -7173,7 +7175,7 @@ function frame(now) {
   drawSlimoImpact(now);
   drawAtomic(now);
   if(inMeadow())groveSky.position.copy(camera.position);
-  (typeof SlimoGraphics === 'object' ? SlimoGraphics : sunLighting).render({meadow:inMeadow(),player:state.p[localSlot],sunOffset:meadowSun,quality:settings.quality,reduced:settings.reduced});
+  (typeof SlimoGraphics === 'object' ? SlimoGraphics : sunLighting).render({meadow:inMeadow(),player:globalThis.SlimoCinema?.spot||state.p[localSlot],sunOffset:meadowSun,quality:settings.quality,reduced:settings.reduced});
   requestAnimationFrame(loop);
 }
 slimoInitAccount();

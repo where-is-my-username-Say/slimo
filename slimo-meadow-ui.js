@@ -16,11 +16,12 @@ function prepareMeadowMapControls() {
   $('meadowMapCanvas').onclick=event=>{
     const canvas=$('meadowMapCanvas'),box=canvas.getBoundingClientRect(),to=mapPlace(canvas),x=(event.clientX-box.left)/box.width*canvas.width,z=(event.clientY-box.top)/box.height*canvas.height;
     if(globalThis.SlimoCityMap?.open)return SlimoCityMap.tap(canvas,x,z);
-    const spots=[WORLD.town,...WORLD.zones],best=spots.reduce((a,b)=>Math.hypot(to.x(b.x)-x,to.z(b.z)-z)<Math.hypot(to.x(a.x)-x,to.z(a.z)-z)?b:a);
+    const spots=[WORLD.town,...WORLD.zones,...(globalThis.SlimoLand?.canTravel('castle')?[castleSpot]:[])],best=spots.reduce((a,b)=>Math.hypot(to.x(b.x)-x,to.z(b.z)-z)<Math.hypot(to.x(a.x)-x,to.z(a.z)-z)?b:a);
     mapPick=best;meadowMapAt=-Infinity;playSound('ui');
   };
 }
 // What only the boss of the chosen land drops, with pictures. Drawn again only when you choose another land.
+const castleSpot={id:'castle',name:globalThis.SlimoWorld.castle.name,...globalThis.SlimoWorld.castle.at(350),r:26};
 let dropsFor=null;
 function showBossDrops(id){
   if(dropsFor===id)return;dropsFor=id;const box=$('bossDrops'),R=globalThis.SlimoRealm,G=globalThis.SlimoGear,kind=id&&R?.roster[id]?.at(-1),list=G?.bossItems[kind];box.hidden=!list;if(!list)return;box.replaceChildren();
@@ -28,7 +29,7 @@ function showBossDrops(id){
   for(const b of list){const f=document.createElement('figure'),i=document.createElement('img'),t=document.createElement('figcaption');i.alt=G.bases[b].name;i.src=SlimoArmory.photo({b,r:4,l:1,u:0,a:[]});t.textContent=Math.round(G.SPECIAL[G.bases[b].slot]*100)+'%';f.append(i,t);f.title=G.bases[b].name;row.append(f);}
   say.textContent='Within '+G.SURE+' wins you always get one.';box.append(name,row,say);
 }
-const mapTarget=()=>{if(globalThis.SlimoCityMap?.open)return WORLD.town;if(mapPick)return mapPick;const p=state.p[0];if(!WORLD.inTown(p.x,p.z))return WORLD.town;return WORLD.zones.filter(z=>z.level<=(globalThis.SlimoSave?.get().world.level||1)).pop();};
+const mapTarget=()=>{if(globalThis.SlimoCityMap?.open)return WORLD.town;if(mapPick)return mapPick;const p=state.p[0];if(!WORLD.inTown(p.x,p.z))return WORLD.town;if(globalThis.SlimoLand?.canTravel('castle')&&!globalThis.SlimoSave.get().world.story?.end)return castleSpot;return WORLD.zones.filter(z=>z.level<=(globalThis.SlimoSave?.get().world.level||1)).pop();};
 // Ground, zones, roads, water and buildings never change, so they are painted once.
 function paintMap(canvas) {
   const base=document.createElement('canvas');base.width=canvas.width;base.height=canvas.height;const c=base.getContext('2d'),to=mapPlace(canvas),w=canvas.width,h=canvas.height,k=w*.47/WORLD.x,U=w/512,TOWN=WORLD.town.half;

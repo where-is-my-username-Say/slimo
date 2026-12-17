@@ -58,7 +58,7 @@ const SlimoGround = (() => {
     for (let z = 0; z < G.height; z += 2) for (let x = 0; x < G.width; x += 2) {
       const wx = x + 1 - G.width / 2, wz = z + 1 - G.height / 2; let v = -1, thick = 0, dry = 0;
       for (let c = 0; c < 4; c++) {
-        const px = x + (c & 1), pz = z + (c >> 1); if (G.at(px + .5 - G.width / 2, pz + .5 - G.height / 2) !== G.kinds.FREE) continue;
+        const px = x + (c & 1), pz = z + (c >> 1); if (G.at(px + .5 - G.width / 2, pz + .5 - G.height / 2) !== G.kinds.FREE || world.castle.near(px + .5 - G.width / 2, pz + .5 - G.height / 2)) continue;
         if (v < 0) {
           thick = one(wx * .31, wz * .31) * .6 + two(wx * .12, wz * .12) * .4; dry = step(.52, .86, two(wx * .16 + 9, wz * .16)) * 255; v = 1;
           if (world.inTown(wx, wz)) v = .55; else { const q = world.landAt(wx, wz), lean = SPARSE[q.id]; if (lean) v = (wx - q.arena.x) ** 2 + (wz - q.arena.z) ** 2 < (q.arena.r + 2) ** 2 || (wx - q.base.x) ** 2 + (wz - q.base.z) ** 2 < 400 ? 0 : lean * step(.5, .66, thick); }
