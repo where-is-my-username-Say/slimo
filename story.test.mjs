@@ -40,3 +40,8 @@ test('fire burns, ice slows, two in turn, and the final spit does it all', () =>
 test('after the end three freed slimes walk with you and fight', () => {
   const save = { level: 36, bosses: { ...all, paladin: 1, elf: 1, champion: 1, ratking: 1 }, story: { tool: true, final: true, end: 'home' } }, { realm, p, run } = world(save); realm.camps = []; realm.tickLand = () => {}; const m = realm.monsters.find(m => m.node.zone === 'meadow' && m.rank === 'normal'); put(p, W.nearestWalkable(m.x - 6, m.z, 1)); let seen = 0; const strike = realm.strike.bind(realm); realm.strike = (q, o, n, x) => { if (x?.friend) seen++; return strike(q, o, n, x); }; run(12, () => { p.hp = p.maxHp; }); assert.equal(realm.view(p).fr.length, 3); assert.ok(seen > 4, 'hits ' + seen); put(p, { x: 0, z: 20 }); run(.2); assert.equal(realm.view(p).fr, undefined);
 });
+test('only the Owner can watch the films again, and nothing else is heard while one plays', async () => {
+  const { readFileSync } = await import('node:fs'), read = f => readFileSync(new URL(f, import.meta.url), 'utf8'), ui = read('./slimo-story-ui.js'), from = ui.indexOf('owner = () =>'), make = new Function('slimoAccount', 'const ' + ui.slice(from, ui.indexOf(';', from)) + '; return owner();');
+  assert.equal(make(null), false); assert.equal(make({ username: 'x', atomic: true, beatenOwner: true }), false); assert.equal(make({ username: 'x', owner: true }), true); assert.match(ui, /function replay\(name\) \{ if \(!owner\(\)/);
+  assert.match(read('./slimo-game.js'), /SlimoCinema\?\.deaf\) return false/); assert.match(read('./slimo-soundscape.js'), /!document\.hidden && !film/);
+});

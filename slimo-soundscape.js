@@ -47,8 +47,8 @@ globalThis.SlimoSoundscape = (() => {
   function frame(dt) {
     if (S.bendLeft > 0) { S.bendLeft = Math.max(0, S.bendLeft - dt); const k = 1 - S.bendLeft / S.bendTime; S.rate = S.bendFrom + (1 - S.bendFrom) * k * k * k; applyRate(); }
     build(); const now = performance.now() / 1000; if (now < S.at) return; S.at = now + .3; if (!start()) return;
-    const p = state.p[localSlot], on = inMeadow() && !document.hidden, night = globalThis.SlimoSunlight?.now.night || 0, m = mix(p?.x || 0, p?.z || 0, night, globalThis.SlimoWeather?.now.fall || 0), quiet = globalThis.SlimoLand?.G?.fought > performance.now() - 3000 ? .55 : 1;
-    S.bus.gain.setTargetAtTime(on ? (settings.amb ?? .7) * quiet * (mode === 'lobby' ? .6 : 1) : 0, S.ctx.currentTime, .4); for (const id of Object.keys(loops)) level(id, on && settings.amb !== 0 ? m[id] : 0);
+    const p = state.p[localSlot], film = !!globalThis.SlimoCinema?.on, on = inMeadow() && !document.hidden && !film, night = globalThis.SlimoSunlight?.now.night || 0, m = mix(p?.x || 0, p?.z || 0, night, globalThis.SlimoWeather?.now.fall || 0), quiet = globalThis.SlimoLand?.G?.fought > performance.now() - 3000 ? .55 : 1;
+    S.bus.gain.setTargetAtTime(on ? (settings.amb ?? .7) * quiet * (mode === 'lobby' ? .6 : 1) : 0, S.ctx.currentTime, film ? .08 : .4); for (const id of Object.keys(loops)) level(id, on && settings.amb !== 0 ? m[id] : 0);
     if (!on || !settings.amb) return;
     if (now > S.birdAt) { S.birdAt = now + 1.6 + Math.random() * 5 / Math.max(.2, m.birds); if (m.birds > .1) one('tweet', .16 * Math.min(1, m.birds + .3), .8 + Math.random() * .55); else if (night > .5 && Math.random() < .3) one('hoot', .16, .9 + Math.random() * .2); }
     if (now > S.clangAt) { S.clangAt = now + (Math.random() < .6 ? .62 : 3 + Math.random() * 4); if (m.clang > .05) one('clang', .22 * m.clang, .96 + Math.random() * .08); }

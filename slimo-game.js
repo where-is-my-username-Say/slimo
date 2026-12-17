@@ -3552,7 +3552,7 @@ function aimCamera(dt, realDt) {
     }
   }
   // The land under you is the zero of every height, see slimo-hills.js. The inventory and the arenas are level.
-  const stand = fighters[localSlot]; SlimoHills.follow(inMeadow() && !globalThis.SlimoBag?.open, stand.x, stand.z, realDt); SlimoHills.camera(cameraSpot, cameraTarget, stand.x, stand.z, realDt);
+  const stand = globalThis.SlimoCinema?.spot || fighters[localSlot]; SlimoHills.follow(inMeadow() && !globalThis.SlimoBag?.open, stand.x, stand.z, realDt); SlimoHills.camera(cameraSpot, cameraTarget, stand.x, stand.z, realDt);
   document.body.classList.toggle('cinema', mix > .29 && !state.paused);
   if (view.fresh) {
     camera.position.copy(cameraSpot);
@@ -5175,7 +5175,7 @@ const clipMap = {
   return: 'perfect-fx', chargeNova: 'dodge', nova: 'nova-fx', ko: 'knockout', bounce: 'landing',
   upgrade: 'upgrade-fx', wave: 'nova-fx', start: 'start-fx', tick: 'tick-fx'
 };
-const generatedCues = new Set(['swoosh', 'smash', 'kapow', 'boing', 'squish', 'levelup', 'roar', 'chestopen', 'tweet', 'hoot', 'flap', 'rustle', 'cluck', 'clang', 'snore', 'giggle', 'creak', 'jump', 'chargeSpit', 'chargeNova', 'charged', 'ready', 'victory', 'defeat',
+const generatedCues = new Set(['implode', 'blast', 'swoosh', 'smash', 'kapow', 'boing', 'squish', 'levelup', 'roar', 'chestopen', 'tweet', 'hoot', 'flap', 'rustle', 'cluck', 'clang', 'snore', 'giggle', 'creak', 'jump', 'chargeSpit', 'chargeNova', 'charged', 'ready', 'victory', 'defeat',
   'draw', 'lowHealth', 'heal', 'ui', 'back', 'spawn', 'combo']);
 const centeredCues = new Set(['levelup', 'start', 'tick', 'charged', 'ready', 'victory', 'defeat', 'draw', 'lowHealth', 'ui', 'back']);
 let savedMasterVolume = settings.vol || .85;
@@ -5408,7 +5408,7 @@ function audioFrame() {
   else if (!document.hidden && settings.vol > 0 && settings.music > 0) startMusic(audio.tracks.get(next));
 }
 function playSound(kind, x = null, z = null, heavy = false) {
-  if (!audio || audio.ctx.state !== 'running' || document.hidden || !settings.vol || !settings.sfx || audio.voices >= 24) return false;
+  if (!audio || audio.ctx.state !== 'running' || document.hidden || !settings.vol || !settings.sfx || audio.voices >= 24 || globalThis.SlimoCinema?.deaf) return false;
   const p = state.p[localSlot];
   const spatial = !centeredCues.has(kind) && Number.isFinite(x) && Number.isFinite(z);
   const d = spatial ? Math.hypot(x - p.x, z - p.z) : 0;
@@ -5424,7 +5424,7 @@ function playSound(kind, x = null, z = null, heavy = false) {
   const source = ctx.createBufferSource();
   const gain = ctx.createGain();
   const level = {
-    tap: .49, smack: heavy ? 1.00 : .84, slap: heavy ? .66 : .43, chargeSpit: .25, spit: .68, splat: .71,
+    implode: .6, blast: 1, tap: .49, smack: heavy ? 1.00 : .84, slap: heavy ? .66 : .43, chargeSpit: .25, spit: .68, splat: .71,
     dash: .53, perfect: .65, return: .63, chargeNova: .39, nova: .93, ko: .83,
     bounce: .56, upgrade: .64, wave: .57, start: .71, tick: .38,
     jump: .64, charged: .46, ready: .52, victory: .64, defeat: .55, draw: .48,

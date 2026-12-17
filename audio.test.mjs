@@ -121,10 +121,10 @@ test('round result stingers are once-only and use the local guest perspective', 
 test('procedural cues are finite, short, quiet at boundaries and within peak budget', () => {
   const h = harness(); h.run('unlockAudio()');
   assert.equal(h.run('audio.generated.size'), 0, 'no synthesis work before a cue is requested');
-  const buffers = h.run('[...SlimoAudioSynth.createBuffers(audio.ctx).values()]');
+  const buffers = h.run('[...SlimoAudioSynth.createBuffers(audio.ctx)]');
   assert.ok(buffers.length >= 20);
-  for (const b of buffers) {
-    assert.ok(b.duration > 0 && b.duration < 1.5);
+  for (const [name, b] of buffers) {
+    assert.ok(b.duration > 0 && b.duration < (name === 'blast' ? 3.5 : 1.5)); // The big explosion alone rolls on.
     const samples = b.getChannelData(0);
     assert.equal(samples[0], 0);
     assert.ok(Math.abs(samples.at(-1)) < .01);

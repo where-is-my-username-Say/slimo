@@ -1,3 +1,11 @@
+# 7.0.1
+
+- The dark power, the bursting shadow and the end of the rat now go off with the big atomic explosion: it falls in on itself first, then come the flash, the pillar of light, the domes and the rings on the ground.
+- The sky turns dark for it, and a dark ring hangs over the world.
+- The explosion has its own deep sound.
+- No more chatter from the city, birds or hammering while a film plays. Only the film is heard.
+- The films can be watched again only from the Owner's account, in Settings, Story films.
+
 # 7.0: Save your chicken!
 
 The story, as its owner wrote it.

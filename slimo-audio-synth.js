@@ -59,6 +59,9 @@ const SlimoAudioSynth = (() => {
     kapow: [rich(210, .12, 0, 520, .4, .3, { saw: .6, low: 3600 }), rich(90, .5, .07, 28, .62, .4, { saw: .4, low: 2200 }), rich(1500, .2, .07, 420, .2, .8, { low: 7000 }), rich(660, .26, .09, 1320, .13, 0, { saw: .3 })],
     boing: [rich(150, .34, 0, 330, .4, 0, { vib: 17, deep: .22, saw: .2, low: 1800 })],
     squish: [rich(320, .13, 0, 90, .34, .5, { low: 1500 }), rich(130, .12, .05, 250, .24, .35, { low: 1200 })],
+    // The big explosion: the air is sucked in, then one deep hit with a long, dark roll after it.
+    implode: [rich(58, .74, 0, 420, .8, .3, { saw: .35, low: 1700, attack: .55 }), rich(1200, .72, .02, 3800, .4, .92, { low: 5200, attack: .6 })],
+    blast: [rich(96, .9, 0, 24, 1.1, .3, { saw: .6, low: 1800 }), rich(1700, .3, 0, 260, .3, .9, { low: 6200 }), rich(62, 3.1, .03, 34, .75, .06, { saw: .8, low: 750, hold: 1 }), rich(150, 2.9, .06, 40, 1.1, .95, { low: 620, attack: .05 })],
     // Events.
     levelup: [note(523.25, .14, 0, 523.25, .26), note(659.25, .14, .1, 659.25, .26), note(783.99, .14, .2, 783.99, .26), rich(1046.5, .75, .3, 1046.5, .3, 0, { saw: .25, vib: 6, deep: .008, hold: 1 }), rich(1318.5, .7, .34, 1318.5, .2, 0, { hold: 1 }), rich(1568, .65, .38, 1568, .16, 0, { hold: 1 }), note(261.63, .6, .3, 261.63, .26)],
     roar: [rich(118, 1.35, 0, 62, .6, .34, { saw: .9, low: 1100, growl: 27, attack: .16, hold: 1 }), rich(61, 1.3, .04, 38, .42, .2, { saw: .7, low: 600, growl: 19, attack: .2, hold: 1 }), rich(260, 1, .1, 110, .2, .7, { low: 1800, growl: 31, attack: .2 })],
