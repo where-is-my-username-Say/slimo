@@ -1,104 +1,209 @@
 'use strict';
-
+// Draws the world that slimo-world.js lays out: the town and its shops, roads, zones and water. Trees are in slimo-trees.js.
+// It only ever reads positions from the world data, so what you see is exactly what you bump into.
 const SlimoMeadowMap = (() => {
   function create(T, parent, world) {
-    const root=new T.Group();root.name='Meadow expansion';parent.add(root);
-    const box=new T.BoxGeometry(1,1,1),trunk=new T.CylinderGeometry(.6,.9,1,6),leaf=new T.IcosahedronGeometry(1,0);
-    const stone=new T.CylinderGeometry(1,1,1,7),crystal=new T.OctahedronGeometry(1,0);
-    const wood=new T.MeshStandardMaterial({color:0x78634d,roughness:1});
-    const foliage=new T.MeshStandardMaterial({color:0xffffff,roughness:1,flatShading:true});
-    const masonry=new T.MeshStandardMaterial({color:0xc4b79c,roughness:.95});
-    const roof=new T.MeshStandardMaterial({color:0x5c7860,roughness:1});
-    const magic=new T.MeshStandardMaterial({color:0xab8cff,emissive:0x6e35b6,emissiveIntensity:.65,roughness:.22,metalness:.2});
-    const gold=new T.MeshBasicMaterial({color:0xffd18b});
-    const matrix=new T.Object3D(),color=new T.Color(),chunks=[],landmarks=[],beacons=[];
-    function mesh(geometry,material,group,x,y,z,sx=1,sy=1,sz=1) {
-      const m=new T.Mesh(geometry,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=!material.transparent&&!material.isMeshBasicMaterial;m.receiveShadow=true;group.add(m);return m;
-    }
-    function batch(geometry,material,group,items) {
-      const m=new T.InstancedMesh(geometry,material,items.length);
-      items.forEach((p,i)=>{matrix.position.set(p.x,p.y,p.z);matrix.rotation.set(0,p.angle||0,0);matrix.scale.set(p.sx,p.sy,p.sz);matrix.updateMatrix();m.setMatrixAt(i,matrix.matrix);if(p.color!==undefined)m.setColorAt(i,color.setHex(p.color));});
-      m.frustumCulled=false;group.add(m);return m;
-    }
-    // Outer trees use low-poly clustered canopies; the original central trees stay intact.
-    const buckets=new Map();
-    for(const t of world.trees.slice(21)){
-      const bx=Math.floor(t.x/36)*36+18,bz=Math.floor(t.z/36)*36+18,key=bx+':'+bz;
-      if(!buckets.has(key))buckets.set(key,{x:bx,z:bz,trees:[]});buckets.get(key).trees.push(t);
-    }
-    for(const bucket of buckets.values()){
-      const group=new T.Group();group.position.set(bucket.x,0,bucket.z);root.add(group);
-      const trunks=[],leaves=[];
-      for(const t of bucket.trees){
-        const x=t.x-bucket.x,z=t.z-bucket.z,s=t.s;
-        trunks.push({x,y:2*s,z,sx:.7*s,sy:4*s,sz:.7*s});
-        for(let k=0;k<4;k++){const a=k*2.4;leaves.push({x:x+Math.sin(a)*s,y:(4.4+k*.45)*s,z:z+Math.cos(a)*s,sx:2.2*s,sy:1.35*s,sz:2*s,color:[0x497c5e,0x72a374,0x608e65,0x89aa78][k]});}
-      }
-      batch(trunk,wood,group,trunks).castShadow=true;batch(leaf,foliage,group,leaves).castShadow=true;chunks.push(group);
-    }
-    const path=new T.MeshStandardMaterial({color:0xc9bf91,roughness:1});
-    for(const place of world.landmarks.filter(p=>p.id!=='ring')){
-      const count=Math.ceil(Math.hypot(place.x,place.z)/1.8),steps=[];
-      for(let i=7;i<count;i++){
-        const t=i/count,curve=Math.sin(t*Math.PI)*8,normal=Math.atan2(place.x,place.z);
-        steps.push({x:place.x*t+Math.cos(normal)*curve,y:.025,z:place.z*t-Math.sin(normal)*curve,angle:normal+(i%3)*.17,sx:.70+(i%3)*.12,sy:.075,sz:.48});
-      }
-      batch(stone,path,root,steps);
-      const group=new T.Group();group.position.set(place.x,0,place.z);root.add(group);landmarks.push(group);
-      const base=new T.MeshStandardMaterial({color:place.id==='crystals'?0x776b83:place.id==='ruins'?0x918c72:0x647c55,roughness:1});
-      mesh(new T.CylinderGeometry(15,16,.12,48),base,group,0,-.005,0);
-      const halo=mesh(new T.TorusGeometry(2.7,.055,6,48),new T.MeshBasicMaterial({color:place.color,transparent:true,opacity:.65}),group,0,3.5,0);
-      halo.rotation.x=Math.PI/2;beacons.push(halo);
-      if(place.id==='ruins'){
-        for(const z of [-8,0,8]){mesh(box,masonry,group,0,5.15,z,13.8,.65,1.8);mesh(box,roof,group,0,5.55,z,14.2,.18,2);}
-        const fountain=mesh(new T.TorusGeometry(2,.36,8,32),masonry,group,0,.25,0);fountain.rotation.x=Math.PI/2;
-      }
-      if(place.id==='crystals'){
-        const shard=mesh(crystal,magic,group,0,3,0,1.4,3,1.4);shard.rotation.z=.13;
-        for(let i=0;i<6;i++){const a=i*Math.PI/3;mesh(leaf,gold,group,Math.sin(a)*3.3,.22,Math.cos(a)*3.3,.14,.14,.14);}
-      }
-      if(place.id==='village'){
-        for(const dx of [-4,4]){
-          mesh(trunk,wood,group,dx,1.6,0,.15,3.2,.15);
-          mesh(new T.IcosahedronGeometry(.35,1),gold,group,dx,3.1,0);
-        }
-        const garden=new T.MeshStandardMaterial({color:0xd8a4b6,roughness:.8});
-        for(let i=0;i<12;i++){const a=i*Math.PI/6;mesh(leaf,garden,group,Math.sin(a)*4.3,.3,Math.cos(a)*4.3,.3,.3,.3);}
-      }
-    }
-    for(const structure of world.structures){
-      const place=world.landmarks.find(p=>p.id===(structure.kind==='ruin'?'ruins':structure.kind==='crystal'?'crystals':'village'));
-      const group=landmarks[world.landmarks.filter(p=>p.id!=='ring').indexOf(place)];
-      const x=structure.x-place.x,z=structure.z-place.z;
-      if(structure.kind==='ruin'){
-        mesh(new T.CylinderGeometry(.8,1,structure.height,8),masonry,group,x,structure.height/2,z);
-        mesh(box,masonry,group,x,.15,z,2.4,.3,2.4);
-      }else if(structure.kind==='crystal'){
-        const m=mesh(crystal,magic,group,x,structure.height*.48,z,1.2,structure.height*.55,1.2);m.rotation.z=Math.sin(x)*.16;
-      }else{
-        mesh(box,wood,group,x,1.25,z,3.5,2.5,3.3);
-        const m=mesh(new T.ConeGeometry(3.05,2,4),roof,group,x,3.3,z);m.rotation.y=Math.PI/4;
-        mesh(box,gold,group,x,1.35,z+1.67,.6,.65,.04);
-      }
-    }
-    const time={value:0};
-    const water=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uTime:time},
-      vertexShader:'varying vec2 vUv;uniform float uTime;void main(){vUv=uv;vec3 p=position;p.z+=sin(p.x*.8+uTime)*.018;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
-      fragmentShader:'varying vec2 vUv;uniform float uTime;void main(){float d=length(vUv-.5);float ripple=sin(d*135.-uTime*1.8)*.5+.5;float glint=pow(ripple,14.)*.15;vec3 c=mix(vec3(.13,.40,.43),vec3(.30,.65,.64),ripple*.35);gl_FragColor=vec4(c+glint,.88);}' });
-    const lake=world.landmarks.find(p=>p.id==='lake'),lakeGroup=landmarks[2];
-    const pool=mesh(new T.CircleGeometry(12.8,64),water,lakeGroup,0,.09,0);pool.rotation.x=-Math.PI/2;pool.scale.x=1.12;
-    const stones=[];for(let i=0;i<42;i++){const a=i*Math.PI*2/42;stones.push({x:Math.sin(a)*14.8,y:.14,z:Math.cos(a)*13.4,sx:.7,sy:.35,sz:.6,color:i%2?0x8caa95:0xa3b29a});}
-    batch(leaf,foliage,lakeGroup,stones);
-    root.update=(player,seconds,settings)=>{
-      time.value=settings.reduced?0:seconds;
-      const distance=settings.quality===0?85:125;
-      for(const group of chunks)group.visible=Math.hypot(group.position.x-player.x,group.position.z-player.z)<distance;
-      for(const group of landmarks)group.visible=Math.hypot(group.position.x-player.x,group.position.z-player.z)<155;
-      for(const [i,m]of beacons.entries()){m.position.y=3.5+(settings.reduced?0:Math.sin(seconds*1.2+i)*.15);m.rotation.z=settings.reduced?0:seconds*.18;}
-      magic.emissiveIntensity=settings.reduced?.65:.65+Math.sin(seconds*1.8)*.18;
+    const root = new T.Group(); root.name = 'Meadow expansion'; parent.add(root);
+    const TAU = Math.PI * 2, box = new T.BoxGeometry(1, 1, 1), tube = new T.CylinderGeometry(1, 1, 1, 14), taper = new T.CylinderGeometry(.72, 1, 1, 9), cone = new T.ConeGeometry(1, 1, 12), pyramid = new T.ConeGeometry(1, 1, 4), ball = new T.SphereGeometry(1, 16, 12), bead = new T.SphereGeometry(1, 8, 6), pebble = new T.DodecahedronGeometry(1, 1), lump = (() => { const g = new T.IcosahedronGeometry(1, 3), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), f = 1 + Math.sin(x * 6 + z * 7) * Math.cos(y * 8 + z * 3) * .08; p.setXYZ(i, x * f, y * f, z * f); } g.computeVertexNormals(); return g; })(), gem = new T.OctahedronGeometry(1, 0), trunkGeo = new T.CylinderGeometry(.6, .9, 1, 7), dome = new T.SphereGeometry(1, 20, 10, 0, TAU, 0, Math.PI / 2), hoop = new T.TorusGeometry(1, .09, 8, 30);
+    // A gable roof: a triangle pulled along its ridge.
+    const gable = (() => { const s = new T.Shape(); s.moveTo(-.5, 0); s.lineTo(0, 1); s.lineTo(.5, 0); s.closePath(); const g = new T.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }); g.translate(0, 0, -.5); g.rotateY(Math.PI / 2); return g; })();
+    // Rough spikes for the two high zones.
+    const spike = (() => { const g = new T.ConeGeometry(1, 1, 6, 3), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = Math.sin(i * 12.9) * .14 * (.5 - y); p.setX(i, p.getX(i) + k); p.setZ(i, p.getZ(i) + Math.cos(i * 7.7) * .14 * (.5 - y)); } g.translate(0, .5, 0); g.computeVertexNormals(); return g; })();
+    const mat = (color, extra = {}) => new T.MeshStandardMaterial({ color, roughness: .9, ...extra }), plain = m => { m.userData.plain = true; return m; }, glow = (color, power = .7) => mat(color, { emissive: color, emissiveIntensity: power, roughness: .35 });
+    const M = { paint: plain(mat(0xffffff, { roughness: .75 })), wood: mat(0x8a6545), dark: mat(0x5b4231), plank: mat(0xb98d5f), stone: mat(0xc9c2ae), slab: mat(0xddd3bb), plaster: plain(mat(0xf3e6cb)), leaf: plain(mat(0xffffff, { roughness: 1 })), masonry: mat(0xcbbd9d), iron: mat(0x59636e, { metalness: .7, roughness: .4 }), gold: mat(0xffc84a, { metalness: .75, roughness: .25 }), lamp: new T.MeshBasicMaterial({ color: 0xffe2a0 }), crystal: glow(0xa98bff, .55), ember: glow(0xff6a24, .9), obsidian: mat(0x2c2734, { roughness: .28, metalness: .25 }), glass: glow(0xffe0a0, .5), cloth: mat(0xffffff, { side: T.DoubleSide }), black: mat(0x1d1826, { roughness: .2 }), eye: mat(0xffffff, { roughness: .2 }) };
+    // Painted surfaces without any image files: stone blocks, wood grain, layered rock and coloured crystal. The kit below
+    // gives stone and wood their own measure in metres, so blocks are the same size on a wall, a tower and an arch.
+    const PAINT = {
+      blocks: `vec2 q=vPaint,s=vec2(1.3,.66);float row=floor(q.y/s.y);q.x+=(mod(row,2.)*.5+(pH(vec2(row,3.))-.5)*.35)*s.x;vec2 id=vec2(floor(q.x/s.x),row),f=fract(q/s),d=min(f,1.-f)*s;float w=max(fwidth(vPaint.x),fwidth(vPaint.y)),e=min(d.x,d.y),gap=1.-smoothstep(.018,.05+w*.7,e),far=1.-smoothstep(.12,.42,w),lit=.09*smoothstep(.17,.05,(1.-f.y)*s.y)-.10*smoothstep(.16,.04,f.y*s.y);float grain=(pN(vPaint*9.)-.5)*.07;diffuseColor.rgb*=mix(1.,mix(.87+.2*pH(id)+lit+grain,.60,gap),far);`,
+      slab: `float w=max(fwidth(vPaint.x),fwidth(vPaint.y)),far=1.-smoothstep(.1,.4,w);diffuseColor.rgb*=1.+far*((pN(vPaint*2.3)-.5)*.10+(pN(vPaint*11.)-.5)*.07);`,
+      tiles: `vec2 s=vec2(.46,.5);float w=max(fwidth(vPaint.x),fwidth(vPaint.y)),far=1.-smoothstep(.1,.36,w);vec2 q=vPaint;float row=floor(q.y/s.y),fy=fract(q.y/s.y);q.x+=mod(row,2.)*.5*s.x;float fx=fract(q.x/s.x)-.5,curve=fx*fx*1.1;bool under=fy>1.-curve;vec2 id=under?vec2(floor(q.x/s.x+(fx>0.?.5:-.5)+100.),row+1.):vec2(floor(q.x/s.x),row);float top=under?fy-1.+curve:fy+curve*.0;float lip=smoothstep(.0,.2,under?top:fy+.25)*.0+smoothstep(.82,.97,fy+curve)*(1.-float(under));float shadow=(under?1.-smoothstep(0.,.22,top):0.)+(fy<.16&&!under?1.-smoothstep(0.,.16,fy):0.);float gap=(1.-smoothstep(.0,.035+w,abs(abs(fx)-.5)*s.x))*step(fy,.8);diffuseColor.rgb*=mix(1.,(.86+.24*pH(id))*(1.+.10*lip)*(1.-.34*shadow)*(1.-.25*gap),far);`,
+      grain: `float w=max(fwidth(vPaint.x),fwidth(vPaint.y)),far=1.-smoothstep(.06,.3,w);float g=pN(vec2(vPaint.x*17.+pN(vPaint*1.3)*2.5,vPaint.y*1.1));diffuseColor.rgb*=1.+far*((g-.5)*.34-.16*smoothstep(.72,.8,pN(vec2(vPaint.x*31.,vPaint.y*.8))));`,
+      planks: `float w=max(fwidth(vPaint.x),fwidth(vPaint.y)),far=1.-smoothstep(.06,.3,w),b=floor(vPaint.x/.44),f=abs(fract(vPaint.x/.44)-.5)*.88;float g=pN(vec2(vPaint.x*15.,vPaint.y*1.1+b*7.));diffuseColor.rgb*=mix(1.,(.86+.2*pH(vec2(b,1.))+(g-.5)*.22)*(1.-.42*smoothstep(.405-w,.43,f)),far);`,
+      layers: `float n=pN(vPaint3.xz*.35)*1.3+pN(vPaint3.xz*1.1)*.3,y=vPaint3.y*1.15+n,b=floor(y),f=fract(y),up=smoothstep(.75,.95,vPaintN.y);float band=.88+.24*pH(vec2(b,5.))-.16*smoothstep(.14,.0,f)+.06*smoothstep(.75,1.,f);diffuseColor.rgb*=mix(band,1.06,up)*(.95+.1*pN(vPaint3.xy*2.+vPaint3.z));`
     };
-    root.userData.chunkCount=chunks.length;root.userData.landmarkCount=landmarks.length;
-    return root;
+    function surface(m, kind) {
+      m.userData.plain = true; m.userData.paint = kind; const layers = kind === 'layers';
+      m.onBeforeCompile = shader => {
+        shader.vertexShader = (layers ? 'varying vec3 vPaint3,vPaintN;' : 'attribute vec2 paint;varying vec2 vPaint;') + '\n' + shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n' + (layers ? 'vPaint3=(modelMatrix*vec4(transformed,1.)).xyz;\n#ifdef HILLS\nvPaint3.y+=hillRaw(vPaint3.xz);\n#endif\nvPaintN=mat3(modelMatrix)*normal;' : 'vPaint=paint;'));
+        shader.fragmentShader = (layers ? 'varying vec3 vPaint3,vPaintN;' : 'varying vec2 vPaint;') + 'float pH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float pN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(pH(i),pH(i+vec2(1,0)),f.x),mix(pH(i+vec2(0,1)),pH(i+1.),f.x),f.y);}\n' + shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{' + PAINT[kind] + '}');
+        if (!/grain|layers/.test(kind)) globalThis.SlimoWeather?.wetStone(shader);
+      }; m.extensions = { derivatives: true }; m.customProgramCacheKey = () => 'paint-' + kind; return m;
+    }
+    M.tiles = surface(mat(0xffffff, { roughness: .8 }), 'tiles'); surface(M.stone, 'blocks'); surface(M.masonry, 'blocks'); surface(M.slab, 'slab'); for (const m of [M.glass, M.iron, M.lamp, M.black]) plain(m); surface(M.wood, 'grain'); surface(M.dark, 'grain'); surface(M.plank, 'planks'); M.cliff = surface(mat(0xffffff), 'layers');
+    // Crystals glow in their own colour, brighter at the edges.
+    M.crystal.emissive.setHex(0xffffff); M.crystal.color.setHex(0xffffff); M.crystal.roughness = .18;
+    M.crystal.onBeforeCompile = shader => { shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      #ifdef USE_COLOR
+      float edge=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),2.2);totalEmissiveRadiance*=vColor*vColor*(.5+edge*1.5);diffuseColor.rgb*=vColor*.8;
+      #endif`); }; M.crystal.customProgramCacheKey = () => 'paint-crystal';
+    const O = new T.Object3D(), C = new T.Color(), N3 = new T.Matrix3(), V = new T.Vector3();
+    // Metres across and along (or up) each face of a part.
+    function measure(out, v, geo, x, y, z, sx, sy, sz, tilted, long) {
+      const p = geo.attributes.position, q = geo.attributes.normal, uv = geo.attributes.uv, round = /Cylinder|Cone|Lathe/.test(geo.type), seed = (x * 7.31 + z * 3.77) % 40;
+      for (let i = 0; i < p.count; i++) {
+        const nx = Math.abs(q.getX(i)), ny = Math.abs(q.getY(i)), nz = Math.abs(q.getZ(i)), top = ny > .75, side = nx > nz; let a, b, wide, tall;
+        if (geo === gable && nx < .5) { a = p.getX(i) * sx; b = (1 - p.getY(i)) * Math.hypot(sy, sz / 2); wide = 0; tall = 1; } else if (top) { a = p.getX(i) * sx; b = p.getZ(i) * sz; wide = sx; tall = sz; } else if (round && uv) { a = uv.getX(i) * 6.283 * Math.max(sx, sz); b = p.getY(i) * sy; wide = 0; tall = 1; } else { a = side ? p.getZ(i) * sz : p.getX(i) * sx; b = p.getY(i) * sy; wide = side ? sz : sx; tall = sy; }
+        if (long) { if (wide > tall) [a, b] = [b, a]; a += seed; b += seed; } else { if (geo !== gable) { a += top ? x : side ? z : x; b += top ? z : tilted ? seed : y; } }
+        out[(v + i) * 2] = a; out[(v + i) * 2 + 1] = b;
+      }
+    }
+    // Collects parts, then welds everything that shares a material into one mesh with its colours in the corners.
+    function kit(group) {
+      const bins = new Map();
+      const add = (geo, material, x, y, z, sx = 1, sy = sx, sz = sx, ry = 0, rx = 0, rz = 0, color) => { const hold = add.hold ?? null, k = geo.uuid + material.uuid; if (!bins.has(k)) bins.set(k, { geo, material, list: [] }); bins.get(k).list.push([x, y, z, sx, sy, sz, ry, rx, rz, color, hold]); };
+      add.done = () => {
+        const byMaterial = new Map(); for (const bin of bins.values()) { if (!byMaterial.has(bin.material)) byMaterial.set(bin.material, []); byMaterial.get(bin.material).push(bin); }
+        for (const [material, parts] of byMaterial) {
+          let corners = 0, faces = 0; for (const { geo, list } of parts) { corners += geo.attributes.position.count * list.length; faces += (geo.index ? geo.index.count : geo.attributes.position.count) * list.length; }
+          const paint = material.userData.paint && material.userData.paint !== 'layers' ? new Float32Array(corners * 2) : null, long = paint && /grain|planks/.test(material.userData.paint); const pos = new Float32Array(corners * 3), nor = new Float32Array(corners * 3), tint = new Float32Array(corners * 3), index = new (corners > 65535 ? Uint32Array : Uint16Array)(faces); let v = 0, f = 0;
+          for (const { geo, list } of parts) { const p = geo.attributes.position, q = geo.attributes.normal, at = geo.index, n = p.count; for (const [x, y, z, sx, sy, sz, ry, rx, rz, color, hold] of list) { O.position.set(x, y, z); O.rotation.set(rx, ry, rz, 'YXZ'); O.scale.set(sx, sy, sz); O.updateMatrix(); N3.getNormalMatrix(O.matrix); C.setHex(color ?? 0xffffff); for (let i = 0; i < n; i++) { V.fromBufferAttribute(p, i).applyMatrix4(O.matrix).toArray(pos, (v + i) * 3); V.fromBufferAttribute(q, i).applyMatrix3(N3).normalize().toArray(nor, (v + i) * 3); C.toArray(tint, (v + i) * 3); }
+            if (hold !== null) SlimoHills.straighten(pos, v, v + n, hold);
+            if (paint) measure(paint, v, geo, x, y, z, sx, sy, sz, rx || rz, long); for (let i = 0, k = at ? at.count : n; i < k; i++) index[f++] = v + (at ? at.getX(i) : i); v += n; } }
+          const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('color', new T.BufferAttribute(tint, 3)); if (paint) g.setAttribute('paint', new T.BufferAttribute(paint, 2)); g.setIndex(new T.BufferAttribute(index, 1)); g.computeBoundingSphere(); material.vertexColors = true;
+          const m = new T.Mesh(g, material); m.castShadow = !material.isMeshBasicMaterial && !material.transparent; m.receiveShadow = true; group.add(m);
+        } bins.clear(); return group; };
+      return add;
+    }
+    const canvasOk = typeof document !== 'undefined';
+    function picture(w, h, draw) { if (!canvasOk) return null; const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t; }
+    const noise = (() => { let s = 5127; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; })();
+    const places = []; // { group, x, z, far }
+    function section(x, z, far) { const group = new T.Group(); group.position.set(x, 0, z); root.add(group); places.push({ group, x, z, far }); return group; }
+
+    // ------------------------------------------------------------ ground: plaza, roads, zone floors
+    const soft = picture(256, 256, (c, w) => { const g = c.createRadialGradient(w / 2, w / 2, w * .2, w / 2, w / 2, w * .5); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.7, 'rgba(255,255,255,.72)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, w, w); });
+    const decal = (geo, material, x, y, z) => { const m = new T.Mesh(geo, material); m.position.set(x, y, z); m.receiveShadow = true; root.add(m); return m; };
+    const flat = (map, color, opacity = 1, order = 1) => new T.MeshLambertMaterial({ color, map, transparent: true, opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -order, polygonOffsetUnits: -order });
+    const disc = r => new T.CircleGeometry(r, 72).rotateX(-Math.PI / 2);
+    const dirt = picture(128, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, w, 0); for (const [at, a] of [[0, 0], [.13, .85], [.5, 1], [.87, .85], [1, 0]]) g.addColorStop(at, `rgba(205,182,136,${a})`); c.fillStyle = g; c.fillRect(0, 0, w, h); for (let i = 0; i < 150; i++) { const v = 150 + noise() * 75; c.fillStyle = `rgba(${v},${v * .88},${v * .68},.5)`; c.beginPath(); c.ellipse(w * (.16 + noise() * .68), noise() * h, 2 + noise() * 7, 1.5 + noise() * 4, noise() * 3, 0, 7); c.fill(); } for (const x of [.34, .66]) { c.fillStyle = 'rgba(120,98,64,.2)'; c.fillRect(w * x - 7, 0, 14, h); } });
+    if (dirt) dirt.wrapT = T.RepeatWrapping; const dirtMat = flat(dirt, 0xffffff, 1, 3); dirtMat.userData.ground = 'road'; dirtMat.vertexColors = true;
+    // Every land has its own road: trodden earth, mud, packed snow, red clay, violet slate and cinder.
+    const ROAD = { meadow: [1, .95, .84], hollow: [.70, .66, .50], lake: [.96, 1.10, 1.36], ruins: [1.08, .74, .58], crystals: [.74, .70, 1.02], obsidian: [.50, .46, .52] }, roadTint = p => { const s = [0, 0, 0]; let n = 0; for (const [a, b] of [[0, 0], [9, 0], [-9, 0], [0, 9], [0, -9]]) { const q = Math.max(Math.abs(p.x), Math.abs(p.z)) < world.town.half + 14 ? ROAD.meadow : ROAD[world.landAt(p.x + a, p.z + b).id]; for (let i = 0; i < 3; i++) s[i] += q[i]; n++; } return s.map(v => v / n); };
+    const laid = []; // Two roads leave through the same gate, so the second one starts where they part.
+    for (const road of [...world.roads, ...world.spurs]) {
+      const pos = [], uv = [], hue = [], idx = [], pts = road.points.filter(p => Math.max(Math.abs(p.x), Math.abs(p.z)) > world.town.half + .6 && (road.part || !laid.some(q => Math.hypot(q.x - p.x, q.z - p.z) < 2))), half = road.part ? 2.6 : 3; if (!road.part) laid.push(...pts);
+      pts.forEach((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], d = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = (b.z - a.z) / d, nz = -(b.x - a.x) / d; pos.push(p.x - nx * half, 0, p.z - nz * half, p.x + nx * half, 0, p.z + nz * half); uv.push(0, i * .22, 1, i * .22); { const h = roadTint(p); hue.push(...h, ...h); } if (i) idx.push(i * 2 - 2, i * 2, i * 2 - 1, i * 2 - 1, i * 2, i * 2 + 1); });
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new T.Float32BufferAttribute(hue, 3)); g.setIndex(idx); g.computeVertexNormals(); if (g.attributes.normal.getY(0) < 0) { g.setIndex(idx.map((_, i) => idx[i % 3 === 1 ? i + 1 : i % 3 === 2 ? i - 1 : i])); g.computeVertexNormals(); } decal(SlimoHills.drape(g), dirtMat, 0, .012, 0);
+    }
+
+    // ------------------------------------------------------------ labels
+    const labels = [];
+    function label(title, sub, x, y, z, wide = 5.2, tint = '#fff3d6') {
+      const map = picture(512, 160, (c, w, h) => { c.textAlign = 'center'; c.lineJoin = 'round'; for (let size = 60; size > 24; size -= 4) { c.font = '800 ' + size + 'px system-ui,sans-serif'; if (!(c.measureText?.(title).width > w - 24)) break; } c.lineWidth = 13; c.strokeStyle = 'rgba(28,20,14,.86)'; c.strokeText(title, w / 2, 70); c.fillStyle = tint; c.fillText(title, w / 2, 70); if (sub) { c.font = '600 35px system-ui,sans-serif'; c.lineWidth = 9; c.strokeText(sub, w / 2, 122); c.fillStyle = '#ffffff'; c.fillText(sub, w / 2, 122); } }); if (!map) return null;
+      const s = new T.Sprite(new T.SpriteMaterial({ map, transparent: true, depthWrite: false, toneMapped: false, fog: false })); s.position.set(x, y, z); s.scale.set(wide, wide * .3125, 1); s.renderOrder = 6; root.add(s); labels.push(s); return s;
+    }
+
+    // ------------------------------------------------------------ shops
+    const shops = [], keepers = [];
+    for (const b of world.buildings) {
+      const group = section(b.x, b.z, 120); group.rotation.y = b.yaw; const w = b.w, d = b.d, H = 4.2, trim = b.roof, pitch = 4.6, cols = [1, -1].flatMap(s => w > 13 ? [s * (w / 4 - .1), s * (w / 2 - 1.5)] : [s * (w / 4 + 1.1)]), counter = -1.3, half = Math.floor((w - 2.4) / 1.5);
+      const base = kit(group), upper = new T.Group(), top = new T.Group(); group.add(upper, top); const up = kit(upper), roof = kit(top);
+      base(box, M.plank, 0, .04, 0, w - .1, .08, d - .1); for (let i = 0; i < 9; i++) base(box, M.wood, -w / 2 + .5 + i * (w - 1) / 8, .085, 0, .05, .02, d - .3);
+      for (const [x, z, sx, sz] of [[0, -d / 2, w + .5, .42], [-w / 2, 0, .42, d + .4], [w / 2, 0, .42, d + .4], [-w / 4 - 1.05, d / 2, w / 2 - 2.1, .42], [w / 4 + 1.05, d / 2, w / 2 - 2.1, .42]]) { base(box, M.stone, x, .38, z, sx + .12, .76, sz + .12); up(box, M.paint, x, .76 + (H - .76) / 2, z, sx, H - .76, sz, 0, 0, 0, b.color); }
+      up(box, M.paint, 0, H - .42, d / 2, 4.2, .84, .4, 0, 0, 0, b.color);
+      for (const x of [-w / 2, w / 2]) for (const z of [-d / 2, d / 2]) up(box, M.dark, x, H / 2, z, .56, H + .1, .56); for (const x of [-2.05, 2.05]) up(box, M.dark, x, H / 2, d / 2, .26, H, .56); up(box, M.dark, 0, H - .86, d / 2, 4.3, .22, .58); up(box, M.dark, 0, H + .02, d / 2, w + .5, .2, .56);
+      for (const x of cols) { up(box, M.glass, x, 2.1, d / 2 + .2, 1.3, 1.4, .08); for (const [dx, dy, sx, sy] of [[0, 0, .08, 1.4], [0, 0, 1.3, .08], [0, .76, 1.6, .14], [0, -.76, 1.6, .16]]) up(box, M.dark, x + dx, 2.1 + dy, d / 2 + .25, sx, sy, .1); for (const e of [-1, 1]) up(box, M.paint, x + e * .95, 2.1, d / 2 + .25, .42, 1.5, .1, 0, 0, 0, trim); up(box, M.wood, x, 1.2, d / 2 + .46, 1.6, .28, .4); for (let i = 0; i < 4; i++) up(ball, M.paint, x - .54 + i * .36, 1.44, d / 2 + .46, .17, .17, .17, 0, 0, 0, [0xff8fb1, 0xffe07a, 0xb9a4ff, 0xffffff][i]); } for (const s of [-1, 1]) for (const z of [-d * .25, d * .18]) { up(box, M.glass, s * (w / 2 + .22), 2.1, z, .08, 1.4, 1.4); for (const [dy, dz, sy, sz] of [[0, 0, 1.4, .08], [0, 0, .08, 1.4], [.76, 0, .14, 1.7], [-.76, 0, .16, 1.7], [0, .76, 1.5, .14], [0, -.76, 1.5, .14]]) up(box, M.dark, s * (w / 2 + .26), 2.1 + dy, z + dz, .1, sy, sz); } for (let i = 1; i < Math.round(w / 2.4); i++) { const x = -w / 2 + i * w / Math.round(w / 2.4); if (Math.abs(x) > 2.4 && !cols.some(c => Math.abs(c - x) < 1.2)) up(box, M.dark, x, H / 2 + .2, d / 2 + .02, .24, H - .5, .5); up(box, M.dark, x, H / 2 + .2, -d / 2 - .02, .24, H - .5, .5); }
+      // Roof, ridge, chimney and a striped awning over the door.
+      roof(gable, M.tiles, 0, H + .05, 0, w + 1.6, pitch, d + 1.9, 0, 0, 0, trim); for (const z of [-1, 1]) roof(box, M.dark, 0, H + .06, z * (d / 2 + .93), w + 1.7, .16, .16); roof(box, M.dark, 0, H + pitch + .08, 0, w + 1.8, .24, .4); for (const e of [-1, 1]) { roof(gable, M.paint, e * (w / 2 + .12), H + .05, 0, .2, pitch * .95, d + .6, 0, 0, 0, b.color); roof(box, M.glass, e * (w / 2 + .24), H + 1.7, 0, .08, 1.1, 1); } roof(box, M.stone, w * .34, H + pitch * .8, -d * .2, 1.1, 3.2, 1.1); roof(box, M.slab, w * .34, H + pitch * .8 + 1.65, -d * .2, 1.4, .26, 1.4);
+      for (const e of w > 13 ? [-1, 1] : [0]) { roof(box, M.paint, e * w * .28, H + 1.5, d * .33, 1.9, 1.8, 2.2, 0, 0, 0, b.color); roof(gable, M.tiles, e * w * .28, H + 2.4, d * .33 + .1, 2.8, 1.2, 2.5, Math.PI / 2, 0, 0, trim); roof(box, M.glass, e * w * .28, H + 1.55, d * .33 + 1.13, 1, 1, .08); roof(box, M.dark, e * w * .28, H + 1.55, d * .33 + 1.16, .08, 1, .08); }
+      for (let i = 0; i < 9; i++) roof(box, M.paint, -2.24 + i * .56, H - 1.05, d / 2 + 1, .56, .08, 1.9, 0, .32, 0, i % 2 ? 0xfff6e2 : trim);
+      // Counter and goods.
+      base(box, M.wood, 0, .5, counter, 5, 1, .9); base(box, M.plank, 0, 1.04, counter, 5.3, .12, 1.15); base(box, M.paint, 0, .06, d * .2, 4.2, .05, 3, 0, 0, 0, trim); base(box, M.paint, 0, .07, d * .2, 3.7, .05, 2.5, 0, 0, 0, 0xfff1cf); for (const y of [1.05, 1.75, 2.45]) base(box, M.wood, 0, y, -d / 2 + .45, w - 1.4, .09, .5);
+      const goods = { bakery: i => { base(ball, M.paint, (i - half) * .75, 1.24 + (i % 3) * .7, -d / 2 + .45, .3, .16, .2, i, 0, 0, [0xe2a04a, 0xc97a30, 0xf2c27a][i % 3]); if (i % 3 === 1) base(ball, M.paint, (i - half) * .75, 1.36 + (i % 3) * .7, -d / 2 + .45, .16, .1, .16, 0, 0, 0, 0xff8fb1); }, tailor: i => { base(ball, M.paint, (i - half) * .75, 1.3 + (i % 2) * .7, -d / 2 + .45, .24, .2, .24, 0, 0, 0, [0xff6f9f, 0x5a3fb0, 0xffd257, 0x2a2233][i % 4]); base(tube, M.paint, (i - half) * .75, 1.16 + (i % 2) * .7, -d / 2 + .45, .34, .04, .34, 0, 0, 0, [0xff6f9f, 0x5a3fb0, 0xffd257, 0x2a2233][i % 4]); }, alchemist: i => { base(ball, M.paint, (i - half) * .75, 1.3 + (i % 3) * .7, -d / 2 + .45, .2, .22, .2, 0, 0, 0, [0x8ff1b1, 0xff7ac0, 0x7ad0ff, 0xffd257][i % 4]); base(tube, M.glass, (i - half) * .75, 1.56 + (i % 3) * .7, -d / 2 + .45, .06, .16, .06); }, forge: i => { base(box, i % 2 ? M.iron : M.gold, (i - half) * .75, 1.25 + (i % 2) * .7, -d / 2 + .45, .4, .28, .28); }, arena: i => { base(taper, M.gold, (i - half) * .75, 1.28 + (i % 2) * .7, -d / 2 + .45, .2, .4, .2, 0, Math.PI); } }; for (let i = 0; i <= half * 2; i++) goods[b.id](i);
+      const X = w / 2 - 1.6; // Furniture along the side walls.
+      if (b.id === 'forge') { base(box, M.iron, X, .55, 1.4, .5, .9, .4); base(box, M.iron, X, 1.1, 1.4, 1.1, .3, .55); base(box, M.stone, -X, .9, 1.2, 1.9, 1.8, 2.2); base(box, M.ember, -X + .6, .8, 1.2, .9, .9, 1.3); base(tube, M.stone, -X, 2.6, 1.2, .5, 2, .5); for (let i = 0; i < 4; i++) { base(box, M.iron, X - .3 + i * .22, 2, 3.4, .1, 1.5, .05); base(box, M.gold, X - .3 + i * .22, 1.4, 3.44, .3, .08, .08); } }
+      if (b.id === 'bakery') { base(dome, M.stone, -X, 0, 1.4, 1.5, 2, 1.5); base(box, M.ember, -X + 1.2, .7, 1.4, .4, .7, .9); base(box, M.plank, X, .5, 1.4, 1.5, 1, 3); for (let i = 0; i < 8; i++) base(ball, M.paint, X - .3 + i % 2 * .6, 1.12, .3 + (i >> 1) * .7, .3, .17, .22, i, 0, 0, i % 3 ? 0xe2a04a : 0xc97a30); base(tube, M.paint, X, 1.25, 3, .5, .4, .5, 0, 0, 0, 0xffffff); base(tube, M.paint, X, 1.55, 3, .34, .3, .34, 0, 0, 0, 0xff9ac6); base(ball, M.paint, X, 1.8, 3, .12, .12, .12, 0, 0, 0, 0xe4483f); }
+      if (b.id === 'alchemist') { base(dome, M.iron, X, .95, 1.6, .95, .95, .95, 0, Math.PI); base(tube, M.crystal, X, .9, 1.6, .84, .05, .84); base(box, M.wood, -X, .55, 1.6, 1.2, 1.1, 2.6); for (let i = 0; i < 5; i++) { base(ball, M.paint, -X, 1.32, .6 + i * .5, .2, .22, .2, 0, 0, 0, [0x8ff1b1, 0xff7ac0, 0x7ad0ff, 0xffd257, 0xb58cff][i]); base(tube, M.glass, -X, 1.58, .6 + i * .5, .06, .16, .06); } }
+      if (b.id === 'tailor') for (const x of [-X, X]) for (const z of [.6, 2.6]) { base(tube, M.dark, x, .6, z, .05, 1.2, .05); base(ball, M.paint, x, 1.35, z, .42, .5, .42, 0, 0, 0, x < 0 ? (z > 1 ? 0xffe07a : 0xffc2dc) : z > 1 ? 0xbff0c8 : 0xbfe3ff); base(tube, M.dark, x, .04, z, .4, .08, .4); base(tube, M.paint, x, 1.86, z, .4, .05, .4, 0, 0, 0, 0x5a3fb0); base(tube, M.paint, x, 2.05, z, .24, .4, .24, 0, 0, 0, 0x5a3fb0); }
+      if (b.id === 'arena') { for (const x of [-X + .3, X - .3]) for (const z of [.7, 3]) { base(tube, M.plank, x, .75, z, .62, .1, .62); base(tube, M.dark, x, .36, z, .12, .72, .12); for (const e of [-.2, .25]) { base(tube, M.paint, x + e, .92, z, .1, .24, .1, 0, 0, 0, 0xd99a3c); base(ball, M.paint, x + e, 1.05, z, .11, .06, .11, 0, 0, 0, 0xfff8ea); } } for (const x of [-2.6, 2.6]) base(box, M.paint, x, 2.7, -d / 2 + .3, .9, 1.1, .06, 0, 0, 0, x < 0 ? 0xd0483f : 0x3f6fd0); }
+      base.done(); up.done(); roof.done(); shops.push({ b, upper, top, open: 0 });
+      const at = b.world(0, d / 2 + .3); label(b.name, b.role, at.x, H + 1.5, at.z, 6.6);
+      keepers.push(keeper(b));
+    }
+    // Shopkeepers are slimes too, each with their own colour and hat.
+    function keeper(b) {
+      const g = new T.Group(), k = kit(g), look = { tailor: [0xe58aa6, 0x3a2b45], alchemist: [0x9a7be0, 0x3f2a78], dojo: [0xd99a4c, 0xc23b32], forge: [0x8a97a6, 0x4b4036], curios: [0x62c9b4, 0xffd23c], arena: [0x9fc94a, 0x2f5fbf], bakery: [0xffd9a0, 0xffffff], armoury: [0xc7d2de, 0x5f6f80] }[b.id]; g.position.set(b.npc.x, 0, b.npc.z); g.rotation.y = b.yaw; g.userData.moves = true; root.add(g); places.push({ group: g, x: b.x, z: b.z, far: 60 });
+      k(ball, M.paint, 0, .78, 0, 1.02, .86, .98, 0, 0, 0, look[0]); k(ball, M.paint, 0, .34, 0, 1.12, .36, 1.06, 0, 0, 0, look[0]); for (const s of [-1, 1]) { k(ball, M.eye, s * .32, 1, .82, .21, .25, .12); k(ball, M.black, s * .31, 1, .93, .1, .15, .05); k(ball, M.paint, s * 1.05, .62, .2, .25, .21, .25, 0, 0, 0, look[0]); k(box, M.black, s * .33, 1.31, .78, .3, .06, .06, 0, 0, -s * .16); } k(ball, M.black, 0, .7, .95, .13, .05, .04);
+      if (b.id === 'tailor') { k(tube, M.paint, 0, 1.62, 0, .74, .07, .74, 0, 0, 0, look[1]); k(tube, M.paint, 0, 2.02, 0, .46, .8, .46, 0, 0, 0, look[1]); k(tube, M.paint, 0, 1.75, 0, .48, .16, .48, 0, 0, 0, 0xff7a8f); k(hoop, M.gold, .32, 1.02, .97, .24); } if (b.id === 'alchemist') { k(tube, M.paint, 0, 1.58, 0, .95, .06, .95, 0, 0, 0, look[1]); k(cone, M.paint, 0, 2.3, 0, .55, 1.45, .55, 0, 0, -.12, look[1]); k(tube, M.gold, 0, 1.68, 0, .56, .14, .56); } if (b.id === 'dojo') { k(tube, M.paint, 0, 1.3, 0, .96, .2, .93, 0, 0, 0, look[1]); for (const s of [-1, 1]) k(box, M.paint, s * .3 + .1, 1.2, -1.05, .14, .5, .05, 0, .3, s * .3, look[1]); k(ball, M.paint, 0, .56, .95, .3, .42, .16, 0, 0, 0, 0xf5f2ea); } if (b.id === 'forge') { k(box, M.paint, 0, .55, .86, 1, .9, .36, 0, 0, 0, look[1]); k(ball, M.paint, 0, .62, .95, .52, .26, .2, 0, 0, 0, 0x3a2c25); k(tube, M.iron, 0, 1.62, 0, .56, .34, .56); } if (b.id === 'curios') { for (const [x, c] of [[-.45, 0xff6f9f], [0, 0xffd23c], [.45, 0x7a6bf0]]) { k(cone, M.paint, x, 1.8, 0, .24, .8, .24, 0, 0, -x * 1.1, c); k(ball, M.gold, x * 1.95, 2.16, 0, .1); } } if (b.id === 'arena') { k(dome, M.paint, 0, 1.36, 0, .8, .44, .8, 0, 0, 0, look[1]); k(box, M.paint, 0, 1.42, .75, .8, .07, .6, 0, 0, 0, look[1]); k(ball, M.gold, 0, .5, 1.02, .13); }
+      if (b.id === 'bakery') { k(tube, M.paint, 0, 1.62, 0, .62, .3, .62, 0, 0, 0, 0xffffff); for (const [x, z] of [[0, 0], [-.4, .1], [.4, .1], [0, -.4], [0, .4]]) k(ball, M.paint, x, 2.02, z, .42, .36, .42, 0, 0, 0, 0xffffff); k(box, M.paint, 0, .5, .95, .9, .6, .2, 0, 0, 0, 0xff8fb1); }
+      if (b.id === 'armoury') { k(dome, M.iron, 0, 1.28, -.02, .86, .62, .86); k(box, M.gold, 0, 1.34, .8, .9, .09, .1); k(cone, M.paint, 0, 2.15, -.1, .13, .6, .4, 0, 0, 0, 0xd0304a); for (const s of [-1, 1]) k(ball, M.iron, s * .98, .82, 0, .34, .26, .34); }
+      k.done(); const tag = label(b.keeper, '', b.npc.x, b.id === 'alchemist' ? 3.35 : 2.95, b.npc.z, 3.1, '#ffe08a'); return { g, b, tag };
+    }
+
+    // ------------------------------------------------------------ the rest of the city is in slimo-city.js
+    const city = SlimoCity.create({ T, root, world, M, kit, section, places, label, picture, shapes: { box, tube, taper, cone, pyramid, bead, ball, gem, dome, hoop, gable } });
+    { const small = canvasOk && matchMedia('(pointer:coarse)').matches, g = new T.PlaneGeometry(world.town.half * 2 + 2, world.town.half * 2 + 2).rotateX(-Math.PI / 2); decal(g, flat(city.ground(small ? 1536 : 2048), 0xffffff, 1, 2), 0, .006, 0).material.userData.ground = 'town'; }
+
+    // ------------------------------------------------------------ town furniture and lamps
+    const townKit = kit(section(0, 0, 150));
+    for (const p of world.props) { if (p.district && !['bench', 'crates', 'barrels'].includes(p.kind)) continue; const put = (geo, m, x, y, z, sx, sy, sz, ry = 0, rx = 0, rz = 0, c) => { const a = p.yaw; townKit(geo, m, p.x + x * Math.cos(a) + z * Math.sin(a), y, p.z - x * Math.sin(a) + z * Math.cos(a), sx, sy, sz, ry + a, rx, rz, c); };
+      if (p.kind === 'well') { put(tube, M.stone, 0, .5, 0, 1.2, 1, 1.2); put(tube, M.black, 0, 1.01, 0, .95, .02, .95); for (const s of [-1, 1]) put(box, M.dark, s, 1.6, 0, .16, 2.2, .16); put(gable, M.paint, 0, 2.6, 0, 2.7, .9, 2, 0, 0, 0, 0xb0553f); put(tube, M.wood, 0, 2.2, 0, .1, 2, .1, 0, 0, Math.PI / 2); put(tube, M.wood, .1, 1.35, 0, .22, .34, .22); }
+      else if (p.kind === 'crates') { put(box, M.plank, -.35, .45, 0, .9, .9, .9, .1); put(box, M.plank, .55, .36, .2, .72, .72, .72, .5); put(box, M.plank, -.2, 1.2, 0, .62, .62, .62, .4); for (let i = 0; i < 5; i++) put(ball, M.paint, .4 + i % 3 * .16, .78, .05 + i * .07, .14, .14, .14, 0, 0, 0, [0xff5a4a, 0xff9a3c][i % 2]); }
+      else if (p.kind === 'barrels') for (const [x, z, y] of [[-.45, 0, .5], [.45, .15, .5], [0, 0, 1.45]]) { put(tube, M.wood, x, y, z, .42, .94, .42); for (const o of [-.28, .28]) put(tube, M.iron, x, y + o, z, .44, .08, .44); }
+      else if (p.kind === 'cart') { put(box, M.plank, 0, .8, 0, 2.2, .5, 1.2); for (const s of [-1, 1]) put(hoop, M.dark, s * .75, .45, .68, .42, .42, 1.2); for (const s of [-1, 1]) put(box, M.dark, s * 1, 1.4, 0, .1, 1.1, .1); for (let i = 0; i < 6; i++) put(box, M.paint, -.95 + i * .38, 2, 0, .38, .07, 1.6, 0, 0, 0, i % 2 ? 0xfff6e2 : 0x56a89c); for (let i = 0; i < 8; i++) put(ball, M.paint, -.85 + i * .24, 1.14, (i % 2 - .5) * .5, .17, .17, .17, 0, 0, 0, [0xff5a4a, 0xffc93c, 0x8fd45f, 0xb58cff][i % 4]); }
+      else if (p.kind === 'bench') { put(box, M.plank, 0, .46, 0, 1.7, .12, .55); put(box, M.plank, 0, .86, -.26, 1.7, .5, .1, 0, -.12); for (const s of [-1, 1]) put(box, M.iron, s * .7, .22, 0, .1, .44, .5); }
+      else if (p.kind === 'sign') { put(box, M.dark, 0, 1.2, 0, .18, 2.4, .18); for (const [y, r, c] of [[2.05, .5, 0x9be06a], [1.6, -.7, 0xba98ff], [1.15, 1.5, 0xff8a5c]]) put(box, M.paint, Math.sin(r + 1.57) * .5, y, Math.cos(r + 1.57) * .5, 1.2, .32, .08, r, 0, 0, c); } }
+    // ------------------------------------------------------------ what the shopkeepers do all day, and what they say about it
+    const LINES = {
+      bakery: ['Buns! Hot buns! Not those buns. THESE buns!', 'I sneezed in one. Guess which.', 'This dough owes me money.', 'Eat, eat! You are all jelly and no jam.', 'My secret ingredient is more bun.'], arena: ['ONE! TWO! What comes after two?', 'Pain is just a splat leaving the body!', 'I once lost a fight to a door.', 'Drop and give me twenty! Twenty what? YES!', 'No hands, no excuses!'],
+      forge: ['Hot! Hot! Why is it always hot?', 'I hit it until it is a sword.', 'This hammer is named Susan.', 'My beard caught fire. Only twice today!', 'Sharp end goes in the OTHER slime.'], alchemist: ['If it is purple, do not lick it. I licked it.', 'Yesterday I was a frog. Best day ever.', 'Hic! That was the bubbly one.', 'Stir left. LEFT. Other left!'], tailor: ['A slime without a hat is just soup.', 'This one hides your lack of a neck!', 'Feathers are so last puddle.'],
+      dojo: ['Be the goo.', 'I am not floating. The floor is leaving.', 'The quiet slap is the loudest. Try it loudly.'], curios: ['Half price! Of double!', 'This duck knows your name.', 'Ask me about the walls that break.'], armoury: ['Stand straight! Do we have spines? Stand ANYWAY!', 'It is not heavy. You are weak.', 'I sleep in this. I cannot get out of it.']
+    }, said = {};
+    function act(k, i, t, close, player, settings) {
+      const g = k.g, id = k.b.id, n = k.b.npc, still = settings.reduced, b = Math.sin(t * 2.3 + i * 1.7); let y = 0, rx = 0, rz = 0, sx = 1 - b * .025, sy = 1 + b * .04;
+      if (!still) {
+        if (id === 'bakery') { // Slams the dough, then throws it up and waits for it.
+          const q = t % 3.6; if (q < 2.2) { const s = Math.abs(Math.sin(q * 5.7)); y = s * .34; sy = .82 + s * .4; sx = 1.14 - s * .22; if (s < .16 && k.low !== true) { k.low = true; if (close) { particles(n.x + Math.sin(k.b.yaw) * 1.1, 1.1, n.z + Math.cos(k.b.yaw) * 1.1, 7, 0xfff6e6, 1.6, 2, .6, 'dust'); playSound('squish', n.x, n.z); } } else if (s > .4) k.low = false; } else { const s = (q - 2.2) / 1.4; sy = 1.12 + Math.sin(s * 22) * .03; sx = .95; rx = -.2 * Math.sin(s * 3.14); if (close) globalThis.SlimoTalk?.icon('bun', n.x + Math.sin(k.b.yaw) * .6, 2.2 + Math.sin(s * 3.14) * 1.9, n.z + Math.cos(k.b.yaw) * .6, .5, .9, s * 9); }
+        } else if (id === 'arena') { const q = t * 6.4, s = Math.abs(Math.sin(q)), rest = Math.sin(t * .5) > .7; if (rest) { sy = .78 + Math.sin(t * 9) * .07; sx = 1.16; if (close) globalThis.SlimoTalk?.icon('sweat', n.x, 2.3, n.z, t % 1.2 / 1.2, .9); } else { y = s * .75; sy = .85 + s * .4; sx = 1.18 - s * .32; rz = Math.sin(q * .5) * .14; } } // Jumping jacks without arms.
+        else if (id === 'forge') { const q = t % .72 / .72, up = q < .62 ? Math.sin(q / .62 * 1.5708) : Math.cos((q - .62) / .38 * 1.5708); rx = -.42 * up + (q > .9 ? .3 : 0); y = up * .24; sy = 1 + up * .14 - (q > .92 ? .22 : 0); sx = 1 - up * .06 + (q > .92 ? .12 : 0); if (q > .92 && !k.hit) { k.hit = true; if (close) { particles(n.x + Math.sin(k.b.yaw) * 1.2, 1.1, n.z + Math.cos(k.b.yaw) * 1.2, 9, 0xffb03c, 4, 4, .4, 'line', rollFx() * 6); playSound('clang', n.x, n.z); } } else if (q < .5) k.hit = false; } // Hammers with his whole body.
+        else if (id === 'alchemist') { rz = Math.sin(t * 1.9) * .16; rx = Math.cos(t * 1.9) * .12; const q = t % 4.2; if (q < .25) { y = Math.sin(q / .25 * 3.14) * .5; sy = 1.25; if (!k.hic) { k.hic = true; if (close) { playSound('pop', n.x, n.z); particles(n.x, 2, n.z, 10, [0xb57bff, 0x7fe0a0, 0xff8fc0][Math.floor(rollFx() * 3)], 2, 4, .8, 'drop'); } } } else k.hic = false; } // Stirs, and hiccups.
+        else if (id === 'dojo') { y = .55 + Math.sin(t * 1.1) * .22; sy = .96 + Math.sin(t * 1.1) * .03; } else if (id === 'tailor') { const q = t % 5; if (q < 1.2) { rx = Math.sin(q / 1.2 * 3.14) * .7; sy = .95; } else rz = Math.sin(t * 2.6) * .08; } else if (id === 'curios') { y = Math.abs(Math.sin(t * 3.4)) * .2; rz = Math.sin(t * 3.4) * .2; } else if (id === 'armoury') { const q = t % 4; sy = q < .3 ? 1 + Math.sin(q / .3 * 3.14) * .3 : 1 + b * .015; sx = 1; }
+      }
+      g.position.y = y; g.rotation.x = rx; g.rotation.z = rz; g.scale.set(sx, sy, sx); const list = LINES[id]; if (close && list && globalThis.SlimoTalk && !globalThis.SlimoLand?.shopping && t > (said[id] || 0)) { const c = k.next = ((k.next ?? i) + 1) % list.length; if (globalThis.SlimoTalk.say(id, { x: n.x, y: 2.75, z: n.z }, list[c])) said[id] = t + 7 + i % 3; }
+    }
+    for (const b of world.stands) { keepers.push(keeper(b)); const p = b.world(0, -.6); label(b.name, b.role, p.x, 4.5, p.z, 4.6); }
+    const lampKit = kit(section(0, 0, 400)), halos = []; const haloMap = picture(64, 64, (c, w) => { const g = c.createRadialGradient(32, 32, 1, 32, 32, 32); g.addColorStop(0, 'rgba(255,236,180,.9)'); g.addColorStop(1, 'rgba(255,200,110,0)'); c.fillStyle = g; c.fillRect(0, 0, w, w); }), haloMat = haloMap && new T.SpriteMaterial({ map: haloMap, transparent: true, opacity: .55, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false });
+    for (const p of world.lamps) { lampKit(tube, M.iron, p.x, 1.1, p.z, .07, 2.2, .07); lampKit(tube, M.iron, p.x, .12, p.z, .18, .24, .18); lampKit(gem, M.lamp, p.x, 2.35, p.z, .2, .28, .2); lampKit(cone, M.iron, p.x, 2.72, p.z, .32, .24, .32); if (haloMat) { const s = new T.Sprite(haloMat); s.position.set(p.x, 2.35, p.z); s.scale.setScalar(2.1); root.add(s); halos.push(s); } }
+    lampKit.done(); townKit.done();
+
+    // ------------------------------------------------------------ water and rocks
+    const time = { value: 0 }, water = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uTime: time, uMud: { value: 0 } }, vertexShader: SlimoHills.sea('varying vec2 vUv;varying vec3 vW;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}'),
+      fragmentShader: 'varying vec2 vUv;varying vec3 vW;uniform float uTime,uMud;void main(){float d=length(vUv-.5)*2.;vec2 p=vW.xz;float a=sin(p.x*1.3+uTime*1.1+sin(p.y*.9))+sin(p.y*1.7-uTime*.9+sin(p.x*.7)*1.4);float g=pow(clamp(a*.25+.5,0.,1.),9.);float shore=smoothstep(.86,1.,d+sin(atan(vUv.y-.5,vUv.x-.5)*9.+uTime)*.02);vec3 c=mix(vec3(.10,.42,.52),vec3(.33,.74,.74),smoothstep(.2,1.,d));c=mix(c,vec3(.93,1.,.97),shore*.6+g*.5);c=mix(c,vec3(.10,.17,.07)+c.g*vec3(.34,.46,.16),uMud);gl_FragColor=vec4(c,.92);}' }), mud = water.clone(); mud.uniforms.uTime = time; mud.uniforms.uMud.value = 1;
+    // Pools, the flood in the swamp, lava and ice are in slimo-places.js.
+
+    const lands = SlimoLands.create({ T, root, world, M, kit, section, label, picture, disc, flat, decal, water, shapes: { box, tube, taper, cone, bead, ball, gem, dome, hoop, gable, spike, lump, pebble } });
+
+    // ------------------------------------------------------------ per frame
+    root.indoors = null; const frustum = new T.Frustum(), view = new T.Matrix4();
+    // A ball around every instance of every batch in a group, with a little room for roofs that lift and slimes that bounce.
+    function bounds(group) { const all = new T.Box3(), one = new T.Box3(), m = new T.Matrix4(); group.updateWorldMatrix(true, true); group.traverse(o => { if (!o.isMesh) return; o.geometry.computeBoundingBox(); for (let i = 0, n = o.isInstancedMesh ? o.count : 1; i < n; i++) { if (o.isInstancedMesh) { o.getMatrixAt(i, m); m.premultiply(o.matrixWorld); } else m.copy(o.matrixWorld); all.union(one.copy(o.geometry.boundingBox).applyMatrix4(m)); } }); const s = all.getBoundingSphere(new T.Sphere()); s.radius += 1.5; return s; }
+    // For slimo-shadows.js: shows everything near a point and returns a way back. roofs tells it when a roof has moved.
+    root.showNear = (at, reach) => { const was = places.map(p => p.group.visible); for (const p of places) p.group.visible = Math.hypot(p.x - at.x, p.z - at.z) - (p.ball ||= bounds(p.group)).radius < reach; return () => places.forEach((p, i) => { p.group.visible = was[i]; }); };
+    root.roofs = () => shops.map(s => s.open < .01 ? 0 : s.open > .99 ? 1 : s.open.toFixed(2)).join();
+    // Pools of lamplight on the ground. One mesh for all of them, drawn only after sunset.
+    const pools = haloMap && (() => {
+      const pos = [], uv = [], idx = []; world.lamps.forEach((p, i) => { for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { pos.push(p.x + a * 4.75, .075, p.z + b * 4.75); uv.push(a / 2 + .5, b / 2 + .5); } idx.push(i * 4, i * 4 + 2, i * 4 + 1, i * 4, i * 4 + 3, i * 4 + 2); }); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+      return new T.Mesh(SlimoHills.drape(g), new T.MeshBasicMaterial({ map: haloMap, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, blending: T.AdditiveBlending, toneMapped: false, fog: false, color: 0xffb765 }));
+    })(); if (pools) { pools.frustumCulled = false; pools.renderOrder = 1; pools.visible = false; root.add(pools); }
+    const lampDay = M.lamp.color.clone(), lampNight = new T.Color(0xfff0c8);
+    { const g = new T.Group(), k = kit(g); root.add(g); places.push({ group: g, x: 0, z: 0, far: 125 });
+      const b = world.plaza.find(q => q.id === 'bounty'), s = world.plaza.find(q => q.id === 'monument'), on = (q, x, z) => [q.x + x * Math.cos(q.yaw) + z * Math.sin(q.yaw), q.z - x * Math.sin(q.yaw) + z * Math.cos(q.yaw)], put = (q, geo, m, x, y, z, sx, sy, sz, color, rz = 0) => { const [px, pz] = on(q, x, z); k(geo, m, px, y, pz, sx, sy, sz, q.yaw, 0, rz, color); };
+      for (const e of [-1, 1]) put(b, box, M.dark, e * .98, 1.2, 0, .16, 2.4, .16); put(b, box, M.plank, 0, 1.5, 0, 2, 1.3, .1); put(b, box, M.wood, 0, 2.5, 0, 2.6, .14, .7); put(b, box, M.wood, 0, 2.2, .04, 2.1, .1, .14); for (const [x, y, c, t] of [[-.62, 1.66, 0xfff3d0, .08], [0, 1.5, 0xffe0c0, -.06], [.62, 1.68, 0xf4ffe0, .1], [-.3, 1.12, 0xfff3d0, -.1], [.5, 1.08, 0xffe9e0, .05]]) { put(b, box, M.paint, x, y, .08, .46, .54, .03, c, t); put(b, ball, M.paint, x, y + .22, .12, .05, .05, .05, 0xe4483f); }
+      put(s, box, M.stone, 0, .2, 0, 2.5, .4, 2); put(s, box, M.slab, 0, .52, 0, 2, .26, 1.5); put(s, box, M.stone, 0, 1.95, 0, 1.5, 2.7, .7); put(s, box, M.slab, 0, 3.36, 0, 1.75, .2, .9); for (let i = 0; i < 6; i++) put(s, box, M.gold, i % 2 ? .06 : 0, 2.85 - i * .34, .37, .95 - i % 3 * .12, .09, .03); for (const e of [-1, 1]) put(s, tube, M.gold, e * .34, 3.72, 0, .05, .5, .05); put(s, gem, M.gold, 0, 3.95, 0, .42, .5, .42); k.done(); label('Bounty board', '', b.x, 3.15, b.z, 3.4); label('Stone of Champions', 'Best times', s.x, 4.95, s.z, 4.2); }
+    root.update = (player, seconds, settings, camera) => {
+      const night = globalThis.SlimoSunlight?.now.night || 0; if (night !== root.night) { root.night = night; M.lamp.color.copy(lampDay).lerp(lampNight, night); M.glass.emissiveIntensity = .5 + night * 2.6; if (haloMat) haloMat.opacity = .55 + night * .3; if (pools) { pools.visible = night > .02; pools.material.opacity = night * .62; } for (const h of halos) h.scale.setScalar(2.1 + night * .9); }
+      time.value = settings.reduced ? 0 : seconds;
+      // Only what the camera can see is drawn. Shadows have their own list, so nothing leaves a hole in them.
+      if (camera) { camera.updateMatrixWorld(); frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, view.copy(camera.matrixWorld).invert())); }
+      for (const p of places) { const ball = p.ball ||= bounds(p.group); if (p.far > 997) { p.far = (p.far === 998 ? 88 : 125) + ball.radius; p.x = ball.center.x; p.z = ball.center.z; } p.group.visible = Math.hypot(p.x - player.x, p.z - player.z) < p.far * [.7, .9, 1][settings.quality] && (!camera || frustum.intersectsSphere(ball)); }
+      for (const s of labels) { const d = Math.hypot(s.position.x - player.x, s.position.z - player.z), reach = s.scale.x > 8 ? 120 : s.scale.x > 6.8 ? 70 : s.scale.x > 4 ? 46 : 16; const near = s.scale.x * 1.15; s.visible = d < reach && d > near; s.material.opacity = Math.min(1, (reach - d) / (reach * .2), (d - near) / (near * .5)); }
+      for (const s of halos) s.visible = Math.hypot(s.position.x - player.x, s.position.z - player.z) < 55;
+      // Step inside and the roof lifts off, with the walls cut down so you can see yourself and the keeper.
+      root.indoors = null; for (const s of shops) { const near = Math.hypot(player.x - s.b.x, player.z - s.b.z) < 13, inside = near && s.b.inside(player.x, player.z, .25); if (inside) root.indoors = s.b; s.open += ((inside ? 1 : 0) - s.open) * .16; const o = s.open; s.top.visible = o < .97; s.top.position.y = o * 4; s.top.scale.setScalar(Math.max(.001, 1 - o)); s.upper.scale.y = Math.max(.24, 1 - o * .76); s.upper.visible = !(inside && globalThis.SlimoLand?.shopping); }
+      for (const [i, k] of keepers.entries()) { if (!k.g.visible) continue; const close = Math.hypot(player.x - k.b.npc.x, player.z - k.b.npc.z) < 7, want = close ? Math.atan2(player.x - k.b.npc.x, player.z - k.b.npc.z) : k.b.yaw, turn = Math.atan2(Math.sin(want - k.g.rotation.y), Math.cos(want - k.g.rotation.y)); k.g.rotation.y += turn * .08; act(k, i, seconds, close, player, settings); }
+      city.update(seconds, settings.reduced); lands.update(seconds, settings.reduced, player); M.crystal.emissiveIntensity = settings.reduced ? .42 : .42 + Math.sin(seconds * 1.8) * .1; M.ember.emissiveIntensity = settings.reduced ? .9 : .9 + Math.sin(seconds * 2.6) * .25;
+    };
+    root.userData.landmarkCount = world.zones.length; return root;
   }
-  return Object.freeze({create});
+  return Object.freeze({ create });
 })();

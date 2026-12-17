@@ -5,6 +5,8 @@
 const SlimoAudioSynth = (() => {
   const note = (hz, duration, delay = 0, end = hz, gain = .35, noise = 0) =>
     ({ hz, duration, delay, end, gain, noise });
+  // For richer sounds: saw 0..1 adds bite, low is a filter in Hz, growl shakes the volume (Hz), vib the pitch, hold keeps it loud.
+  const rich = (hz, duration, delay, end, gain, noise, more) => ({ ...note(hz, duration, delay, end, gain, noise), ...more });
   const definitions = {
     jump: [note(175, .20, 0, 490, .40), note(85, .12, 0, 58, .20, .20)],
     chargeSpit: [note(180, .35, 0, 660, .25, .06)],
@@ -41,7 +43,32 @@ const SlimoAudioSynth = (() => {
     spike: [note(150, .14, 0, 62, .34, .65)],
     hole: [note(210, .7, 0, 38, .34, .1), note(316, .6, .04, 52, .16)],
     slow: [note(520, .5, 0, 120, .28), note(260, .55, .05, 60, .2)],
-    slice: [note(1700, .1, 0, 620, .18, .7)]
+    // Skill bubbles: the core wakes, a bubble is drawn in, breaks the skin, and melts in the middle.
+    core: [note(70, .9, 0, 150, .3, .12), note(290, .5, .1, 620, .12), note(390, .5, .24, 830, .12), note(520, .5, .38, 1100, .12)],
+    pull: [note(170, .6, 0, 620, .2, .2), note(90, .6, 0, 300, .18)],
+    membrane: [note(120, .2, 0, 46, .5, .3), note(540, .12, .01, 190, .2, .35)],
+    fuse: [note(150, .12, 0, 420, .5), note(330, .16, .07, 760, .34), note(1046.5, .5, .15, 1046.5, .17), note(1318.5, .52, .22, 1318.5, .16), note(1568, .6, .29, 1568, .15), note(2093, .55, .36, 2093, .09)],
+    slice: [note(1700, .1, 0, 620, .18, .7)],
+    // Comic hits: air, crunch and a ringing crack on top.
+    swoosh: [rich(900, .26, 0, 260, .34, .94, { low: 2600, attack: .09 }), rich(420, .22, .02, 150, .12, .5, { attack: .07 })],
+    smash: [rich(120, .34, 0, 34, .62, .35, { saw: .5, low: 2400 }), rich(700, .12, 0, 180, .36, .9, { low: 5200 }), rich(52, .4, .02, 30, .4, .1, {})],
+    kapow: [rich(210, .12, 0, 520, .4, .3, { saw: .6, low: 3600 }), rich(90, .5, .07, 28, .62, .4, { saw: .4, low: 2200 }), rich(1500, .2, .07, 420, .2, .8, { low: 7000 }), rich(660, .26, .09, 1320, .13, 0, { saw: .3 })],
+    boing: [rich(150, .34, 0, 330, .4, 0, { vib: 17, deep: .22, saw: .2, low: 1800 })],
+    squish: [rich(320, .13, 0, 90, .34, .5, { low: 1500 }), rich(130, .12, .05, 250, .24, .35, { low: 1200 })],
+    // Events.
+    levelup: [note(523.25, .14, 0, 523.25, .26), note(659.25, .14, .1, 659.25, .26), note(783.99, .14, .2, 783.99, .26), rich(1046.5, .75, .3, 1046.5, .3, 0, { saw: .25, vib: 6, deep: .008, hold: 1 }), rich(1318.5, .7, .34, 1318.5, .2, 0, { hold: 1 }), rich(1568, .65, .38, 1568, .16, 0, { hold: 1 }), note(261.63, .6, .3, 261.63, .26)],
+    roar: [rich(118, 1.35, 0, 62, .6, .34, { saw: .9, low: 1100, growl: 27, attack: .16, hold: 1 }), rich(61, 1.3, .04, 38, .42, .2, { saw: .7, low: 600, growl: 19, attack: .2, hold: 1 }), rich(260, 1, .1, 110, .2, .7, { low: 1800, growl: 31, attack: .2 })],
+    chestopen: [rich(95, .22, 0, 190, .3, .35, { saw: .8, low: 900, growl: 34 }), note(783.99, .18, .2, 783.99, .2), note(987.77, .18, .28, 987.77, .2), note(1174.66, .18, .36, 1174.66, .2), rich(1567.98, .6, .44, 1567.98, .22, 0, { hold: 1 }), note(3135.96, .4, .5, 3135.96, .06)],
+    // Nature and town.
+    tweet: [note(3100, .07, 0, 4100, .22), note(3900, .06, .09, 3000, .2), note(3300, .08, .2, 4400, .22), note(4200, .05, .31, 3500, .16), note(3500, .09, .38, 4500, .18)],
+    hoot: [rich(390, .22, 0, 370, .3, .05, { low: 900, attack: .05 }), rich(375, .5, .32, 340, .32, .05, { low: 900, attack: .07, vib: 5, deep: .01 })],
+    flap: [0, .075, .15, .225, .31, .4].map((d, i) => rich(300, .06, d, 130, .34 - i * .035, .93, { low: 1500, attack: .02 })),
+    rustle: [rich(2600, .16, 0, 1800, .13, 1, { low: 5200, attack: .05 }), rich(2200, .12, .1, 1500, .09, 1, { low: 4200, attack: .04 })],
+    cluck: [rich(620, .06, 0, 880, .25, .12, { saw: .6, low: 2600 }), rich(700, .05, .1, 560, .2, .12, { saw: .6, low: 2400 }), rich(640, .16, .19, 1050, .28, .12, { saw: .6, low: 2800 })],
+    clang: [note(1840, .5, 0, 1830, .18), note(2760, .36, 0, 2740, .12), note(4130, .2, 0, 4120, .07), rich(300, .05, 0, 120, .3, .7, { low: 3000 })],
+    snore: [rich(84, .7, 0, 108, .3, .5, { saw: .7, low: 520, growl: 23, attack: .25 }), rich(520, .5, .85, 360, .05, .5, { low: 1400, attack: .2 })],
+    giggle: [0, .1, .2, .31].map((d, i) => rich(620 - i * 30, .075, d, 800 - i * 40, .26, .06, { saw: .25, low: 3200 })),
+    creak: [rich(170, .5, 0, 260, .25, .2, { saw: 1, low: 1300, growl: 41, attack: .1 })]
   };
   function createBuffers(ctx, names = Object.keys(definitions)) {
     const sampleRate = 22050;
@@ -53,17 +80,17 @@ const SlimoAudioSynth = (() => {
       const samples = buffer.getChannelData(0);
       let seed = 7331;
       for (const n of notes) {
-        let phase = 0;
+        let phase = 0, held = 0; const pole = n.low ? 1 - Math.exp(-Math.PI * 2 * n.low / sampleRate) : 1, attack = n.attack || .008;
         const offset = Math.round(n.delay * sampleRate);
         const count = Math.floor(n.duration * sampleRate);
         for (let i = 0; i < count && offset + i < samples.length; i++) {
           const t = i / sampleRate, progress = t / n.duration;
-          phase += Math.PI * 2 * (n.hz + (n.end - n.hz) * progress) / sampleRate;
+          phase += Math.PI * 2 * (n.hz + (n.end - n.hz) * progress) * (n.vib ? 1 + Math.sin(t * Math.PI * 2 * n.vib) * n.deep * (1 - progress * .6) : 1) / sampleRate;
           seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
           const hiss = seed / 2147483648 - 1;
-          const envelope = Math.min(1, t / .008) * Math.min(1, (n.duration - t) / .035) * (1 - progress) ** .65;
-          const tone = Math.sin(phase) * .84 + Math.sin(phase * 2) * .16;
-          samples[offset + i] += (tone * (1 - n.noise) + hiss * n.noise) * envelope * n.gain;
+          const envelope = Math.min(1, t / attack) * Math.min(1, (n.duration - t) / .035) * (n.hold ? 1 - progress * progress * .8 : (1 - progress) ** .65) * (n.growl ? .55 + .45 * Math.sin(t * Math.PI * 2 * n.growl + Math.sin(t * 60)) : 1);
+          const pure = Math.sin(phase) * .84 + Math.sin(phase * 2) * .16, tone = n.saw ? pure * (1 - n.saw) + (phase / Math.PI % 2 - 1) * n.saw * .7 : pure, mixed = tone * (1 - n.noise) + hiss * n.noise; held += (mixed - held) * pole;
+          samples[offset + i] += held * envelope * n.gain;
         }
       }
       for (let i = 0; i < samples.length; i++) samples[i] = Math.max(-.85, Math.min(.85, samples[i]));

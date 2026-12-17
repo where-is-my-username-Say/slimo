@@ -50,6 +50,7 @@ globalThis.SlimoRun = (() => {
       if (!R.shell && (o.push || o.lift)) { const k = t.boss ? .45 : 1; t.kx += (o.nx || 0) * o.push * k; t.kz += (o.nz || 0) * o.push * k; if (o.lift && t.air <= 0) { AIR.cancel(t); t.vy = Math.max(t.vy, o.lift * k); t.air = Math.max(t.air, .04); } }
       if (!o.dot) { t.hit = Math.max(t.hit, .16); if (o.stun && !R.shell) t.stun = Math.max(t.stun, o.stun * (t.boss ? .4 : 1)); }
     } else {
+      n = Math.min(n, t.maxHp * (o.dot ? .2 : .26)); // Nothing dies in one blow, however strong your build is.
       t.hp -= n; t.flash = o.dot ? Math.max(t.flash, .25) : 1;
       if (o.push) { const k = 1.1 / (t.size + .5); t.vx += (o.nx || 0) * o.push * k; t.vz += (o.nz || 0) * o.push * k; }
       if (o.lift) t.vy = Math.max(t.vy, o.lift * .9); if (o.stun || o.push > 4) { t.stun = Math.max(t.stun, o.stun || .2); t.wind = 0; }

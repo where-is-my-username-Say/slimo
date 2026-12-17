@@ -4,7 +4,13 @@ export { DuelRelay } from './slimo-duel-relay.js';
 import './slimo-world.js';
 import './slimo-network.js';
 import { serveLiveClient } from './slimo-live-client.generated.js';
-import { MeadowCombat } from './slimo-meadow-combat.js';
+import './slimo-meadow-combat.js';
+import './slimo-gear.js';
+import './slimo-legend.js';
+import './slimo-secrets.js';
+import './slimo-beasts.js';
+import './slimo-realm.js';
+const { Realm, cleanHero } = globalThis.SlimoRealm; // The same world your browser runs when you play alone.
 const WORLD = globalThis.SlimoWorld;
 const NETWORK = globalThis.SlimoNetwork;
 const CAP=50, PROTOCOL=WORLD.protocol, INPUT=54, STATE=55, PLAYER_BYTES=WORLD.playerBytes, GLOB_BYTES=28;
@@ -25,10 +31,10 @@ export class GameRoom extends DurableObject {
     for(const ws of ctx.getWebSockets()){
       try { ws.close(1012,'Meadow restarted'); } catch {}
     }
-    this.loop=null; this.combat=new MeadowCombat(this.players);
+    this.loop=null; this.combat=new Realm(this.players); this.combat.raids=true;
   }
   atomicState(p){return p.atomicAt ? {castId:p.atomicAt,ageMs:Math.min(16000,Math.max(0,Date.now()-p.atomicAt))} : null;}
-  roster(){return [...this.players.values()].filter(p=>p.joined).map(p=>({id:p.id,name:p.name,color:p.color,ranks:p.ranks,wins:p.wins||0,hat:p.profile.hat,accent:p.profile.accent,owner:p.profile.owner,royal:!!p.profile.atomic,atomic:this.atomicState(p)}));}
+  roster(){return [...this.players.values()].filter(p=>p.joined).map(p=>({id:p.id,name:p.name,color:p.color,ranks:p.ranks,wins:p.wins||0,maxHp:p.maxHp,level:p.hero.level,look:p.hero.look,gear:p.hero.gear,pet:p.hero.pet||'',duel:p.duel||0,hat:p.profile.hat,accent:p.profile.accent,owner:p.profile.owner,royal:!!p.profile.atomic,atomic:this.atomicState(p)}));}
   broadcast(data){const raw=JSON.stringify(data);for(const p of this.players.values())if(p.joined)try{p.ws.send(raw);}catch{}}
   async fetch(req){
     if(req.headers.get('Upgrade')?.toLowerCase()!=='websocket')return response({ok:true,protocol:PROTOCOL,capacity:CAP,players:this.roster().length});
@@ -64,12 +70,12 @@ export class GameRoom extends DurableObject {
       p.inputAt = Date.now();
       p.ready = v.getUint8(2) === 1;
       p.ix=bounded(v.getInt16(8)/16000,-1,1);p.iz=bounded(v.getInt16(10)/16000,-1,1);
-      p.aim=wrap(v.getInt16(12)/10000);
+      if(!p.leap)p.aim=wrap(v.getInt16(12)/10000);
       for(let i=0;i<5;i++){
         const count=v.getUint16(14+i*2);if(count===p.actions[i])continue;
         p.actions[i]=count;
         if(firstInput || !p.ready) continue;
-        this.combat.startMove(p,['slap','spit','dash','nova','jump'][i]);
+        this.combat.press(p,['slap','spit','dash','nova','jump'][i]);
       }
       return;
     }
@@ -89,17 +95,17 @@ export class GameRoom extends DurableObject {
         send(ws,{t:'error',message:'Open Meadow is full.'});this.leave(ws);return;
       }
       p.joined=true;p.name=p.profile.username;p.color=p.profile.color;
-      p.ranks=cleanBuild(m.ranks);this.combat.prepare(p);
-      p.x=-24+(Math.random()-.5)*5;p.z=15+(Math.random()-.5)*5;
+      p.ranks=cleanBuild(m.ranks);p.hero=cleanHero(m.hero);this.combat.prepare(p);
+      Object.assign(p,WORLD.nearestWalkable(WORLD.spawn.x+(Math.random()-.5)*9,WORLD.spawn.z+(Math.random()-.5)*4,1));
       send(ws,{t:'joined',id:p.id,players:this.roster().length,roster:this.roster()});
       this.broadcast({t:'roster',players:this.roster().length,roster:this.roster()});
-    }else if(!p.joined)return;
+    }else if(!p.joined||this.combat.receive(p,m))return;
     else if(m.t==='ping'&&Number.isFinite(m.stamp))send(ws,{t:'pong',stamp:m.stamp});
     else if(m.t==='cast'){
       send(ws,{t:'castResult',ok:false,message:'Spells are roguelike upgrades. Use the existing combat moves after choosing one.'});
     }else if(m.t==='build'){
       if(WORLD.insideRing(p.x,p.z)||p.hp<=0){send(ws,{t:'build',ok:false,message:'Leave the fight ring before changing your build.'});return;}
-      p.ranks=cleanBuild(m.ranks);p.maxHp=100+([18,36,54][p.ranks.colossus-1]||0);p.size=1+([.10,.19,.29][p.ranks.colossus-1]||0);p.hp=Math.min(p.hp,p.maxHp);
+      p.ranks=cleanBuild(m.ranks);this.combat.fit(p);p.size=1+([.10,.19,.29][p.ranks.colossus-1]||0);
       send(ws,{t:'build',ok:true});this.broadcast({t:'roster',players:this.roster().length,roster:this.roster()});
     }else if(m.t==='chat'){
       const now=Date.now();if(now-p.chatAt<750){send(ws,{t:'chatWait'});return;}
@@ -139,6 +145,8 @@ export class GameRoom extends DurableObject {
     this.tickNumber=(this.tickNumber+1)>>>0;
     this.combat.tick(.05,Date.now());
     const bullets=this.combat.bullets;
+    if(this.combat.records.length)this.sendRecords();
+    this.sendRealm(players);
     // Keep simulation at 20 Hz. Idle rooms need only five snapshots per second.
     if(this.tickNumber%4!==0&&!bullets.length&&!this.combat.events.length&&!this.combat.rosterDirty&&
        players.every(p=>p.lastStateTick!==undefined&&!NETWORK.movingPlayer(p)))return;
@@ -177,6 +185,24 @@ export class GameRoom extends DurableObject {
     if(this.tickNumber%40===0){const casts=[...this.players.values()].filter(p=>p.joined&&p.atomicAt).map(p=>({i:p.id,...this.atomicState(p)}));if(casts.length)this.broadcast({t:'atomicState',casts});}
     if(this.combat.rosterDirty){this.combat.rosterDirty=false;this.broadcast({t:'roster',players:this.roster().length,roster:this.roster()});}
   }
+  // Boss times measured here are certain, so they go on the board with a tick.
+  sendRecords(){
+    for(const {ids,kind,time} of this.combat.records.splice(0)){
+      const players=ids.map(id=>this.players.get(id)?.profile?.id).filter(Boolean);if(!players.length||!this.env?.ACCOUNTS)continue;
+      const call=this.env.ACCOUNTS.getByName('slimo-accounts').fetch('https://slimo.internal/internal/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({players,board:kind,value:time})}).catch(()=>{});
+      this.ctx.waitUntil?.(call);
+    }
+  }
+  // Monsters, shots and loot near each player, ten times a second and only when something changed.
+  sendRealm(players){
+    const fx=this.combat.takeFx(),mail=this.combat.takeMail();
+    for(const p of players){
+      if(p.ws.readyState!==1||(p.ws.bufferedAmount??0)>=32768)continue;
+      if(this.tickNumber%2===0){const view=this.combat.view(p),{time,...rest}=view,key=JSON.stringify(rest);if(key!==p.lastRealm){p.lastRealm=key;send(p.ws,view);}}
+      const nearby=fx.filter(q=>q.all||q.i===p.id||Math.hypot(q.x-p.x,q.z-p.z)<60);if(nearby.length)send(p.ws,{t:'realmFx',events:nearby.slice(-120)});
+      for(const {to,msg} of mail)if(to===p.id)send(p.ws,msg);
+    }
+  }
   webSocketClose(ws){this.leave(ws);}webSocketError(ws){this.leave(ws);}
   leave(ws){const id=ws.deserializeAttachment()?.id;if(this.players.get(id)?.ws===ws&&this.players.delete(id))this.broadcast({t:'roster',players:this.roster().length,roster:this.roster()});try{ws.close();}catch{}if(!this.players.size&&this.loop!==null){clearInterval(this.loop);this.loop=null;}}
 }
@@ -186,6 +212,7 @@ export default {
     if(u.pathname==='/health')return response({ok:true,service:'slimo-meadow',protocol:PROTOCOL,duelProtocol:WORLD.duelProtocol,maxPlayers:CAP});
     if(u.pathname==='/api/slimo/play'||u.pathname.startsWith('/api/slimo/play/'))return serveLiveClient(req);
     const accounts=env.ACCOUNTS.getByName('slimo-accounts');
+    if(u.pathname.startsWith('/internal/'))return response({error:'Not found'},404);
     if(u.pathname.startsWith('/api/slimo/'))return accounts.fetch(req);
     if(u.pathname==='/duel'&&req.headers.get('Upgrade')?.toLowerCase()==='websocket'){
       if(origin!==env.SLIMO_ORIGIN)return response({error:'Origin is not allowed'},403);

@@ -68,7 +68,8 @@ function slimoLook(m,p,time) {
   const {halo,horns,aura}=m.slimoAccessories;
   const hat=p.hat||'none';
   m.crown.visible=hat==='crown'||p.hat===undefined;
-  halo.visible=hat==='halo';horns.visible=hat==='horns';aura.visible=!!(p.owner||p.boss);
+  const plain=mode==='host'||mode==='guest'; // Duels keep the tinted account hats.
+  halo.visible=plain&&hat==='halo';horns.visible=plain&&hat==='horns';aura.visible=!!(p.owner||p.boss);
   halo.material=sheen;
   for(const horn of horns.children) horn.material=sheen;
   halo.position.y=2.03+Math.sin(time*2.2)*.075;

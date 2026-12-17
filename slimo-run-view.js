@@ -6,10 +6,13 @@ globalThis.SlimoRunView = (() => {
   const RUN = globalThis.SlimoRun, POW = globalThis.SlimoPowers, root = new T.Group(); root.name = 'run'; scene.add(root);
   // Instance colours also glow a little, so small things read against bright ground.
   function glowing(glow, params) { const m = standard(0xffffff, params); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_COLOR\ntotalEmissiveRadiance += vColor * ' + glow.toFixed(2) + ';\n#endif\n'); }; m.customProgramCacheKey = () => 'slimo-glow-' + glow; return m; }
-  const sets = [];
+  const sets = [], ground = new T.PlaneGeometry(2, 2, 6, 6).rotateX(-Math.PI / 2), flat = ground; // Cut into squares, so it can follow a hill.
+  // A creature is many pieces: they share the height under its middle, and lean a little with the slope.
+  let pin = null; const lift = p => pin ? pin.y + (p.x - pin.x) * pin.gx + (p.z - pin.z) * pin.gz : SlimoHills.lift(p.x, p.z), hold = (x, z) => { if (x === undefined || !SlimoHills.frame[0]) { pin = null; return; } const g = SlimoHills.slope(x, z); pin = { x, z, y: SlimoHills.lift(x, z) - Math.min(.16, Math.hypot(...g) * .3), gx: g[0] * .5, gz: g[1] * .5 }; };
   function bank(geometry, material, cap, order = 0, shadow = false) {
     const mesh = new T.InstancedMesh(geometry, material, cap); mesh.frustumCulled = false; mesh.castShadow = shadow; mesh.renderOrder = order; mesh.instanceMatrix.setUsage(T.DynamicDrawUsage); mesh.setColorAt(0, new T.Color()); mesh.instanceColor.setUsage(T.DynamicDrawUsage); mesh.count = 0; root.add(mesh);
-    const set = { mesh, n: 0, cap, put(color) { if (set.n >= cap) return; tempObject.updateMatrix(); mesh.setMatrixAt(set.n, tempObject.matrix); mesh.setColorAt(set.n++, tempColor.setHex(color)); } }; sets.push(set); return set;
+    const flat = geometry === ground; if (!flat) { SlimoHills.solid(material); mesh.customDepthMaterial = SlimoHills.shade; }
+    const set = { mesh, n: 0, cap, put(color) { if (set.n >= cap) return; const up = flat || !SlimoHills.frame[0] ? 0 : lift(tempObject.position); tempObject.position.y += up; tempObject.updateMatrix(); tempObject.position.y -= up; mesh.setMatrixAt(set.n, tempObject.matrix); mesh.setColorAt(set.n++, tempColor.setHex(color)); } }; sets.push(set); return set;
   }
   const at = (x, y, z, sx, sy = sx, sz = sx, ry = 0, rx = 0, rz = 0) => { tempObject.position.set(x, y, z); tempObject.rotation.set(rx, ry, rz, 'YXZ'); tempObject.scale.set(Math.max(sx, .0001), Math.max(sy, .0001), Math.max(sz, .0001)); };
   const round = new T.SphereGeometry(1, 20, 14), low = new T.SphereGeometry(1, 10, 8);
@@ -18,13 +21,13 @@ globalThis.SlimoRunView = (() => {
   function soft(draw) { const c = document.createElement('canvas'); c.width = c.height = 128; draw(c.getContext('2d')); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t; }
   const pool = soft(c => { const g = c.createRadialGradient(64, 64, 8, 64, 64, 62); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.55, 'rgba(255,255,255,.72)'); g.addColorStop(.84, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
   const halo = soft(c => { c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 7; c.beginPath(); c.arc(64, 64, 55, 0, 7); c.stroke(); const g = c.createRadialGradient(64, 64, 30, 64, 64, 60); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,.34)'); c.fillStyle = g; c.beginPath(); c.arc(64, 64, 56, 0, 7); c.fill(); });
-  const flat = new T.PlaneGeometry(2, 2); flat.rotateX(-Math.PI / 2);
+
   const paint = (map, opacity) => new T.MeshBasicMaterial({ map, transparent: true, opacity, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 });
   const plain = new T.MeshBasicMaterial({ toneMapped: false });
-  const body = bank(drop, glowing(.1, { roughness: .3, envMapIntensity: .5 }), 46, 0, true), white = bank(low, standard(0xffffff, { roughness: .2 }), 92), dark = bank(low, standard(0x20182a, { roughness: .15 }), 110), ball = bank(round, glowing(.12, { roughness: .4, envMapIntensity: .25 }), 260);
-  const floor = bank(flat, paint(pool, .62), 64, 1), rings = bank(flat, paint(halo, .9), 48, 2), rod = bank(new T.BoxGeometry(1, 1, 1), plain, 420, 4), aura = bank(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ transparent: true, opacity: .3, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }), 420, 3);
-  const hot = bank(low, plain, 240);
-  const spike = bank(new T.ConeGeometry(.5, 1.7, 5), standard(0xffffff, { roughness: .9, flatShading: true }), 48, 0, true), ice = bank(new T.IcosahedronGeometry(1, 0), standard(0xffffff, { roughness: .08, transparent: true, opacity: .5, flatShading: true, depthWrite: false, envMapIntensity: 1.4 }), 20, 3);
+  const body = bank(drop, glowing(.1, { roughness: .3, envMapIntensity: .5 }), 90, 0, true), white = bank(low, standard(0xffffff, { roughness: .2 }), 190), dark = bank(low, standard(0x20182a, { roughness: .15 }), 260), ball = bank(round, glowing(.12, { roughness: .4, envMapIntensity: .25 }), 620);
+  const floor = bank(flat, paint(pool, .62), 150, 1), rings = bank(flat, paint(halo, .9), 110, 2), rod = bank(new T.BoxGeometry(1, 1, 1), plain, 420, 4), aura = bank(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ transparent: true, opacity: .3, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }), 420, 3);
+  const hot = bank(low, plain, 420), cube = bank(new T.BoxGeometry(1, 1, 1), glowing(.08, { roughness: .6, envMapIntensity: .3 }), 260, 0, true), gem = bank(new T.OctahedronGeometry(1, 0), glowing(.35, { roughness: .15, flatShading: true, envMapIntensity: .8 }), 90);
+  const spike = bank(new T.ConeGeometry(.5, 1.7, 5), standard(0xffffff, { roughness: .9, flatShading: true }), 420, 0, true), ice = bank(new T.IcosahedronGeometry(1, 0), standard(0xffffff, { roughness: .08, transparent: true, opacity: .5, flatShading: true, depthWrite: false, envMapIntensity: 1.4 }), 40, 3);
   const bubble = new T.MeshStandardMaterial({ color: 0xffffff, roughness: .05, transparent: true, opacity: .3, depthWrite: false, envMapIntensity: 1.6 });
   const guard = addMesh(new T.SphereGeometry(1, 28, 20), bubble, root), shell = addMesh(new T.IcosahedronGeometry(1, 1), new T.MeshStandardMaterial({ color: 0xffdcb0, roughness: .3, metalness: .3, transparent: true, opacity: .42, flatShading: true, depthWrite: false }), root); guard.visible = shell.visible = false; guard.renderOrder = shell.renderOrder = 3;
 
@@ -55,13 +58,14 @@ globalThis.SlimoRunView = (() => {
     for (const k of [-1, 1]) { const ex = o.x + fx * wide * .84 + fz * wide * .33 * k, ez = o.z + fz * wide * .84 - fx * wide * .33 * k; at(ex, y, ez, wide * .24, high * .29, wide * .14, o.yaw); white.put(mood === 'sick' ? 0xd8ff9a : 0xffffff); at(ex + fx * wide * .09 + fz * look * .05, y + high * .01, ez + fz * wide * .09 - fx * look * .05, wide * .12, high * .17, wide * .08, o.yaw); dark.put(0xffffff); }
     return { fx, fz, high, wide };
   }
-  function bar(x, y, z, k) { const w = .82; tempObject.position.set(x, y, z); tempObject.quaternion.copy(camera.quaternion); tempObject.scale.set(w + .07, .15, .01); rod.put(0x1b1422); const right = new T.Vector3(1, 0, 0).applyQuaternion(camera.quaternion), front = new T.Vector3(0, 0, 1).applyQuaternion(camera.quaternion); tempObject.position.addScaledVector(right, -(1 - k) * w / 2).addScaledVector(front, .03); tempObject.scale.set(Math.max(.02, w * k), .085, .01); rod.put(k > .5 ? 0xb8f06a : k > .25 ? 0xffc44d : 0xff5b4a); }
+  function bar(x, y, z, k, w = .82, ghost = 0) { tempObject.position.set(x, y, z); tempObject.quaternion.copy(camera.quaternion); tempObject.scale.set(w + .07, .15, .01); rod.put(0x1b1422); const spot = tempObject.position.clone(), right = new T.Vector3(1, 0, 0).applyQuaternion(camera.quaternion), front = new T.Vector3(0, 0, 1).applyQuaternion(camera.quaternion); tempObject.position.addScaledVector(right, -(1 - k) * w / 2).addScaledVector(front, .03); tempObject.scale.set(Math.max(.02, w * k), .085, .01); rod.put(k > .5 ? 0xb8f06a : k > .25 ? 0xffc44d : 0xff5b4a); if (ghost > k + .01) { tempObject.position.copy(spot).addScaledVector(right, (k + ghost - 1) * w / 2).addScaledVector(front, .025); tempObject.scale.set(w * (ghost - k), .085, .01); rod.put(0xfff3d0); } }
   const A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3(), Z = new T.Vector3(0, 0, 1);
   function stick(a, b, w, color) { C.subVectors(b, a); const len = C.length(); if (len < .001) return; tempObject.position.addVectors(a, b).multiplyScalar(.5); tempObject.quaternion.setFromUnitVectors(Z, C.divideScalar(len)); tempObject.scale.set(w, w, len * 1.04); rod.put(0xf4fbff); tempObject.scale.set(w * 4.2, w * 4.2, len * 1.04); aura.put(color); }
 
+  const tools = { hold, at, film: bank(low, new T.MeshStandardMaterial({ roughness: .04, transparent: true, opacity: .34, envMapIntensity: 1.8, depthWrite: false }), 60, 3), body, white, dark, ball, floor, rings, rod, aura, spike, ice, hot, cube, gem, stick, bar, slime };
   function frame(dt) {
-    const R = RUN.world; time += dt; for (const s of sets) s.n = 0;
-    if (R && mode === 'bot') {
+    const R = RUN.world; time += dt; globalThis.SlimoSkillFx?.step(dt); for (const s of sets) s.n = 0;
+    if (R && mode === 'bot' && state.phase !== 'draft') {
       const p = state.p[0], b = state.p[1], m0 = fighters[0], px = m0.x ?? p.x, pz = m0.z ?? p.z, beat = time - tickAt > .12; if (beat) tickAt = time;
       for (const m of R.mobs) {
         if (m.age < 0) { at(m.x, .05, m.z, .7 + m.age, .001, .7 + m.age); rings.put(0xd8c3ff); continue; }
@@ -115,6 +119,7 @@ else if (s.kind === 'magma') { at(s.x - s.vx * .012, s.y, s.z - s.vz * .012, s.s
       if (p.ranks.overdrive && R.drive > .1 && beat) particles(px, .2, pz, Math.ceil(R.drive * 3), 0xff9cd0, 1.6, 3.6, .4, 'drop');
       document.body.classList.toggle('slow-time', R.slow > 0 && !R.over);
     }
+    globalThis.SlimoLandView?.draw(dt, tools, time);
     for (let i = bolts.length - 1; i >= 0; i--) {
       const q = bolts[i]; q.life -= dt; if (q.life <= 0) { bolts.splice(i, 1); continue; }
       const n = 7, wide = q.fat ? .085 : .05, jag = q.fat ? .5 : .34, beat = Math.floor(q.life * 28); A.set(q.x, q.y, q.z);

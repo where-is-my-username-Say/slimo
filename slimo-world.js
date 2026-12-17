@@ -2,47 +2,338 @@
 
 // Shared world/ability contract used by the browser and the authoritative Worker.
 globalThis.SlimoWorld = (() => {
-  const x = 180, z = 164, ring = Object.freeze({ x: 0, z: 0, radius: 8.8 });
-  const rocks = [
-  { x: -12, z: -9.5, r: 1.65, height: 2.38 },
-  { x: 15.2, z: 11.5, r: 1.76, height: 2.2 },
-  { x: 1.5, z: -20.5, r: 1.48, height: 1.95 },
-  { x: -21.2, z: 12, r: 1.77, height: 2.14 },
-  { x: 29.1, z: -15.8, r: 1.75, height: 2.45 },
-  { x: -34.4, z: -15.2, r: 1.87, height: 2.25 },
-  { x: 32.9, z: 17.8, r: 1.83, height: 2.36 },
-  { x: -9.2, z: 26.9, r: 1.45, height: 1.92 }
-];
-  const trees = [
-  { x: -9, z: -13, s: 1.14 }, { x: 8, z: -15.2, s: 1.40 }, { x: 16.2, z: -8.5, s: .85 },
-  { x: 25, z: -21, s: 1.0 }, { x: -18.6, z: -16, s: .84 }, { x: -23, z: -3.8, s: 1.15 },
-  { x: 18, z: 16, s: 1.07 }, { x: 28.2, z: 9.6, s: 1.21 }, { x: 34, z: -5, s: 1.37 },
-  { x: -17, z: 16, s: .95 }, { x: -29.2, z: 12, s: 1.17 }, { x: 2.8, z: 23, s: .97 },
-  { x: -6.4, z: -28.4, s: 1.10 }, { x: 14, z: -27.2, s: .88 }, { x: 35, z: -25.4, s: 1.24 },
-  { x: -34.8, z: -22.4, s: 1.07 }, { x: -37.6, z: 2.6, s: .90 }, { x: 43, z: 1, s: 1.13 },
-  { x: -41, z: 13, s: 1.08 }, { x: 27, z: 26, s: .93 }, { x: -24.7, z: 25, s: .98 }
-];
-  const landmarks = [
-    { id: 'ring', name: 'Duel Ring', x: 0, z: 0, color: 0xffd28a },
-    { id: 'crystals', name: 'Crystal Grove', x: 108, z: -68, color: 0xba98ff },
-    { id: 'ruins', name: 'Sunken Ruins', x: -110, z: -48, color: 0xe2bf82 },
-    { id: 'lake', name: 'Whisper Lake', x: 91, z: 80, color: 0x7ee3ec },
-    { id: 'village', name: 'Lantern Hollow', x: -77, z: 99, color: 0xffb567 }
-  ];
+  const x = 300, z = 288, ring = Object.freeze({ x: 0, z: 0, radius: 8.8 });
+  // ------------------------------------------------------------ occupancy grid
+  // One cell per square metre. Everything solid is stamped here before it exists anywhere else, and
+  // place() refuses a spot that is taken, so two objects can never share ground.
+  const FREE = 0, SOLID = 1, WATER = 2, ROAD = 3, PLAZA = 4, KEEP = 5, GW = 2 * x + 12, GH = 2 * z + 12, grid = new Uint8Array(GW * GH), DEG = Math.PI / 180;
+  const cell = (px, pz) => { const cx = Math.floor(px + GW / 2), cz = Math.floor(pz + GH / 2); return cx < 0 || cz < 0 || cx >= GW || cz >= GH ? -1 : cz * GW + cx; };
+  const at = (px, pz) => { const c = cell(px, pz); return c < 0 ? SOLID : grid[c]; };
+  function eachCell(px, pz, r, visit) { // Cells whose square touches the circle.
+    for (let cz = Math.floor(pz - r); cz <= Math.floor(pz + r); cz++) for (let cx = Math.floor(px - r); cx <= Math.floor(px + r); cx++) {
+      const nx = Math.max(cx, Math.min(px, cx + 1)), nz = Math.max(cz, Math.min(pz, cz + 1));
+      if ((nx - px) ** 2 + (nz - pz) ** 2 < r * r + 1e-9 && visit(cell(cx + .5, cz + .5)) === false) return false;
+    }
+    return true;
+  }
+  const clearFor = (px, pz, r, allow = [FREE]) => eachCell(px, pz, r, c => c >= 0 && allow.includes(grid[c]));
+  const stamp = (px, pz, r, kind) => eachCell(px, pz, r, c => { if (c >= 0 && !(grid[c] === SOLID && kind !== SOLID)) grid[c] = kind; });
   let seed = 721953;
   const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
-  for (let i = 0; i < 115; i++) {
-    const angle = random() * Math.PI * 2, distance = .38 + Math.sqrt(random()) * .52;
-    const tx = Math.cos(angle) * x * distance, tz = Math.sin(angle) * z * distance;
-    if (landmarks.some(p => Math.hypot(tx - p.x, tz - p.z) < 16)) continue;
-    trees.push({ x: tx, z: tz, s: .78 + random() * .8 });
+
+  // ------------------------------------------------------------ places
+  // A square walled town in the middle and six lands around it. Every land has its own plan: how its base is walled, what
+  // its boss arena looks like, where the paths go and which named corners it has. All of it starts here.
+  const H = 73, town = Object.freeze({ name: 'Slimo City', x: 0, z: 0, r: H, half: H, market: 26 }), RIGHT = Math.PI / 2;
+  // The ids are from the first version of the world and stay, because saves use them. base.yaw and arena.yaw point out of the gate.
+  // areas: quiet corners away from the base and the arena, each with something of its own.
+  const zones = [
+    { id: 'meadow', name: 'Whispering Woods', tier: 1, level: 1, x: 200, z: -104, r: 78, color: 0x9be06a, trees: 1, base: { name: 'The Shadow Camp', x: 238, z: -150, yaw: -.785, r: 17, shape: 'ring' }, arena: { name: 'Bandit Den', x: 232, z: -60, yaw: -2.226, r: 14 }, areas: [['lantern', 'Lantern Glade', 150, -116, 10], ['lantern', 'Mushroom Hollow', 176, -160, 10], ['lantern', 'Firefly Rest', 204, -34, 10]] },
+    { id: 'hollow', name: 'Murky Swamp', tier: 2, level: 5, x: 0, z: 190, r: 78, color: 0x7fb88a, trees: .55, base: { name: 'The Sewer Fort', x: 50, z: 222, yaw: -2.12, r: 15, shape: 'fort' }, arena: { name: 'The Whirl Pit', x: -52, z: 220, yaw: 2.12, r: 15 }, areas: [['ruin', 'Drowned Chapel', 62, 160, 11], ['mangrove', 'Mangrove Maze', -62, 158, 11], ['vents', 'Poison Vents', 0, 224, 10]] },
+    { id: 'lake', name: 'Frozen Peaks', tier: 2, level: 7, x: 0, z: -190, r: 78, color: 0x9fd8ff, trees: .85, base: { name: 'The Sacred Crypt', x: -54, z: -222, yaw: 1.05, r: 17, shape: 'stage' }, arena: { name: 'Circle of Souls', x: 54, z: -222, yaw: -1.05, r: 15 }, areas: [['ice', 'Mirror Lake', 64, -160, 19], ['stones', 'The Old Stones', -62, -160, 11], ['drifts', 'Howling Pass', 0, -226, 10]] },
+    { id: 'ruins', name: 'Crimson Barracks', tier: 3, level: 10, x: -200, z: 104, r: 78, color: 0xff8a5c, trees: .2, base: { name: 'The Renegade Fortress', x: -240, z: 146, yaw: 2.39, r: 18, shape: 'star' }, arena: { name: 'Training Pit', x: -234, z: 60, yaw: .868, r: 14, shape: 'square' }, areas: [['trench', 'Red Trenches', -152, 112, 14], ['siege', 'Siege Line', -186, 166, 12], ['trench', 'Canyon Cut', -190, 40, 13]] },
+    { id: 'crystals', name: 'Arcane Wastes', tier: 4, level: 15, x: 200, z: 104, r: 78, color: 0xba98ff, trees: .2, base: { name: 'The Arcane Tower', x: 242, z: 142, yaw: -2.32, r: 17, shape: 'circle' }, arena: { name: 'Crystal Circle', x: 238, z: 56, yaw: -.785, r: 14 }, areas: [['garden', 'Crystal Garden', 150, 126, 12], ['moongate', 'The Moon Gate', 186, 164, 12], ['rift', 'Mana Rift', 172, 40, 11]] },
+    { id: 'obsidian', name: 'Forge Wastes', tier: 5, level: 20, x: -200, z: -104, r: 78, color: 0xff9a4c, trees: .18, base: { name: 'The Iron Forge', x: -240, z: -146, yaw: .714, r: 18, shape: 'terrace' }, arena: { name: 'The Anvil Ring', x: -236, z: -56, yaw: 2.356, r: 14 }, areas: [['basalt', 'Basalt Steps', -176, -164, 13], ['vents', 'Smoking Field', -206, -30, 11], ['mine', 'Old Mine', -128, -112, 11]] }
+  ];
+  const local = o => (lx, lz) => ({ x: o.x + lx * Math.cos(o.yaw) + lz * Math.sin(o.yaw), z: o.z - lx * Math.sin(o.yaw) + lz * Math.cos(o.yaw) });
+  for (const q of zones) { Object.assign(q.base, { w: q.base.r * 1.7, d: q.base.r * 1.7, zone: q.id }); q.base.world = local(q.base); q.arena.zone = q.id; q.arena.world = local(q.arena); q.areas = q.areas.map(([look, name, ax, az, r]) => ({ look, name, x: ax, z: az, r, zone: q.id })); }
+  // Which land a point belongs to. Only for looks: ground, grass, trees.
+  const landAt = (px, pz) => zones.reduce((a, b) => Math.hypot(b.x - px, b.z - pz) < Math.hypot(a.x - px, a.z - pz) ? b : a);
+  const landmarks = [{ id: 'ring', name: 'Duel Ring', x: 0, z: 0, color: 0xffd28a }, ...zones.map(({ id, name, x, z, color }) => ({ id, name, x, z, color }))];
+  const ROAD_HALF = 2.4, cover = [], structures = [], rocks = [], trees = [], ponds = [], props = [], walls = [];
+  // Roads: corner points, rounded twice, then one point every 1.5 m.
+  function trail(corners) { let p = corners; for (let k = 0; k < 2; k++) p = p.flatMap((a, i) => i === p.length - 1 ? [a] : i === 0 ? [a, mix(a, p[1], .75)] : [mix(a, p[i + 1], .25), ...(i === p.length - 2 ? [] : [mix(a, p[i + 1], .75)])]); const out = []; let left = 0; for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (; left < l; left += 1.5) out.push({ x: a[0] + (b[0] - a[0]) * left / l, z: a[1] + (b[1] - a[1]) * left / l }); left -= l; } return out; }
+  const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const gateOf = o => [o.x + Math.sin(o.yaw) * (o.r - 1), o.z + Math.cos(o.yaw) * (o.r - 1)], Z = id => zones.find(q => q.id === id);
+  const WAYS = { // main road, way to the base, way to the arena, ways to the quiet corners
+    meadow: [[[10.8, 0], [74, 0], [92, -4], [112, -20], [126, -44], [150, -52], [166, -74], [186, -84], [202, -104]], [[200, -102], [214, -120], gateOf(Z('meadow').base)], [[194, -92], [208, -84], gateOf(Z('meadow').arena)], [[163, -70], [156, -94], [150, -108]], [[200, -104], [188, -132], [178, -152]], [[160, -62], [178, -44], [196, -36]]],
+    hollow: [[[0, 10.8], [0, 78], [-6, 98], [8, 120], [-6, 142], [5, 164], [0, 190]], [[2, 178], [18, 200], gateOf(Z('hollow').base)], [[2, 178], [-16, 198], gateOf(Z('hollow').arena)], [[0, 150], [26, 148], [52, 157]], [[0, 150], [-28, 150], [-52, 156]], [[0, 188], [4, 204], [0, 216]]],
+    lake: [[[0, -10.8], [0, -78], [9, -98], [-9, -120], [7, -142], [-5, -164], [0, -190]], [[-2, -178], [-18, -202], gateOf(Z('lake').base)], [[-2, -178], [18, -200], gateOf(Z('lake').arena)], [[3, -148], [26, -150], [46, -157]], [[0, -156], [-28, -154], [-52, -159]], [[0, -188], [-3, -204], [0, -218]]],
+    ruins: [[[-10.8, 0], [-74, 0], [-92, 6], [-110, 26], [-122, 50], [-148, 56], [-164, 78], [-186, 90], [-200, 104]], [[-198, 102], [-212, 116], gateOf(Z('ruins').base)], [[-192, 94], [-208, 84], gateOf(Z('ruins').arena)], [[-158, 70], [-146, 88], [-150, 100]], [[-198, 104], [-196, 134], [-188, 156]], [[-152, 58], [-170, 50], [-180, 43]]],
+    crystals: [[[10.8, 0], [74, 0], [94, 10], [104, 34], [132, 42], [142, 66], [170, 76], [184, 98], [200, 104]], [[198, 102], [212, 118], gateOf(Z('crystals').base)], [[192, 98], [210, 82], gateOf(Z('crystals').arena)], [[164, 74], [152, 96], [150, 116]], [[198, 104], [192, 134], [187, 154]], [[140, 60], [154, 46], [163, 42]]],
+    obsidian: [[[-10.8, 0], [-74, 0], [-90, -10], [-98, -36], [-124, -46], [-136, -70], [-164, -78], [-182, -98], [-200, -104]], [[-198, -102], [-214, -118], gateOf(Z('obsidian').base)], [[-192, -98], [-212, -82], gateOf(Z('obsidian').arena)], [[-198, -104], [-184, -130], [-178, -152]], [[-170, -80], [-186, -58], [-200, -39]], [[-138, -72], [-126, -86], [-127, -102]]]
+  };
+  const roads = zones.map(q => ({ to: q.id, points: trail(WAYS[q.id][0]) })), spurs = zones.flatMap(q => [['base', 1], ['arena', 2], ['area', 3], ['area', 4], ['area', 5]].map(([part, i]) => ({ to: q.id, part, points: trail(WAYS[q.id][i]) })));
+  // Road points in squares of 16 m. Anything further than 24 m from a road just answers 24.
+  const roadCells = new Map(); for (const list of [roads, spurs]) for (const road of list) for (const p of road.points) { const k = Math.floor(p.x / 16) * 1000 + Math.floor(p.z / 16); if (!roadCells.has(k)) roadCells.set(k, []); roadCells.get(k).push(p); }
+  const roadDistance = (px, pz) => { let best = 576; const a = Math.floor(px / 16), b = Math.floor(pz / 16); for (let i = a - 2; i <= a + 2; i++) for (let j = b - 2; j <= b + 2; j++) for (const p of roadCells.get(i * 1000 + j) || []) { const d = (p.x - px) ** 2 + (p.z - pz) ** 2; if (d < best) best = d; } return Math.sqrt(best); };
+
+  // ------------------------------------------------------------ town ground: streets, the market, and six green blocks
+  const rect = (x0, z0, x1, z1, kind) => { for (let cz = Math.floor(z0); cz < z1; cz++) for (let cx = Math.floor(x0); cx < x1; cx++) { const c = cell(cx + .5, cz + .5); if (c >= 0) grid[c] = kind; } };
+  rect(-H, -H, H, H, FREE); rect(-69, -69, 69, 69, PLAZA);
+  const blocks = [['a', 'Block A', -1, -1], ['b', 'Block B', 1, -1], ['c', 'Block C', -1, 0], ['d', 'Block D', 1, 0], ['e', 'Block E', -1, 1], ['f', 'Block F', 1, 1]].map(([id, name, sx, sz]) => { const ax = sz ? 5 : 32, bx = 65.5, az = sz ? 32 : -25.5, bz = sz ? 65 : 25.5, q = { id, name, x0: sx < 0 ? -bx : ax, x1: sx < 0 ? -ax : bx, z0: sz < 0 ? -bz : az, z1: sz < 0 ? -az : bz }; return Object.assign(q, { x: (q.x0 + q.x1) / 2, z: (q.z0 + q.z1) / 2, houses: [], fences: [], gardens: [], sheds: [] }); });
+  for (const q of blocks) rect(q.x0, q.z0, q.x1, q.z1, FREE);
+  for (const list of [roads, spurs]) for (const road of list) for (const p of road.points) { const d = Math.max(Math.abs(p.x), Math.abs(p.z)); stamp(p.x, p.z, d < H ? 3.6 : road.part ? ROAD_HALF - .2 : ROAD_HALF, ROAD); }
+  rect(-26, -25.5, 26, 25.5, PLAZA); eachCell(0, 0, ring.radius + 1.6, c => { grid[c] = KEEP; });
+
+  // Anything solid goes through here. allow says what ground it may stand on.
+  function place(list, o, foot = o.r, allow = [FREE]) { if (!clearFor(o.x, o.z, foot, allow)) return false; stamp(o.x, o.z, foot, SOLID); list.push(o); if (o.r) cover.push(o); return true; }
+  const must = (ok, what) => { if (!ok) throw Error('Map: no room for ' + what); };
+  const solid = (px, pz, r, height, kind = 'house') => { const o = { kind, x: px, z: pz, r, height }; cover.push(o); stamp(px, pz, r, SOLID); return o; };
+  // A box you bump into: round posts along its edge, and every square metre inside it taken. Its sides run along the axes.
+  function block(px, pz, w, d, height, what, kind = 'house', allow = [FREE, PLAZA]) {
+    const r = Math.min(1.1, w / 2, d / 2), nx = Math.max(1, Math.ceil((w - 2 * r) / 1.6)), nz = Math.max(1, Math.ceil((d - 2 * r) / 1.6));
+    for (let a = -w / 2 + .5; a < w / 2; a += .9) for (let b = -d / 2 + .5; b < d / 2; b += .9) must([...allow, SOLID].includes(at(px + a, pz + b)), what);
+    for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) { if (i && i < nx && j && j < nz) continue; solid(px + (i / nx - .5) * (w - 2 * r), pz + (j / nz - .5) * (d - 2 * r), r, height, kind); }
+    for (let a = -w / 2 + .5; a < w / 2; a += .9) for (let b = -d / 2 + .5; b < d / 2; b += .9) stamp(px + a, pz + b, .4, SOLID);
   }
-  const cover = [...rocks, ...trees.map(t => ({ x: t.x, z: t.z, r: .62 * t.s, height: 5.9 * t.s }))];
-  const structures = [];
-  for(const side of [-1,1])for(const offset of [-8,0,8])structures.push({kind:'ruin',x:-110+side*6,z:-48+offset,r:.9,height:5.2});
-  for(let i=0;i<7;i++){const a=i*Math.PI*2/7;structures.push({kind:'crystal',x:108+Math.sin(a)*7,z:-68+Math.cos(a)*7,r:1.2,height:3.5+(i%3)*1.4});}
-  for(const dx of [-8,8])for(const dz of [-7,7])structures.push({kind:'cottage',x:-77+dx,z:99+dz,r:2.4,height:4});
-  cover.push(...structures);
+
+  // ------------------------------------------------------------ the market: five shops you can walk into
+  const buildings = [];
+  function shop(id, name, keeper, role, px, pz, yaw, w, d, color, roof, wing) {
+    const b = { id, name, keeper, role, x: px, z: pz, yaw, w, d, color, roof, wing }; b.world = local(b);
+    b.inside = (qx, qz, grow = 0) => { const dx = qx - b.x, dz = qz - b.z, lx = dx * Math.cos(b.yaw) - dz * Math.sin(b.yaw), lz = dx * Math.sin(b.yaw) + dz * Math.cos(b.yaw); return Math.abs(lx) < b.w / 2 + grow && Math.abs(lz) < b.d / 2 + grow; };
+    for (let lx = -w / 2 - .2; lx <= w / 2 + .2; lx += .7) for (let lz = -d / 2 - .2; lz <= d / 2 + .2; lz += .7) { const p = b.world(lx, lz); must(at(p.x, p.z) === PLAZA, name); }
+    const wall = (lx, lz, r = .42, height = 4.2) => { const o = { kind: 'wall', building: id, ...b.world(lx, lz), r, height }; cover.push(o); walls.push(o); stamp(o.x, o.z, r, SOLID); };
+    for (let lx = -w / 2; lx <= w / 2 + .01; lx += .72) { wall(lx, -d / 2); if (Math.abs(lx) > 2.1) wall(lx, d / 2); }
+    for (let lz = -d / 2 + .7; lz < d / 2 - .3; lz += .72) for (const s of [-1, 1]) wall(s * w / 2, lz);
+    for (const lx of [-2, -1, 0, 1, 2]) wall(lx, -1.3, .5, 1); // The counter.
+    if (wing) block(wing.x, wing.z, wing.w, wing.d, 4, name + ' wing', 'house', [PLAZA]);
+    b.npc = { id, name: keeper, role, ...b.world(0, -2.75), yaw, reach: 5 }; b.door = b.world(0, d / 2 + 1.2); buildings.push(b);
+  }
+  shop('forge', 'Blacksmith', 'Boss Anvil', 'Swords, armour and relics', -17.9, -20.4, 0, 15, 9.6, 0xb9a88f, 0x5a5f69, { x: -22.7, z: -11.4, w: 5.4, d: 8.2 });
+  shop('bakery', 'Golden Bun Bakery', 'Mama Bun', 'Treats that boost you', 17.9, -20.4, 0, 15, 9.6, 0xf6e3bd, 0xc48a45, { x: 22.7, z: -11.4, w: 5.4, d: 8.2 });
+  shop('alchemist', 'Apothecary', 'Madam Vial', 'Auras, skins and trails', -17.9, 20.4, Math.PI, 15, 9.6, 0xcfc0ea, 0x7a5aa8, { x: -22.7, z: 11.4, w: 5.4, d: 8.2 });
+  shop('tailor', 'General Store', 'Mr. Button', 'Hats and hair', 11.5, 20.5, Math.PI, 12.4, 9.4, 0xe9d3a6, 0xa8743c);
+  shop('arena', 'Brave Slime Tavern', 'Coach Splat', 'Road and Gauntlet', 20.8, 9.2, -RIGHT, 10.6, 9.4, 0xe6c291, 0x8a5a35, { x: 22.4, z: 20.6, w: 6.6, d: 9 });
+  // Keepers who work outside.
+  const stands = [['armoury', 'The Armoury', 'Dame Clank', 'Swords and armour', -18.4, -11.2, RIGHT], ['dojo', 'Skill Dojo', 'Master Goo', 'Skills and slots', -17.2, 6.6, 1.94], ['curios', 'Curio Cart', 'Jolly Jib', 'Faces and funny things', 8, -14.2, 2.7]].map(([id, name, keeper, role, px, pz, yaw]) => { const b = { id, name, keeper, role, x: px, z: pz, yaw, w: 3, d: 2, stand: true }; b.world = local(b); b.npc = { id, name: keeper, role, x: px, z: pz, yaw, reach: 4.2 }; return b; });
+  // Things in the square you can use: the bounty board by the tavern door and the stone with the best times.
+  const plaza = [], notice = (id, name, px, pz, yaw, r) => { for (let k = 0; k < 120; k++) { const a = k * 2.4, d = Math.sqrt(k) * .3; if (place(plaza, { id, kind: id, name, x: px + Math.sin(a) * d, z: pz + Math.cos(a) * d, yaw, r, height: 2.6 }, r, [PLAZA, FREE])) return; } must(false, id); };
+  { const t = buildings.find(b => b.id === 'arena'), p = t.world(-4.6, t.d / 2 + 2.2); notice('bounty', 'Bounty board', p.x, p.z, t.yaw, .9); notice('monument', 'Stone of Champions', -13.2, -13.4, .8, 1.1); }
+  const npcs = [...buildings, ...stands].map(b => b.npc).concat(plaza.map(b => ({ id: b.id, name: b.name, x: b.x, z: b.z, reach: 3.2, thing: true })));
+
+  // ------------------------------------------------------------ thirty houses, five in every block
+  // n, middle, size, the side its door is on, and its wings [x, z, width, depth]. The map the player drew is the plan.
+  const FACE = { s: 0, e: RIGHT, n: Math.PI, w: -RIGHT }, houses = [], L4 = (s, t) => [s * 8.3, t * 51.6, 6.6, 5.4], L5 = (s, t) => [s * 8.3, t * 44.6, 6.6, 6], L1 = (s, t) => [s * 61.9, t * 44.6, 6.4, 6], L11 = (s, t) => [s * 61.9, t * 12.6, 6.4, 6];
+  const PLAN = {
+    a: [[1, -58.5, -37, 13, 10, 's', L1(-1, -1)], [2, -38.5, -37, 13, 10, 's'], [3, -38.5, -59, 13, 10, 's'], [4, -11.7, -59, 13.2, 10, 's', L4(-1, -1)], [5, -11.7, -37, 13.2, 10, 's', L5(-1, -1)]],
+    b: [[6, 11.7, -59, 13.2, 10, 's', L4(1, -1)], [7, 38.5, -59, 13, 10, 's'], [8, 11.7, -37, 13.2, 10, 's', [23.6, -37.2, 11.4, 9]], [9, 41, -37, 12, 10, 's'], [10, 58.5, -37, 13, 10, 's', L1(1, -1)]],
+    c: [[11, -58.5, -20.2, 13, 10, 's', L11(-1, -1)], [12, -38.8, -20.2, 12.6, 10, 's'], [13, -37.4, 9.6, 10, 9.8, 'n'], [14, -58.5, 20.2, 13, 10, 'n', L11(-1, 1)], [15, -38.8, 20.6, 12.6, 9.4, 's']],
+    d: [[16, 38.8, -20.2, 12.6, 10, 's'], [17, 58.5, -20.2, 13, 10, 's', L11(1, -1)], [18, 37.4, 9.6, 10, 9.8, 'n'], [19, 38.8, 20.6, 12.6, 9.4, 's'], [20, 58.5, 20.2, 13, 10, 'n', L11(1, 1)]],
+    e: [[21, -58.5, 37, 13, 10, 'n', L1(-1, 1)], [22, -41, 37, 12, 10, 'n'], [23, -11.7, 37, 13.2, 10, 'n', [-23.6, 37.2, 11.4, 9]], [24, -11.7, 59, 13.2, 10, 'n', L4(-1, 1)], [25, -38.5, 59, 13, 10, 'n']],
+    f: [[26, 11.7, 37, 13.2, 10, 'n', L5(1, 1)], [27, 11.7, 59, 13.2, 10, 'n', L4(1, 1)], [28, 38.5, 59, 13, 10, 'n'], [29, 38.5, 37, 13, 10, 'n'], [30, 58.5, 37, 13, 10, 'n', L1(1, 1)]]
+  };
+  const pave = (px, pz, r = .5) => stampOn(px, pz, r, PLAZA), stampOn = (px, pz, r, kind) => eachCell(px, pz, r, c => { if (c >= 0 && grid[c] === FREE) grid[c] = kind; });
+  for (const q of blocks) for (const [n, px, pz, w, d, face, wing] of PLAN[q.id]) {
+    const h = { id: 'h' + n, n, name: 'House ' + n, district: q.id, x: px, z: pz, w, d, yaw: FACE[face], floors: n % 5 === 3 || n === 8 || n === 22 ? 3 : 2, wing: wing && { x: wing[0], z: wing[1], w: wing[2], d: wing[3] } }; h.world = local(h);
+    // The door sits in the middle of the part of the front that no wing covers.
+    h.doorX = 0; if (wing) { const front = h.yaw === 0 ? 1 : -1, over = (wing[1] - pz) * front > d / 2 - .1; if (over) h.doorX = (wing[0] > px ? -1 : 1) * front * (w / 2 - (w - wing[2]) / 2 + .1); }
+    block(px, pz, w, d, 7, h.name); if (wing) block(wing[0], wing[1], wing[2], wing[3], 6, h.name + ' wing');
+    h.door = h.world(h.doorX, d / 2 + 1.3); for (let lz = d / 2 + .5; lz < d / 2 + 9; lz += .6) { const p = h.world(h.doorX, lz); if (![FREE, PLAZA].includes(at(p.x, p.z))) break; pave(p.x, p.z, .9); }
+    houses.push(h); q.houses.push(h);
+  }
+  // Paths through the yards, from street to street.
+  for (const s of [-1, 1]) for (const t of [-1, 1]) { for (let d = 6; d < 66; d += .7) pave(s * d, t * 48.2, 1.2); for (let d = 32; d < 48; d += .7) { pave(s * 48.6, t * d, 1.1); pave(s * (t < 0 && s > 0 || t > 0 && s < 0 ? 32.1 : 25), t * d, 1.1); } for (let d = 5; d < 26; d += .7) pave(s * 48.6, t * d, 1.1); }
+  // Gardens, fences and sheds.
+  const fence = (q, pts) => { for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / .8); for (let k = 0; k <= n; k++) { const p = mix(a, b, k / n); if (at(p[0], p[1]) === FREE) solid(p[0], p[1], .28, 1, 'fence'); } q.fences.push({ a, b }); } };
+  for (const q of blocks) {
+    const s = q.x < 0 ? -1 : 1, t = Math.sign(Math.round(q.z / 30));
+    if (t) {
+      q.gardens.push({ x: s * 56.2, z: t * 58.2, w: 15.4, d: 10.6, cut: true, sx: s, sz: t }); fence(q, [[s * 65.2, t * 51.6], [s * 65.2, t * 58], [s * 58.6, t * 64.7], [s * 47.8, t * 64.7]]); fence(q, [[s * 47.6, t * 64.4], [s * 47.6, t * 55.6]]); fence(q, [[s * 50.4, t * 51.6], [s * 65.2, t * 51.6]]);
+      fence(q, [[s * 31.8, t * 64.4], [s * 18.5, t * 64.4]]); fence(q, [[s * 25, t * 64], [s * 25, t * 52.4]]);
+      q.sheds.push({ x: s * 29.2, z: t * 61, w: 3.4, d: 3.4, yaw: t < 0 ? 0 : Math.PI }, { x: s * 21.2, z: t * 61.3, w: 3.2, d: 3, yaw: t < 0 ? 0 : Math.PI });
+    } else {
+      for (const u of [-1, 1]) { fence(q, [[s * 50.2, u * 24.6], [s * 50.2, u * 15.4]]); q.sheds.push({ x: s * 62.4, z: u * 7.4, w: 3.2, d: 2.6, yaw: u < 0 ? 0 : Math.PI }); } fence(q, [[s * 44, 14.8], [s * 44, 8.4]]);
+    }
+    for (const h of q.sheds) block(h.x, h.z, h.w, h.d, 2.4, 'shed', 'shed');
+    for (const g of q.gardens) for (let a = -g.w / 2 + .5; a < g.w / 2; a++) for (let b = -g.d / 2 + .5; b < g.d / 2; b++) { const c = cell(g.x + a, g.z + b); if (grid[c] === FREE) grid[c] = PLAZA; }
+  }
+
+  // ------------------------------------------------------------ the wall: four gates, four bastions
+  const GATE = 4.6, gates = [['north', 'North Gate', 0, -H], ['east', 'East Gate', H, 0], ['south', 'South Gate', 0, H], ['west', 'West Gate', -H, 0]].map(([id, name, gx, gz]) => ({ id, name, x: gx, z: gz, angle: Math.atan2(gx, gz), to: zones.filter(q => gx ? q.x * gx > 0 : q.z * gz > 0 && !q.x).map(q => q.id) })), towers = [];
+  for (const g of gates) for (const s of [-1, 1]) { const tx = g.x + (g.x ? 0 : s * (GATE + 3)), tz = g.z + (g.x ? s * (GATE + 3) : 0); for (const a of [-1.4, 1.4]) for (const b of [-1.4, 1.4]) solid(tx + a, tz + b, 1.5, 9, 'tower'); towers.push({ x: tx, z: tz, gate: g.id }); }
+  for (const a of [-1, 1]) for (const b of [-1, 1]) { solid(a * H, b * H, 5.2, 10, 'tower'); towers.push({ x: a * H, z: b * H, corner: true }); }
+  for (let d = GATE + 6; d < H - 3.5; d += 1.7) for (const s of [-1, 1]) for (const e of [-H, H]) { solid(s * d, e, 1.15, 5.4, 'citywall'); solid(e, s * d, 1.15, 5.4, 'citywall'); }
+
+  // ------------------------------------------------------------ street furniture
+  const lamps = [], put = (kind, px, pz, r, height, yaw = 0, extra = {}) => { for (let k = 0; k < 90; k++) { const a = k * 2.4, d = Math.sqrt(k) * .32; if (place(props, { kind, x: px + Math.sin(a) * d, z: pz + Math.cos(a) * d, r, height, yaw, ...extra }, r, [PLAZA, FREE])) return; } must(false, kind + ' ' + px + ' ' + pz); }; // Slides to the closest free spot.
+  put('fountain', -5.4, 14.6, 1.8, 2); for (const [px, pz, yaw] of [[-8.4, -14, .3], [13.4, -8.2, -1.2], [-10.4, 13.6, 2.9], [-14.6, -6.2, 1.2]]) put('stall', px, pz, 1.4, 2.6, yaw);
+  for (const [px, pz] of [[13.6, 5.4], [13.8, 12.4], [12.6, -4.9]]) put('table', px, pz, 1, 1);
+  for (const [kind, px, pz, yaw] of [['cart', -12.6, 10.4, 2], ['cart', 5.4, 13.2, .7], ['crates', -24.4, 4.8, .3], ['crates', 18.6, -13.2, .1], ['barrels', 24.6, -5.2, 0], ['barrels', 9.2, -24, 0], ['barrels', -8.8, 23.6, 0], ['crates', -8.6, -23.6, .6], ['barrels', -24.6, -5.4, 0], ['crates', -8.2, 19.6, .2], ['dummy', -21.6, 5, 1.9], ['dummy', -14.2, 9.6, 2.4]]) put(kind, px, pz, kind === 'cart' ? 1.35 : 1, 1.5, yaw);
+  for (const a of [.8, 2.36, 3.93, 5.5]) put('bench', Math.sin(a) * 12.6, Math.cos(a) * 12.6, .85, .8, a + Math.PI);
+  const lamp = (px, pz) => { if (roadDistance(px, pz) > 1.5) place(lamps, { kind: 'lamp', x: px, z: pz, r: .2, height: 2.4 }, .3, [PLAZA, FREE, ROAD]); };
+  for (const s of [-1, 1]) for (const t of [-1, 1]) { for (const d of [33, 44, 55, 66]) { lamp(s * 4.3, t * d); } for (const d of [12, 22, 34, 46, 58]) lamp(s * d, t * 26.4); for (const d of [8, 19]) lamp(s * 26.6, t * d); for (const d of [14, 30, 46, 62]) { lamp(s * d, t * 65.8); lamp(s * 66.3, t * d); } for (const d of [34, 46, 58]) lamp(s * d, t * 4.3); lamp(s * 10, t * 10); lamp(s * 5, t * 24.8); }
+  // Trees, flowers and clutter in the yards, wherever there is still room.
+  for (const q of blocks) {
+    const green = (kind, r, height, tries, extra = {}, list = props) => { for (let k = 0, left = tries; k < 300 && left > 0; k++) { const o = { kind, x: q.x0 + 1.4 + random() * (q.x1 - q.x0 - 2.8), z: q.z0 + 1.4 + random() * (q.z1 - q.z0 - 2.8), r, height, yaw: random() * 6.28, district: q.id, ...extra }; if (houses.some(h => Math.hypot(h.door.x - o.x, h.door.z - o.z) < 2.6 + r)) continue; if (place(list, o, r + .15)) left--; } };
+    for (let i = 0; i < 6; i++) { const s = .5 + random() * .2; green('tree', .6 * s, 5.9 * s, 1, { s, city: q.id }, trees); }
+    green('flowers', .8, .8, 4); green('woodpile', .9, 1.2, 3); green('laundry', .9, 2, 2); green('barrels', .9, 1.4, 2); green('crates', .9, 1.4, 1); green('hay', .9, 1.3, 1); green('hedge', .8, 1.6, 3); green('coop', .9, 1.2, 1);
+  }
+  for (const s of [-1, 1]) for (const t of [-1, 1]) for (const d of [18, 31, 44, 57]) { const k = .5 + random() * .22; for (const [px, pz] of [[s * d, t * 70.2], [s * 70.2, t * d]]) if (random() < .8) place(trees, { kind: 'tree', x: px, z: pz, s: k, r: .6 * k, height: 5.9 * k, city: 'a' }, .6 * k); }
+  for (const road of roads) for (let i = 0, n = 0; i < road.points.length - 6; i++) { const p = road.points[i], q = road.points[i + 1]; if (Math.max(Math.abs(p.x), Math.abs(p.z)) < H + 6 || i % 9) continue; const d = Math.hypot(q.x - p.x, q.z - p.z) || 1, s = n++ % 2 ? 1 : -1; place(lamps, { kind: 'lamp', x: p.x + (q.z - p.z) / d * 3.5 * s, z: p.z - (q.x - p.x) / d * 3.5 * s, r: .2, height: 2.4 }, .45); }
+
+  // ------------------------------------------------------------ six lands, each on its own plan
+  // thing() puts one solid object on the map. Everything below ends in it, so what you see, what stops you and what the
+  // arrows walk round are always the same list. slimo-lands.js and slimo-places.js draw a structure by its kind.
+  const zone = id => zones.find(q => q.id === id), thing = (id, kind, px, pz, r, height, extra = {}) => { const o = { kind, zone: id, x: px, z: pz, r, height, yaw: 0, ...extra }; structures.push(o); solid(px, pz, r, height, kind); return o; };
+  const inside = (o, px, pz, grow = 0) => { if (o.shape === 'square') { const dx = px - o.x, dz = pz - o.z, c = Math.cos(o.yaw), n = Math.sin(o.yaw); return Math.abs(dx * c - dz * n) < o.r * .93 + grow && Math.abs(dx * n + dz * c) < o.r * .93 + grow; } return (px - o.x) ** 2 + (pz - o.z) ** 2 < (o.r + grow) ** 2; };
+  for (const q of zones) for (const o of [q.base, q.arena]) { o.inside = (px, pz, grow) => inside(o, px, pz, grow); eachCell(o.x, o.z, o.r * 1.4 + 2, c => { if (grid[c] !== FREE) return; const px = c % GW - GW / 2 + .5, pz = Math.floor(c / GW) - GH / 2 + .5; if (inside(o, px, pz, 2)) grid[c] = KEEP; }); }
+  // A wall of pieces along a line. gap(x, z) leaves pieces out, so a gate is simply a place without wall.
+  const gateAt = (o, wide = 4.4) => { const gx = o.x + Math.sin(o.yaw) * o.r, gz = o.z + Math.cos(o.yaw) * o.r; return (px, pz) => Math.hypot(px - gx, pz - gz) < wide; };
+  function run(id, kind, pts, step, r, height, extra = {}, gap = () => false) { let n = 0; for (let i = 1; i < pts.length; i++) { const [ax, az] = pts[i - 1], [bx, bz] = pts[i], l = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.round(l / step)), yaw = Math.atan2(bx - ax, bz - az) + Math.PI / 2; for (let k = 0; k < m; k++) { const t = (k + .5) / m, px = ax + (bx - ax) * t, pz = az + (bz - az) * t; if (gap(px, pz) || roadDistance(px, pz) < ROAD_HALF + r * .7) { n++; continue; } thing(id, kind, px, pz, r, height, { yaw, n: n++, len: l / m, ...extra }); } } }
+  const circle = (o, r, n, from = 0, to = Math.PI * 2) => Array.from({ length: n + 1 }, (_, i) => { const a = from + (to - from) * i / n; return [o.x + Math.sin(a) * r, o.z + Math.cos(a) * r]; });
+  const inBase = (id, kind, lx, lz, r, height, extra) => { const p = zone(id).base.world(lx, lz); return thing(id, kind, p.x, p.z, r, height, { yaw: zone(id).base.yaw, ...extra }); }, inArena = (id, kind, lx, lz, r, height, extra) => { const a = zone(id).arena, p = a.world(lx, lz); return thing(id, kind, p.x, p.z, r, height, { yaw: a.yaw, ...extra }); };
+  const crossing = (o, i) => { const a = o.points[Math.max(0, i - 1)], b = o.points[Math.min(o.points.length - 1, i + 1)]; return Math.atan2(b.x - a.x, b.z - a.z); };
+  // Water or lava along a line. Where a road crosses it there is a bridge.
+  const bridges = [], boards = [], fissures = [], ice = [], banks = [];
+  function channel(id, line, kind, width, look) {
+    const flow = trail(line); for (const p of flow) { if (roadDistance(p.x, p.z) < 3.5 + width * .3) continue; cover.push({ kind, zone: id, x: p.x, z: p.z, r: width, height: .2 }); stamp(p.x, p.z, width + .7, WATER); }
+    for (const o of [...roads, ...spurs].filter(o => o.to === id)) { let best = null; o.points.forEach((p, i) => { for (const f of flow) { const d = Math.hypot(f.x - p.x, f.z - p.z); if (d < 1.6 && (!best || d < best.d)) best = { d, x: p.x, z: p.z, yaw: crossing(o, i), look, zone: id }; } }); if (best) bridges.push(best); }
+    return flow.map(p => ({ ...p }));
+  }
+  const strew = (id, kind, n, r, height, near, farr, extra = () => ({})) => { const q = zone(id); for (let k = 0, left = n; k < 600 && left > 0; k++) { const a = random() * Math.PI * 2, d = near + Math.sqrt(random()) * (farr - near), R = typeof r === 'function' ? r() : r, px = q.x + Math.sin(a) * d, pz = q.z + Math.cos(a) * d; if (Math.max(Math.abs(px), Math.abs(pz)) < H + 5 + R || Math.hypot(px / x, pz / z) > .97 || landAt(px, pz) !== q || q.areas.some(o => Math.hypot(o.x - px, o.z - pz) < o.r + R) || roadDistance(px, pz) < ROAD_HALF + 1.2 + R || !clearFor(px, pz, R + .5)) continue; const o = { kind, zone: id, x: px, z: pz, r: R, height: typeof height === 'function' ? height(R) : height, yaw: random() * 6.28, ...extra() }; structures.push(o); cover.push(o); stamp(px, pz, R + .3, SOLID); left--; } };
+  const spot = (id, kind, px, pz, r, height, extra) => { if (clearFor(px, pz, r + .2) && roadDistance(px, pz) > ROAD_HALF + r * .6) thing(id, kind, px, pz, r, height, extra); };
+  const along = (id, every, off, from, visit) => { const road = roads.find(o => o.to === id); for (let i = 2, n = 0; i < road.points.length - 2; i += every) { const p = road.points[i]; if (Math.max(Math.abs(p.x), Math.abs(p.z)) < from) continue; const a = crossing(road, i); for (const s of [-1, 1]) visit(p.x + Math.cos(a) * s * off, p.z - Math.sin(a) * s * off, a, s, n); n++; } };
+
+  // ---- Whispering Woods: winding moss paths, a hollow giant over the road, lantern glades, a river with wooden bridges
+  const stream = channel('meadow', [[196, -212], [200, -190], [194, -174], [200, -152], [213, -126], [234, -114], [258, -110], [280, -92]], 'water', 1.9, 'wood');
+  { const q = zone('meadow'), b = q.base, main = roads[0], at0 = main.points.findIndex(p => p.x > 124), p = main.points[at0], a = crossing(main, at0); for (const s of [-1, 1]) thing('meadow', 'trunkarch', p.x + Math.cos(a) * s * 5.4, p.z - Math.sin(a) * s * 5.4, 2.3, 8, { yaw: a, side: s, cx: p.x, cz: p.z, main: s > 0 });
+    run('meadow', 'palisade', circle(b, b.r, 40), 2.6, 1.25, 4, {}, (px, pz) => gateAt(b)(px, pz) || Math.hypot(px - b.world(0, -b.r).x, pz - b.world(0, -b.r).z) < 3.4);
+    inBase('meadow', 'greatstump', 0, -5.5, 4.2, 6); for (const [lx, lz, t] of [[-9.6, -2, .9], [9.8, -1.4, -.9], [-8.8, 6.4, 2.2], [9.2, 6.6, -2.2]]) inBase('meadow', 'tent', lx, lz, 2.1, 3, { turn: t }); inBase('meadow', 'campfire', 0, 4, .9, .8); inBase('meadow', 'loot', -4.6, -11.6, 1.1, 1.4);
+    run('meadow', 'rootwall', circle(q.arena, q.arena.r, 22), 4, 1.7, 4.6, {}, gateAt(q.arena, 4.6)); inArena('meadow', 'tent', -7.4, -6, 2, 3, { turn: .6 }); inArena('meadow', 'campfire', 6.6, -5.6, .9, .8); inArena('meadow', 'rack', 0, -10.8, 1.2, 2.6);
+    for (const [k, o] of q.areas.entries()) { for (let i = 0; i < 7; i++) { const t = i / 7 * 6.283 + k; spot('meadow', 'lantern', o.x + Math.sin(t) * o.r, o.z + Math.cos(t) * o.r, .35, 3.2, { n: i }); } thing('meadow', ['ringstones', 'bigshroom', 'hollowlog'][k], o.x, o.z, [1.5, 1.3, 1.4][k], [1.2, 4, 1.8][k]); if (k === 1) for (let i = 0; i < 5; i++) spot('meadow', 'bigshroom', o.x + Math.sin(i * 1.257) * 5.6, o.z + Math.cos(i * 1.257) * 5.6, .7, 2, { n: i + 1 }); }
+    strew('meadow', 'hollowlog', 6, 1.4, 1.6, 12, 72); strew('meadow', 'mossrock', 12, () => 1.2 + random() * 1.2, r => r * 1.2, 8, 74); strew('meadow', 'stakes', 5, 1.6, 2.6, 16, 60); strew('meadow', 'camp', 3, 2, 2.8, 18, 60); strew('meadow', 'giantroot', 7, 1.8, 2.4, 14, 74); }
+
+  // ---- Murky Swamp: one great flooded land. Boardwalks are the only dry way, with ruins and mangroves on small islands
+  { const q = zone('hollow'), b = q.base, a = q.arena, dry = (px, pz, r) => [b, a].every(o => Math.hypot(o.x - px, o.z - pz) > o.r + r + 1.2) && q.areas.every(o => Math.hypot(o.x - px, o.z - pz) > o.r + r * .8);
+    for (const road of [roads.find(o => o.to === 'hollow'), ...spurs.filter(o => o.to === 'hollow')]) road.points.forEach((p, i) => { if (p.z > 108 && !b.inside(p.x, p.z, -1) && !a.inside(p.x, p.z, -1)) boards.push({ x: p.x, z: p.z, yaw: crossing(road, i), n: i }); });
+    const lay = (px, pz, r) => { const w = { kind: 'water', zone: 'hollow', x: px, z: pz, r, height: .2 }; ponds.push(w); cover.push(w); stamp(px, pz, r, WATER); };
+    for (let gz = 112; gz < 280; gz += 7.5) for (let gx = -92 + (Math.round(gz / 7.5) % 2) * 3.7; gx < 94; gx += 7.5) { const px = gx + (random() - .5) * 2.4, pz = gz + (random() - .5) * 2.4, near = roadDistance(px, pz), r = Math.min(7.4, near - 2.9, 3.6 + random() * 4); if (r < 2.4 || landAt(px, pz) !== q || Math.hypot(px / x, pz / z) > .95 || Math.hypot(px, pz - 190) > 92 || !dry(px, pz, r) || random() < .16) continue; let free = true; eachCell(px, pz, r, c => { if (c < 0 || grid[c] !== FREE && grid[c] !== WATER) free = false; return free; }); if (free) lay(px, pz, r); }
+    const c = (lx, lz) => { const p = b.world(lx, lz); return [p.x, p.z]; }; run('hollow', 'sunkwall', [c(-12, 12), c(-13.5, 0), c(-12, -12), c(0, -13.5), c(12, -12), c(13.5, 0), c(12, 12), c(-12, 12)], 3.1, 1.3, 3.6, {}, (px, pz) => gateAt(b, 5.6)(px, pz)); for (const [lx, lz] of [[-12, -12], [12, -12], [-12, 12], [12, 12]]) { const p = b.world(lx, lz); if (roadDistance(p.x, p.z) > 4.4) thing('hollow', 'sunktower', p.x, p.z, 2.1, 6, { yaw: b.yaw }); }
+    inBase('hollow', 'drain', 0, -1, 2.2, 1.2, { big: true }); inBase('hollow', 'pipe', -7.6, -6.4, 1.8, 3, { turn: .8 }); inBase('hollow', 'pipe', 7.8, -5.4, 1.8, 3, { turn: -.8 }); inBase('hollow', 'sunkarch', -7, 5, 1.6, 3.4); inBase('hollow', 'loot', 2.6, -9.6, 1.1, 1.4);
+    run('hollow', 'pitstone', circle(a, a.r, 30), 3.1, 1.2, 2.4, {}, gateAt(a, 4.6));
+    const [chapel, maze, vents] = q.areas; thing('hollow', 'chapel', chapel.x + 3.4, chapel.z + 2, 3.2, 8, { yaw: -2 }); for (let i = 0; i < 6; i++) { const t = i * 1.047 + .3; spot('hollow', i % 2 ? 'sunkarch' : 'tomb', chapel.x + Math.sin(t) * 8.4, chapel.z + Math.cos(t) * 8.4, 1.4, 3, { yaw: t }); }
+    for (let i = 0; i < 9; i++) { const t = i * .698, d = i % 2 ? 9 : 5.4, s = .9 + random() * .3, px = maze.x + Math.sin(t) * d, pz = maze.z + Math.cos(t) * d; if (roadDistance(px, pz) > 3.8) place(trees, { kind: 'tree', x: px, z: pz, s, r: .8 * s, height: 6 * s, land: 'hollow', look: 'mangrove' }, 1.1 * s); }
+    for (let i = 0; i < 6; i++) { const t = i * 1.047; spot('hollow', 'vent', vents.x + Math.sin(t) * (i % 2 ? 7.6 : 5), vents.z + Math.cos(t) * (i % 2 ? 7.6 : 5), 1, .8, { n: i }); } strew('hollow', 'vent', 7, 1, .8, 12, 72); strew('hollow', 'sunkarch', 5, 1.6, 3, 14, 74); strew('hollow', 'lilylamp', 9, .5, 2.2, 10, 74); }
+
+  // ---- Frozen Peaks: a valley between stepped snow cliffs, a frozen lake you can walk on, standing stones, an open crypt
+  { const q = zone('lake'), b = q.base, a = q.arena, [mirror, stones, pass] = q.areas;
+    ice.push({ x: mirror.x, z: mirror.z, r: mirror.r, yaw: .4 }); for (let i = 0; i < 22; i++) { const t = i / 22 * 6.283, d = mirror.r + 1.8 + Math.sin(i * 2.1) * .8; spot('lake', i % 3 ? 'snowbank' : 'icespike', mirror.x + Math.sin(t) * d, mirror.z + Math.cos(t) * d, i % 3 ? 1.3 : .8, i % 3 ? 1 : 2.6, { yaw: t }); } for (const [dx, dz, r] of [[-5, 4, 1.4], [7, -5, 1.8], [4, 8, 1.1]]) spot('lake', 'icespike', mirror.x + dx, mirror.z + dz, r * .7, r * 2.6);
+    for (let i = 0; i < 9; i++) { const t = i / 9 * 6.283; spot('lake', 'monolith', stones.x + Math.sin(t) * 9, stones.z + Math.cos(t) * 9, 1.1, 5, { yaw: t, n: i }); } thing('lake', 'altar', stones.x, stones.z, 1.6, 1.2);
+    run('lake', 'ledge', circle(b, b.r + 3, 12, b.yaw + 1.35, b.yaw + 4.93), 5.6, 3, 7, { tiers: 3 }); run('lake', 'column', circle(b, b.r - 1, 20, b.yaw - 1.2, b.yaw + 1.2), 4.8, .7, 5, {}, gateAt(b, 4)); for (const lx of [-5.4, -1.8, 1.8, 5.4]) inBase('lake', 'temple', lx, -7, 2.2, 6, lx === -1.8 ? { main: true } : { part: true }); for (const s of [-1, 1]) { inBase('lake', 'tomb', s * 9.6, 1.6, 1.3, 1.4); inBase('lake', 'soulflame', s * 5, 1, .6, 2.6); }
+    for (let i = 0; i < 10; i++) { const t = i / 10 * 6.283 + .31, px = a.x + Math.sin(t) * a.r, pz = a.z + Math.cos(t) * a.r; if (!gateAt(a, 4.6)(px, pz)) thing('lake', 'soulpillar', px, pz, 1.1, 3.6, { n: i }); } run('lake', 'ledge', circle(a, a.r + 4.5, 10, a.yaw + 1.5, a.yaw + 4.78), 6, 2.8, 5, { tiers: 2 }); inArena('lake', 'throne', 0, -10.4, 2, 5);
+    // The pass: cliffs in steps on both sides of the road.
+    along('lake', 5, 12, 92, (px, pz, t, s, n) => { if (n % 4 === 3) return; spot('lake', 'ledge', px + Math.sin(n * 2.3) * 2, pz, 3 + (n % 3) * .4, 6 + (n % 3) * 1.6, { yaw: t, tiers: 2 + n % 2 }); }); for (let i = 0; i < 6; i++) { const t = i * 1.047 + .5; spot('lake', 'snowbank', pass.x + Math.sin(t) * 7.6, pass.z + Math.cos(t) * 7.6, 1.5, 1, { yaw: t }); }
+    strew('lake', 'mountain', 14, () => 5.5 + random() * 4.5, r => r * 2.6, 50, 96); strew('lake', 'ledge', 8, () => 2.8 + random() * 1.4, r => 3 + r * 1.2, 20, 80, () => ({ tiers: 2 + Math.floor(random() * 2) })); strew('lake', 'monolith', 8, 1, 4.6, 14, 76, () => ({ n: 3 })); strew('lake', 'icespike', 18, () => .7 + random() * .6, r => r * 3.6, 10, 78); strew('lake', 'ruinarch', 4, 1.5, 4.4, 12, 60); }
+
+  // ---- Crimson Barracks: a supply road under banners, zigzag trenches in red clay, watchtowers, a star-shaped fortress
+  { const q = zone('ruins'), b = q.base, a = q.arena, [red, siege, cut] = q.areas; const corners = Array.from({ length: 5 }, (_, i) => { const t = b.yaw + Math.PI + i * 1.2566; return [b.x + Math.sin(t) * b.r * 1.08, b.z + Math.cos(t) * b.r * 1.08]; });
+    run('ruins', 'claywall', [...corners, corners[0]], 3, 1.45, 4.2, {}, (px, pz) => corners.some(([cx, cz]) => Math.hypot(cx - px, cz - pz) < 2.6) || Math.abs(Math.atan2(Math.sin(Math.atan2(px - b.x, pz - b.z) - b.yaw), Math.cos(Math.atan2(px - b.x, pz - b.z) - b.yaw))) < .3); for (const [cx, cz] of corners) thing('ruins', 'watchtower', cx, cz, 2.2, 9, { yaw: b.yaw });
+    for (const s of [-1, 1]) inBase('ruins', 'redshed', s * 6.6, -5.6, 2, 3.6, { main: true, turn: s * .6 }); for (const s of [-1, 1]) inBase('ruins', 'redshed', s * 9.4, -3.6, 1.8, 3.6, { part: true }); for (const [lx, lz] of [[-5, 3.4], [0, 4.6], [5, 3.4]]) inBase('ruins', 'dummy', lx, lz, .6, 1.8); inBase('ruins', 'warflag', 0, -2.4, .8, 9);
+    { const R = a.r * .93, P = (lx, lz) => { const p = a.world(lx, lz); return [p.x, p.z]; }; run('ruins', 'stakewall', [P(-R, R), P(-R, -R), P(R, -R), P(R, R), P(-R, R)], 2.5, 1.2, 2.8, {}, gateAt({ ...a, r: R }, 4.4)); } inArena('ruins', 'gallows', 0, -10, 1.8, 4.6); for (const s of [-1, 1]) inArena('ruins', 'dummy', s * 8, -2.4, .6, 1.8);
+    // Trenches: two banks with room to walk between them, open at every corner.
+    for (const line of [[[red.x - 13, red.z - 10], [red.x - 4, red.z - 3], [red.x - 9, red.z + 6], [red.x + 3, red.z + 13]], [[red.x - 1, red.z - 13], [red.x + 9, red.z - 4], [red.x + 5, red.z + 5], [red.x + 14, red.z + 12]], [[cut.x - 14, cut.z - 4], [cut.x - 4, cut.z - 9], [cut.x + 3, cut.z - 2], [cut.x + 13, cut.z - 8]], [[cut.x - 12, cut.z + 7], [cut.x - 2, cut.z + 3], [cut.x + 5, cut.z + 9], [cut.x + 13, cut.z + 4]], [[-216, 126], [-206, 136], [-212, 148], [-202, 158]], [[-118, 78], [-130, 88], [-124, 102], [-134, 114]]]) for (let i = 1; i < line.length; i++) { const [p, o] = [line[i - 1], line[i]]; run('ruins', 'claybank', [mix(p, o, .12), mix(p, o, .88)], 2.8, 1.3, 2.2, {}, (px, pz) => !clearFor(px, pz, 1.2) || Math.hypot(px / x, pz / z) > .96); }
+    along('ruins', 6, 4.6, 88, (px, pz, t, s) => spot('ruins', 'banner', px, pz, .4, 4.4, { yaw: t + (s > 0 ? Math.PI : 0) })); along('ruins', 13, 8.4, 92, (px, pz, t, s, n) => spot('ruins', n % 2 ? 'barricade' : 'crateload', px, pz, 1.6, 1.8, { yaw: t }));
+    for (let i = 0; i < 4; i++) spot('ruins', 'catapult', siege.x - 9 + i * 6, siege.z + 5 - (i % 2) * 2, 1.9, 3, { yaw: 2.4 }); for (let i = 0; i < 5; i++) spot('ruins', 'barricade', siege.x - 10 + i * 5, siege.z - 6, 1.6, 1.6, { yaw: .1 * i }); for (const [px, pz] of [[-112, 62], [-172, 120], [-214, 34], [-160, 148], [-258, 100]]) { const p = { x: px, z: pz }; spot('ruins', 'watchtower', p.x, p.z, 2, 9, { yaw: px }); }
+    strew('ruins', 'mesa', 16, () => 3.6 + random() * 3.4, r => 4 + r * 1.2, 46, 92); strew('ruins', 'mesa', 6, () => 1.8 + random() * 1.2, r => 2 + r * 1.3, 14, 60); strew('ruins', 'barricade', 8, 1.6, 1.6, 14, 74); strew('ruins', 'camp', 5, 2, 2.8, 14, 70); strew('ruins', 'stakes', 7, 1.6, 2.6, 14, 74); }
+
+  // ---- Arcane Wastes: cracked rune ground, glowing rifts you step over, crystals and obelisks that float
+  { const q = zone('crystals'), b = q.base, a = q.arena, [garden, moon, rift] = q.areas; for (let i = 0; i < 9; i++) { const t = i * .698 + .2, pts = []; let px = q.x + Math.sin(t) * 10, pz = q.z + Math.cos(t) * 10, dir = t; for (let k = 0; k < 14; k++) { pts.push([px, pz]); dir += (random() - .5) * .9; px += Math.sin(dir) * 4.6; pz += Math.cos(dir) * 4.6; if (Math.hypot(px / x, pz / z) > .95 || Math.max(Math.abs(px), Math.abs(pz)) < H + 8 || b.inside(px, pz, 1) || a.inside(px, pz, 1)) break; } if (pts.length > 3) fissures.push({ points: pts, wide: .5 + random() * .5 }); } for (let i = 0; i < 4; i++) { const t = i * 1.571 + .4; fissures.push({ points: Array.from({ length: 6 }, (_, k) => [rift.x + Math.sin(t + k * .16) * (1 + k * 2.1), rift.z + Math.cos(t + k * .16) * (1 + k * 2.1)]), wide: 1.1 }); }
+    for (let i = 0; i < 8; i++) { const t = b.yaw + i * .785, px = b.x + Math.sin(t) * b.r, pz = b.z + Math.cos(t) * b.r; if (i && i % 2 === 0) continue; if (i) thing('crystals', 'obelisk', px, pz, 1.5, 9, { yaw: t, n: i }); } for (let i = 0; i < 8; i++) { const t = b.yaw + (i + .5) * .785; if (i === 0 || i === 7) continue; run('crystals', 'runewall', circle(b, b.r, 2, t - .2, t + .2), 2.7, 1.1, 2.8); } for (const s of [-1, 1]) { const p = b.world(s * 5.6, b.r); thing('crystals', 'obelisk', p.x, p.z, 1.3, 9, { yaw: b.yaw, n: 9 }); }
+    inBase('crystals', 'magetower', 0, -4, 3.6, 16); for (const s of [-1, 1]) { inBase('crystals', 'crystal', s * 10.4, -6.4, 1.3, 3.6); inBase('crystals', 'runestone', s * 8.6, 5.4, 1, 2.6); }
+    for (let i = 0; i < 8; i++) { const t = i / 8 * 6.283 + .39, px = a.x + Math.sin(t) * a.r, pz = a.z + Math.cos(t) * a.r; if (!gateAt(a, 4.6)(px, pz)) thing('crystals', 'pylon', px, pz, 1.1, 5, { n: i }); } for (let i = 0; i < 8; i++) { const t = i / 8 * 6.283; run('crystals', 'runewall', circle(a, a.r + .4, 1, t - .16, t + .16), 3, 1.1, 2.4, {}, gateAt(a, 5)); }
+    for (let i = 0; i < 11; i++) { const t = i * 2.4, d = 2.6 + Math.sqrt(i / 11) * (garden.r - 2); spot('crystals', i % 4 === 3 ? 'bigcrystal' : 'crystal', garden.x + Math.sin(t) * d, garden.z + Math.cos(t) * d, i % 4 === 3 ? 1.9 : 1 + (i % 3) * .3, 3 + i % 3, { yaw: t }); } for (const s of [-1, 1]) thing('crystals', 'moongate', moon.x + s * 4.4, moon.z, 1.3, 9, { main: s > 0, cx: moon.x, cz: moon.z }); for (let i = 0; i < 6; i++) { const t = i * 1.047; spot('crystals', 'obelisk', moon.x + Math.sin(t) * 10, moon.z + Math.cos(t) * 10, 1, 7, { yaw: t, n: i }); }
+    along('crystals', 8, 6, 92, (px, pz, t, s, n) => spot('crystals', 'obelisk', px, pz, .9, 6, { yaw: t, n, small: true })); strew('crystals', 'islet', 11, 2.2, 1.2, 16, 80, () => ({ n: Math.floor(random() * 9) })); strew('crystals', 'crystal', 16, () => 1 + random() * .8, r => 1.6 + r * 2.4, 12, 80); strew('crystals', 'runestone', 8, .9, 2.6, 12, 74); strew('crystals', 'mesa', 10, () => 2.6 + random() * 2.6, r => 2 + r * .8, 50, 92); }
+
+  // ---- Forge Wastes: a river of lava across the road, basalt in steps, chains and gantries, vents that smoke
+  const lava = channel('obsidian', [[-112, -196], [-130, -172], [-146, -150], [-150, -126], [-146, -98], [-152, -74], [-166, -52], [-176, -22], [-200, -14], [-236, -20], [-272, -28]], 'lava', 1.9, 'iron');
+  for (const list of [lamps, cover]) for (let i = list.length - 1; i >= 0; i--) if (list[i].kind === 'lamp' && cover.some(c => c.kind === 'lava' && Math.hypot(c.x - list[i].x, c.z - list[i].z) < c.r + .5)) list.splice(i, 1); // No street lamp stands in the lava.
+  { const q = zone('obsidian'), b = q.base, a = q.arena, [steps, field, mine] = q.areas; run('obsidian', 'basalt', circle(b, b.r, 16, b.yaw + .62, b.yaw + 5.66), 3, 1.6, 4.6, { row: 0 }); run('obsidian', 'basalt', circle(b, b.r + 3.4, 12, b.yaw + 1.3, b.yaw + 4.98), 3.6, 1.8, 7.4, { row: 1 });
+    { const p = b.world(0, b.r - 2); for (const s of [-1, 1]) thing('obsidian', 'gantry', p.x + Math.cos(b.yaw) * s * 5.6, p.z - Math.sin(b.yaw) * s * 5.6, 1.1, 8, { yaw: b.yaw, main: s > 0, cx: p.x, cz: p.z }); }
+    for (const lx of [-4.6, 0, 4.6]) inBase('obsidian', 'bigforge', lx, -8.4, 2.5, 6, lx ? { part: true } : { main: true }); inBase('obsidian', 'anvil', -1, 1, 1, 1.4); inBase('obsidian', 'orecart', -9.4, 2.6, 1.3, 1.5); inBase('obsidian', 'smelter', 10, 3, 1.6, 5);
+    { const ring = circle(a, a.r + 3, 44); for (const [px, pz] of ring.slice(1)) if (!gateAt({ ...a, r: a.r + 3 }, 4.2)(px, pz) && roadDistance(px, pz) > 3.6) { cover.push({ kind: 'lava', zone: 'obsidian', x: px, z: pz, r: 1.4, height: .2 }); stamp(px, pz, 1.9, WATER); } banks.push({ kind: 'moat', x: a.x, z: a.z, r: a.r + 3, w: 1.7, yaw: a.yaw, open: .3 }); } run('obsidian', 'chainpost', circle(a, a.r, 16), 5.4, .8, 3, {}, gateAt(a, 4.4)); for (const s of [-1, 1]) inArena('obsidian', 'smelter', s * 5.4, -8.8, 1.7, 5); inArena('obsidian', 'anvil', 8.6, 2, 1, 1.4);
+    for (let k = 0; k < 3; k++) run('obsidian', 'basalt', [[steps.x - 12 + k * 2, steps.z - 9 + k * 5], [steps.x + 2 + k * 3, steps.z - 12 + k * 5]], 3, 1.5, 5.6 - k * 1.5, { row: 2 - k }); for (let i = 0; i < 8; i++) { const t = i * .785; spot('obsidian', 'firevent', field.x + Math.sin(t) * (i % 2 ? 9 : 5.4), field.z + Math.cos(t) * (i % 2 ? 9 : 5.4), 1.1, 1.4, { n: i }); }
+    thing('obsidian', 'mine', mine.x, mine.z - 7, 2.6, 3.8, { yaw: 0 }); for (const [dx, dz] of [[-6, 2], [6.4, 4], [0, 8]]) spot('obsidian', 'cart', mine.x + dx, mine.z + dz, 1.2, 1.4, { yaw: dx }); for (const i of [0, 1]) { const road = roads.find(o => o.to === 'obsidian'), k = road.points.findIndex(p => p.x < (i ? -176 : -106)), p = road.points[k], t = crossing(road, k); for (const s of [-1, 1]) spot('obsidian', 'gantry', p.x + Math.cos(t) * s * 5.2, p.z - Math.sin(t) * s * 5.2, 1.1, 8, { yaw: t, main: s > 0, cx: p.x, cz: p.z }); }
+    strew('obsidian', 'basalt', 16, () => 1.8 + random() * 1.2, r => 2 + r * 1.8, 20, 88, () => ({ row: Math.floor(random() * 3), len: 3 })); strew('obsidian', 'mesa', 12, () => 3.6 + random() * 3.2, r => 4 + r * 1.2, 52, 92); strew('obsidian', 'firevent', 9, 1.1, 1.4, 14, 78, () => ({ n: 1 })); strew('obsidian', 'slag', 9, () => 1.6 + random() * 1.1, r => r * .9, 12, 72); strew('obsidian', 'cart', 4, 1.2, 1.4, 14, 66); }
+
+  // ------------------------------------------------------------ rocks and trees: try spots until one is free
+  const within = (px, pz, edge = .9) => Math.hypot(px / x, pz / z) < edge, zoneAt = (px, pz, f = 1) => zones.find(q => Math.hypot(px - q.x, pz - q.z) < q.r * f) || null;
+  for (let tries = 0; rocks.length < 90 && tries < 2400; tries++) {
+    const a = random() * Math.PI * 2, d = Math.sqrt(random()) * .93, r = .9 + random() * .85, o = { kind: 'rock', x: Math.cos(a) * d * x, z: Math.sin(a) * d * z, r, height: 1.3 + r * .55 };
+    if (Math.max(Math.abs(o.x), Math.abs(o.z)) < H + 5 || ['crystals', 'hollow'].includes(landAt(o.x, o.z)?.id)) continue; place(rocks, o, r + .5);
+  }
+  // Which tree grows where. Only slimo-trees.js draws them, and everything that has leaves is in this list or its bushes.
+  const GROW = { meadow: ['oak', 'oak', 'blossom', 'birch', 'oak', 'maple', 'blossom', 'pine'], hollow: ['willow', 'mangrove', 'willow', 'mangrove', 'bogoak'], lake: ['snowpine', 'snowpine', 'snowpine', 'pine'], ruins: ['scrub'], crystals: ['violet'], obsidian: ['charred'] };
+  const wild = trees.length + 620, treeCells = new Map(), crowded = (tx, tz, ts) => { const a = Math.floor(tx / 8), b = Math.floor(tz / 8); for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) for (const t of treeCells.get(i * 1000 + j) || []) if (Math.hypot(t.x - tx, t.z - tz) < 1.9 * (t.s + ts)) return true; return false; };
+  for (const t of trees) { const k = Math.floor(t.x / 8) * 1000 + Math.floor(t.z / 8); if (!treeCells.has(k)) treeCells.set(k, []); treeCells.get(k).push(t); }
+  for (let tries = 0; trees.length < wild && tries < 12000; tries++) {
+    const a = random() * Math.PI * 2, d = Math.sqrt(random()) * .95, s = .78 + random() * .72, tx = Math.cos(a) * d * x, tz = Math.sin(a) * d * z; if (Math.max(Math.abs(tx), Math.abs(tz)) < H + 6) continue;
+    const q = landAt(tx, tz); if (random() > q.trees || q.areas.some(o => Math.hypot(o.x - tx, o.z - tz) < o.r - 1)) continue;
+    if (roadDistance(tx, tz) < ROAD_HALF + 1.5 * s || crowded(tx, tz, s)) continue; // Crowns need room as well as trunks.
+    const list = GROW[q.id], t = { kind: 'tree', x: tx, z: tz, s, r: .62 * s, height: 5.9 * s, land: q.id, look: list[Math.floor(random() * list.length)] }; if (place(trees, t, .62 * s + .35)) { const k = Math.floor(tx / 8) * 1000 + Math.floor(tz / 8); if (!treeCells.has(k)) treeCells.set(k, []); treeCells.get(k).push(t); }
+  }
+  trees.sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z)); // The nearest ones get the detailed model.
+
+  // ------------------------------------------------------------ can something stand here?
+  const coverCells = new Map(), key = (a, b) => a * 1000 + b;
+  for (const c of cover) for (let a = Math.floor((c.x - c.r) / 8); a <= Math.floor((c.x + c.r) / 8); a++) for (let b = Math.floor((c.z - c.r) / 8); b <= Math.floor((c.z + c.r) / 8); b++) { const k = key(a, b); if (!coverCells.has(k)) coverCells.set(k, []); coverCells.get(k).push(c); }
+  // Solid things within reach of a point, without walking the whole list.
+  function coverNear(px, pz, reach = 8) { const found = new Set(); for (let a = Math.floor((px - reach) / 8); a <= Math.floor((px + reach) / 8); a++) for (let b = Math.floor((pz - reach) / 8); b <= Math.floor((pz + reach) / 8); b++) for (const c of coverCells.get(key(a, b)) || []) found.add(c); return [...found]; }
+  function isPositionWalkable(px, pz, clearance = .9) {
+    if (!Number.isFinite(px) || !Number.isFinite(pz) || Math.hypot(px / (x - clearance), pz / (z - clearance)) > 1) return false;
+    return coverNear(px, pz, clearance + 1).every(c => Math.hypot(c.x - px, c.z - pz) >= c.r + clearance);
+  }
+  // The closest free spot, searched in growing circles. Used for every player and monster spawn.
+  function nearestWalkable(px, pz, clearance = .9) {
+    if (isPositionWalkable(px, pz, clearance)) return { x: px, z: pz };
+    for (let r = .8; r < 40; r += .8) for (let i = 0, n = Math.ceil(r * 5); i < n; i++) { const a = i / n * Math.PI * 2, qx = px + Math.sin(a) * r, qz = pz + Math.cos(a) * r; if (isPositionWalkable(qx, qz, clearance)) return { x: qx, z: qz }; }
+    return { x: 0, z: 18.5 };
+  }
+
+  // ------------------------------------------------------------ monster homes, checked once and fixed for everyone
+  // The boss waits in its arena. The first two kinds of a land guard its base with three elites, the others roam.
+  // In the flooded land not every dry patch can be reached. Walk it once from the road and remember where you can get to.
+  const dry = new Set(); { const key2 = (a, b) => a * 1000 + b, list = [[0, 54]]; dry.add(key2(0, 54)); for (let h = 0; h < list.length; h++) { const [a, b] = list[h]; for (const [da, db] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const i = a + da, j = b + db, k = key2(i, j); if (dry.has(k) || Math.abs(i) > 52 || j < 44 || j > 140 || !isPositionWalkable(i * 2, j * 2, .9) || !isPositionWalkable(i * 2 - da, j * 2 - db, .9)) continue; dry.add(k); list.push([i, j]); } } }
+  const reached = (px, pz) => landAt(px, pz).id !== 'hollow' || dry.has(Math.round(px / 2) * 1000 + Math.round(pz / 2));
+  const nodes = [], KINDS = 11;
+  for (const q of zones) {
+    const add = (rank, kind, p) => nodes.push({ id: nodes.length + 1, zone: q.id, tier: q.tier, rank, kind, ...p }); nodes.push({ id: nodes.length + 1, zone: q.id, tier: q.tier, rank: 'boss', ...nearestWalkable(q.arena.x, q.arena.z, 2.4) });
+    for (const [i, [lx, lz]] of [[-3, -2.5], [4.6, -2.4], [0, 5.2], [-5, 7], [5, 7.4], [-10, 8], [10.4, 7.6]].entries()) { const p = q.base.world(lx, lz), at = nearestWalkable(p.x, p.z, i < 3 ? 1.7 : 1.3); add(i < 3 ? 'elite' : 'normal', i % 2, { ...at, guard: true }); }
+    // Those that roam share the whole land: one after the other round each quiet corner, then out in the open.
+    for (let n = 0, tries = 0; n < 26 && tries < 4000; tries++) {
+      const spot = q.areas[n % 5], a = random() * Math.PI * 2, d = spot ? Math.sqrt(random()) * (spot.r + 9) : (.08 + Math.sqrt(random()) * .92) * q.r, nx = (spot || q).x + Math.sin(a) * d, nz = (spot || q).z + Math.cos(a) * d, big = n >= 23;
+      if (Math.max(Math.abs(nx), Math.abs(nz)) < H + 8 || grid[cell(nx, nz)] === KEEP || !isPositionWalkable(nx, nz, big ? 2 : 1.5) || !within(nx, nz, .95) || roadDistance(nx, nz) < 4 || !reached(nx, nz) || nodes.some(o => Math.hypot(o.x - nx, o.z - nz) < 5.4)) continue;
+      add(big ? 'elite' : 'normal', n % KINDS, { x: nx, z: nz }); n++;
+    }
+  }
+  // Treasure chests: one at the back of every base, three more out in the land.
+  const chests = [];
+  for (const q of zones) {
+    const p = q.base.world(...({ meadow: [5.4, -9.5], hollow: [6, -8], lake: [9.5, -8], ruins: [10, -4], crystals: [7, -8.5], obsidian: [10.5, -3] }[q.id])), b = nearestWalkable(p.x, p.z, 1.1); chests.push({ id: chests.length + 1, zone: q.id, tier: q.tier, ...b, yaw: q.base.yaw, base: true });
+    for (const spot of q.areas) { const at = nearestWalkable(spot.x + Math.sin(chests.length * 2.4) * spot.r * .55, spot.z + Math.cos(chests.length * 2.4) * spot.r * .55, 1.1); chests.push({ id: chests.length + 1, zone: q.id, tier: q.tier, ...at, yaw: Math.atan2(spot.x - at.x, spot.z - at.z) }); }
+    for (let n = 0, tries = 0; n < 2 && tries < 900; tries++) { const a = random() * Math.PI * 2, d = (.2 + random() * .8) * q.r, cx = q.x + Math.sin(a) * d, cz = q.z + Math.cos(a) * d; if (Math.max(Math.abs(cx), Math.abs(cz)) < H + 8 || grid[cell(cx, cz)] === KEEP || !isPositionWalkable(cx, cz, 1.1) || !within(cx, cz, .94) || !reached(cx, cz) || roadDistance(cx, cz) < 6 || nodes.some(o => Math.hypot(o.x - cx, o.z - cz) < 3) || chests.some(o => Math.hypot(o.x - cx, o.z - cz) < 14)) continue; chests.push({ id: chests.length + 1, zone: q.id, tier: q.tier, x: cx, z: cz, yaw: random() * 6.28 }); n++; }
+  }
+  // Two cursed totems in every land, on the most open ground far from the base, the arena and each other. No dice: the
+  // same spots for everyone. Each is stamped on the grid like everything else.
+  const totems = [];
+  for (const q of zones) for (let n = 0; n < 2; n++) {
+    let best = null; for (let tx = q.x - 72; tx < q.x + 72; tx += 4) for (let tz = q.z - 72; tz < q.z + 72; tz += 4) {
+      const away = Math.hypot(tx - q.x, tz - q.z); if (away > 72 || Math.max(Math.abs(tx), Math.abs(tz)) < H + 20 || landAt(tx, tz) !== q || Math.hypot(tx / x, tz / z) > .93 || !clearFor(tx, tz, 2.4) || !reached(tx, tz) || nodes.some(o => Math.hypot(o.x - tx, o.z - tz) < 4) || chests.some(o => Math.hypot(o.x - tx, o.z - tz) < 5)) continue;
+      const others = Math.min(99, ...totems.map(o => Math.hypot(o.x - tx, o.z - tz))); if (others < 40) continue; let open = 0; for (let a = 0; a < 12; a++) for (const d of [5, 9, 13]) if (isPositionWalkable(tx + Math.sin(a * .524) * d, tz + Math.cos(a * .524) * d, 1)) open++;
+      const score = open * 1.2 + Math.min(34, Math.hypot(tx - q.base.x, tz - q.base.z)) + Math.min(30, Math.hypot(tx - q.arena.x, tz - q.arena.z)) + Math.min(50, others) * .3; if (!best || score > best.score) best = { x: tx, z: tz, score };
+    }
+    must(best, 'totem in ' + q.id); const t = { id: totems.length + 1, kind: 'totem', zone: q.id, tier: q.tier, x: best.x, z: best.z, r: .8, height: 3 }; must(place(totems, t, .9), 'totem ' + t.id);
+  }
+  // ------------------------------------------------------------ secrets: shrines, cracked walls and the spots of the runaway chests
+  // Each has a wish on the map and takes the nearest place with room for its rocks, always the same one.
+  // A shrine in every land and two more in the woods and the snow. look: a nook in the rocks, behind a waterfall, or deep among trees.
+  const roomy = (wx, wz, need, road = 6) => { for (let k = 0; k < 1600; k++) { const a = k * 2.39996, d = Math.sqrt(k) * 1.1, px = wx + Math.sin(a) * d, pz = wz + Math.cos(a) * d; if (within(px, pz, .95) && roadDistance(px, pz) > road && clearFor(px, pz, need) && (reached(px, pz) || reached(px + 5, pz) || reached(px - 5, pz))) return { x: px, z: pz }; } throw Error('Map: no quiet place near ' + wx + ' ' + wz); };
+  const shrines = []; for (const [id, look, wx, wz, yaw] of [['meadow', 'fall', 216, -176, 3.142], ['hollow', 'wood', -30, 252, 2.6], ['lake', 'nook', 92, -192, -1.2], ['ruins', 'nook', -262, 88, 1.2], ['crystals', 'nook', 262, 98, -1.6], ['obsidian', 'nook', -268, -96, 1.6], ['lake', 'fall', -96, -150, 1.1], ['meadow', 'wood', 262, -84, -1.5]]) {
+    const at0 = roomy(wx, wz, 4.6), s = { id: shrines.length + 1, kind: 'shrine', look, zone: id, x: at0.x, z: at0.z, yaw, r: .8, height: 2.6 }; must(place(shrines, s, 1), 'shrine ' + s.id);
+    // Rocks round its back. A waterfall also has two pillars in front; you walk through the water.
+    s.rocks = []; const c = Math.cos(s.yaw), n = Math.sin(s.yaw), rock = (lx, lz, r, height) => { const o = { kind: 'shrinerock', x: s.x + lx * c + lz * n, z: s.z + lz * c - lx * n, r, height }; if (!eachCell(o.x, o.z, r, k => k >= 0 && grid[k] !== ROAD && grid[k] !== KEEP) || coverNear(o.x, o.z, r + 4).some(q => Math.hypot(q.x - o.x, q.z - o.z) < q.r + r)) return; s.rocks.push(o); cover.push(o); stamp(o.x, o.z, r, SOLID); for (let a = Math.floor((o.x - r) / 8); a <= Math.floor((o.x + r) / 8); a++) for (let b = Math.floor((o.z - r) / 8); b <= Math.floor((o.z + r) / 8); b++) { const k = key(a, b); if (!coverCells.has(k)) coverCells.set(k, []); coverCells.get(k).push(o); } };
+    for (let i = 0; i < 5; i++) { const a = Math.PI + (i - 2) * .72; rock(Math.sin(a) * 3.1, Math.cos(a) * 3.1, 1.08, look === 'wood' ? 2 : 4.2 + i % 2); } if (look === 'fall') for (const e of [-1, 1]) rock(e * 3.1, 1.2, 1.2, 5);
+  }
+  // Four cracked walls, each leaning on something big and solid far from the road. yaw looks away from it.
+  const secrets = []; for (const [id, wx, wz] of [['meadow', 250, -120], ['lake', -20, -240], ['ruins', -262, 120], ['obsidian', -262, -120]]) {
+    let best = null; for (const c of cover) { if (c.r < 1.2 || c.height < 2.4 || c.zone !== id && landAt(c.x, c.z).id !== id || ['water', 'lava', 'shrine', 'shrinerock', 'basewall', 'arenawall'].includes(c.kind)) continue; const far = Math.hypot(c.x - wx, c.z - wz); if (best && far >= best.far) continue; for (let i = 0; i < 16; i++) { const a = i / 16 * 6.2832, d = c.r + 1.75, px = c.x + Math.sin(a) * d, pz = c.z + Math.cos(a) * d; if (roadDistance(px, pz) < 7 || !within(px, pz, .95) || !clearFor(px, pz, 1.3) || !isPositionWalkable(px + Math.sin(a) * 2.6, pz + Math.cos(a) * 2.6, 1)) continue; best = { far, x: px, z: pz, yaw: a }; break; } }
+    must(best, 'secret wall in ' + id); const w = { id: secrets.length + 1, kind: 'crackwall', zone: id, tier: zones.find(q => q.id === id).tier, x: best.x, z: best.z, yaw: best.yaw, r: 1.3, height: 2.8 }; must(place(secrets, w, 1.3), 'secret wall ' + w.id);
+  }
+  // Two places per land where a chest with legs may wait.
+  const dens = zones.flatMap(q => [[-34, 26], [30, -30]].map(([dx, dz]) => { const p = roomy(q.x + dx, q.z + dz, 1.4, 5); return { zone: q.id, tier: q.tier, ...p, yaw: Math.atan2(q.x - p.x, q.z - p.z) }; })).map((d, i) => ({ id: i + 1, ...d }));
+  const inTown = (px, pz, grow = 0) => Math.max(Math.abs(px), Math.abs(pz)) < H + 1.4 + grow;
+  const buildingAt = (px, pz, grow = 0) => buildings.find(b => b.inside(px, pz, grow)) || null;
   const insideRing = (px, pz) => Number.isFinite(px) && Number.isFinite(pz) &&
     (px - ring.x) ** 2 + (pz - ring.z) ** 2 <= ring.radius ** 2;
   const spells = {};
@@ -102,7 +393,9 @@ globalThis.SlimoWorld = (() => {
       return { x: wall.x + Math.cos(wall.aim) * offset, z: wall.z - Math.sin(wall.aim) * offset, r: .65, height: level.height };
     });
   }
-  return Object.freeze({ x, z, ring, rocks, trees, cover, structures, landmarks, spells, passives, stat, buildKeys, cleanBuild, insideRing, wallSegments,
+  // Props placed later may stand on a monster's home; move the home to free ground.
+  for (const n of nodes) if (!isPositionWalkable(n.x, n.z, 1.45)) Object.assign(n, nearestWalkable(n.x, n.z, 1.5));
+  return Object.freeze({ x, z, ring, rocks, trees, cover, structures, landmarks, town, zones, zoneAt, landAt, roads, spurs, roadDistance, buildings, buildingAt, stands, houses, towers, gates, blocks, bridges, stream, lava, boards, fissures, ice, banks, npcs, props, lamps, ponds, walls, nodes, chests, totems, shrines, secrets, dens, plaza, inTown, coverNear, isPositionWalkable, nearestWalkable, grid: { width: GW, height: GH, at, kinds: { FREE, SOLID, WATER, ROAD, PLAZA, KEEP } }, spells, passives, stat, buildKeys, cleanBuild, insideRing, wallSegments,
     starterBuild: Object.freeze({power:2,swift:2,colossus:1,guard:1,fire:1,frost:1}),
-    spawn: Object.freeze({x: -24, z: 15}), protocol: 5, duelProtocol: 8, playerBytes: 40, buildPoints: 18 });
+    spawn: Object.freeze({x: 0, z: 18.5}), protocol: 10, duelProtocol: 8, playerBytes: 40, buildPoints: 18 });
 })();

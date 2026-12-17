@@ -32,6 +32,11 @@ globalThis.SlimoSolo = (() => {
     { id: 'tophat', name: 'Top Hat', cost: 150 }, { id: 'mushroom', name: 'Mushroom', cost: 180 },
     { id: 'cat', name: 'Cat Ears', cost: 200 }, { id: 'propeller', name: 'Propeller', cost: 240 },
     { id: 'wizard', name: 'Wizard', cost: 300 },
+    { id: 'cowboy', name: 'Cowboy Hat', cost: 260 }, { id: 'cone', name: 'Traffic Cone', cost: 280 },
+    { id: 'pan', name: 'Frying Pan', cost: 340 }, { id: 'horns', name: 'Devil Horns', cost: 380 },
+    { id: 'viking', name: 'Viking Helmet', cost: 460 }, { id: 'halo', name: 'Halo', cost: 620 },
+    { id: 'samurai', name: 'Samurai Helmet', cost: 900 }, { id: 'king', name: 'Slime King Crown', cost: 2400 },
+    { id: 'flowerwreath', name: 'Flower Wreath', cost: 70 }, { id: 'beanie', name: 'Bobble Beanie', cost: 100 }, { id: 'cap', name: 'Baseball Cap', cost: 110 }, { id: 'beret', name: 'Beret', cost: 130 }, { id: 'strawhat', name: 'Straw Hat', cost: 160 }, { id: 'fez', name: 'Fez', cost: 170 }, { id: 'bunny', name: 'Bunny Ears', cost: 220 }, { id: 'fox', name: 'Fox Ears', cost: 250 }, { id: 'graduate', name: 'Graduate', cost: 270 }, { id: 'sombrero', name: 'Sombrero', cost: 320 }, { id: 'donut', name: 'Donut', cost: 360 }, { id: 'burger', name: 'Burger', cost: 400 }, { id: 'sushi', name: 'Sushi', cost: 420 }, { id: 'cupcake', name: 'Cupcake', cost: 440 }, { id: 'cactus', name: 'Cactus', cost: 480 }, { id: 'headphones', name: 'Headphones', cost: 560 }, { id: 'antlers', name: 'Party Antlers', cost: 600 }, { id: 'snowman', name: 'Snowman', cost: 680 }, { id: 'sharkfin', name: 'Shark Fin', cost: 720 }, { id: 'teapot', name: 'Teapot', cost: 800 }, { id: 'toaster', name: 'Toaster', cost: 950 }, { id: 'cloudy', name: 'Grumpy Cloud', cost: 1100 }, { id: 'unicorn', name: 'Unicorn', cost: 1300 }, { id: 'octopus', name: 'Octopus', cost: 1500 }, { id: 'lighthouse', name: 'Lighthouse', cost: 1800 }, { id: 'jester', name: 'Jester', cost: 2000 }, { id: 'discoball', name: 'Disco Ball', cost: 2600 }, { id: 'astronaut', name: 'Astronaut', cost: 3200 }, { id: 'ufo', name: 'Tiny UFO', cost: 4000 }, { id: 'dragonhorns', name: 'Dragon Horns', cost: 5500 }, { id: 'tiara', name: 'Diamond Tiara', cost: 8000 }, { id: 'phoenix', name: 'Phoenix Crest', cost: 12000 }, { id: 'blackhole', name: 'Black Hole', cost: 22000 }, { id: 'worldcrown', name: 'Crown of the World', cost: 50000 },
     { id: 'gumdrop', name: 'Baron’s Gumdrop', boss: 'baron' }, { id: 'icecrown', name: 'Ice Crown', boss: 'brrr' },
     { id: 'volcano', name: 'Tiny Volcano', boss: 'smokey' }, { id: 'moon', name: 'Eclipse Crown', boss: 'eclipse' }
   ];
@@ -41,9 +46,28 @@ globalThis.SlimoSolo = (() => {
     { id: 'sparks', name: 'Gold Dust', cost: 160, colors: [0xffe39a, 0xffc24d] },
     { id: 'embers', name: 'Embers', cost: 220, colors: [0xff7a3c, 0xffc46b] },
     { id: 'stars', name: 'Stardust', cost: 280, colors: [0xcbb8ff, 0xfff3c4] },
-    { id: 'rainbow', name: 'Rainbow', cost: 400, colors: [0xff6b6b, 0xffd166, 0x7ee787, 0x6bb8ff, 0xc08bff] }
+    { id: 'rainbow', name: 'Rainbow', cost: 400, colors: [0xff6b6b, 0xffd166, 0x7ee787, 0x6bb8ff, 0xc08bff] },
+    { id: 'firesteps', name: 'Fire Footprints', cost: 750, colors: [0xff5a1e, 0xffc23c], steps: true },
+    { id: 'starlight', name: 'Starlight Sparkle', cost: 980, colors: [0xffffff, 0xbfe3ff, 0xfff3c4], sparkle: true },
+    { id: 'hearts', name: 'Hearts', cost: 180, colors: [0xff5f8a, 0xffc2d6] },
+    { id: 'leaves', name: 'Leaves', cost: 200, colors: [0xff9a3c, 0xc8602c] },
+    { id: 'paws', name: 'Paw Prints', cost: 240, colors: [0xc9905a, 0x8a5a34] },
+    { id: 'notes', name: 'Music Notes', cost: 300, colors: [0xb48bff, 0xff8fd0] },
+    { id: 'snow', name: 'Snowflakes', cost: 340, colors: [0xffffff, 0x9fe4ff] },
+    { id: 'skulls', name: 'Little Skulls', cost: 520, colors: [0xfff4e0, 0xb48bff] },
+    { id: 'coins', name: 'Coin Trail', cost: 1200, colors: [0xffd23c, 0xfff0a0] },
+    { id: 'bolts', name: 'Lightning', cost: 1800, colors: [0xffe04a, 0x8fdcff] },
+    { id: 'gems', name: 'Diamonds', cost: 4500, colors: [0x9ff0ff, 0xffffff] },
+    { id: 'crowns', name: 'Royal Crowns', cost: 9000, colors: [0xffc23c, 0xfff0a0] }
   ];
-  const shelves = { skin: skins, hat: hats, trail: trails };
+  const none = name => ({ id: 'none', name, cost: 0 }), item = (id, name, cost) => ({ id, name, cost });
+  const hair = [none('No hair'), item('mohawk', 'Mohawk', 220), item('afro', 'Afro', 260), item('mullet', 'Mullet', 300), item('twintails', 'Twin Tails', 360), item('clown', 'Rainbow Clown Wig', 420), item('pompadour', 'Anime Pompadour', 560), item('hero', 'Flowing Hero Hair', 780), item('spikes', 'Golden Spikes', 1600), item('bun', 'Samurai Bun', 240), item('bob', 'Red Bob', 280), item('ponytail', 'Ponytail', 340), item('braids', 'Beaded Braids', 400), item('seaweed', 'Seaweed', 520), item('cotton', 'Cotton Candy', 900), item('medusa', 'Medusa', 2400), item('firehair', 'Fire Hair', 5000)];
+  const faces = [none('Plain face'), item('blush', 'Kawaii Blush', 120), item('googly', 'Googly Eyes', 200), item('derp', 'Derp Face', 220), item('plunger', 'Toilet Plunger', 260), item('vein', 'Angry Vein', 280), item('beard', 'Wizard Beard', 340), item('backpack', 'Tiny Backpack', 360), item('box', 'Cardboard Box', 400), item('monocle', 'Monocle and Moustache', 480), item('shades', 'Deal With It', 640), item('duck', 'Rubber Duck', 720), item('visor', 'Cyber Visor', 880), item('bandaid', 'Plasters', 90), item('pacifier', 'Pacifier', 150), item('mustache', 'Curly Moustache', 180), item('eyepatch', 'Eye Patch', 240), item('glasses3d', '3D Glasses', 300), item('starshades', 'Star Shades', 420), item('snorkel', 'Snorkel', 460), item('kitsune', 'Fox Mask', 900), item('paperplane', 'Paper Plane', 650), item('beepal', 'Bee Friend', 1200), item('ghostpal', 'Ghost Friend', 1600), item('jetpack', 'Jetpack', 2200), item('babydragon', 'Baby Dragon', 6500)];
+  const auras = [none('No aura'), item('bubbles', 'Toxic Bubbles', 500), item('blossom', 'Cherry Blossom', 640), item('embers', 'Rising Embers', 760), item('blizzard', 'Frost Blizzard', 900), item('runes', 'Magic Rune Circle', 1100), item('matrix', 'Matrix Glitch', 1300), item('lightning', 'Lightning Arcs', 1600), item('voidorbs', 'Void Orbs', 1900), item('prism', 'Rainbow Prism', 2300), item('divine', 'Divine Glow', 3200), item('daisies', 'Daisy Ring', 300), item('leaves', 'Autumn Leaves', 350), item('notes', 'Little Song', 420), item('fireflies', 'Fireflies', 450), item('puddle', 'Slime Puddle', 480), item('butterflies', 'Butterflies', 600), item('candyrain', 'Candy Rain', 650), item('lovestruck', 'Love Struck', 700), item('koipond', 'Koi Pond', 800), item('fairyring', 'Fairy Ring', 850), item('luckycards', 'Lucky Cards', 950), item('coinshower', 'Coin Shower', 1100), item('spiderweb', 'Spider Web', 1150), item('honeycomb', 'Honey Hive', 1200), item('pixelparty', 'Pixel Party', 1300), item('crystals', 'Ice Crystals', 1400), item('boneyard', 'Bone Yard', 1500), item('swordring', 'Sword Circle', 1700), item('tornado', 'Tornado', 1900), item('clockwork', 'Clockwork', 2100), item('ghostfire', 'Ghost Fire', 2300), item('batswarm', 'Bat Swarm', 2400), item('waterveil', 'Water Veil', 2600), item('witchbrew', 'Witch Brew', 2800), item('forcefield', 'Force Field', 3400), item('aurora', 'Northern Lights', 4000), item('lavawalker', 'Lava Walker', 4600), item('petalstorm', 'Petal Storm', 5200), item('crescent', 'Crescent Moon', 6000), item('sunking', 'Sun King', 7000), item('demonwings', 'Demon Wings', 8500), item('fairywings', 'Fairy Wings', 9000), item('angelwings', 'Angel Wings', 11000), item('eclipse', 'Total Eclipse', 13000), item('peacock', 'Peacock', 15000), item('timelord', 'Time Lord', 18000), item('dragonsoul', 'Dragon Soul', 25000), item('galaxyheart', 'Galaxy Heart', 35000), item('thunderking', 'Thunder King', 45000), item('slimegod', 'Slime God', 80000)];
+  const finishes = [none('Natural'), item('jelly', 'Clear Jelly', 700), item('ghost', 'Ghostly', 1200), item('lava', 'Molten Core', 1700), item('galaxy', 'Galaxy Nebula', 2600), item('gold', 'Solid Gold', 4200), item('ice', 'Glacier Ice', 900), item('tiger', 'Tiger Stripes', 1400), item('neon', 'Neon Grid', 2400), item('opal', 'Rainbow Opal', 5500), item('diamond', 'Diamond', 12000), item('void', 'Living Void', 24000)];
+  for (const list of [hats, hair, faces, auras, finishes, trails]) list.sort((a, b) => (a.boss ? 1e9 : a.cost) - (b.boss ? 1e9 : b.cost)); // Cheap ones first, prizes last.
+  const shelves = { skin: skins, hat: hats, hair, face: faces, aura: auras, finish: finishes, trail: trails };
+  const slots = Object.keys(shelves), freshLook = () => ({ skin: 0, hat: 'crown', hair: 'none', face: 'none', aura: 'none', finish: 'none', trail: 'none' });
 
   // ---------------------------------------------------------------- rivals
   // style: range = favourite distance, pace = seconds between decisions,
@@ -115,7 +139,7 @@ globalThis.SlimoSolo = (() => {
 
   const whole = (v, max = 1e9) => Number.isFinite(v) ? clamp(Math.floor(v), 0, max) : 0;
   function freshSave(day = dayKey()) {
-    return { v: 1, xp: 0, coins: 0, stars: {}, owned: [], look: { skin: 0, hat: 'crown', trail: 'none' }, build: {},
+    return { v: 1, xp: 0, coins: 0, stars: {}, owned: [], look: freshLook(), world: { level: 1, xp: 0, skills: {}, slots: [], relics: {}, kills: 0, bosses: {}, seen: [], gear: {}, bag: [], bare: false, bought: [], goal: null, done: 0 }, build: {},
       best: { wave: 0, score: 0 }, daily: { day, quests: dailyQuests(day) }, totals: {} };
   }
   // Accept anything from storage and return a complete, valid save.
@@ -128,7 +152,13 @@ globalThis.SlimoSolo = (() => {
     save.best = { wave: whole(raw.best?.wave), score: whole(raw.best?.score) };
     for (const [key, n] of Object.entries(raw.totals || {})) if (/^[a-zA-Z]{1,20}$/.test(key)) save.totals[key] = whole(n);
     for (const [id, rank] of Object.entries(raw.build || {})) if (/^[a-z]{1,20}$/.test(id) && [1, 2, 3].includes(rank)) save.build[id] = rank;
-    for (const slot of ['skin', 'hat', 'trail']) if (owns(save, slot, raw.look?.[slot])) save.look[slot] = raw.look[slot];
+    const w = raw.world; // The hero you play in the open world.
+    if (w && typeof w === 'object') {
+      const ids = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([id, n]) => /^[a-z]{2,16}$/.test(id) && Number.isInteger(n) && n > 0 && n < 100000)), list = a => Array.isArray(a) ? a.filter(id => typeof id === 'string' && /^[a-z]{2,16}$/.test(id)).slice(0, 40) : [];
+      save.world = { level: Math.max(1, whole(w.level, 36)), xp: whole(w.xp), skills: ids(w.skills), slots: list(w.slots).slice(0, 4), relics: ids(w.relics), kills: whole(w.kills), bosses: ids(w.bosses), seen: list(w.seen), gear: {}, bag: [], bare: w.bare === true, bought: Array.isArray(w.bought) ? w.bought.filter(n => Number.isSafeInteger(n)).slice(-40) : [], goal: null, done: whole(w.done), ...(w.meal && ['bun', 'pie', 'cookie'].includes(w.meal.id) && Number.isFinite(w.meal.until) ? { meal: { id: w.meal.id, until: Math.min(w.meal.until, Date.now() + 600000) } } : {}) }; { const g = w.goal; if (g && ['kill', 'kind', 'elite', 'boss', 'chest', 'combo', 'swarm', 'skill', 'gear', 'upgrade'].includes(g.k) && (g.t === undefined || /^[a-z]{2,16}$/.test(g.t))) save.world.goal = { k: g.k, ...(g.t ? { t: g.t } : {}), n: Math.max(1, whole(g.n, 99)), h: whole(g.h, 99) }; }
+      const LEGEND = globalThis.SlimoLegend; if (LEGEND) Object.assign(save.world, LEGEND.cleanWorld({ ...w, bosses: save.world.bosses })); const GEAR = globalThis.SlimoGear; if (GEAR) { save.world.luck = GEAR.cleanLuck(w.luck); save.world.gear = GEAR.cleanSet(w.gear, save.world.level); { const sword = GEAR.clean(w.gear?.weapon); if (sword && GEAR.bases[sword.b].slot === 'weapon' && !save.world.gear.weapon) save.world.bag.push(sword); } /* A sword you are too young for goes into the bag, not away. */ for (const raw of Array.isArray(w.bag) ? w.bag.slice(0, GEAR.BAG) : []) { const item = GEAR.clean(raw); if (item) save.world.bag.push(raw.n ? { ...item, n: 1 } : item); } }
+    }
+    for (const slot of slots) if (owns(save, slot, raw.look?.[slot])) save.look[slot] = raw.look[slot];
     if (raw.daily?.day === day && Array.isArray(raw.daily.quests)) {
       save.daily.quests = save.daily.quests.map(q => {
         const old = raw.daily.quests.find(o => o?.id === q.id);
@@ -310,7 +340,7 @@ globalThis.SlimoSolo = (() => {
     } else if (d > 4.6 && d < 24 && rng() < style.spit) input.a.spit++;
   }
 
-  return Object.freeze({ arenas, worlds, rivals, rivalById, bossPowers, practiceStyles, skins, hats, trails, shelves, questPool, questInfo, QUEST_COINS, QUEST_XP, GAUNTLET_HEAL,
+  return Object.freeze({ arenas, worlds, rivals, rivalById, bossPowers, practiceStyles, skins, hats, trails, shelves, slots, freshLook, questPool, questInfo, QUEST_COINS, QUEST_XP, GAUNTLET_HEAL,
     dayKey, dailyQuests, freshSave, readSave, owns, buy, levelOf, perkPoints, fitBuild, starCount, allStars, unlocked, nextRival, freshStats, goalMet, earnStars, grade,
     roadReward, waveScore, gauntletReward, addProgress, claimQuest, gauntletRival, newBrain, think });
 })();

@@ -184,9 +184,9 @@ test('Meadow version preflight stops incompatible joins before requesting a tick
   // Stop at the first WebSocket construction: this test exercises only the
   // real early compatibility path, not a duplicated version-check algorithm.
   const end=source.indexOf("  const path = new URL('/room/OPEN-MEADOW'",source.indexOf('async function openPublicConnection()'));
-  const preflight=source.slice(source.indexOf('async function openPublicConnection()'),end)+'\n}';
+  const preflight=source.slice(source.indexOf('async function openPublicConnection()'),end)+'\n}\n}';
   const c=vm.createContext({mode:'public',document:{hidden:false},meadowSuspended:false,publicRoom:{entry:0,ws:null},MEADOW_PROTOCOL:4,
-    slimoApi:async path=>{calls.push(path);return {protocols:{meadow:3}};},slimoVersionMessage:()=> 'Deploy matching Worker',leave:message=>calls.push(message)});
+    slimoApi:async path=>{calls.push(path);return {protocols:{meadow:3}};},slimoVersionMessage:()=> 'Deploy matching Worker',leave:message=>calls.push(message),roomLost:message=>calls.push(message)});
   vm.runInContext(preflight,c);await c.openPublicConnection();assert.deepEqual(calls,['config','Deploy matching Worker']);
 });
 

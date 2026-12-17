@@ -17,7 +17,7 @@ function setup(a = {x:0,z:0}, b = {x:0,z:2.5}, ranks = {}) {
 function advance(e, seconds) { for (let t=0;t<seconds-1e-6;t+=.05)e.tick(.05,1000); }
 
 test('Meadow bounds are doubled in both dimensions and both runtimes share the ring', () => {
-  assert.equal(W.x*W.z/(90*82),4);
+  assert.equal(W.x,300);assert.equal(W.z,288);
   assert.equal(W.insideRing(0,8.8),true);assert.equal(W.insideRing(0,8.801),false);
   assert.equal(W.insideRing(NaN,0),false);
 });
@@ -131,7 +131,7 @@ test('server movement agrees with actual browser prediction for walking, attacks
   const context=vm.createContext({state:{run:false},stageIndex:()=>0,damp:(rate,dt)=>1-Math.exp(-rate*dt),lerp:(a,b,t)=>a+(b-a)*t,contain:()=>{}});
   vm.runInContext(drive,context);
   for(const extra of [{},{attack:'slap',attackTime:.3,duration:.352,contactTime:.15,attackDone:true},{dashTime:.2},{stun:.3},{air:1,vy:2}]) {
-    const {engine,p}=setup({x:50,z:30},{x:-50,z:-30});
+    const {engine,p}=setup({x:40,z:80},{x:80,z:-20});
     assert.ok(W.cover.every(c=>Math.hypot(c.x-p.x,c.z-p.z)>c.r+3));
     Object.assign(p,{ix:.6,iz:.8,vx:1,vz:-1,kx:2,kz:3},extra);
     const expected={...p};

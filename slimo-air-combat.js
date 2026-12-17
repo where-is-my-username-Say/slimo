@@ -2,11 +2,16 @@
 // One airborne combat implementation for practice, the duel host and Meadow.
 globalThis.SlimoAirCombat=(()=>{
  const gravity=17, jumpSpeed=6.4*Math.sqrt(3), maxCharge=1.05;
+ // One jump attack per jump, then a pause before the next. After a dive you need a moment on the ground, and the button
+ // has to be let go once, so holding it never chains attacks.
+ const cooldown=1.25,recovery=.22;
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,Number.isFinite(v)?v:0));
  function cancel(p){p.airMove=0;p.airCharge=0;}
- function jump(p,emit=()=>{}){if(p.air>.01||p.vy>0||p.suplex||p.airMove)return false;p.vy=jumpSpeed;p.air=.04;emit('jump',p.x,p.z,{i:p.id,color:p.color,height:0});return true;}
+ function jump(p,emit=()=>{}){if(p.airLand>0||p.air>.01||p.vy>0||p.suplex||p.airMove)return false;p.vy=jumpSpeed;p.air=.04;p.airUsed=false;emit('jump',p.x,p.z,{i:p.id,color:p.color,height:0});return true;}
  function begin(p,emit){
   if(!(p.air>.1||p.vy>0)||p.hp<=0||p.stun>0||p.airMove||p.suplex)return false;
+  if(p.airUsed||p.airCool>0||p.airLand>0||p.airHeld)return false;
+  p.airUsed=p.airHeld=true;p.airCool=cooldown;
   p.attack='';p.attackTime=0;p.airMove=1;p.airCharge=0;p.airStruck=false;
   emit('airCharge',p.x,p.z,{i:p.id,color:p.color,height:p.air});return true;
  }
@@ -28,6 +33,8 @@ globalThis.SlimoAirCombat=(()=>{
  }
  function step(p,input,dt,targets,api){
   p.grabTime=Math.max(0,(p.grabTime||0)-dt);
+  if(!p.airMove){p.airCool=Math.max(0,(p.airCool||0)-dt);if(!input.slapHeld)p.airHeld=false;} // The pause starts when the attack is over.
+  if(!(p.air>0))p.airLand=Math.max(0,(p.airLand||0)-dt);if(p.air<=0&&p.vy<=0)p.airUsed=false;
   if(p.suplexTime>0&&!p.suplex){p.suplexTime=Math.max(0,p.suplexTime-dt);return;}
   if(p.hp<=0){cancel(p);p.suplex=null;p.suplexTime=0;return;}
   if(p.suplex){
@@ -48,7 +55,7 @@ globalThis.SlimoAirCombat=(()=>{
     const closest=targets.some(t=>t!==p&&t.hp>0&&Math.hypot(t.x-p.x,t.z-p.z)<4.1&&p.air<=(t.air||0)+1.15&&before>=(t.air||0)-.4);
     if(closest||p.air<=0)strike(p,targets,api);
    }
-   if(p.air<=0&&!p.suplex){p.air=p.vy=0;cancel(p);api.emit('land',p.x,p.z,{i:p.id,color:p.color});}
+   if(p.air<=0&&!p.suplex){if(p.airMove===2)p.airLand=recovery;p.airUsed=false;p.air=p.vy=0;cancel(p);api.emit('land',p.x,p.z,{i:p.id,color:p.color});}
   }
  }
  function aimSpit(q,p,target){
@@ -72,5 +79,5 @@ globalThis.SlimoAirCombat=(()=>{
  }
  function valid(p){return (p.grabTime===undefined||Number.isFinite(p.grabTime)&&p.grabTime>=0&&p.grabTime<=.65)&&(p.airMove===undefined||[0,1,2].includes(p.airMove))&&(p.airCharge===undefined||Number.isFinite(p.airCharge)&&p.airCharge>=0&&p.airCharge<=maxCharge)&&
   (p.suplexTime===undefined||Number.isFinite(p.suplexTime)&&p.suplexTime>=0&&p.suplexTime<=.65);}
- return Object.freeze({gravity,jumpSpeed,maxCharge,jump,begin,step,cancel,counterReady,aimSpit,sphere,pose,valid});
+ return Object.freeze({cooldown,recovery,gravity,jumpSpeed,maxCharge,jump,begin,step,cancel,counterReady,aimSpit,sphere,pose,valid});
 })();

@@ -16,5 +16,35 @@ globalThis.SlimoNetwork=(()=>{
     }
     const view=new DataView(packet);view.setUint32(6,receiver.seq);view.setUint8(10,pi.length);view.setUint8(11,bi.length);return packet;
   }
-  return Object.freeze({stationary,inputKey,inputDue,movingPlayer,interestSnapshot});
+  // Plays snapshots back at the pace they were made, not the pace they arrived. A snapshot's number says when it
+  // happened (one number = 50 ms), so a late or early packet no longer speeds anyone up or slows them down.
+  function playback(step=50){
+    let offset=null,wobble=8,delay=95,last=-Infinity;
+    return {
+      push(tick,now){
+        const raw=now-tick*step,off=offset===null?0:raw-offset;
+        if(offset===null||Math.abs(off)>900){offset=raw;wobble=8;last=-Infinity;return tick*step;}
+        wobble+=(Math.abs(off)-wobble)*(Math.abs(off)>wobble?.2:.02);
+        offset+=off*(off<0?.12:.03); // Follow the quickest packets: those waited in no queue.
+        return tick*step;
+      },
+      // The moment to draw right now, in the sender's time. Never runs backwards.
+      at(now){
+        if(offset===null)return -Infinity;
+        const want=Math.min(240,Math.max(80,step+20+wobble*2.2));delay+=(want-delay)*.02;
+        last=Math.max(last,now-offset-delay);return last;
+      },
+      reset(){offset=null;wobble=8;delay=95;last=-Infinity;},
+      get delay(){return delay;}
+    };
+  }
+  // Where someone is at moment t: between two snapshots, or up to a tenth of a second past the newest one.
+  function between(frames,id,t,ahead=100){
+    let a=null,b=null;
+    for(const f of frames){if(!f.poses.has(id))continue;if(f.at<=t)a=f;else{b=f;break;}}
+    if(!a&&!b)return null;
+    if(!a||!b){const f=a||b,p=f.poses.get(id),gone=a?Math.min(ahead,Math.max(0,t-f.at))/1000:0;return {from:p,to:p,f:1,gone};}
+    return {from:a.poses.get(id),to:b.poses.get(id),f:Math.min(1,Math.max(0,(t-a.at)/Math.max(1,b.at-a.at))),gone:0};
+  }
+  return Object.freeze({playback,between,stationary,inputKey,inputDue,movingPlayer,interestSnapshot});
 })();

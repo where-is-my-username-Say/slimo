@@ -494,6 +494,7 @@ h1 em { display: block; color: var(--accent); font-style: normal; }
 #calloutDetail { justify-self: start; font-size: clamp(10px, 1.25vw, 13px); padding: 3px 6px; background: #21172ce8; border-radius: 3px; color: #ffe8cd; }
 #calloutDetail:empty { display: none; }
 #worldText { z-index: 4; overflow: hidden; }
+.impact-word[hidden], .damage[hidden] { display: none; }
 .impact-word, .damage { position: absolute; text-align: center; white-space: nowrap; will-change: transform, opacity; }
 .impact-word { font-size: clamp(29px, 5vw, 64px); color: var(--word, #ffe5ad); -webkit-text-stroke-width: 5px; text-shadow: 0 4px 0 #211526; }
 .damage { color: #fff2db; font-size: 17px; font-weight: 900; paint-order: stroke fill; -webkit-text-stroke: 3px #201425; }
@@ -524,7 +525,7 @@ body.float-stick #stick:not(.on) { opacity: .33; }
 .ability b:empty { display: none; }
 #aSlap { width: 75px; height: 75px; right: 65px; bottom: 10px; color: #ffdfad; background: #6e3f32ec; }
 #aSlap svg, #aSpit svg { width: 28px; height: 28px; }
-#aSpit { width: 64px; height: 64px; right: 1px; bottom: 57px; color: #c4ffea; background: #264d4aec; }
+#aSpit { width: 64px; height: 64px; right: 1px; bottom: 57px; color: #c4ffea; background: #2f3b64ec; }
 #aDash { right: 0; bottom: 0; }
 #aNova { right: 80px; bottom: 96px; }
 #aNova.ready { background: #8b5728; color: #ffedbb; border-color: #ffcc75; box-shadow: 0 0 20px #ffb76480; }
@@ -692,19 +693,19 @@ body.drafting #hud, body.drafting #touchControls { visibility: hidden; }
 
 body.meadow #grade { background: radial-gradient(ellipse at 55% 54%, transparent 47%, #19273767 111%); }
 body.meadow #lobby {
-  background: linear-gradient(90deg,#14292cf2 1%,#162c30ec 23%,#1f3836b0 39%,#233e3942 58%,transparent 77%);
+  background: linear-gradient(90deg,#14292cf2 1%,#162c30ec 23%,#27304cb0 39%,#2c355342 58%,transparent 77%);
 }
 body.meadow #lobby .brand { color: #f4e3b7; }
 body.meadow #lobby h1 em { color: #f7c782; }
 body.meadow #lobby .primary { background: #f4c080; border-color: #ffdda0; }
 body.meadow #lobby .primary:hover { background: #ffdaa7; }
-body.meadow .lobby-links button { color: #d7e6d5; }
+body.meadow .lobby-links button { color: #cfd6ec; }
 .meadow-entry { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; margin: 8px 0; }
 .meadow-entry #openMeadow {
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
-  border-color: #b7d6a778; background: #243b33ef; color: #ebf2c9; white-space: nowrap;
+  border-color: #b7d6a778; background: #2e354fef; color: #ebf2c9; white-space: nowrap;
 }
-.meadow-entry #openMeadow:hover { background: #456449; }
+.meadow-entry #openMeadow:hover { background: #4d5982; }
 #publicCount, #fieldCount { font-variant-numeric: tabular-nums; color: #f5d297; white-space: nowrap; }
 #publicCount { font-size: 11px; }
 #practiceSetup { font-size: 12px; }
@@ -739,18 +740,18 @@ select {
 .build-ranks button { min-height: 27px; padding: 3px 5px; font-size: 11px; }
 .build-ranks button[aria-pressed="true"] { background: #a8624b; color: #fff3d4; border-color: #f1b67d; }
 #playerLabels { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
-.rival-tag { position: absolute; color: #f2ffe4; background: #1a2d29de; border: 1px solid #d9f4ae51; border-radius: 4px;
+.rival-tag { position: absolute; color: #f2ffe4; background: #22293fde; border: 1px solid #d9f4ae51; border-radius: 4px;
   font-size: 10px; font-weight: 800; padding: 2px 5px; white-space: nowrap; }
 .rival-tag.target { color: #ffe1a0; border-color: #ffd08f9c; }
 #publicHud { position: absolute; top: max(83px,calc(env(safe-area-inset-top) + 72px)); left: 50%; transform: translateX(-50%);
   width: max-content; max-width: 85vw; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: center;
-  background: #1d3029dd; border: 1px solid #b4cf946d; border-radius: 5px; padding: 6px 10px; color: #eaf8d4; font-size: 11px;
+  background: #262d42dd; border: 1px solid #b4cf946d; border-radius: 5px; padding: 6px 10px; color: #eaf8d4; font-size: 11px;
 }
 #fieldMic { touch-action:none; user-select:none; -webkit-user-select:none; }
-#fieldMic.talking { background:#326e57 !important; color:white !important; box-shadow:0 0 0 2px #a5e8bd,0 0 15px #60b78c; }
+#fieldMic.talking { background:#3f5086 !important; color:white !important; box-shadow:0 0 0 2px #a5e8bd,0 0 15px #60b78c; }
 #fieldMic:disabled { opacity:.55; }
 #publicHud > div { display: flex; gap: 8px; align-items: center; }
-#fieldStatus { color: #c0dbb7; }
+#fieldStatus { color: #b2bde0; }
 #fieldStatus:empty { display: none; }
 #fieldRespawn { color: #ffe5a3; }
 body.public-play .round, body.public-play #connection, body.public-play #stageRule { visibility: hidden; }
@@ -770,7 +771,7 @@ body.public-play .round, body.public-play #connection, body.public-play #stageRu
   .build-actions button { min-height: 30px; padding: 5px 8px; font-size: 11px; }
 }
 @media (orientation: portrait) {
-  body.meadow #lobby { background: linear-gradient(0deg,#14292cfe 10%,#14292cf3 37%,#223b3d9d 64%,#223b3d13 100%); }
+  body.meadow #lobby { background: linear-gradient(0deg,#14292cfe 10%,#14292cf3 37%,#2b34529d 64%,#2b345213 100%); }
   .build-body { grid-template-columns: 1fr; }
   #buildGrid { max-height: 36vh; }
   #buildArt { display: none; }
@@ -785,52 +786,52 @@ body.public-play .round, body.public-play #connection, body.public-play #stageRu
 .speech-bubble {
   --slime: #a2c985;
   position: absolute; top: 0; left: 0; width: max-content; max-width: min(250px, 45vw);
-  padding: 7px 11px; border: 1.5px solid #58734e; border-inline-start: 4px solid var(--slime);
-  border-radius: 13px 13px 13px 6px; color: #253e32; background: #fff5da;
+  padding: 7px 11px; border: 1.5px solid #384b89; border-inline-start: 4px solid var(--slime);
+  border-radius: 13px 13px 13px 6px; color: #2e3752; background: #fff5da;
   font: 400 13px/1.48 Roboto, "Noto Sans Arabic", Tahoma, sans-serif;
   text-align: start; unicode-bidi: plaintext; white-space: normal; overflow-wrap: anywhere;
-  box-shadow: 0 3px 0 #20392b66, 0 8px 22px #13241d44; will-change: transform;
+  box-shadow: 0 3px 0 #29314d66, 0 8px 22px #1a213544; will-change: transform;
 }
 .speech-bubble::after {
   position: absolute; left: calc(50% - 5px); bottom: -5px; width: 9px; height: 9px; content: "";
-  border-right: 1.5px solid #58734e; border-bottom: 1.5px solid #58734e;
+  border-right: 1.5px solid #384b89; border-bottom: 1.5px solid #384b89;
   background: #fff5da; transform: rotate(45deg);
 }
 .speech-bubble.self { left: 50%; top: auto; bottom: max(90px, 17vh); transform: translateX(-50%); }
 #fieldZone { padding-inline-start: 8px; border-inline-start: 1px solid #b0cd9473; color: #d3efb7; }
 #fieldZone[data-fighting="true"] { color: #ffe4ad; }
 #fieldZone:empty { display: none; }
-body.public-play #duelMenu button { background: #23392fe8; border-color: #b4cb9b75; color: #f1f2d8; }
-body.public-play #duelMenu button:hover { background: #465f44; }
+body.public-play #duelMenu button { background: #2d344ce8; border-color: #9aa8d675; color: #f1f2d8; }
+body.public-play #duelMenu button:hover { background: #4a567e; }
 body.public-play #pcHint { color: #f4f4d8; }
 body.hangout #aNova { opacity: .42; }
-body.hangout #aSlap { background: #56734ee8; color: #eff4cf; border-color: #d2e2ac8c; }
+body.hangout #aSlap { background: #384b89e8; color: #eff4cf; border-color: #d2e2ac8c; }
 body.hangout .hp, body.hangout .energy { opacity: .53; }
 body.public-play #myName, body.public-play #theirName, .rival-tag { font-family: Roboto, "Noto Sans Arabic", Tahoma, sans-serif; }
-.meadow-modal { background: linear-gradient(155deg,#2c463a,#20362f 76%); border-color: #b1c3908a; border-top-color: #e5c481; }
+.meadow-modal { background: linear-gradient(155deg,#363f5c,#293149 76%); border-color: #9aa8d68a; border-top-color: #e5c481; }
 .social-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
 .social-head h2 { margin: 0; }
-.social-head button, .emote-grid button { min-height: 40px; border-color: #c7d8ac5a; background: #263e33; color: #f3efce; }
-.social-head button:hover, .emote-grid button:hover { background: #486347; }
+.social-head button, .emote-grid button { min-height: 40px; border-color: #c7d8ac5a; background: #303852; color: #f3efce; }
+.social-head button:hover, .emote-grid button:hover { background: #4d5a83; }
 .chat-modal { width: min(490px, 100%); }
 .chat-log {
   height: clamp(80px, 37dvh, 265px); padding: 6px 9px; overflow: auto; overscroll-behavior: contain;
-  background: #172c25; border: 1px solid #bad0a452; border-radius: 7px; color: #e9edd4;
+  background: #1e263e; border: 1px solid #9dabd752; border-radius: 7px; color: #e9edd4;
   font: 400 13px/1.5 Roboto, "Noto Sans Arabic", Tahoma, sans-serif;
 }
 .chat-line { display: grid; grid-template-columns: minmax(70px, .38fr) minmax(0, 1fr); gap: 9px; align-items: baseline; padding: 5px 1px; }
-.chat-line + .chat-line { border-top: 1px solid #bfd2a623; }
+.chat-line + .chat-line { border-top: 1px solid #a0add823; }
 .chat-line bdi { color: var(--slime, #dcdbac); font-weight: 700; overflow-wrap: anywhere; }
 .chat-line span { min-width: 0; text-align: start; unicode-bidi: plaintext; overflow-wrap: anywhere; }
 .chat-form { display: flex; gap: 7px; margin-top: 9px; }
 #roomChatInput {
-  min-width: 0; flex: 1; color: #fff5d7; background: #233b30;
+  min-width: 0; flex: 1; color: #fff5d7; background: #2c344f;
   font: 400 16px/1.48 Roboto, "Noto Sans Arabic", Tahoma, sans-serif;
 }
 #roomChatStatus { min-height: 1.25em; margin: 6px 0 0; color: #e3d8aa; font-size: 11px; }
 .emote-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
 .emote-grid button { padding-inline: 6px; }
-.emote-grid button[aria-pressed="true"] { border-color: #f0cc84; background: #516447; color: #ffe5a7; }
+.emote-grid button[aria-pressed="true"] { border-color: #f0cc84; background: #4d5a84; color: #ffe5a7; }
 @media (max-height: 500px) and (orientation: landscape) {
   .speech-bubble { max-width: min(190px, 46vw); font-size: 11px; padding: 4px 7px; }
   #fieldZone { padding-inline-start: 5px; }
@@ -841,11 +842,11 @@ body.public-play #myName, body.public-play #theirName, .rival-tag { font-family:
 }
 
 #publicHint { position: absolute; bottom: max(10px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
-  color: #f4f4d8; font-size: 11px; white-space: nowrap; text-shadow: 0 1px 6px #192c25,0 0 9px #192c25; }
+  color: #f4f4d8; font-size: 11px; white-space: nowrap; text-shadow: 0 1px 6px #21283e,0 0 9px #21283e; }
 body.public-play #pcHint, body.touch #publicHint { display: none; }
 /* Quick chat is independent from the room-chat history modal. */
 .quick-chat-bar:not([hidden]) { position:fixed; left:50%; bottom:max(72px,env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:80; display:flex; align-items:center; gap:7px; width:min(540px,calc(100vw - 24px)); padding:8px; background:rgba(19,34,35,.95); border:1px solid rgba(205,236,211,.4); border-radius:15px; box-shadow:0 12px 36px #0008; backdrop-filter:blur(12px); }
-.quick-chat-bar input { flex:1; min-width:0; border-radius:9px; padding:11px 12px; color:#fff; background:#20383a; border:1px solid #58766a; font-size:16px; }
+.quick-chat-bar input { flex:1; min-width:0; border-radius:9px; padding:11px 12px; color:#fff; background:#28314e; border:1px solid #3c5092; font-size:16px; }
 .quick-chat-bar button { flex:none; min-width:43px; min-height:40px; border-radius:9px; }
 @media(max-height:480px) { .quick-chat-bar:not([hidden]) { bottom:max(8px,env(safe-area-inset-bottom)); width:min(440px,calc(100vw - 20px)); } }
 #accountGate{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 25% 14%,#312448,#0e0b17 66%);color:#fff4eb}
@@ -894,7 +895,11 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
 </style>
 <link rel="stylesheet" href="./slimo-ui.css">
 <link rel="stylesheet" href="./slimo-solo.css">
+<link rel="stylesheet" href="./slimo-land.css">
+<link rel="stylesheet" href="./slimo-bag.css">
+<link rel="stylesheet" href="./slimo-legend.css">
 <link rel="stylesheet" href="./slimo-ui-motion.css">
+<link rel="stylesheet" href="./slimo-pixel.css">
 </head>
 <body>
 <div id="stage" aria-label="Three-dimensional Roman arena"></div>
@@ -911,7 +916,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
     <button id="homeBack" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg>Back</button>
     <span class="wordmark" aria-hidden="true">SLIMO</span>
     <span class="home-gap"></span>
-    <span id="levelChip" class="chip" role="img"><b id="levelText">Level 1</b><span class="bar"><i id="levelBar"></i></span></span>
+    <span id="levelChip" class="chip" role="img"><b id="levelText">Rank 1</b><span class="bar"><i id="levelBar"></i></span></span>
     <span class="chip coins"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14q4 4 8 0M9 9v1m6-1v1"/></svg><b id="coinText">0</b><span class="sr-only">coins</span></span>
     <button id="signInChip" type="button" hidden>Sign in</button>
     <button id="homeSettings" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></svg></button>
@@ -919,10 +924,11 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
   <section id="homeView" class="solo-view" aria-label="Play" hidden>
     <div id="namePlate" class="name-plate"></div>
     <div class="home-cards">
+      <button id="goWorld" class="mode-card world" type="button"><strong>Enter the world</strong><span>Explore, fight monsters, level up, shop in town</span><em id="worldStatus"></em></button>
       <button id="goRoad" class="mode-card road" type="button"><span class="card-text"><strong>Champion Road</strong><span id="roadNext"></span><em id="roadStars"></em></span><span id="roadFace" class="card-face"></span></button>
       <button id="goGauntlet" class="mode-card gauntlet" type="button"><strong>Endless Gauntlet</strong><span id="gauntletBest"></span></button>
-      <button id="goOnline" class="mode-card online" type="button"><strong>Play online</strong><span>Friends and Open Meadow</span></button>
-      <div class="home-tools"><button id="practiceSetup" type="button">Practice</button><button id="goWardrobe" type="button">Wardrobe</button><button id="goQuests" type="button">Quests<i id="questDot" hidden></i></button></div>
+      <form id="joinWorldForm" class="join-world"><input id="worldCode" type="text" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Friend’s world code" placeholder="Friend’s world code"><button type="submit">Join friend</button></form>
+      <div class="home-tools"><button id="goOnline" type="button">Online</button><button id="practiceSetup" type="button">Practice</button><button id="goWardrobe" type="button">Wardrobe</button><button id="goQuests" type="button">Quests<i id="questDot" hidden></i></button></div>
     </div>
   </section>
   <section id="roadView" class="solo-view" aria-label="Champion Road" hidden>
@@ -937,7 +943,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
   </section>
   <section id="wardrobeView" class="solo-view" aria-label="Wardrobe" hidden>
     <div class="side-panel">
-      <div class="wardrobe-head"><input id="slimeName" type="text" maxlength="16" autocomplete="off" aria-label="Slime name"><div class="mode-select" role="group" aria-label="Item type"><button type="button" data-shelf="skin">Colour</button><button type="button" data-shelf="hat">Hat</button><button type="button" data-shelf="trail">Trail</button><button type="button" data-shelf="royal">Owner</button></div></div>
+      <div class="wardrobe-head"><input id="slimeName" type="text" maxlength="16" autocomplete="off" aria-label="Slime name"><div class="mode-select" role="group" aria-label="Item type"><button type="button" data-shelf="skin">Colour</button><button type="button" data-shelf="hat">Hat</button><button type="button" data-shelf="hair">Hair</button><button type="button" data-shelf="face">Face</button><button type="button" data-shelf="aura">Aura</button><button type="button" data-shelf="finish">Skin</button><button type="button" data-shelf="trail">Trail</button><button type="button" data-shelf="royal">Owner</button></div></div>
       <div id="wardrobeGrid" class="wardrobe-grid"></div>
       <button id="wardrobeBuy" class="primary" type="button" hidden></button>
     </div>
@@ -1018,6 +1024,16 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
   </div>
   <div id="buildStrip" class="power-strip" hidden aria-label="Your powers"></div>
   <div id="stageRule" hidden><strong id="stageName"></strong><span id="stageNote"></span></div>
+  <div id="landHud" hidden><span><b id="landLevel">Lv 1</b><span class="bar"><i id="landXp"></i></span></span><span><i class="coin-dot"></i><b id="landCoins">0</b><span class="sr-only">coins</span></span><span id="landMeal" hidden><i class="treat-dot"></i><b id="mealLeft"></b><span class="sr-only">left of your treat</span></span><span id="landBless" hidden><i></i><b id="blessText"></b></span></div>
+  <div id="landTop"><button id="landBag" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l1 11H4zM8.500 9V7a3.500 3.500 0 0 1 7 0v2M4.500 14h15M12 13v3"/></svg><span>Bag</span><b id="bagNew" hidden></b></button><button id="landSkills" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20v-5M12 15l-6-4V8M12 15l6-4V8M12 15V7"/><circle cx="6" cy="6" r="2.200"/><circle cx="12" cy="5" r="2.200"/><circle cx="18" cy="6" r="2.200"/></svg><span>Skills</span><b id="landPoints" hidden></b></button><button id="landMap" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/></svg><span>Map</span></button><button id="landMenu" type="button" aria-expanded="false" aria-controls="duelMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg><span>Menu</span></button></div>
+  <div id="landNet" role="status" aria-live="polite" hidden></div><button id="landGoal" type="button" hidden><span><b id="goalText"></b><i id="goalCount"></i></span><span class="bar"><i id="goalBar"></i></span></button>
+  <button id="lootCard" type="button" hidden aria-live="polite"></button>
+  <div id="landInvite" hidden><p id="inviteText"></p><b id="inviteCode"></b><button id="inviteMake" class="primary" type="button">Open to friends</button><button id="inviteCopy" class="primary" type="button" hidden>Copy code</button><button id="inviteClose" type="button">Close</button></div>
+  <div id="landTarget" hidden><div><b id="targetName"></b><span id="targetHp"></span></div><span class="bar"><i id="targetBar"></i></span></div>
+  <div id="landZone" hidden aria-live="polite"><strong id="zoneName"></strong><span id="zoneNote"></span></div>
+  <div id="landRaid" hidden><b id="raidText"></b><span class="bar"><i id="raidBar"></i></span></div>
+  <div id="landFlow" hidden><b id="flowText"></b><span class="bar"><i id="flowBar"></i></span></div>
+  <button id="landPrompt" type="button" hidden></button>
   <div id="reticle" aria-hidden="true"></div>
   <div id="bearing" aria-hidden="true"></div>
   <div id="announcement" hidden aria-live="polite">
@@ -1025,7 +1041,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
     <button id="rematch" class="primary" hidden>Rematch</button>
   </div>
   <div id="callout" hidden aria-hidden="true"><strong id="calloutText"></strong><span id="calloutDetail"></span></div>
-  <nav id="duelMenu" aria-label="Duel controls">
+  <nav id="duelMenu" aria-label="Duel controls"><button id="landFriends" type="button">Invite</button>
     <button id="lock" aria-pressed="true" title="Toggle lock-on (R)">Lock on</button>
     <button id="invite">Invite</button><button id="addFriend">Save rival</button>
     <button id="fieldChat" hidden title="View room chat (T)">Chat</button><button id="fieldMic" hidden title="Hold to talk in Open Meadow" aria-label="Hold to talk">Mic</button><button id="fieldQuickChat" hidden title="Type a message (Enter)">Type</button>
@@ -1038,7 +1054,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
     <button type="submit" class="primary">Send</button>
     <button type="button" id="quickChatCancel" aria-label="Close quick chat">×</button>
   </form>
-  <section id="meadowMapPanel" aria-label="Meadow map" hidden><canvas id="meadowMapCanvas" width="256" height="232" role="img" aria-label="Meadow map showing you, landmarks and the damage ring"></canvas><p id="meadowLocation"></p><button id="mapRing" type="button">Guide to ring</button><button id="mapClose" type="button">Close map</button></section>
+  <section id="meadowMapPanel" aria-label="Meadow map" hidden><canvas id="meadowMapCanvas" width="1024" height="965" role="img" aria-label="World map. Tap a place to be guided there"></canvas><div id="bossDrops" hidden></div><p id="meadowLocation"></p><button id="mapGo" class="primary" type="button">Travel to Slimo City</button><button id="mapRing" type="button">Show me the way</button><button id="mapClose" type="button">Close map</button></section>
   <div id="ringCompass" role="status" hidden></div>
   <div id="publicHint" hidden></div>
   <div id="pcHint">WASD Move <span>·</span> J Slap <span>·</span> Hold E to charge spit <span>·</span> F Jump <span>·</span> Shift Dodge <span>·</span> Q Nova</div>
@@ -1054,6 +1070,25 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
     <button class="ability" id="aDash" data-action="dash" aria-label="Dodge"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m12 6 10 10-10 10m9-20 10 10-10 10M2 12h9M2 21h6"/></svg><span>Dodge</span><b></b></button>
   </div>
 </div>
+<div id="landBar" role="group" aria-label="Skills"></div>
+<p id="comboBanner" aria-hidden="true" hidden></p>
+<section id="mutPanel" aria-labelledby="mutTitle" hidden><h2 id="mutTitle"></h2><p id="mutNote"></p><div id="mutCards"></div><button id="mutLater" type="button">Later</button></section>
+<section id="boardPanel" aria-labelledby="boardTitle" hidden><div class="board"><header><div><h2 id="boardTitle"></h2><p id="boardNote"></p></div><button id="boardClose" type="button" aria-label="Close">×</button></header><div id="boardTabs" role="group" aria-label="Lists"></div><div id="boardBody" aria-live="polite"></div></div></section>
+<section id="treePanel" aria-labelledby="treeTitle" hidden>
+  <header><h2 id="treeTitle">Skill tree</h2><div id="treeTabs" role="group" aria-label="Pages"></div><b id="treePoints"></b><span id="treeStats"></span><button id="treeReset" type="button"></button><button id="treeClose" type="button" aria-label="Close skill tree">×</button></header>
+  <div id="treeBranches"></div><div id="treeExtra" hidden></div>
+  <aside><div id="treeInfo" aria-live="polite"></div><button id="treeLearn" class="primary" type="button"></button></aside>
+</section>
+<section id="bagPanel" aria-labelledby="bagTitle" hidden>
+  <header><h2 id="bagTitle">Inventory</h2><span class="chip"><i class="coin-dot"></i><b id="bagCoins">0</b></span><button id="bagClose" type="button" aria-label="Close inventory">×</button></header>
+  <div id="bagStage"><div id="bagTurn" aria-hidden="true"></div><div id="bagSlots" role="group" aria-label="What you are wearing"></div><div id="bagPower"><b>0</b><span>Gear power</span></div></div>
+  <div class="bag-items"><div id="bagTabs" role="group" aria-label="Show"></div><div id="bagGrid"></div><footer><span id="bagCount"></span><button id="bagSort" type="button"></button><button id="bagClear" type="button"></button></footer></div>
+  <aside id="bagInfo" aria-live="polite"></aside>
+</section>
+<section id="shopPanel" aria-labelledby="shopName" hidden><div id="shopStage" aria-hidden="true"></div><div class="shop-sheet">
+  <div class="shop-head"><div><h2 id="shopName"></h2><p id="shopKeeper"></p></div><span class="chip"><i class="coin-dot"></i><b id="shopCoins">0</b></span><button id="shopClose" type="button" aria-label="Leave shop">×</button></div>
+  <div id="shopTabs" role="group" aria-label="Departments"></div><div id="shopGrid" class="shop-grid"></div><button id="shopBuy" class="primary" type="button" hidden></button>
+</div></section>
 <div id="fps" hidden></div>
 
 <div id="guideOverlay" class="overlay" hidden>
@@ -1061,7 +1096,8 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
     <h2 id="guideTitle">How to play</h2>
     <p>In Roguelike Run, win the most bouts and draft a skill after each one. You have 30 seconds, and the next bout starts when both players lock in. The first card is picked automatically at zero. Classic Duel is first to three wins. Lock-on keeps your rival in view. Drag to aim manually.</p>
     <p>In solo fights you collect powers instead. Two powers that belong together unlock a gold fusion card. Fire, ice, storm and toxic react when they meet on one enemy. Rivals bring small slimes, and the coloured rings under a rival show its modifiers.</p>
-    <p>In Open Meadow, both players have to be inside the gold ring for attacks to deal damage. View chat with <kbd>T</kbd>, or type instantly with <kbd>Enter</kbd>, and open emotes with <kbd>B</kbd>.</p>
+    <p>In the world, the city is safe. Walk out of a gate to find monsters. The box at the top left always shows your next goal and what it pays; tap it and an arrow shows the way. Open treasure chests, chase the golden slime and survive swarms. Every level gives more health, more damage and one point for the <b>skill tree</b>. Use two matching skills within 2.5 seconds for a combo finisher. Monsters drop swords and armour: walk over them, then tap <b>Bag</b> (<kbd>I</kbd>). Four pieces of the same set give a strong bonus. Open the <b>Map</b> to travel home or to any zone you have visited. Tap <b>Invite</b> to get a code, and friends who enter it join your world.</p>
+    <p>Players can only hurt each other inside the gold ring in town. View chat with <kbd>T</kbd>, or type instantly with <kbd>Enter</kbd>, and open emotes with <kbd>B</kbd>.</p>
     <dl class="guide">
       <div><dt>Move <kbd>WASD</kbd></dt><dd>Strafe or close the gap. Use the left joystick on touch. Jump with F or Jump; tap Slap in the air to dive, or hold then release for a charged slam. Spits can hit you in the air.</dd></div>
       <div><dt>Slap <kbd>J</kbd> or click</dt><dd>Chain three close-range slaps to launch your rival. Time a slap to send their spit back.</dd></div>
@@ -1147,6 +1183,8 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
     </div>
     <button id="draftExit" type="button">Leave run</button>
   </section>
+  <p id="bubblePrompt" aria-hidden="true"></p>
+  <div id="bubbleCard" aria-hidden="true"><div><strong id="bubbleName"></strong><b id="bubbleTier"></b></div><p id="bubbleText"></p><em id="bubbleHint" hidden></em><small id="bubbleTap"></small></div>
 </div>
 <div id="skillOverlay" class="overlay" hidden>
   <section class="modal wide" role="dialog" aria-modal="true" aria-labelledby="skillsTitle">
@@ -1159,6 +1197,12 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
 <div id="setOverlay" class="overlay" hidden>
   <section class="modal wide" role="dialog" aria-modal="true" aria-labelledby="setTitle">
     <h2 id="setTitle">Settings</h2><div id="setBody"></div>
+    <h3>Your save</h3>
+    <p class="save-text">Progress is kept on this device. Copy the code to move it to another phone or the app, or to get it back later.</p>
+    <textarea id="saveCode" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Save code" placeholder="Paste a save code here"></textarea>
+    <div class="save-do"><button id="saveCopy" type="button">Copy my code</button><button id="saveLoad" type="button">Load code</button></div>
+    <p id="saveNote" class="save-text" role="status" aria-live="polite"></p>
+    <div id="cloudBox"></div>
     <div class="sound-check"><button id="testSound" type="button">Test sound</button><p id="audioStatus" role="status" aria-live="polite">Tap Test sound to enable audio.</p></div>
     <div class="modal-actions"><button id="openAudioCredits">Audio credits</button><button id="setReset">Reset defaults</button><button class="primary" data-close="setOverlay">Done</button></div>
   </section>
@@ -1211,7 +1255,18 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
 <script src="./slimo-atomic.js"></script>
 <script src="./slimo-audio-synth.js"></script>
 <script src="./slimo-world.js"></script>
+<script src="./slimo-hills.js"></script>
 <script src="./slimo-air-combat.js"></script>
+<script src="./slimo-combat-core.js"></script>
+<script src="./slimo-gear.js"></script>
+<script src="./slimo-legend.js"></script>
+<script src="./slimo-secrets.js"></script>
+<script src="./slimo-beasts.js"></script>
+<script src="./slimo-realm.js"></script>
+<script src="./slimo-weather.js"></script>
+<script src="./slimo-city.js"></script>
+<script src="./slimo-places.js"></script>
+<script src="./slimo-lands.js"></script>
 <script src="./slimo-meadow-map.js"></script>
 <script src="./slimo-magic-vfx.js"></script>
 <script src="./slimo-meadow-ui.js"></script>
@@ -1222,14 +1277,40 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
 <script src="./slimo-solo.js"></script>
 <script src="./slimo-powers.js"></script>
 <script src="./slimo-game.js"></script>
+<script src="./slimo-realm-net.js"></script>
 <script src="./slimo-arenas.js"></script>
 <script src="./slimo-wardrobe.js"></script>
+<script src="./slimo-auras.js"></script>
+<script src="./slimo-closet.js"></script>
+<script src="./slimo-trails.js"></script>
+<script src="./slimo-armory.js"></script>
+<script src="./slimo-arsenal.js"></script>
+<script src="./slimo-bossgear.js"></script>
 <script src="./slimo-knockout.js"></script>
 <script src="./slimo-motion.js"></script>
+<script src="./slimo-trees.js"></script>
+<script src="./slimo-flora.js"></script>
+<script src="./slimo-shadows.js"></script>
+<script src="./slimo-ground.js"></script>
 <script src="./slimo-graphics.js"></script>
+<script src="./slimo-bubbles.js"></script>
 <script src="./slimo-run.js"></script>
 <script src="./slimo-run-view.js"></script>
+<script src="./slimo-skillfx.js"></script>
+<script src="./slimo-land-view.js"></script>
+<script src="./slimo-beasts-view.js"></script>
+<script src="./slimo-save.js"></script>
 <script src="./slimo-solo-ui.js"></script>
+<script src="./slimo-pixel.js"></script>
+<script src="./slimo-land.js"></script>
+<script src="./slimo-guide.js"></script>
+<script src="./slimo-bag.js"></script>
+<script src="./slimo-legend-ui.js"></script>
+<script src="./slimo-secrets-ui.js"></script>
+<script src="./slimo-talk.js"></script>
+<script src="./slimo-nature.js"></script>
+<script src="./slimo-soundscape.js"></script>
 <script src="./slimo-ui-motion.js"></script>
+<script src="./slimo-layout.js"></script>
 </body>
 </html>

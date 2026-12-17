@@ -80,10 +80,10 @@ test('rival AI approaches, attacks up close and always finishes a held slam', ()
 });
 test('solo code stays out of online play', () => {
   const game = read('slimo-game.js'), account = read('slimo-account.js'), html = read('index.html');
-  assert.match(game, /if \(type !== 'bot' && !slimoAccount\?\.username\)/);
+  assert.match(game, /if \(type !== 'bot' && code !== 'world' && !slimoAccount\?\.username\)/);
   assert.match(game, /const validColor = n => Number\.isInteger\(n\) && n >= 0 && n < 4;/);
   assert.match(game, /if \(!rank \|\| !state\.run\) return;/);
   assert.match(account, /if\(ready\) \$\('accountGate'\)\.hidden = true;/);
   assert.ok(html.indexOf('./slimo-solo.js') < html.indexOf('./slimo-game.js') && html.indexOf('./slimo-solo-ui.js') > html.indexOf('./slimo-wardrobe.js'));
-  assert.equal(globalThis.SlimoWorld.protocol, 5);
+  assert.equal(globalThis.SlimoWorld.protocol, 10);
 });

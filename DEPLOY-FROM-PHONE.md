@@ -28,6 +28,6 @@ The deploy command rebuilds `slimo-live-client.generated.js` automatically. A cu
 
 The config sets `keep_vars: true` so future Wrangler deployments retain dashboard variables. Preserve existing `GOOGLE_CLIENT_ID`, `OWNER_EMAIL`, `GAME_ROOM`, `ACCOUNTS` and `DUEL_RELAY` settings and namespaces. Keep the v1 and v2 migrations in `wrangler.jsonc`. Never paste just `worker.js` into the dashboard: it imports other supplied modules. Do not change protocol numbers to bypass a mismatch.
 
-Both phones must reload the same version and use a fresh friend-duel invitation. Meadow protocol is 5; friend-duel protocol is 8. Atomic uses the existing authenticated cast events; the server validates casts, and each phone draws the animation locally.
+Both phones must reload the same version and use a fresh friend-duel invitation. Meadow protocol is 9; friend-duel protocol is 8. Atomic uses the existing authenticated cast events; the server validates casts, and each phone draws the animation locally.
 
 Play the matching Worker-hosted version through your Vercel site at https://slimo-ten.vercel.app/api/slimo/play after deploying both sides.

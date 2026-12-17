@@ -4,14 +4,15 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 function harness() {
   const c=vm.createContext({console,performance});
-  for(const path of ['three-r128.min.js','slimo-world.js','slimo-meadow-map.js','slimo-magic-vfx.js'])vm.runInContext(readFileSync(new URL('./'+path,import.meta.url),'utf8'),c);
+  for(const path of ['three-r128.min.js','slimo-world.js','slimo-hills.js','slimo-city.js','slimo-places.js','slimo-lands.js','slimo-meadow-map.js','slimo-magic-vfx.js'])vm.runInContext(readFileSync(new URL('./'+path,import.meta.url),'utf8'),c);
   const run=code=>vm.runInContext(code,c);return {c,run};
 }
-test('expanded map builds four landmarks and distance-culls low-poly forest chunks',()=>{
+test('expanded map builds every zone landmark and hides what the camera cannot see',()=>{
   const {run}=harness();
-  run('const scene=new THREE.Scene();const map=SlimoMeadowMap.create(THREE,scene,SlimoWorld);map.update({x:0,z:0},1,{quality:0,reduced:false})');
-  assert.equal(run('map.userData.landmarkCount'),4);assert.ok(run('map.userData.chunkCount')>20);
-  assert.ok(run('map.children.some(c=>c.visible===false)'));
+  run('const scene=new THREE.Scene();const map=SlimoMeadowMap.create(THREE,scene,SlimoWorld);const eye=new THREE.PerspectiveCamera(55,2,.1,700);eye.position.set(0,3,10);eye.lookAt(0,1,-40);map.update({x:0,z:0},1,{quality:0,reduced:false},eye)');
+  assert.equal(run('map.userData.landmarkCount'),6);
+  assert.ok(run('map.children.filter(c=>c.visible===false).length')>4);
+  assert.ok(run('const seen=map.children.map(c=>c.visible),back=map.showNear({x:0,z:0},85),all=map.children.filter(c=>c.visible).length;back();all>seen.filter(Boolean).length&&map.children.every((c,i)=>c.visible===seen[i])'));
   assert.equal(run('THREE.REVISION'),'128');
 });
 test('all spell ranks construct and animate finite transforms using the actual pinned Three.js',()=>{

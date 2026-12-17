@@ -6,7 +6,7 @@ The existing Cloudflare `slimo-meadow` Worker serves accounts, Open Meadow, an a
 
 ## Solo modes
 
-Champion Road, the Endless Gauntlet and Practice run in the browser without an account. `slimo-solo.js` holds the rivals, rewards and AI as plain data and functions; change a rival's `hp`, `might` (how hard it hits) or `style` there. `slimo-arenas.js` holds the arena themes, `slimo-wardrobe.js` the hats and trails, and `slimo-solo-ui.js` the menus, arena rules and boss powers. `slimo-powers.js` lists every solo power, fusion, elite modifier and enemy wave with its numbers; `slimo-run.js` runs them and `slimo-run-view.js` draws them.
+Champion Road, the Endless Gauntlet and Practice run in the browser without an account. `slimo-solo.js` holds the rivals, rewards and AI as plain data and functions; change a rival's `hp`, `might` (how hard it hits) or `style` there. `slimo-arenas.js` holds the arena themes, `slimo-wardrobe.js` the hats and trails, and `slimo-solo-ui.js` the menus, arena rules and boss powers. `slimo-powers.js` lists every solo power, fusion, elite modifier and enemy wave with its numbers; `slimo-run.js` runs them and `slimo-run-view.js` draws them. `slimo-bubbles.js` is the skill picker: the state machine, layout, bubble shader and absorb animation.
 
 ## Atomic cinematic and flat layout
 
@@ -49,9 +49,24 @@ All eight spells are regular roguelike skill-card choices with three upgrade ran
 
 Earthwake rises into temporary collision cover. Other spells have telegraphs, moving rocks, eruptions, lightning, frost or healing effects. The host simulates their damage and sends their state to the guest. Practice can equip these skills for its roguelike mode. Meadow builds contain the original passive skills; direct Meadow spell casts are rejected.
 
-## Expanded Meadow
+## The world
 
-The walking map is twice as wide and twice as deep as the original, with Crystal Grove, Sunken Ruins, Whisper Lake and Lantern Hollow. Use **M** or **Map** for nearby players, landmarks and ring navigation. Slaps and spits produce sound, effects and playful text outside the ring without damage, knockback, burn or slow. Damage requires the attack to originate in the ring and both participants to remain inside at impact. Knocked-out players respawn safely.
+One open world replaces the old Meadow. Tap **Enter the world** to play alone with no account and no connection. **Invite** gives a 5-letter code; a friend types it on the home screen and joins the same world over WebRTC. Open Meadow runs the same world on the Worker for signed-in players.
+
+- `slimo-world.js` is the map. Every building, wall, rock, tree, lamp, pond and shopkeeper is stamped into an occupancy grid before anything is drawn. `isPositionWalkable(x, z, clearance)` and `nearestWalkable` guard every spawn. The same data drives drawing (`slimo-meadow-map.js`), collision, the grass and the map screen, so nothing can overlap or be a ghost.
+- `slimo-realm.js` is the rule book: a skill tree with 4 branches of 7 nodes (16 active skills and 12 passives), 11 combo finishers, 72 monsters in 6 lands (eleven kinds and a boss each; 24 of them in `slimo-beasts.js`, drawn by `slimo-beasts-view.js`; listed in `roster`; boss attacks in `moves`), bosses with three phases, relics, loot and levelling. It never touches the page. Damage is `max(1, round(power * combo - defence * 0.65))`, within 8%. One hit can take at most a quarter of a normal monster, a fifteenth of an elite and a 45th of a boss.
+- `slimo-gear.js` holds every sword, shield, helmet, armour and charm: numbers, rarities, drops and prices, with checks for items from saves or the network. The browser and the Worker both use it. `slimo-armory.js` builds them in 3D and swings the sword. `slimo-bag.js` and `slimo-bag.css` are the inventory.
+- `slimo-lands.js` draws the six lands round the town: ground, enemy bases, boss arenas, scenery, river, fires and smoke. `slimo-city.js` builds the houses, gardens, walls, gates and citizens of Slimo City from the lists in `slimo-world.js`. `slimo-trees.js` draws every tree, the light beams and petals. `slimo-shadows.js` keeps the shadows of things that stand still.
+- `slimo-realm-net.js` hosts a world: it steps on its own 50 ms timer, apart from drawing, and seats up to 8 players. `worker.js` uses the same `Realm` class.
+- `slimo-world.js` places everything; `slimo-places.js`, `slimo-lands.js`, `slimo-trees.js` and `slimo-flora.js` draw it. `slimo-weather.js` makes clouds, rain, puddles and wet stone from the clock.
+- `slimo-land.js` is the player's side: levels, skill bar, shops, keepers and friend codes. `slimo-land-view.js` draws monsters and effects.
+- `slimo-legend.js` holds the rules of 4.0: hit streak, mutations, boss souls, pets, cursed totems, the raid, bounties, errands, and what a cloud save or a score may contain. Its `extend()` adds them on top of the world class in `slimo-realm.js`. `slimo-legend-ui.js` and `slimo-legend.css` draw all of it. `legend.test.mjs` tests it. Saves and scores are stored by `accounts.mjs` (`/api/slimo/save`, `/api/slimo/score`, `/api/slimo/boards`).
+- `slimo-secrets.js` holds the rules of shrines, cracked walls and runaway chests, `slimo-secrets-ui.js` draws them. `slimo-nature.js` is wind, insects, dust and birds. `slimo-soundscape.js` makes the sound of the world and bends the pitch. `slimo-talk.js` draws speech bubbles. `slimo-sunlight.js` makes the sun rays and the time of day. `check-sunlight-gl.py` tests the older ray shaders only.
+- `slimo-guide.js` finds the way round buildings and through the gates, and draws the arrows. `slimo-save.js` writes the save, keeps a good copy beside it and makes the save codes.
+- If the host of a friend world disappears, the next friend opens a new world under the same code and the others join it (`recover` in `slimo-land.js`). If nobody answers, you go on in your own Slimo City.
+- Coins, level, skills, relics and clothes are saved in `localStorage` under `slimoSolo1`, with the arena progress.
+
+Town is safe. Players can hurt each other only inside the gold ring.
 
 ## Deploy and develop
 
@@ -65,13 +80,13 @@ npm test
 
 `npm run dev` uses Python 3 to serve the static frontend at `http://127.0.0.1:8765`. Account and multiplayer APIs require the configured deployment. `npm run deploy:worker` first rebuilds `slimo-live-client.generated.js`, then deploys with the pinned Wrangler. Do not edit the generated client by hand.
 
-Deploy to the existing Worker/account and retain its secrets and Durable Object namespaces. The configuration retains the v1 migration for `GameRoom`/`SlimoAccounts` and v2 for `DuelRelay`. Meadow protocol is **5**; friend-duel protocol is **8**. Google Identity Services must authorize `https://slimo-ten.vercel.app`; set the Google client ID and Owner email in Cloudflare configuration. Existing credentials were preserved by this update.
+Deploy to the existing Worker/account and retain its secrets and Durable Object namespaces. The configuration retains the v1 migration for `GameRoom`/`SlimoAccounts` and v2 for `DuelRelay`. Meadow protocol is **9**, so the site and the Worker have to be updated together; friend-duel protocol is **8**. Google Identity Services must authorize `https://slimo-ten.vercel.app`; set the Google client ID and Owner email in Cloudflare configuration. Existing credentials were preserved by this update.
 
 All game assets, libraries, build commands and tests now live in this one folder. See `DEPLOY-FROM-PHONE.md` for uploads and server deployment. `npm run verify:worker` checks the configured Worker's public protocol versions.
 
 ## Validation limits
 
-149 automated tests pass. Both sunlight shader programs compiled and linked with Mesa OpenGL ES. A rendered depth/shadow test produced scattering for visible light, none for blocked light, and less scattering when foreground depth shortened the ray. Optional reproduction on Linux with Mesa/EGL:
+238 automated tests pass. Both sunlight shader programs compiled and linked with Mesa OpenGL ES. A rendered depth/shadow test produced scattering for visible light, none for blocked light, and less scattering when foreground depth shortened the ray. Optional reproduction on Linux with Mesa/EGL:
 
 ```sh
 node export-sunlight-shaders.mjs /tmp/slimo-shaders.json

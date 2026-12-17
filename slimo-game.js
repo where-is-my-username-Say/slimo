@@ -58,9 +58,9 @@ const config = [
     ['fov', 'Field of view', 45, 85, 1], ['dist', 'Camera distance', 5, 11, .25], ['shake', 'Screen shake', 0, 1.5, .1],
     ['cinema', 'Cinematic knockouts'], ['frames', 'Impact frames (black-and-white flashes)'], ['reduced', 'Reduce motion']
   ]],
-  ['Audio & vibration', [['vol', 'Master volume', 0, 1, .05], ['music', 'Background music', 0, 1, .05], ['sfx', 'Combat sounds', 0, 1, .05], ['alerts', 'Charge, Nova and low-health sound cues'], ['haptic', 'Mobile vibration']]],
+  ['Audio & vibration', [['vol', 'Master volume', 0, 1, .05], ['music', 'Background music', 0, 1, .05], ['sfx', 'Combat sounds', 0, 1, .05], ['amb', 'Nature and town', 0, 1, .05], ['alerts', 'Charge, Nova and low-health sound cues'], ['haptic', 'Mobile vibration']]],
   ['Graphics', [
-    ['quality', 'Quality (0 low, 1 medium, 2 high)', 0, 2, 1], ['parts', 'Particles', .2, 1, .1],
+    ['quality', 'Quality (0 low, 1 medium, 2 high)', 0, 2, 1], ['parts', 'Particles', .2, 1, .1], ['weather', 'Weather (0 changing, 1 clear, 2 rain)', 0, 2, 1],
     ['crowd', 'Animated crowd'], ['adaptive', 'Adaptive render resolution'], ['dmg', 'Damage numbers'], ['vig', 'Hit vignette'], ['cross', 'Reticle'], ['fps', 'Show FPS']
   ]],
   ['Practice', [['bot', 'Difficulty (0 easy, 1 normal, 2 hard)', 0, 2, 1]]]
@@ -68,8 +68,8 @@ const config = [
 const defaults = {
   sens: 1, sensY: 1, dyn: .35, smooth: .24, inv: false, floating: true, stickSize: 1, dead: .1, btn: 1, btnOp: 1,
   assist: .32, hold: true, autoLock: true, fov: 56, dist: 7.25, shake: prefersReduced ? 0 : .85,
-  cinema: !prefersReduced, frames: !prefersReduced, reduced: prefersReduced, vol: .85, music: .25, sfx: .90, alerts: true, haptic: true,
-  quality: coarse ? 1 : 2, parts: 1, crowd: true, adaptive: true, dmg: true, vig: true, cross: true, fps: false, bot: 1
+  cinema: !prefersReduced, frames: !prefersReduced, reduced: prefersReduced, vol: .85, music: .25, sfx: .90, amb: .7, alerts: true, haptic: true,
+  quality: coarse ? 1 : 2, parts: 1, crowd: true, adaptive: true, dmg: true, vig: true, cross: true, fps: false, bot: 1, weather: 0
 };
 function readStore(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
@@ -127,7 +127,7 @@ function overlayInert(open) {
 }
 
 let upright = false; // Solo players may choose to play in portrait.
-function isLandscape() { return innerWidth >= innerHeight || upright && (mode === 'bot' || pending?.type === 'bot'); }
+function isLandscape() { return innerWidth >= innerHeight || upright && (mode === 'bot' || pending?.type === 'bot' || globalThis.SlimoLand?.starting); }
 function setStatus(message) { $('status').textContent = message; }
 function toast(message) {
   const el = $('toast');
@@ -138,7 +138,7 @@ function toast(message) {
 }
 function openOverlay(id) {
   if (activeOverlay === id) return;
-  if (id === 'setOverlay' && mode === 'public') suspendMeadow('settings');
+  if (mode === 'public') globalThis.SlimoLand?.hosted ? SlimoLand.pause(true) : id === 'setOverlay' && suspendMeadow('settings');
   if (activeOverlay) closeOverlay(false);
   resetInputs();
   focusBeforeOverlay = document.activeElement;
@@ -155,7 +155,7 @@ function closeOverlay(restoreFocus = true) {
   $(activeOverlay).hidden = true;
   activeOverlay = null;
   overlayInert(false);
-  if (closed === 'setOverlay' && mode === 'public') resumeMeadow();
+  if (mode === 'public') globalThis.SlimoLand?.hosted ? SlimoLand.pause(false) : closed === 'setOverlay' && resumeMeadow();
   if (restoreFocus && focusBeforeOverlay?.getClientRects().length) focusBeforeOverlay.focus({ preventScroll: true });
   if (restoreFocus) playSound('back');
 }
@@ -190,11 +190,12 @@ function buildSettings() {
         input.step = step;
         input.value = settings[key];
         const value = document.createElement('output');
-        value.value = Number(settings[key]).toFixed(step < 1 ? 2 : 0);
+        const show = () => { value.value = key === 'quality' ? ['Low', 'Medium', 'High'][settings[key]] : Number(settings[key]).toFixed(step < 1 ? 2 : 0); };
+        show();
         row.append(value);
         input.oninput = () => {
           settings[key] = Number(input.value);
-          value.value = settings[key].toFixed(step < 1 ? 2 : 0);
+          show();
           saveSettings(key);
         };
       }
@@ -484,7 +485,7 @@ function encodeRoomState(tick, ack, players, bullets) {
     v.setUint16(o, p.id);
     number(o + 2, p.x, 100); number(o + 4, p.z, 100); number(o + 6, wireAngle(p.r), 10000);
     number(o + 8, p.vx, 300); number(o + 10, p.vz, 300); number(o + 12, p.kx, 300); number(o + 14, p.kz, 300);
-    v.setUint16(o + 16, Math.round(wireNumber(p.hp, 0, 200) * 10));
+    v.setUint16(o + 16, Math.round(wireNumber(p.hp, 0, 900) * 10));
     v.setUint8(o + 18, Math.round(wireNumber(p.en, 0, 100)));
     v.setUint8(o + 19, (meleeFlag[p.attack] || 0) | (p.combo & 3) << 2 | (p.countering ? 16 : 0) |
       (p.respawnAt ? 32 : 0) | (p.hit > .05 ? 64 : 0) | (p.shield > 0 ? 128 : 0));
@@ -554,7 +555,7 @@ function decodeRoomState(buffer) {
 
 let renderer;
 try {
-  renderer = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+  renderer = new T.WebGLRenderer({ antialias: settings.quality === 0 || typeof WebGL2RenderingContext === 'undefined', /* the picture passes smooth edges themselves */ alpha: false, powerPreference: 'high-performance' });
 } catch (error) {
   setStatus('This game needs WebGL. Open it in a browser with hardware acceleration enabled.');
   for (const id of ['practiceSetup', 'host', 'openMeadow', 'join', 'openSet', 'friends', 'openGuide']) $(id).disabled = true;
@@ -578,7 +579,7 @@ sun.position.set(-17, 25, -22);
 sun.castShadow = true;
 sun.shadow.mapSize.set(1536, 1536);
 Object.assign(sun.shadow.camera, { left: -36, right: 36, top: 30, bottom: -30, near: 1, far: 91 });
-sun.shadow.normalBias = .041;
+sun.shadow.normalBias = .085;
 sun.shadow.bias = -.00015;
 const rim = new T.DirectionalLight(0xc6cbff, .66);
 rim.position.set(8, 9, 14);
@@ -1147,7 +1148,7 @@ const foliageShader = mat => {
   };
   return mat;
 };
-const meadowSun = new T.Vector3(-31, 49, -27);
+const meadowSun = new T.Vector3(-36, 41, -31.4);
 const romanSun = sun.position.clone();
 const meadowFog = new T.FogExp2(0x9fb7aa, .0048);
 const romanFog = scene.fog;
@@ -1165,69 +1166,51 @@ function groveBatch(geometry, material, transforms, cast = false) {
   return mesh;
 }
 const groveSky = addMesh(new T.SphereGeometry(440, 40, 22), new T.ShaderMaterial({
-  side: T.BackSide, depthWrite: false, fog: false,
+  uniforms: { night: { value: 0 }, warm: { value: 0 } }, side: T.BackSide, depthWrite: false, fog: false,
   vertexShader: 'varying vec3 vSky; void main(){vSky=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: [
-    'varying vec3 vSky;',
+    'varying vec3 vSky;uniform float night,warm;',
     'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
-    'float n(vec2 p){vec2 i=floor(p), f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}',
-    'float fb(vec2 p){return n(p)*.57+n(p*2.07+vec2(7.,3.))*.24+n(p*4.04)*.12+n(p*8.2)*.07;}',
+    // Noise that repeats every w steps sideways, so the sky closes without a seam.
+    'float n(vec2 p,float w){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=mod(i.x,w),b=mod(i.x+1.,w);return mix(mix(hash(vec2(a,i.y)),hash(vec2(b,i.y)),f.x),mix(hash(vec2(a,i.y+1.)),hash(vec2(b,i.y+1.)),f.x),f.y);}',
+    'float fb(vec2 p){return n(p,22.)*.54+n(p*2.+vec2(0.,3.3),44.)*.27+n(p*4.+vec2(0.,7.1),88.)*.13+n(p*8.+vec2(0.,1.7),176.)*.06;}',
+    // Painted summer sky: deep blue overhead, pale at the horizon, and cumulus with white tops and blue undersides.
     'void main(){vec3 v=normalize(vSky);float h=max(0.,v.y);',
-    ' vec3 color=mix(vec3(.82,.92,.80),vec3(.27,.66,.81),smoothstep(0.,.49,h));',
-    ' color=mix(color,vec3(.20,.47,.71),smoothstep(.49,1.,h)*.7);',
-    ' vec2 p=vec2(atan(v.z,v.x)*6.9, h*13.);p.x+=sin(h*5.)*.37;',
-    ' float clouds=fb(p+vec2(17.,5.));float base=smoothstep(.49,.65,clouds)*(1.-smoothstep(.46,.72,h))*smoothstep(.035,.13,h);',
-    ' float light=smoothstep(.54,.70,fb(p+vec2(17.07,5.12)));',
-    ' vec3 cloud=mix(vec3(.71,.83,.84),vec3(1.,.985,.87),light);',
-    ' vec3 sd=normalize(vec3(-31.,49.,-27.));float sunDot=max(0.,dot(v,sd));',
-    ' color=mix(color,cloud,base*.97);',
-    ' color+=vec3(.22,.12,.035)*pow(sunDot,17.);',
-    ' color=mix(color,vec3(1.,.974,.79),smoothstep(.998,.9992,sunDot));',
+    ' vec3 color=mix(vec3(.72,.86,.86),vec3(.33,.68,.87),smoothstep(0.,.30,h));color=mix(color,vec3(.12,.40,.76),smoothstep(.22,.95,h));',
+    ' vec3 sd=normalize(vec3(-36.,41.,-31.4));float sunDot=max(0.,dot(v,sd));',
+    ' color+=vec3(.30,.18,.05)*pow(sunDot,9.)*.4;',
+    ' if(h>.02&&h<.82){vec2 p=vec2(atan(v.z,v.x)/6.2831853+.5,h);float big=n(vec2(p.x*12.,h*2.2+1.),12.);p*=vec2(22.,10.);float c=fb(p+vec2(0.,5.));',
+    '  float body=c+big*.34-.17,edge=.50+smoothstep(.30,.80,h)*.2+smoothstep(.10,.02,h)*.3,cover=smoothstep(edge,edge+.035,body);',
+    '  if(cover>0.){float up=fb(p+vec2(-.16,5.46))+big*.34-.17,lit=smoothstep(-.10,.11,body-up+.02),thick=smoothstep(edge,edge+.25,body);',
+    '   vec3 cloud=mix(vec3(.54,.68,.88),vec3(.74,.83,.93),smoothstep(.24,.36,lit));cloud=mix(cloud,vec3(.90,.91,.90),smoothstep(.46,.58,lit));cloud=mix(cloud,vec3(.90),(1.-thick)*.25);',
+    '   color=mix(color,cloud,cover*smoothstep(.02,.09,h)*.97);}}',
+    ' color=mix(color,vec3(1.,.97,.82),smoothstep(.9975,.9990,sunDot));',
+    // Evening: a warm band at the horizon. Night: the same clouds in blue, stars and a moon where the sun was.
+    ' color=mix(color,color*vec3(1.08,.74,.66)+vec3(.30,.12,.04)*(1.-smoothstep(0.,.34,h)),warm*.85);',
+    ' if(night>0.){float l=dot(color,vec3(.3,.59,.11));vec3 dark=mix(vec3(.10,.15,.32),vec3(.025,.05,.16),smoothstep(0.,.6,h))+vec3(.10,.13,.22)*l*l*.7;',
+    '  vec2 g=vec2((atan(v.z,v.x)/6.2831853+.5)*180.,h*90.),id=floor(g);float s=hash(id),near=length(fract(g)-.5-vec2(hash(id+3.),hash(id+7.))*.5+.25);dark+=vec3(.9,.95,1.)*step(.93,s)*smoothstep(.16,.02,near)*smoothstep(.05,.25,h)*(.4+.6*hash(id+1.))*(1.-smoothstep(.45,.7,l));',
+    '  dark=mix(dark,vec3(.95,.96,.88),smoothstep(.9975,.9982,sunDot))+vec3(.18,.22,.34)*pow(sunDot,60.)*.6;color=mix(color,dark,night);}',
     ' gl_FragColor=vec4(color,1.);}'
   ].join('\n')
 }), groveRoot);
-groveSky.renderOrder = -8;
+groveSky.material.userData.level = true; groveSky.renderOrder = 50; // Last of the solid things, so hidden sky costs nothing.
 
-const meadowFloorTex = texture(1024, 1024, (c, w, h) => {
-  c.fillStyle = '#688458';
-  c.fillRect(0, 0, w, h);
-  for (let i = 0; i < 1500; i++) {
-    const x = meadowRand() * w, y = meadowRand() * h, r = 6 + meadowRand() * 65;
-    const g = c.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, ['#d0ce8040', '#92ba6539', '#426e4b26', '#c5b26b29', '#72aa7930'][i % 5]);
-    g.addColorStop(1, '#73945c00');
-    c.fillStyle = g;
-    c.fillRect(x - r, y - r, r * 2, r * 2);
-  }
-  for (let i = 0; i < 17500; i++) {
-    c.fillStyle = ['#d7db9159', '#c8d08a55', '#426f4946', '#3d684526', '#9eb57155'][i % 5];
-    const x = meadowRand() * w, y = meadowRand() * h;
-    c.fillRect(x, y, .7 + meadowRand() * 2.2, .4 + meadowRand() * 2.8);
-  }
-  c.strokeStyle = '#dcce9248';
-  c.lineWidth = 18;
-  c.beginPath();
-  c.ellipse(w / 2, h / 2, w * .209, h * .209, 0, 0, TAU);
-  c.stroke();
-  c.strokeStyle = '#dec99242';
-  c.lineWidth = 3;
-  c.beginPath();
-  c.ellipse(w / 2, h / 2, w * .233, h * .233, 0, 0, TAU);
-  c.stroke();
-});
-const meadowFloor = addMesh(new T.PlaneGeometry(MEADOW_X*2+110, MEADOW_Z*2+110), standard(0xffffff, { map: meadowFloorTex, roughness: 1 }), groveRoot, 0, -.004, 0);
+// A plain stand-in. slimo-ground.js puts the painted lands on this floor as soon as they exist.
+const meadowFloorTex = texture(16, 16, (c, w, h) => { c.fillStyle = '#688458'; c.fillRect(0, 0, w, h); });
+const meadowFloor = addMesh(SlimoHills.can ? SlimoHills.ground() : new T.PlaneGeometry(MEADOW_X*2+110, MEADOW_Z*2+110), standard(0xffffff, { map: meadowFloorTex, roughness: 1 }), groveRoot, 0, -.004, 0);
 meadowFloor.rotation.x = -Math.PI / 2;
 meadowFloor.receiveShadow = true;
+meadowFloor.renderOrder = 40; // After everything that stands on it: covered ground is never painted.
 
 const hillGeo = new T.IcosahedronGeometry(1, 3);
 const hillTops = [];
 for (let i = 0; i < 33; i++) {
   const angle = i * TAU / 33, outer = i % 3 === 0;
-  const x = Math.cos(angle) * (outer ? 218 : 183), z = Math.sin(angle) * (outer ? 203 : 170);
+  const x = Math.cos(angle) * (MEADOW_X + (outer ? 72 : 42)), z = Math.sin(angle) * (MEADOW_Z + (outer ? 72 : 42));
   const colors = outer ? [0x769f99, 0x80a6a3, 0x76969b, 0x6d9a94] : [0x719559, 0x8ba768, 0x7ba163, 0x66916d];
-  hillTops.push([x, outer ? -.8 : -2.7, z, angle, 15 + meadowRand() * 17, 4 + meadowRand() * (outer ? 15 : 8), 10 + meadowRand() * 16, colors[i % colors.length]]);
+  hillTops.push([x, outer ? -.8 : -2.7, z, angle, 15 + meadowRand() * 17, 4 + meadowRand() * (outer ? 15 : 8), 10 + meadowRand() * 16, ({ lake: [0xe4eef6, 0xcbdbe8], ruins: [0xc47a54, 0xb0684a], obsidian: [0x9c6248, 0x86584a], crystals: [0x9584b0, 0x8a78ac] })[WORLD.landAt(x, z).id]?.[i % 2] ?? colors[i % colors.length]]);
 }
-groveBatch(hillGeo, standard(0xffffff), hillTops);
+groveBatch(hillGeo, standard(0xffffff), hillTops).renderOrder = 30;
 const ridgeGeometry = new T.IcosahedronGeometry(1, 1);
 const rockColors = [0x879584, 0xa5ae95, 0x74877b, 0xadb29b, 0x829480, 0x929c89];
 const cliffPieces = [];
@@ -1236,61 +1219,12 @@ for (let i = 0; i < 29; i++) {
   if (i % 4 === 2) continue;
   const x = Math.cos(a) * (MEADOW_X+12), z = Math.sin(a) * (MEADOW_Z+12);
   cliffPieces.push([x, -1 + meadowRand() * 3, z, a, 3.2 + meadowRand() * 8, 5 + meadowRand() * 13, 2.4 + meadowRand() * 6,
-    rockColors[i % rockColors.length], (meadowRand() - .5) * .4]);
+    { lake: [0xdfeaf4, 0xb4c6d8], ruins: [0xb5623c, 0xd0825a], obsidian: [0x9c5638, 0x6f5a52], crystals: [0x8a76a8, 0x9f90c0] }[WORLD.landAt(x, z).id]?.[i % 2] ?? rockColors[i % rockColors.length], (meadowRand() - .5) * .4]);
 }
 groveBatch(ridgeGeometry, standard(0xffffff, { flatShading: true }), cliffPieces);
 
-const roots = [], boughs = [], canopy = [], leafCaps = [], fieldTrees = meadowTrees.slice(0,21);
-for (let i = 0; i < 25; i++) {
-  const a = (i + meadowRand() * .37) / 25 * TAU;
-  fieldTrees.push({ x: Math.cos(a) * (51 + meadowRand() * 15), z: Math.sin(a) * (39 + meadowRand() * 14), s: .78 + meadowRand() * .7 });
-}
-const crownColors = [0x35654f, 0x3d7058, 0x4b8060, 0x5c9068, 0x67966a, 0x70a070, 0x80a678, 0x8bac82];
-const highlightLeaves = [0x8aaf7b, 0xa6be91, 0x77a77c, 0x8fb68d, 0x64966f, 0x78a17a];
-const woodColors = [0x65554b, 0x6e6254, 0x886c56, 0x87745d, 0x786351];
-const leafMesh = new T.IcosahedronGeometry(1, 2);
-const leafVertices = leafMesh.attributes.position;
-for (let j = 0; j < leafVertices.count; j++) {
-  const x = leafVertices.getX(j), y = leafVertices.getY(j), z = leafVertices.getZ(j);
-  const f = 1 + Math.sin(x * 9 + z * 11) * Math.cos(y * 14 + z * 4) * .09;
-  leafVertices.setXYZ(j, x * f, y * f, z * f);
-}
-leafMesh.computeVertexNormals();
-for (const [i, { x, z, s }] of fieldTrees.entries()) {
-  const yaw = meadowRand() * TAU;
-  const tone = woodColors[i % woodColors.length];
-  roots.push([x, 1.84 * s, z, yaw, .63 * s, 3.70 * s, .62 * s, tone, -.074]);
-  roots.push([x + .24 * s, 4.56 * s, z, yaw, .42 * s, 2.70 * s, .43 * s, tone, .145]);
-  for (let j = 0; j < 5; j++) {
-    const a = yaw + j * TAU / 5, d = (1.14 + meadowRand() * .35) * s;
-    const dx = Math.cos(a) * d, dz = Math.sin(a) * d;
-    boughs.push([x + dx * .64, (4.17 + j * .21) * s, z + dz * .64, -a,
-      .24 * s, 2.64 * s, .28 * s, tone, j % 2 ? .62 : -.59]);
-  }
-  const skyward = i % 6 !== 4;
-  for (let j = 0; j < 9; j++) {
-    const a = yaw + j * 2.39996, outer = j < 6;
-    const r = (outer ? 1.55 + meadowRand() * 1.48 : .54 + meadowRand() * .48) * s;
-    const h = (outer ? 5.06 + meadowRand() * .87 : (skyward ? 6.28 : 5.8) + meadowRand() * .70) * s;
-    const xx = x + Math.cos(a) * r, zz = z + Math.sin(a) * r;
-    const col = crownColors[(i * 3 + j) % crownColors.length];
-    canopy.push([xx, h, zz, a, (1.75 + meadowRand() * 1.01) * s, (1.06 + meadowRand() * .49) * s,
-      (1.51 + meadowRand() * .79) * s, col, (meadowRand() - .5) * .40]);
-    for (let k = 0; k < 2; k++) {
-      const off = a + k * 1.7;
-      leafCaps.push([xx + Math.cos(off) * .85 * s, h + (.48 + k * .26) * s, zz + Math.sin(off) * .73 * s,
-        off, (1.05 + meadowRand() * .42) * s, (.35 + meadowRand() * .45) * s, (1.10 + meadowRand() * .43) * s,
-        highlightLeaves[(i + j + k) % highlightLeaves.length], (meadowRand() - .5) * .31]);
-    }
-  }
-}
-const bark = standard(0xffffff, { roughness: .94 });
-groveBatch(new T.CylinderGeometry(.72, 1, 1, 9), bark, roots, true);
-groveBatch(new T.CylinderGeometry(.56, 1, 1, 7), bark, boughs);
-const leavesMaterial = foliageShader(standard(0xffffff, { roughness: .98, flatShading: true, emissive: 0x1a3b27, emissiveIntensity: .23 }));
-groveBatch(leafMesh, leavesMaterial, canopy, true);
-groveBatch(ridgeGeometry, leavesMaterial, leafCaps);
-
+// Trees and bushes are in slimo-trees.js.
+const openGround = (x, z) => WORLD.grid.at(x, z) === WORLD.grid.kinds.FREE;
 const meadowStones = [], mossPieces = [];
 for (const [i, o] of meadowRocks.entries()) {
   const a = meadowRand() * TAU;
@@ -1300,8 +1234,8 @@ for (const [i, o] of meadowRocks.entries()) {
 }
 for (let i = 0; i < 185; i++) {
   const a = meadowRand() * TAU, distance = Math.sqrt(meadowRand());
-  const x = Math.cos(a) * distance * 61, z = Math.sin(a) * distance * 47;
-  if (Math.hypot(x / 12, z / 9) < 1.1) continue;
+  const x = Math.cos(a) * distance * 92, z = Math.sin(a) * distance * 84;
+  if (!openGround(x, z)) continue;
   const s = .13 + meadowRand() * .49;
   meadowStones.push([x, -.008, z, a, s * 1.5, s * .56, s * 1.1, rockColors[i % 6], .27]);
 }
@@ -1324,72 +1258,27 @@ function bladePatch() {
 const grassMat = foliageShader(standard(0xffffff, { side: T.DoubleSide, roughness: 1, emissive: 0x375a2f, emissiveIntensity: .18 }));
 const grass = bladePatch();
 const meadowFlora = [0x627f50, 0x79945e, 0x6b8c59, 0x93a66c, 0x789462, 0x5b7c5a, 0x829b66, 0x4d795f];
-const bloomColors = [0xe4e9ad, 0xffde83, 0xd4c3ee, 0xa2ddda, 0xeed0dc];
-const flowerStalk = new T.CylinderGeometry(.018, .032, 1, 5);
-const bloomGeo = new T.IcosahedronGeometry(.11, 0);
-for (let tx = -2; tx <= 2; tx++) {
-  for (let tz = -2; tz <= 2; tz++) {
-    const patches = [], blossoms = [], stalks = [];
+// The flowers are in slimo-flora.js.
+for (let tx = -3; tx <= 3; tx++) {
+  for (let tz = -4; tz <= 4; tz++) {
+    if (Math.abs(tx) < 2 && Math.abs(tz) < 2 && !(tx && tz)) continue; // Town is paved.
+    const patches = [];
     for (let i = 0; i < 224; i++) {
       const x = (tx + meadowRand() - .5) * 29, z = (tz + meadowRand() - .5) * 22;
-      if (Math.hypot(x / 72, z / 51) > 1.04 || Math.hypot(x / 10.1, z / 7.9) < .92 && meadowRand() < .93) continue;
+      if (!openGround(x, z) || !WORLD.inTown(x, z) && !['meadow', 'hollow'].includes(WORLD.landAt(x, z).id)) continue;
       const s = .53 + meadowRand() * .91;
       patches.push([x, .007, z, meadowRand() * TAU, s, s, s, meadowFlora[i % 8]]);
-      if (i % 8 === 1 && Math.hypot(x / 10, z / 8) > 1) {
-        const height = .33 + meadowRand() * .43;
-        stalks.push([x, height * .5, z, .3, 1, height, 1, 0x658e59]);
-        blossoms.push([x, height, z, meadowRand() * TAU, 1.21, .60, 1.24, bloomColors[(i + tx * 5 + 40 + tz) % 5]]);
-      }
     }
-    for (const [geo, items] of [[grass, patches], [flowerStalk, stalks], [bloomGeo, blossoms]]) {
+    for (const [geo, items] of [[grass, patches]]) {
       if (!items.length) continue;
       const batch = groveBatch(geo, grassMat, items);
       batch.frustumCulled = true;
+      batch.userData.tuft = geo === grass; // Shown on Low only: see slimo-ground.js.
       batch.geometry = geo.clone();
       batch.geometry.boundingSphere = new T.Sphere(new T.Vector3(tx * 29, .4, tz * 22), 19.3);
     }
   }
 }
-
-const stonePath = [], stoneRing = [];
-for (let i = 0; i < 63; i++) {
-  const a = i / 63 * TAU;
-  const x = Math.cos(a) * 13.8, z = Math.sin(a) * 11.3;
-  stoneRing.push([x, .009, z, -a + Math.PI / 2, .56 + meadowRand() * .39, .085, .32 + meadowRand() * .27,
-    rockColors[(i + 3) % rockColors.length], (meadowRand() - .5) * .08]);
-}
-for (let i = 0; i < 29; i++) {
-  const s = (i - 14) / 14;
-  const x = s * 32, z = -Math.sin(s * 2.15) * 18;
-  if (Math.hypot(x / 14, z / 11) < 1.08) continue;
-  stonePath.push([x, .035, z, .50 + meadowRand() * .6, 1.05 + meadowRand() * .7, .11, .64 + meadowRand() * .48,
-    rockColors[(i + 3) % rockColors.length], 0]);
-}
-groveBatch(ridgeGeometry, standard(0xffffff, { flatShading: true }), [...stonePath, ...stoneRing]);
-
-const groveLanterns = [], fence = [];
-for (const [i, x, z] of [[0, -7.5, -11], [1, 7.5, -11], [2, -12.8, 6.5], [3, 13.6, 7.8], [4, 22, -16], [5, -27, 13]]) {
-  const post = addMesh(cylinder, standard(0x675949), groveRoot, x, .95, z);
-  post.scale.set(.15, 1.9, .15);
-  const top = addMesh(new T.ConeGeometry(.42, .38, 6), standard(0x517263), groveRoot, x, 2.36, z);
-  top.rotation.y = Math.PI * i * .15;
-  const glass = addMesh(new T.IcosahedronGeometry(.25, 0), new T.MeshBasicMaterial({ color: 0xffe29d, toneMapped: false }), groveRoot, x, 2.07, z);
-  glass.scale.y = 1.27;
-  const glow = new T.Sprite(new T.SpriteMaterial({ map: radial, color: 0xffd994, transparent: true, opacity: .29,
-    depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }));
-  glow.position.set(x, 2.09, z);
-  glow.scale.set(2.23, 2.23, 1);
-  groveRoot.add(glow);
-  groveLanterns.push(glow);
-}
-for (let i = 0; i < 21; i++) {
-  const a = .79 + i * .071;
-  const x = Math.cos(a) * -42, z = Math.sin(a) * -31;
-  const c = 0x897251;
-  fence.push([x, .49, z, -a, .22, 1.02, .24, c]);
-  if (i < 20) fence.push([x + Math.sin(a) * 1.35, .64, z - Math.cos(a) * .94, -a + .42, 2.3, .15, .17, c]);
-}
-groveBatch(box, standard(0xffffff), fence);
 
 const groveDriftCount = 66;
 const groveDrift = Array.from({ length: groveDriftCount }, () => [(meadowRand() - .5) * 76, .8 + meadowRand() * 10,
@@ -1406,61 +1295,16 @@ function inMeadow() {
   return mode === 'lobby' || mode === 'public' || (mode === 'bot' && (globalThis.SlimoHooks?.arena?.() || practiceOptions.arena) === 'meadow');
 }
 
-// Extra free-roam grove: one instanced canopy batch, no draw call per tree.
-{
-  const trunkGeo = new T.CylinderGeometry(.19,.34,3.4,5);
-  const crownGeo = new T.IcosahedronGeometry(1.9,0);
-  const trunks = new T.InstancedMesh(trunkGeo, standard(0x615344), 110);
-  const crowns = new T.InstancedMesh(crownGeo, foliageShader(standard(0x527e5e)), 110);
-  const dummy = new T.Object3D();
-  for(let i=0;i<110;i++){
-    const side = i%4, a=meadowRand(), b=meadowRand();
-    const x=side<2?(side===0?-1:1)*(43+a*40):(b-.5)*160;
-    const z=side>=2?(side===2?-1:1)*(33+a*42):(b-.5)*145;
-    dummy.position.set(x,1.7,z);dummy.rotation.set(0,b*6.28,0);dummy.scale.setScalar(.85+b*.5);dummy.updateMatrix();
-    trunks.setMatrixAt(i,dummy.matrix);
-    dummy.position.y=4.1;dummy.scale.setScalar(.9+b*.65);dummy.updateMatrix();
-    crowns.setMatrixAt(i,dummy.matrix);
-    crowns.setColorAt(i,new T.Color().setHSL(.31+b*.06,.24,.28+b*.1));
-  }
-  trunks.castShadow=crowns.castShadow=true;
-  trunks.instanceMatrix.needsUpdate=true;crowns.instanceMatrix.needsUpdate=true;
-  groveRoot.add(trunks,crowns);
-}
+// The outer forest, roads, town and zones are drawn by slimo-meadow-map.js from the same world data.
 // Water with transparent layered surface, shoreline and subtle shader ripple.
 // The fish are simple colored shapes below the surface, not detailed 3D models.
-const pondLife=[];
-for(const [cx,cz,rx,rz] of [[-50,-31,12,8],[47,39,14,10],[52,-39,9,7]]){
-  const rim=addMesh(new T.CircleGeometry(1,48),standard(0x7c8b70,{roughness:1}),groveRoot,cx,.012,cz);
-  rim.rotation.x=-Math.PI/2;rim.scale.set(rx*1.12,rz*1.12,1);
-  const bed=addMesh(new T.CircleGeometry(1,48),standard(0x315c54,{roughness:1}),groveRoot,cx,.016,cz);
-  bed.rotation.x=-Math.PI/2;bed.scale.set(rx,rz,1);
-  const waterMat=new T.MeshPhysicalMaterial({
-    color:0x4a9d91,transparent:true,opacity:.70,roughness:.18,metalness:0,
-    clearcoat:.65,clearcoatRoughness:.12,depthWrite:false,side:T.DoubleSide
-  });
-  const water=addMesh(new T.CircleGeometry(1,48),waterMat,groveRoot,cx,.055,cz);
-  water.rotation.x=-Math.PI/2;water.scale.set(rx*.97,rz*.97,1);
-  const ripples=[];
-  for(let j=0;j<3;j++){
-    const r=addMesh(new T.RingGeometry(.65+j*.95,.69+j*.95,36),
-      new T.MeshBasicMaterial({color:0xc7e8d8,transparent:true,opacity:.17,depthWrite:false,side:T.DoubleSide}),
-      groveRoot,cx+(j-1)*rx*.22,.068,cz+(j-1)*rz*.17);
-    r.rotation.x=-Math.PI/2;r.scale.set(1,.75,1);ripples.push(r);
-  }
-  for(let j=0;j<7;j++){
-    const fish=new T.Group();
-    const body=new T.Mesh(new T.PlaneGeometry(.7,.23),new T.MeshBasicMaterial({
-      color:[0xf4bc77,0xdee4c1,0xe29a7d,0x8eb7ab][j%4],side:T.DoubleSide,depthWrite:false
-    }));
-    body.rotation.x=-Math.PI/2;fish.add(body);
-    const tail=new T.Mesh(new T.BufferGeometry(),body.material);
-    // Fish tail drawn as a simple triangular fin
-    tail.geometry.setAttribute('position',new T.Float32BufferAttribute([-.34,0,0,-.7,0,.18,-.7,0,-.18],3));
-    fish.add(tail);groveRoot.add(fish);
-    pondLife.push({fish,cx,cz,rx,rz,j,phase:meadowRand()*6.28,ripples:j===0?ripples:null});
-  }
-}
+// All of them are one mesh.
+const pondFish=WORLD.ponds.filter((p,i)=>i%3===0&&p.r>2).map((p,i)=>({x:p.x,z:p.z,r:p.r*.5,phase:i*2.4}));
+const fishShape=new T.BufferGeometry();
+fishShape.setAttribute('position',new T.Float32BufferAttribute([.36,0,0,0,0,-.12,-.36,0,0,.36,0,0,-.36,0,0,0,0,.12,-.34,0,0,-.7,0,-.18,-.7,0,.18],3));
+const fishes=new T.InstancedMesh(fishShape,new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide,depthWrite:false,transparent:true}),Math.max(1,pondFish.length));
+pondFish.forEach((p,i)=>fishes.setColorAt(i,new T.Color([0xf4bc77,0xdee4c1,0xe29a7d,0x8eb7ab][i%4])));
+fishes.frustumCulled=false;fishes.renderOrder=2;groveRoot.add(fishes);
 // Wind streaks and flat butterfly sprites share two batched BufferGeometries.
 const breezeCount=72,butterflyCount=30;
 const breezeGeo=new T.BufferGeometry(),butterflyGeo=new T.BufferGeometry();
@@ -1493,12 +1337,10 @@ function animateGroveAmbient(time){
     fp.setXYZ(i*3+2,x+.18,y+.13*flap,z+.08);
   }
   bp.needsUpdate=true;fp.needsUpdate=true;
-  for(const p of pondLife){
-    const t=time*.7+p.phase;
-    p.fish.position.set(p.cx+Math.cos(t)*p.rx*.56,.043,p.cz+Math.sin(t)*p.rz*.56);
-    p.fish.rotation.y=-t;
-    if(p.ripples)for(let i=0;i<p.ripples.length;i++)p.ripples[i].material.opacity=.09+.08*Math.sin(time*1.4+i);
-  }
+  pondFish.forEach((p,i)=>{
+    const t=time*.7+p.phase;tempObject.position.set(p.x+Math.cos(t)*p.r,.075,p.z+Math.sin(t)*p.r);tempObject.rotation.set(0,-t-Math.PI/2,0);tempObject.scale.setScalar(1);tempObject.updateMatrix();fishes.setMatrixAt(i,tempObject.matrix);
+  });
+  fishes.instanceMatrix.needsUpdate=true;
 }
 
 const meadowBounds = { x: MEADOW_X, z: MEADOW_Z };
@@ -1523,8 +1365,9 @@ function showEnvironment() {
   renderer.toneMappingExposure = meadow ? .91 : 1.05;
   sun.shadow.camera.left = meadow ? -57 : -36;
   sun.shadow.camera.right = meadow ? 57 : 36;
-  sun.shadow.camera.top = meadow ? 49 : 30;
-  sun.shadow.camera.bottom = meadow ? -49 : -30;
+  sun.shadow.camera.top = meadow ? 45 : 30;
+  sun.shadow.camera.bottom = meadow ? -45 : -30;
+  sun.shadow.camera.far = meadow ? 118 : 91;
   sun.shadow.camera.updateProjectionMatrix();
   renderer.shadowMap.needsUpdate = true;
   globalThis.SlimoHooks?.environment?.(name);
@@ -1534,7 +1377,6 @@ function showEnvironment() {
 function animateMeadow(time) {
   animateGroveAmbient(time);
   foliageTime.value = settings.reduced ? 0 : time;
-  for (const [i, glow] of groveLanterns.entries()) glow.material.opacity = .30 + Math.sin(time * 3 + i) * .065;
   const attribute = driftMeadowGeo.attributes.position;
   if (settings.quality === 0 || settings.reduced) { driftMeadow.visible = false; return; }
   driftMeadow.visible = true;
@@ -1645,14 +1487,9 @@ const gateTexture = texture(768, 224, (c, w, h) => {
   }
 });
 const sign = new T.Sprite(new T.SpriteMaterial({ map: gateTexture, transparent: true, depthWrite: false, toneMapped: false }));
-sign.position.set(0, 2.9, MEADOW_RING_RADIUS + 1.32);
-sign.scale.set(5.25, 1.55, 1);
+sign.position.set(0, 5.6, 0); // Above the middle, like the shop names, so nothing stands in anyone's way.
+sign.scale.set(4.4, 1.3, 1);
 fightRing.add(sign);
-const standWood = standard(0x756044);
-for (const x of [-2.08, 2.08]) {
-  const post = addMesh(cylinder, standWood, fightRing, x, 1.33, MEADOW_RING_RADIUS + 1.32);
-  post.scale.set(.11, 2.66, .11);
-}
 function animateFightRing(time) {
   fightRing.visible = mode === 'public';
   if (!fightRing.visible) return;
@@ -1726,7 +1563,17 @@ const skinGeometry = new T.LatheGeometry([
   [0, .04], [.44, .045], [.81, .08], [1.03, .15], [1.13, .26], [1.17, .43],
   [1.15, .64], [1.08, .85], [.99, 1.05], [.88, 1.23], [.72, 1.43],
   [.53, 1.58], [.30, 1.69], [.15, 1.73], [0, 1.75]
-].map(([x, y]) => new T.Vector2(x, y)), 64);
+].map(([x, y]) => new T.Vector2(x, y)), 72);
+{ // The bottom settles into a soft puddle with uneven lobes. Everything above the mouth keeps its size, so hats and faces still fit.
+  const at = skinGeometry.attributes.position;
+  for (let i = 0; i < at.count; i++) {
+    const x = at.getX(i), y = at.getY(i), z = at.getZ(i), low = Math.max(0, 1 - y / .7), a = Math.atan2(z, x), lobe = .5 + .5 * Math.sin(a * 5 + .6) * Math.cos(a * 2 - .4), grow = 1 + low * low * (.17 + lobe * .42);
+    at.setXYZ(i, x * grow, y * (1 - low * low * .45), z * grow);
+  }
+  skinGeometry.computeVertexNormals();
+  const n = skinGeometry.attributes.normal, row = skinGeometry.parameters.points.length; // Close the seam.
+  for (let j = 0; j < row; j++) { const k = n.count - row + j, x = n.getX(j) + n.getX(k), y = n.getY(j) + n.getY(k), z = n.getZ(j) + n.getZ(k), l = Math.hypot(x, y, z) || 1; n.setXYZ(j, x / l, y / l, z / l); n.setXYZ(k, x / l, y / l, z / l); }
+}
 const bellyGeometry = new T.CircleGeometry(.49, 44);
 bellyGeometry.rotateX(Math.PI / 2);
 bellyGeometry.translate(0, .042, 0);
@@ -1772,11 +1619,46 @@ const gelBubbles = texture(256, 256, (c, w, h) => {
   }
 }, false);
 gelBubbles.wrapS = gelBubbles.wrapT = T.RepeatWrapping;
+const skinClock = { value: 0 };
 // Jelly: deep colour through the middle, light leaking through the edges and
 // far side, bubbles hanging at two depths, and a thin wet film on top.
+// The soap-bubble look of the skill bubbles, only thicker: a bright coloured rim, a drifting rainbow film, one clean
+// highlight, and the sky and ground bent upside down inside. lit is what the normal lights made of the surface.
+const gooLook = `
+  vec4 gooSkin(vec3 lit, vec3 tint, vec3 n, vec3 v, vec3 up, float film, float clock) {
+    float c = clamp(dot(n, v), 0., 1.), f = pow(1. - c, 2.4), edge = pow(1. - c, 5.5);
+    vec3 rainbow = .5 + .5 * cos(6.2832 * (film * 1.4 + (1. - c) * .9 + vec3(0., .33, .67)));
+    vec3 bent = refract(-v, n, .74), r = reflect(-v, n); float high = dot(bent, up);
+    vec3 inside = mix(vec3(1.02, 1.1, 1.16), vec3(.26, .36, .42), smoothstep(-.55, .3, high));
+    vec3 col = mix(lit * .8, tint * inside, .62) * (1. - f * .35);
+    col += tint * f * .6 + (tint * .75 + .16) * edge * .55 + rainbow * (f * .26 + .03);
+    col += vec3(1.) * smoothstep(.925, .975, dot(r, normalize(vec3(-.5, .74, .52)))) * .85 + (tint + .2) * smoothstep(.82, 1., dot(r, normalize(vec3(.55, -.55, .62)))) * .3;
+    return vec4(col, mix(.85, 1., smoothstep(.05, .8, 1. - c)));
+  }
+`; // Ends with a line break: other code is joined on directly, and a #define must start its own line.
 function addGelScattering(shader) {
   shader.uniforms.gelBubbles = { value: gelBubbles };
-  shader.fragmentShader = 'uniform sampler2D gelBubbles;\n' + shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+  // Surface ripple from one point (xyz, in body space) at w seconds. slimo-bubbles.js drives it and has the same formula.
+  const held = this?.userData || {};
+  shader.uniforms.skinRipple = held.ripple ||= { value: { x: 0, y: 0, z: 0, w: 0 } };
+  shader.uniforms.skinRippleSize = held.rippleSize ||= { value: 0 };
+  shader.uniforms.skinFinish = held.finish ||= { value: 0 }; shader.uniforms.skinClock = skinClock; // Galaxy 1, lava 2, jelly 3, gold 4, ghost 5.
+  shader.vertexShader = `uniform vec4 skinRipple;uniform float skinRippleSize, skinClock;
+    float skinWave(float d){float t=skinRipple.w;float k=smoothstep(0.,1.,(t*4.2-d)*4.+.5);return(-.36*exp(-d*d*4.-t*6.)+sin(d*8.-t*23.)*exp(-d*.7-t*3.1)*.16*k)*skinRippleSize;}
+  ` + shader.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+    if(skinRipple.w>0.){vec3 away=position-skinRipple.xyz;float d=max(length(away),.001);objectNormal=normalize(objectNormal-away/d*(skinWave(d+.03)-skinWave(d-.03))/.06);}
+    vec3 gooAt=position*vec3(3.1,3.7,3.4)+vec3(skinClock*2.1,-skinClock*1.7,skinClock*1.9),gooTilt=cos(gooAt)*vec3(3.1,3.7,3.4)*.013;
+    objectNormal=normalize(objectNormal-(gooTilt-objectNormal*dot(gooTilt,objectNormal)));
+  `).replace('#include <begin_vertex>', `#include <begin_vertex>
+    transformed+=normal*(sin(gooAt.x)+sin(gooAt.y)+sin(gooAt.z))*.013;
+    if(skinRipple.w>0.)transformed+=normal*skinWave(distance(position,skinRipple.xyz));
+  `);
+  shader.fragmentShader = `uniform sampler2D gelBubbles;uniform float skinFinish,skinClock;
+    float skH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+    float skN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(skH(i),skH(i+vec2(1,0)),f.x),mix(skH(i+vec2(0,1)),skH(i+vec2(1,1)),f.x),f.y);}
+    float skF(vec2 p){return skN(p)*.55+skN(p*2.1+3.)*.28+skN(p*4.3+9.)*.17;}
+    ${gooLook}
+  ` + shader.fragmentShader.replace('#include <emissivemap_fragment>', `
     #include <emissivemap_fragment>
     vec3 gelView = normalize(vViewPosition);
     float gelFacing = clamp(dot(normal, gelView), 0.0, 1.0);
@@ -1796,14 +1678,37 @@ function addGelScattering(shader) {
     float gelNear = texture2D(gelBubbles, gelUv - gelView.xy * 0.10).r;
     float gelFar = texture2D(gelBubbles, gelUv * 1.6 + 0.37 - gelView.xy * 0.26).r;
     totalEmissiveRadiance += (gelBase + 0.10) * (gelNear * 0.26 + gelFar * 0.12) * smoothstep(0.1, 0.6, gelFacing);
+    if (skinFinish > 0.5) {
+      vec2 su = vUv * vec2(7.0, 4.0); float st = skinClock;
+      if (skinFinish < 1.5) { float a = skF(su + vec2(st * .05, 0.)), b = skF(su * 1.6 - vec2(0., st * .04) + 7.); vec2 sc = floor(vUv * vec2(90., 46.)); float star = step(.972, skH(sc)) * smoothstep(.5, .1, length(fract(vUv * vec2(90., 46.)) - .5)) * (.5 + .5 * sin(st * 3. + skH(sc + 4.) * 40.));
+        diffuseColor.rgb = vec3(.02, .012, .06); totalEmissiveRadiance = mix(vec3(.02, .02, .10), vec3(.42, .07, .46), smoothstep(.42, .78, a)) + vec3(.02, .30, .44) * smoothstep(.52, .85, b) + star * 1.5 + vec3(.35, .22, .75) * gelEdge * .7; }
+      else if (skinFinish < 2.5) { float n = skF(su * 1.1 + skF(su + st * .05) * 1.4), c = smoothstep(.09, .0, abs(n - .5)), g = smoothstep(.25, .0, abs(n - .5)); diffuseColor.rgb = vec3(.035, .022, .02); roughnessFactor = .8; totalEmissiveRadiance = vec3(1.6, .34, .03) * c * (1.1 + .4 * sin(st * 2. + n * 20.)) + vec3(.5, .06, .0) * g * .6 + vec3(.5, .1, .02) * gelEdge * .4; }
+      else if (skinFinish < 3.5) { diffuseColor.a = .42 + gelEdge * .5; totalEmissiveRadiance += gelBase * (.10 + gelEdge * .35); }
+      else if (skinFinish < 4.5) { diffuseColor.rgb = vec3(1., .62, .14); metalnessFactor = 1.; roughnessFactor = .2; totalEmissiveRadiance = vec3(.10, .05, .004); }
+      else if (skinFinish > 5.5 && skinFinish < 6.5) { float c = skF(su * 1.3), k = smoothstep(.05, .0, abs(skN(su * 1.7 + c) - .5)); diffuseColor.rgb = mix(vec3(.45, .80, .98), vec3(.9, .98, 1.), k); roughnessFactor = .08; totalEmissiveRadiance = vec3(.10, .34, .52) * (.35 + gelEdge) + vec3(.6, .8, .9) * k * .45; }
+      else if (skinFinish > 6.5 && skinFinish < 7.5) { float w = sin(vUv.y * 46. + sin(vUv.x * 25.1327 * 3.) * 1.6 + skF(su) * 5.), k = smoothstep(.25, .45, w); diffuseColor.rgb = mix(vec3(1., .42, .05), vec3(.05, .03, .04), k); totalEmissiveRadiance = vec3(.22, .07, .0) * (1. - k) * (.6 + gelEdge); }
+      else if (skinFinish > 7.5 && skinFinish < 8.5) { vec2 q = abs(fract(vUv * vec2(26., 14.) + vec2(0., st * .12)) - .5); float k = smoothstep(.42, .48, max(q.x, q.y)), run = smoothstep(.12, .0, abs(fract(vUv.y * 1.2 - st * .35) - .5)); diffuseColor.rgb = vec3(.015, .02, .05); totalEmissiveRadiance = mix(vec3(.02, .9, 1.1), vec3(1.2, .1, .9), smoothstep(.2, .8, vUv.y)) * (k * (.8 + run * 1.4) + gelEdge * .5) + run * .05; }
+      else if (skinFinish > 8.5 && skinFinish < 9.5) { vec3 o = .5 + .5 * cos(6.2832 * (skF(su * .7 + st * .03) * 1.5 + gelFacing * .8 + vec3(0., .33, .67))); diffuseColor.rgb = mix(vec3(.82), o, .62); roughnessFactor = .14; totalEmissiveRadiance = o * (.14 + gelEdge * .5); }
+      else if (skinFinish > 9.5 && skinFinish < 10.5) { vec2 q = vUv * vec2(18., 10.), i = floor(q), f = fract(q); float up = step(f.x, f.y), k = skH(i + up * 17.), g = pow(.5 + .5 * sin(st * 1.4 + k * 40. + gelFacing * 12.), 8.); diffuseColor.rgb = mix(vec3(.62, .9, 1.), vec3(1.), k); roughnessFactor = .04; totalEmissiveRadiance = vec3(.12, .30, .42) * (.4 + k) + g * vec3(1.1) + gelEdge * vec3(.4, .6, .9) + .25 * (.5 + .5 * cos(6.2832 * (k + vec3(0., .33, .67)))) * gelEdge; }
+      else if (skinFinish > 10.5) { float n = skF(su * .9 + skF(su * 1.5 + st * .08) * 2.), k = smoothstep(.06, .0, abs(n - .55)), e = pow(gelEdge, .7); vec2 sc = floor(vUv * vec2(60., 30.)); float eye = step(.985, skH(sc + floor(st * .5))) * step(length((fract(vUv * vec2(60., 30.)) - .5) * vec2(1., 1.6)), .4); diffuseColor.rgb = vec3(.004, .0, .012); roughnessFactor = .6; totalEmissiveRadiance = vec3(.50, .06, .95) * (k * .8 + e * 1.1) + vec3(1.4, .3, 1.2) * eye; }
+      else { diffuseColor.rgb = mix(vec3(.62, .82, .95), gelBase, .2); diffuseColor.a = .2 + gelEdge * .62 + skF(su - vec2(0., st * .25)) * .2; totalEmissiveRadiance = vec3(.30, .55, .72) * (gelEdge * .9 + .12); }
+    }
   `).replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', `
     vec3 gelFilm = 0.5 + 0.5 * cos(6.2832 * (gelFacing * 1.3 + vec3(0.0, 0.33, 0.67)));
     outgoingLight += gelFilm * gelEdge * 0.05 + gelBase * gelEdge * 0.10;
     gl_FragColor = vec4( outgoingLight, diffuseColor.a );
+    if (skinFinish < .5) gl_FragColor = gooSkin(outgoingLight, pow(gelBase, vec3(1.3)) * 1.7, normal, gelView, normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz), .5 + vUv.y * .7 + .3 * skN(vUv * vec2(14., 7.) + vec2(0., skinClock * .35)), skinClock);
+  `);
+}
+function addCrowdGoo(shader) { // Same look for other players, without the bubbles and patterns.
+  shader.fragmentShader = gooLook + shader.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', `
+    vec3 gooView = normalize(vViewPosition);
+    gl_FragColor = gooSkin(outgoingLight, pow(diffuse, vec3(1.3)) * 1.7, normal, gooView, normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz), .5 + normal.y * .4, 0.);
   `);
 }
 
 const eyeDark = standard(0x251a33, { roughness: .27 });
+const eyeGlow = standard(0x5b4fd0, { roughness: .3, emissive: 0x3a2fa8, emissiveIntensity: .6 });
 const white = standard(0xffefd5, { roughness: .51, emissive: 0x634653, emissiveIntensity: .2 });
 const sparkle = new T.MeshBasicMaterial({ color: 0xfff6dc, toneMapped: false });
 const mouthMat = new T.MeshBasicMaterial({ color: 0x271528, toneMapped: false });
@@ -1850,18 +1755,17 @@ function makeFighter(index) {
   jelly.add(face);
 
   const fill = new T.MeshPhysicalMaterial({
-    color: 0xffffff, map: gelDetail, roughness: .34, metalness: 0,
+    color: 0xffffff, map: gelDetail, roughness: .34, metalness: 0, transparent: true,
     clearcoat: 1, clearcoatRoughness: .07, envMapIntensity: .42,
     emissive: 0x102945, emissiveIntensity: .1
   });
+  fill.userData.ripple = { value: new T.Vector4() }; fill.userData.rippleSize = { value: 0 };
   fill.onBeforeCompile = addGelScattering;
   const gelInk = skinInk(), softInk = gelInk;
   const body = addMesh(skinGeometry, fill, jelly);
   body.castShadow = true;
   body.receiveShadow = true;
   addMesh(bellyGeometry, fill, jelly);
-  const shell = outline(body, 1.009, gelInk);
-  shell.position.y = -.008;
 
   const eyes = [];
   for (const side of [-1, 1]) {
@@ -1869,15 +1773,14 @@ function makeFighter(index) {
     eye.position.set(side * .338, 1.119, .91);
     eye.rotation.y = side * .26;
     face.add(eye);
-    ellipsoid(eye, eyeDark, 0, 0, .017, .241, .266, .112);
-    ellipsoid(eye, white, 0, .007, .072, .225, .247, .123);
     const pupil = new T.Group();
-    pupil.position.set(.018, .003, .168);
+    pupil.position.set(.018, .003, .03);
     eye.add(pupil);
-    ellipsoid(pupil, eyeDark, 0, 0, 0, .104, .145, .055, smallSphere);
-    ellipsoid(pupil, sparkle, -.030, .056, .043, .031, .038, .022, smallSphere);
-    ellipsoid(pupil, sparkle, .038, -.045, .041, .014, .018, .015, smallSphere);
-    const brow = ellipsoid(face, eyeDark, side * .351, 1.395, .738, .199, .052, .059, smallSphere);
+    ellipsoid(pupil, eyeDark, 0, 0, 0, .186, .25, .1); // One big glossy eye, the way slimes are drawn.
+    ellipsoid(pupil, eyeGlow, 0, -.112, .052, .112, .092, .052, smallSphere);
+    ellipsoid(pupil, sparkle, -.052, .096, .076, .066, .08, .034, smallSphere);
+    ellipsoid(pupil, sparkle, .068, -.06, .088, .026, .032, .018, smallSphere);
+    const brow = ellipsoid(face, eyeDark, side * .351, 1.43, .72, .12, .03, .045, smallSphere);
     brow.rotation.y = side * .32;
     const cheek = ellipsoid(face, cheekMat, side * .65, .865, .889, .133, .066, .039, smallSphere);
     cheek.rotation.y = side * .62;
@@ -1923,21 +1826,11 @@ function makeFighter(index) {
     const shoulder = new T.Group();
     shoulder.position.set(side * .83, .62, .03);
     jelly.add(shoulder);
-    const limb = ellipsoid(shoulder, fill, side * .24, 0, 0, .37, .158, .178);
-    outline(limb, 1.022, gelInk);
+    ellipsoid(shoulder, fill, side * .26, 0, 0, .3, .15, .165);
     const palm = new T.Group();
     palm.position.set(side * .56, 0, 0);
     shoulder.add(palm);
-    const hand = ellipsoid(palm, fill, 0, 0, 0, .267, .253, .143);
-    outline(hand, 1.022, gelInk);
-    for (let f = 0; f < 3; f++) {
-      const digit = ellipsoid(palm, fill, (f - 1) * .138, .192 + (f === 1 ? .034 : 0), .015, .088, .145, .085, smallSphere);
-      digit.rotation.z = (1 - f) * .14;
-      outline(digit, 1.026, gelInk);
-    }
-    const thumb = ellipsoid(palm, fill, -side * .235, .014, .041, .098, .139, .091, smallSphere);
-    thumb.rotation.z = side * .56;
-    outline(thumb, 1.028, gelInk);
+    ellipsoid(palm, fill, 0, .02, 0, .27, .265, .24); // A round blob. Slimes have no fingers.
     arms.push({ side, shoulder, palm });
   }
 
@@ -2079,7 +1972,7 @@ function animateFighters(dt, time) {
       e.pupil.position.y = knock && !knock.rest ? .043 : -.016 + pose * .045;
       e.pupil.scale.setScalar(knock && !knock.rest ? .63 : 1 - puff * .15);
       e.brow.rotation.z = e.side * (grimace ? -.34 : isSlap || isNova ? .44 * (1 - settle) : puff * -.30);
-      e.brow.position.y = 1.395 + (knock && !knock.rest ? .075 : 0) + puff * .056;
+      e.brow.position.y = 1.43 + (knock && !knock.rest ? .075 : 0) + puff * .056;
     }
     m.smile.visible = !isSpit && !grimace && !isNova && !celebrating;
     m.pout.visible = isSpit && age < at * .46 && !grimace;
@@ -2292,7 +2185,7 @@ function startMove(i, name) {
   const p = state.p[i], input = inputs[i];
   if (p.hp <= 0 || p.stun > 0 || p.dashTime > 0 || p.suplex) return false;
   if(name==='slap' && (p.air>.1||p.vy>0)){p.id=i;p.airArmed=true;return AIR.begin(p,(type,x,z,data)=>event(type,x,z,data));}
-  if(p.airMove && name!=='slap')return false;
+  if(p.airMove && name!=='slap'||p.airLand>0&&name!=='dash')return false;
   if(p.air>.1 && name!=='spit')return false;
   const aim = aimOf(p, input);
   if (name === 'jump') {
@@ -2576,8 +2469,8 @@ function contain(p) {
 }
 function drivePlayer(p, input, dt, air = p.air > 0 || p.vy > 0) {
   if(p.suplex||p.suplexTime>0)return;
-  const baseSpeed = p.stun > 0 ? 1.15 : p.air>0 ? 7.35 : p.attack ? (p.attack === 'nova' ? .5 : 3.9) : p.dashTime > 0 ? .54 : 7.35;
-  const speed = baseSpeed * (p.chill > 0 ? 1 - p.chillAmount : 1) * (p.rush > 0 ? 1.32 : 1);
+  const baseSpeed = p.stun > 0 ? 1.15 : p.airLand > 0 ? 3.4 : p.air>0 ? 7.35 : p.attack ? (p.attack === 'nova' ? .5 : 3.9) : p.dashTime > 0 ? .54 : 7.35;
+  const speed = baseSpeed * (p.chill > 0 ? 1 - p.chillAmount : 1) * (p.rush > 0 ? 1.32 : 1) * (p.pace || 1);
   const traction = state.run && stageIndex() === 2 ? .61 : globalThis.SlimoHooks?.traction?.() || 1;
   const len = Math.max(1, Math.hypot(input.x, input.z));
   const control = 1;
@@ -2784,7 +2677,7 @@ scene.add(bitMesh);
 let particleCursor = 0;
 const rollFx = seeded(928601);
 function particles(x, y, z, count, color, speed, lift, life, style, angle = 0) {
-  const total = Math.ceil(count * settings.parts);
+  const total = Math.ceil(count * settings.parts * [.5, .85, 1][settings.quality]);
   for (let i = 0; i < total; i++) {
     const k = particleCursor++ % FX_CAP;
     const p = bits[k];
@@ -2819,7 +2712,8 @@ function transient(geometry, material, x, y, z) {
   return addMesh(geometry, material, scene, x, y, z);
 }
 const splashes = [];
-const marks = [];
+const marks = [], spareMarks = []; // Damage numbers are reused instead of made new for every hit.
+function dropMark(m) { m.el.hidden = true; spareMarks.push(m.el); }
 const globModels = new Map();
 let lastEvent = 0;
 let lastRoundKey = -1;
@@ -2830,7 +2724,7 @@ let calloutTime = 0;
 let startBanner = 0;
 let reticleFlash = 0;
 
-const plane = new T.PlaneGeometry(1, 1);
+const plane = new T.PlaneGeometry(1, 1), gooPlane = new T.PlaneGeometry(1, 1, 5, 5);
 const ring = new T.RingGeometry(.89, 1, 48);
 const arc = new T.RingGeometry(.71, 1, 40, 1, 0, Math.PI * 1.16);
 const thinArc = new T.RingGeometry(.94, 1, 36, 1, 0, Math.PI * 1.08);
@@ -2898,7 +2792,7 @@ function starburst(x, y, z, color, big) {
 }
 function goo(x, z, color, scale = 1) {
   if (splashes.length >= 18) removeSplash(0);
-  const m = addMesh(plane, fxMaterial(color, .73, gooTexture), scene, x, .032 + (particleCursor % 21) * .001, z);
+  const m = addMesh(gooPlane, fxMaterial(color, .73, gooTexture), scene, x, .032 + (particleCursor % 21) * .001, z);
   m.rotation.set(-Math.PI / 2, 0, rollFx() * TAU);
   m.scale.set(3.16 * scale, 3.16 * scale, 1);
   splashes.push({ m, life: 6.9, scale });
@@ -2910,12 +2804,14 @@ function removeSplash(i) {
 }
 function word(q, text, color, damage = false) {
   if (!damage && globalThis.SlimoHooks?.hushWord?.()) return; // Solo builds hit many times a second.
-  if (marks.length >= 14) marks.shift().el.remove();
-  const el = document.createElement('div');
+  if (marks.length >= 14) dropMark(marks.shift());
+  const el = spareMarks.pop() || document.createElement('div');
+  el.style.cssText = '';
+  el.hidden = false;
   el.className = damage ? 'damage' : 'impact-word';
   el.textContent = text;
   if (color) el.style.setProperty('--word', color);
-  $('worldText').append(el);
+  if (!el.parentNode) $('worldText').append(el);
   marks.push({
     el, x: q.x, y: (q.height || 0) + (damage ? 2.15 : 2.65), z: q.z, damage,
     ttl: damage ? .70 : .59, age: 0, tilt: damage ? 0 : (q.id % 2 ? -7 : 7)
@@ -3017,19 +2913,13 @@ function showEffect(q) {
     }
     case 'chargeNova':
       playSound('chargeNova', q.x, q.z);
-      shockRing(q.x, .046, q.z, 5.7, .8, 0xffc87c, .39, .70);
+      SlimoSkillFx.chargeNova(q);
       particles(q.x, .55, q.z, 18, 0xffd98c, 3, 2.7, .42, 'drop');
       break;
     case 'nova':
       playSound('nova', q.x, q.z);
-      const bonus = (q.radius || 6.6) - 6.6;
       globalThis.SlimoFlash?.(q.x, 2.2, q.z, 0xffb765, 8);
-      shockRing(q.x, .062, q.z, 1.1, 8.4 + bonus, 0xffbb71, .46, .89);
-      shockRing(q.x, .39, q.z, 1.4, 6.9 + bonus, 0xffebba, .35, .92, true);
-      shockRing(q.x, .04, q.z, 1.3, 9.3 + bonus, colors.light, .62, .66);
-      const globe = transient(shellRings, fxMaterial(0xffcb92, .80), q.x, 1.14, q.z);
-      globe.rotation.set(-1.22, .4, .1);
-      movingFx(globe, .41, { kind: 'ring', a: .55, b: 5.4, opacity: .86 });
+      SlimoSkillFx.nova(q, local);
       particles(q.x, .82, q.z, 43, 0xffcc85, 13.2, 5.1, .67, 'drop');
       if (affected) kickCamera(.23, .013);
       if (local) vibrate('nova');
@@ -3162,7 +3052,7 @@ function syncEvents() {
 function clearFx(clearEvents = true) {
   while (moving.length) removeMoving(moving.length - 1);
   while (splashes.length) removeSplash(splashes.length - 1);
-  while (marks.length) marks.pop().el.remove();
+  while (marks.length) dropMark(marks.pop());
   for (const p of bits) p.life = 0;
   for (const o of globModels.values()) {
     scene.remove(o.group);
@@ -3342,7 +3232,7 @@ function animateEffects(dt, realDt) {
 }
 const projection = new T.Vector3();
 function project(x, y, z) {
-  projection.set(x, y, z).project(camera);
+  projection.set(x, y + SlimoHills.lift(x, z), z).project(camera);
   if (projection.z < -1 || projection.z > 1 || Math.abs(projection.x) > 1.07 || Math.abs(projection.y) > 1.07) return null;
   return { x: (projection.x * .5 + .5) * innerWidth, y: (.5 - projection.y * .5) * innerHeight };
 }
@@ -3352,7 +3242,7 @@ function animateWords(dt) {
     mark.age += dt;
     const t = mark.age / mark.ttl;
     if (t >= 1) {
-      mark.el.remove();
+      dropMark(mark);
       marks.splice(i, 1);
       continue;
     }
@@ -3375,8 +3265,9 @@ const crowdBodyGeo = new T.LatheGeometry([
 ].map(([x, y]) => new T.Vector2(x, y)), 24);
 const crowdFills = palette.map(p => new T.MeshPhysicalMaterial({
   color: p.body, roughness: .33, clearcoat: .55, clearcoatRoughness: .26,
-  emissive: p.dark, emissiveIntensity: .22
+  emissive: p.dark, emissiveIntensity: .22, transparent: true
 }));
+for (const m of crowdFills) m.onBeforeCompile = addCrowdGoo;
 const crowdEyeWhite = new T.MeshBasicMaterial({ color: 0xfff7df, toneMapped: false });
 const crowdEyeBlack = new T.MeshBasicMaterial({ color: 0x24172d, toneMapped: false });
 const crowdGlow = new T.MeshBasicMaterial({ color: 0xc9edb6, transparent: true, opacity: .54, depthWrite: false });
@@ -3391,15 +3282,13 @@ function makeRoomFighter(p, pose) {
   const fill = crowdFills[p.color];
   const body = addMesh(crowdBodyGeo, fill, jelly);
   body.castShadow = false;
-  outline(body, 1.018, gelInk);
   const arms = [];
   for (const s of [-1, 1]) {
     const arm = addMesh(roomGeo, fill, jelly, s * 1.11, .60, .045);
     arm.scale.set(.28, .21, .27);
-    outline(arm, 1.045, gelInk);
     arms.push(arm);
-    ellipsoid(jelly, crowdEyeWhite, s * .31, 1.09, .91, .17, .209, .093, roomGeo);
-    ellipsoid(jelly, crowdEyeBlack, s * .31, 1.086, .985, .084, .128, .042, roomGeo);
+    ellipsoid(jelly, crowdEyeBlack, s * .33, 1.1, .9, .18, .24, .1, roomGeo);
+    ellipsoid(jelly, crowdEyeWhite, s * .33 - .05, 1.19, .985, .06, .075, .03, roomGeo);
   }
   const smile = addMesh(crowdMouthGeo, crowdEyeBlack, jelly, 0, .80, 1.07);
   smile.rotation.z = Math.PI;
@@ -3422,6 +3311,7 @@ function writeRoomMesh(mesh) {
   const key = mesh.geometry.id + ':' + mesh.material.id;
   let batch = roomBatches.get(key);
   if (!batch) {
+    if (mesh.geometry !== roomShadowGeometry) SlimoHills.solid(mesh.material);
     batch = new T.InstancedMesh(mesh.geometry, mesh.material, ROOM_CAP * 4);
     batch.count = 0;
     batch.frustumCulled = false;
@@ -3443,8 +3333,8 @@ function batchRoomFighters() {
     if (!model.root.visible) continue;
     roomBound.center.copy(model.root.position).add(roomFrustumHeight);
     if (!roomFrustum.intersectsSphere(roomBound)) continue;
-    model.root.updateMatrixWorld();
-    model.root.traverseVisible(writeRoomMesh);
+    const down = SlimoHills.stand(model); model.root.updateMatrixWorld();
+    model.root.traverseVisible(writeRoomMesh); down();
     if (model.shadow.visible) {
       model.shadow.updateMatrixWorld();
       writeRoomMesh(model.shadow);
@@ -3479,6 +3369,7 @@ function animateRoomFighter(m, p, dt, time, selected) {
   m.jelly.scale.set(width, m.size * squash * social.height, width);
   m.jelly.rotation.set(recoil * -.8, m.yaw + social.yaw, flash + social.roll + strike * .14 * (p.combo === 1 ? -1 : 1));
   m.jelly.position.y = bob + social.y;
+  globalThis.SlimoLandView?.pose(m, p.id, dt);
   m.root.position.set(m.x, p.air, m.z);
   m.root.rotation.set(airPose.tilt, 0, 0);
   m.guard.visible = p.shield;
@@ -3569,6 +3460,7 @@ function updateLook(dt) {
 function cameraLimit(anchorX, anchorY, anchorZ, point) {
   let first = 1;
   for (const p of runCover()) {
+    if (p.kind === 'wall' && meadowExpansion?.indoors) continue; // Shop walls fold down while you are inside.
     const fraction = segmentCircle(anchorX, anchorZ, point.x, point.z, p.x, p.z, p.r + .40);
     if (fraction < first && lerp(anchorY, point.y, fraction) < p.height + .30) first = fraction;
   }
@@ -3592,7 +3484,7 @@ function aimCamera(dt, realDt) {
     const wide = camera.aspect;
     // Keep your slime clear of the menu: left of it when wide, above it when tall.
     const aside = portrait ? 0 : Math.min(3.3, wide * 1.42);
-    cameraSpot.set(2.2 + aside + slide, 2.5 + Math.sin(clock * .28) * (settings.reduced ? 0 : .1), portrait ? 10.6 : 8.6);
+    cameraSpot.set(2.2 + aside + slide, 2.5 + Math.sin(clock * .28) * (settings.reduced ? 0 : .1), (portrait ? 10.6 : 8.6) + (fighters[0].armory?.weapon ? 1.5 : 0));
     cameraTarget.set(2.2 + aside, portrait ? -.72 : 1.16, 1.35);
     fov = portrait ? 44 : 45;
   } else {
@@ -3601,13 +3493,13 @@ function aimCamera(dt, realDt) {
     const racing = own.dashTime > 0 ? 1 : 0;
     const range = Math.hypot(rival.x - own.x, rival.z - own.z);
     const close = view.lock && rival.active ? 1 - smooth(2.1, 6.8, range) : 0;
-    const back = settings.dist + (camera.aspect < 1 ? 2.6 : 0) + racing * .62 - close * .52 + (own.size - 1) * 3.1 + (globalThis.SlimoHooks?.zoom?.() || 0);
+    const back = settings.dist + (camera.aspect < 1 ? 2.6 : 0) + racing * .62 - close * .52 + (own.size - 1) * 3.1 + ((globalThis.SlimoHooks?.zoom?.() || 0) + (globalThis.SlimoLand?.zoom || 0));
     const fx = Math.sin(view.yaw), fz = Math.cos(view.yaw);
     const rx = -fz, rz = fx;
     view.anchorX = lerp(view.anchorX, selfModel.x, damp(21, dt));
     view.anchorZ = lerp(view.anchorZ, selfModel.z, damp(21, dt));
     const shoulder = view.lock ? 1.48 + close * 2.85 : .98;
-    normalSpot.set(view.anchorX - fx * back + rx * shoulder, 2.68 + close * .58 + view.pitch * 3.8 + own.air * .40 + (own.size - 1) * 1.8 + (globalThis.SlimoHooks?.zoom?.() || 0) * .38,
+    normalSpot.set(view.anchorX - fx * back + rx * shoulder, 2.68 + close * .58 + view.pitch * 3.8 + own.air * .40 + (own.size - 1) * 1.8 + ((globalThis.SlimoHooks?.zoom?.() || 0) + (globalThis.SlimoLand?.zoom || 0)) * .38,
       view.anchorZ - fz * back + rz * shoulder);
     if (view.lock && rival.active) {
       const lead = clamp(range * .67 + .16, 1.48, 8);
@@ -3654,6 +3546,8 @@ function aimCamera(dt, realDt) {
       cameraSpot.z += Math.cos(clock * 71.4) * view.shake * .48;
     }
   }
+  // The land under you is the zero of every height, see slimo-hills.js. The inventory and the arenas are level.
+  const stand = fighters[localSlot]; SlimoHills.follow(inMeadow() && !globalThis.SlimoBag?.open, stand.x, stand.z, realDt); SlimoHills.camera(cameraSpot, cameraTarget, stand.x, stand.z, realDt);
   document.body.classList.toggle('cinema', mix > .29 && !state.paused);
   if (view.fresh) {
     camera.position.copy(cameraSpot);
@@ -3724,15 +3618,17 @@ function trigger(action) {
   if (!actions.includes(action) || mode === 'lobby' || state.phase !== 'fight' || !gameReady()) return;
   if (mode === 'public') {
     if (!publicRoom.id || state.p[0].hp <= 0) return;
+    if (globalThis.SlimoLand?.busy) return;
     if (!roomCanFight() && action === 'nova') {
       if (clock - lastSafeHint > 1.35) {
         lastSafeHint = clock;
-        toast('Enter the gold fight ring to use this move.');
+        toast('No fighting in town. Step outside first.');
       }
       return;
     }
   }
   inputCounts[action]++;
+  if (mode === 'public' && action !== 'dash') globalThis.SlimoLand?.swing();
   if (action === 'slap' || action === 'spit') lastRepeat[action] = clock;
   if (mode === 'guest') {
     if(action==='jump'&&prediction&&prediction.stun<=0)AIR.jump(prediction);
@@ -3751,10 +3647,10 @@ function readInput() {
   const f = Math.sin(view.yaw), g = Math.cos(view.yaw);
   const self = renderedPose(localSlot), other = renderedPose(1 - localSlot);
   const desired = view.lock && other.active ? Math.atan2(other.x - self.x, other.z - self.z) : view.yaw;
-  const ready = gameReady();
+  const ready = gameReady(), free = ready && !globalThis.SlimoLand?.busy;
   return {
-    x: ready ? (-g * right + f * forward) / magnitude : 0,
-    z: ready ? (f * right + g * forward) / magnitude : 0,
+    x: free ? (-g * right + f * forward) / magnitude : 0,
+    z: free ? (f * right + g * forward) / magnitude : 0,
     aim: desired, assist: view.lock ? 1 : settings.assist, a: { ...inputCounts }, ready, spitCharge, slapHeld
   };
 }
@@ -3838,7 +3734,7 @@ canvas.addEventListener('pointermove', event => {
   drag.y = event.clientY;
   if (!drag.turned && Math.hypot(drag.originX - drag.x, drag.originY - drag.y) > 8) {
     drag.turned = true;
-    if (view.lock || mode === 'public' && publicRoom.locked) lockOn(false);
+    if ((view.lock || mode === 'public' && publicRoom.locked) && !globalThis.SlimoPad?.swipe(drag.x - drag.originX)) lockOn(false);
   }
   if (!drag.turned) return;
   const sensitivity = 680 / Math.max(innerHeight, 360);
@@ -3877,14 +3773,15 @@ zone.addEventListener('pointerdown', event => {
   unlockAudio();
   const width = stick.getBoundingClientRect().width;
   if (settings.floating) {
-    const x = clamp(event.clientX, width * .5 + 4, innerWidth * .43);
+    const area = zone.getBoundingClientRect(), x = clamp(event.clientX, area.left + width * .5 + 4, Math.max(area.left + width * .5 + 4, area.right - (area.left > 1 ? width * .5 + 4 : 0)));
     const y = clamp(event.clientY, width * .5 + 4, innerHeight - width * .5 - 4);
-    stick.style.left = (x - width * .5) + 'px';
-    stick.style.top = (y - width * .5) + 'px';
+    stick.style.left = x + 'px'; // left and top are the middle of the stick: the stylesheet pulls it back by half.
+    stick.style.top = y + 'px';
     stick.style.bottom = 'auto';
-  } else stick.style.left = stick.style.top = stick.style.bottom = '';
+  }
   const rect = stick.getBoundingClientRect();
-  stickCenter = { x: rect.left + rect.width * .5, y: rect.top + rect.height * .5 };
+  // A joystick that follows the thumb always starts at rest, also when the thumb lands at the very edge.
+  stickCenter = settings.floating ? { x: event.clientX, y: event.clientY } : { x: rect.left + rect.width * .5, y: rect.top + rect.height * .5 };
   stick.classList.add('on');
   moveStick(event);
 });
@@ -3956,13 +3853,15 @@ function applySettings(key) {
 function updateQuality() {
   const q = settings.quality;
   renderer.setPixelRatio(Math.min(devicePixelRatio, [1, 1.25, coarse ? 1.5 : 1.8][q]) * resolutionScale);
-  renderer.shadowMap.enabled = q > 0;
-  const size = q === 2 ? 2048 : 1024;
+  renderer.shadowMap.enabled = sun.castShadow = q > 0; // Without castShadow, low quality kept showing the last shadows, frozen in place.
+  const size = q === 2 ? 2048 : 1536;
   if (sun.shadow.mapSize.x !== size) {
     sun.shadow.mapSize.set(size, size);
     sun.shadow.map?.dispose();
     sun.shadow.map = null;
   }
+  // The shine on slimes: reflections and the clear coat. Switched here, so no reload is needed.
+  for (const m of [...crowdFills, ...fighters.map(f => f?.fill)]) if (m?.isMeshPhysicalMaterial) { m.userData.shine ??= { env: m.envMapIntensity, coat: m.clearcoat }; m.envMapIntensity = m.userData.shine.env * [.35, .8, 1][q]; const coat = q ? m.userData.shine.coat : 0; if (!!coat !== !!m.clearcoat) m.needsUpdate = true; m.clearcoat = coat; }
   resizeView();
 }
 let perfTime = 0, perfFrames = 0;
@@ -4022,7 +3921,7 @@ function banner() {
   const winner = style === 'over' && run ? run.winner : state.winner;
   const winning = winner === localSlot;
   if (mode === 'public') {
-    if (!publicRoom.id) { title = 'Open Meadow'; detail = 'Connecting…'; }
+    if (!publicRoom.id) { title = globalThis.SlimoLand?.starting ? SlimoLand.G.kind === 'own' ? 'Slimo City' : 'Friend’s world' : 'Open Meadow'; detail = 'Connecting…'; }
   } else if (state.paused && !['waiting', 'over', 'draft'].includes(state.phase)) {
     style = 'paused';
     title = 'Duel paused';
@@ -4113,7 +4012,7 @@ function drawHud() {
 
   const reticle = $('reticle'), bearing = $('bearing');
   const inactive = state.phase !== 'fight' || state.paused || self.hp <= 0;
-  const model = mode === 'public' ? publicRoom.models.get(publicRoom.target) : fighters[1 - localSlot];
+  const model = mode === 'public' ? globalThis.SlimoLand?.prey() || publicRoom.models.get(publicRoom.target) : fighters[1 - localSlot];
   const target = view.lock && other.active && !inactive && model ? project(model.x, 1.97 * other.size + other.air, model.z) : null;
   reticle.hidden = !settings.cross || inactive || (view.lock && !target);
   reticle.classList.toggle('locked', !!target);
@@ -4130,7 +4029,7 @@ function drawHud() {
       const name = button.dataset.action;
       const meter = name === 'nova' && self.en < 100 ? Math.floor(self.en) + '%' : name === 'dash' && self.dash > .12 ? self.dash.toFixed(1) : '';
       setText(button.lastElementChild, meter);
-      button.classList.toggle('ready', name === 'nova' && self.en >= 100);
+      button.classList.toggle('ready', name === 'nova' && self.en >= 100); if (name === 'nova') button.style.setProperty('--en', Math.floor(self.en));
     }
   }
 }
@@ -4154,8 +4053,11 @@ function newRun() {
     winner: -1, pickup: false, nextPickup: 0, hazard: -1, waves: [], spellEffects: [], spellRevision: 0
   };
 }
+let coverSpot = '', coverList = [];
+// Only what is near you: the whole world has over 600 solid things.
+function coverHere() { const p = state.p[0], key = Math.round(p.x / 5) + ':' + Math.round(p.z / 5); if (key !== coverSpot) { coverSpot = key; coverList = WORLD.coverNear(p.x, p.z, 44); } return coverList; }
 function runCover() {
-  if(mode==='public')return meadowCover;
+  if(mode==='public')return coverHere();
   const base=inMeadow()?(state.run&&stageIndex()===3?meadowPillarCover:meadowCover):
     state.format==='rogue'&&stageIndex()===3?pillarRoundCover:cover;
   return SlimoRogueSpells.cover(state,base);
@@ -4406,6 +4308,8 @@ function draftKeys(event) {
     }
     return true;
   }
+  if (globalThis.SlimoBubbles?.key(event)) { event.preventDefault(); return true; }
+  if (globalThis.SlimoBubbles) return false;
   const choice = Number(event.key);
   if (Number.isInteger(choice) && choice >= 1 && choice <= 3) {
     const key = state.run.draft.offers[localSlot][choice - 1];
@@ -4440,7 +4344,8 @@ function cardSkill(key, rank, index) {
   shortcut.setAttribute('aria-hidden', 'true');
   card.append(art, meta, title, description, shortcut);
   globalThis.SlimoHooks?.dressCard?.(card, key, rank);
-  card.onclick = () => selectDraftCard(key);
+  card.onclick = () => { selectDraftCard(key); globalThis.SlimoBubbles?.look(index); };
+  card.onfocus = () => globalThis.SlimoBubbles?.look(index);
   return card;
 }
 function drawDraft() {
@@ -4617,6 +4522,7 @@ function paintSkillCard(canvas, skill, rank, t = 0) {
 }
 let lastCardPaint = 0;
 function animateDraftCard(now) {
+  if (globalThis.SlimoBubbles) return; // The cards are only read aloud now.
   if (settings.reduced || $('draftPanel').hidden || now - lastCardPaint < 43) return;
   lastCardPaint = now;
   for (const card of $('draftCards').children) {
@@ -5260,9 +5166,9 @@ const clipMap = {
   return: 'perfect-fx', chargeNova: 'dodge', nova: 'nova-fx', ko: 'knockout', bounce: 'landing',
   upgrade: 'upgrade-fx', wave: 'nova-fx', start: 'start-fx', tick: 'tick-fx'
 };
-const generatedCues = new Set(['jump', 'chargeSpit', 'chargeNova', 'charged', 'ready', 'victory', 'defeat',
+const generatedCues = new Set(['swoosh', 'smash', 'kapow', 'boing', 'squish', 'levelup', 'roar', 'chestopen', 'tweet', 'hoot', 'flap', 'rustle', 'cluck', 'clang', 'snore', 'giggle', 'creak', 'jump', 'chargeSpit', 'chargeNova', 'charged', 'ready', 'victory', 'defeat',
   'draw', 'lowHealth', 'heal', 'ui', 'back', 'spawn', 'combo']);
-const centeredCues = new Set(['start', 'tick', 'charged', 'ready', 'victory', 'defeat', 'draw', 'lowHealth', 'ui', 'back']);
+const centeredCues = new Set(['levelup', 'start', 'tick', 'charged', 'ready', 'victory', 'defeat', 'draw', 'lowHealth', 'ui', 'back']);
 let savedMasterVolume = settings.vol || .85;
 const audioCredits = [
   ['Slap hit on the face or shoulder', 'khenshom', 'https://freesound.org/people/khenshom/sounds/539163/'],
@@ -5501,6 +5407,7 @@ function playSound(kind, x = null, z = null, heavy = false) {
   const fallback = { tap: 'smack', return: 'perfect', wave: 'nova' }[kind] || kind;
   const buffer = (generatedCues.has(kind) ? audio.generated.get(kind) : audio.buffers.get(name)) || audio.generated.get(fallback);
   if (!buffer) return false;
+  globalThis.SlimoSoundscape?.layer(kind, x, z, heavy);
   if (name && !audio.buffers.has(name)) void loadAudioClip(name);
   const owner = audio;
   const { ctx, effects } = owner;
@@ -5511,11 +5418,12 @@ function playSound(kind, x = null, z = null, heavy = false) {
     dash: .53, perfect: .65, return: .63, chargeNova: .39, nova: .93, ko: .83,
     bounce: .56, upgrade: .64, wave: .57, start: .71, tick: .38,
     jump: .64, charged: .46, ready: .52, victory: .64, defeat: .55, draw: .48,
-    lowHealth: .42, heal: .56, ui: .44, back: .38, spawn: .54, combo: .54
+    lowHealth: .42, heal: .56, swoosh: .34, smash: .58, kapow: .6, boing: .2, squish: .34, roar: .95, chestopen: .6, levelup: .6, rustle: .1, flap: .4, tweet: .2, snore: .25, giggle: .3, cluck: .35, ui: .44, back: .38, spawn: .54, combo: .54
   }[kind] ?? .54;
   source.buffer = buffer;
   source.playbackRate.value = kind === 'smack' ? (heavy ? .88 : .97) + Math.random() * .09 :
     kind === 'upgrade' ? 1 + (Number(heavy) || 0) * .055 : kind === 'chargeSpit' ? 1.52 : kind === 'wave' ? 1.14 : .97 + Math.random() * .06;
+  source.playbackRate.value *= globalThis.SlimoSoundscape?.rate ?? 1;
   gain.gain.value = clamp(1 - d / 39, .10, 1) * level;
   source.connect(gain);
   let pan;
@@ -5788,11 +5696,13 @@ let meadowSuspended = false;
 let meadowRejoining = false;
 function suspendMeadow(reason = '') {
   if (mode !== 'public') return;
+  if (globalThis.SlimoLand?.hosted) { SlimoLand.pause(true); return; } // Your own world waits for you.
   meadowSuspended = true;
   disconnectRoom();
   if (reason === 'settings') setText($('fieldCount'), 'Paused');
 }
 function resumeMeadow() {
+  if (mode === 'public' && globalThis.SlimoLand?.hosted) { if (!document.hidden && !activeOverlay) SlimoLand.pause(false); return; }
   if (mode !== 'public' || !meadowSuspended || document.hidden || activeOverlay || meadowRejoining) return;
   meadowSuspended = false;
   meadowRejoining = true;
@@ -5803,7 +5713,7 @@ const publicRoom = {
   ws: null, id: 0, target: 0, locked: false, count: null, sequence: 0, lastSend: 0, lastTick: -1,
   updated: 0, roster: new Map(), frames: [], prediction: null, history: [], preview: null, events: [],
   models: new Map(), labels: new Map(), entry: 0, rtt: null,
-  lastPing: 0, timeout: 0, lastKo: null, kills: 0
+  lastPing: 0, timeout: 0, lastKo: null, kills: 0, clock: SlimoNetwork.playback(), silent: 0
 };
 
 function roomUnavailable() {
@@ -5839,6 +5749,7 @@ function disconnectRoom() {
     ws.close(1000, 'Left public meadow');
   }
   clearRoomBatches();
+  for (const m of room.models.values()) globalThis.SlimoLand?.dropRoom(m);
   for (const el of room.labels.values()) el.remove();
   room.models.clear();
   room.labels.clear();
@@ -5846,6 +5757,7 @@ function disconnectRoom() {
   room.frames.length = room.history.length = room.events.length = 0;
   room.id = room.target = room.lastSend = room.sequence = room.updated = room.lastPing = room.kills = 0;
   room.lastTick = -1;
+  room.clock.reset(); room.silent = 0;
   room.prediction = room.preview = room.lastKo = room.rtt = null;
   room.locked = false;
   room.warnedSnapshot = false;
@@ -5975,29 +5887,32 @@ async function openPublicConnection() {
   const room = publicRoom;
   if (room.ws && room.ws.readyState < 2) return;
   const entry=++room.entry;
+  let ws;
+  if (globalThis.SlimoLand?.starting) ws = SlimoLand.pipe(); // Your world, or a friend's. Same messages, no server.
+  else {
   let ticket;
   try {
     const config=await slimoApi('config');
     if(config.protocols?.meadow!==MEADOW_PROTOCOL)throw Error(slimoVersionMessage(MEADOW_PROTOCOL,config.protocols?.meadow));
     ({ticket}=await slimoApi('meadow',{}));
   }
-  catch(error){ if(mode==='public'&&entry===room.entry) leave(error.message); return; }
+  catch(error){ if(mode==='public'&&entry===room.entry) roomLost(error.message); return; }
   if(mode!=='public'||entry!==room.entry||meadowSuspended||document.hidden) return;
   const path = new URL('/room/OPEN-MEADOW', slimoWorker);
   path.searchParams.set('ticket',ticket);
   path.protocol = path.protocol === 'https:' ? 'wss:' : 'ws:';
-  let ws;
   try { ws = new WebSocket(path); }
-  catch { leave(roomUnavailable()); return; }
+  catch { roomLost(roomUnavailable()); return; }
+  }
   room.magic=null;room.cover=meadowCover;room.spellPending=new Map();
   room.ws = ws;
   ws.binaryType = 'arraybuffer';
   room.timeout = setTimeout(() => {
-    if (room.ws === ws && !room.id) leave(roomUnavailable());
-  }, 6300);
+    if (room.ws === ws && !room.id) roomLost(ws.reason || roomUnavailable());
+  }, globalThis.SlimoLand?.recovering ? 5000 : globalThis.SlimoLand?.starting ? 30000 : 6300);
   ws.addEventListener('open', () => {
     if (room.ws !== ws) return;
-    ws.send(JSON.stringify({ t: 'join', protocol: MEADOW_PROTOCOL, browserKey: meadowBrowserKey, name: profile.name, color: chosen, ranks: roomBuild() }));
+    ws.send(JSON.stringify({ t: 'join', protocol: MEADOW_PROTOCOL, browserKey: meadowBrowserKey, name: profile.name, color: chosen, ranks: roomBuild(), ...globalThis.SlimoLand?.joinData() }));
   });
   ws.addEventListener('message', event => {
     if (room.ws !== ws) return;
@@ -6009,6 +5924,8 @@ async function openPublicConnection() {
     let packet;
     try { packet = JSON.parse(event.data); } catch { return; }
     if (!packet || typeof packet !== 'object') return;
+    if (globalThis.SlimoLand?.receive(packet)) return;
+    if (packet.t === 'error' && packet.closed && globalThis.SlimoLand?.recover('closed')) return;
     if (packet.t === 'error') return leave(Number.isInteger(packet.serverProtocol)?slimoVersionMessage(MEADOW_PROTOCOL,packet.serverProtocol):typeof packet.message === 'string' ? packet.message : 'The room is unavailable.');
     if ((packet.t === 'roster' || packet.t === 'joined') && Array.isArray(packet.roster) && packet.roster.length <= ROOM_CAP) {
       if (packet.t === 'joined') {
@@ -6016,19 +5933,22 @@ async function openPublicConnection() {
         room.id = packet.id;
         // Begin local prediction immediately. Waiting for the first binary snapshot
         // used to disable both the movement loop and subsequent input transmissions.
-        const initial = { ...state.p[0], x: -24, z: 15, r: .7 };
+        const initial = { ...state.p[0], x: WORLD.spawn.x, z: WORLD.spawn.z, r: 0 };
         state.p[0] = { ...initial, active: true };
-        room.prediction = { ...initial, active: true, hp: 100, en: 0,
+        room.prediction = { ...initial, active: true, hp: packet.roster.find(p => p.id === packet.id)?.maxHp || 100, en: 0,
           attack: '', attackTime: 0, stun: 0, dashTime: 0, dash: 0,
           kx: 0, kz: 0, vx: 0, vz: 0, predictedDash: 0,
           dashInput: inputCounts.dash };
         room.updated = performance.now();
-        room.locked = settings.autoLock;
+        room.silent = 0;
+        globalThis.SlimoLand?.recovered();
+        room.locked = false;
+        lockOn(false);
         state.phase = 'fight';
         state.paused = false;
         $('publicHud').hidden = false;
         view.fresh = true;
-        toast('You joined Open Meadow');
+        if (!globalThis.SlimoLand?.starting) toast('You joined Open Meadow');
       }
       const players = new Map();
       for (const p of packet.roster) {
@@ -6036,8 +5956,8 @@ async function openPublicConnection() {
         const ranks = cleanBuild(p.ranks);
         players.set(p.id, {
           id: p.id, name: p.name.slice(0, 16), ranks, color: Number.isInteger(p.color) ? clamp(p.color, 0, 3) : 0,
-          maxHp: 100 + skillValue({ ranks }, 'colossus', 'hp'), size: 1 + skillValue({ ranks }, 'colossus', 'size'),
-          wins: Number.isInteger(p.wins) ? Math.max(0, p.wins) : 0, hat:p.hat, accent:p.accent, owner:p.owner===true, royal:p.royal===true
+          maxHp: Number.isFinite(p.maxHp) ? clamp(p.maxHp, 1, 1600) : 100 + skillValue({ ranks }, 'colossus', 'hp'), level: Number.isInteger(p.level) ? clamp(p.level, 1, 99) : 1, look: p.look && typeof p.look === 'object' ? p.look : null, gear: globalThis.SlimoGear?.cleanSet(p.gear) || {}, size: 1 + skillValue({ ranks }, 'colossus', 'size'),
+          wins: Number.isInteger(p.wins) ? Math.max(0, p.wins) : 0, hat:p.hat, accent:p.accent, owner:p.owner===true, royal:p.royal===true, pet:globalThis.SlimoLegend?.pets[p.pet]?p.pet:'', duel:Number.isInteger(p.duel)?Math.max(0,p.duel):0
         });
       }
       for (const id of room.roster.keys()) {
@@ -6079,12 +5999,14 @@ async function openPublicConnection() {
     }
   });
   ws.addEventListener('close', () => {
-    if (room.ws === ws) leave(room.id ? 'You left Open Meadow because the connection closed.' : roomUnavailable());
+    if (room.ws === ws) roomLost(ws.reason || (room.id ? 'You left Open Meadow because the connection closed.' : roomUnavailable()));
   });
   ws.addEventListener('error', () => {
-    if (room.ws === ws && !room.id) leave(roomUnavailable());
+    if (room.ws === ws && !room.id) roomLost(ws.reason || roomUnavailable());
   });
 }
+// A world you were already in gets saved if it can be. Everything else goes back to the home screen.
+function roomLost(message) { if (!globalThis.SlimoLand?.recover(message)) leave(message); }
 function roomPose(meta, p) {
   return { ...p, ...meta, active: true, growth: 0, vy: p.vy||0 };
 }
@@ -6098,8 +6020,9 @@ function receiveRoomState(packet) {
   if (!current || !meta) return;
   room.lastTick = packet.tick;
   room.updated = now;
-  room.frames.push({ now, tick: packet.tick, poses });
-  if (room.frames.length > 7) room.frames.shift();
+  room.silent = 0;
+  room.frames.push({ now, at: room.clock.push(packet.tick, now), tick: packet.tick, poses });
+  if (room.frames.length > 14) room.frames.shift();
   state.bullets = packet.bullets;
   const authoritative = roomPose(meta, current);
   const previous = room.prediction;
@@ -6163,17 +6086,10 @@ function interpolatePublic(id) {
   const room = publicRoom;
   const frames = room.frames;
   if (!frames.length) return null;
-  const t = performance.now() - 92;
-  let a = frames[0], b = frames[0];
-  for (let i = 1; i < frames.length; i++) {
-    b = frames[i];
-    if (b.now >= t) break;
-    a = b;
-  }
-  const from = a.poses.get(id), to = b.poses.get(id);
-  if (!from && !to) return frames.at(-1).poses.get(id) || null;
-  if (!from || !to || a === b) return to || from;
-  const f = clamp((t - a.now) / Math.max(1, b.now - a.now), 0, 1);
+  const q = SlimoNetwork.between(frames, id, room.drawAt ?? -Infinity);
+  if (!q) return null;
+  const { from, to, f } = q;
+  if (from === to) return q.gone ? { ...to, x: to.x + (to.vx + to.kx) * q.gone, z: to.z + (to.vz + to.kz) * q.gone } : to;
   if (from.knockedOut !== to.knockedOut || Math.hypot(from.x - to.x, from.z - to.z) > 8) return to;
   const emoteAge = from.emote === to.emote && to.emoteAge >= from.emoteAge ? lerp(from.emoteAge, to.emoteAge, f) : to.emoteAge;
   return { ...to, emoteAge, x: lerp(from.x, to.x, f), z: lerp(from.z, to.z, f),
@@ -6198,7 +6114,7 @@ function pickRoomTarget() {
 }
 function roomInput() {
   const input = readInput();
-  if (!publicRoom.locked || !publicRoom.target) return { ...input, aim: view.yaw, assist: settings.assist };
+  if (!publicRoom.locked || !state.p[1].active) return { ...input, aim: globalThis.SlimoLand?.helpAim(view.yaw) ?? view.yaw, assist: settings.assist };
   return input;
 }
 function sendRoomInput(force = false) {
@@ -6214,6 +6130,7 @@ function dropRoomModel(id) {
   const room = publicRoom;
   const pc = roomVoice.peers.get(id);
   if (pc) { pc.close(); pc._voiceAudio?.remove(); roomVoice.peers.delete(id); }
+  const gone = room.models.get(id); if (gone) globalThis.SlimoLand?.dropRoom(gone);
   room.models.delete(id);
   room.labels.get(id)?.remove();
   room.labels.delete(id);
@@ -6277,10 +6194,14 @@ function roomEffects() {
 function animatePublic(dt, time) {
   const room = publicRoom, now = performance.now();
   if (!room.id) return;
+  room.drawAt = room.clock.at(now);
+  // Nothing heard for a while: treat the line as dead instead of standing in a frozen world.
+  room.silent += Math.min(dt, .1);
+  if (room.silent > 7 && globalThis.SlimoLand?.recover('silent')) return;
   // Keep transmitting input even if an authoritative state packet is missing.
   // Otherwise a lost first snapshot permanently freezes the player.
   if (!room.prediction) {
-    room.prediction = { ...state.p[0], x: -24, z: 15, active: true, hp: 100, en: 0,
+    room.prediction = { ...state.p[0], x: WORLD.spawn.x, z: WORLD.spawn.z, active: true, hp: 100, en: 0,
       attack: '', attackTime: 0, stun: 0, dashTime: 0, dash: 0,
       kx: 0, kz: 0, vx: 0, vz: 0, predictedDash: 0,
       dashInput: inputCounts.dash };
@@ -6288,7 +6209,8 @@ function animatePublic(dt, time) {
   pickRoomTarget();
   const target = room.target ? interpolatePublic(room.target) : null;
   const info = room.roster.get(room.target);
-  state.p[1] = target && info && target.hp > 0 ? roomPose(info, target) : { ...state.p[1], active: false };
+  const prey = globalThis.SlimoLand?.targetPose(); // Monsters outside town, players inside the ring.
+  state.p[1] = prey || (target && info && target.hp > 0 && (!globalThis.SlimoLand || insideFightRing(state.p[0].x, state.p[0].z)) ? roomPose(info, target) : { ...state.p[1], active: false });
   view.lock = room.locked && state.p[1].active;
   const p = room.prediction, input = roomInput();
   if (p.hp > 0) {
@@ -6323,12 +6245,13 @@ function animatePublic(dt, time) {
         room.models.set(id, model);
         const label = document.createElement('span');
         label.className = 'rival-tag';
-        label.textContent = meta.name;
+        label.textContent = meta.name + (meta.level > 1 ? ' · Lv ' + meta.level : '');
         $('playerLabels').append(label);
         room.labels.set(id, label);
       }
       animateRoomFighter(model, roomPose(meta, pose), dt, time, id === room.target);
-      slimoLook(model,meta,time);
+      slimoLook(model, meta.look ? { ...meta, hat: 'none' } : meta, time);
+      if (meta.look) globalThis.SlimoLand?.dressRoom(model, meta, time, roomPose(meta, pose));
     }
   }
   roomEffects();
@@ -6341,7 +6264,7 @@ function drawPublicHud() {
   const room = publicRoom, p = state.p[0];
   updateSocialControls();
   if (!room.id) {
-    setText($('fieldStatus'), 'Connecting to Open Meadow…');
+    setText($('fieldStatus'), globalThis.SlimoLand?.starting ? 'Entering…' : 'Connecting to Open Meadow…');
     return;
   }
   setText($('fieldStatus'), room.rtt === null ? '' : room.rtt + ' ms');
@@ -6376,24 +6299,24 @@ function roomCanFight() {
 function updateSocialControls() {
   const joined = mode === 'public' && publicRoom.id !== 0;
   const fighting = joined && roomCanFight();
-  document.body.classList.toggle('hangout', joined && !fighting);
+  document.body.classList.toggle('hangout', joined && !fighting && !(globalThis.SlimoLand && !SlimoLand.safe()));
   $('fieldChat').hidden = $('fieldQuickChat').hidden = $('fieldMic').hidden = !joined;
   $('fieldEmotes').hidden = !joined;
-  setText($('fieldZone'), joined ? fighting ? 'Fight ring · Damage on' : 'Hangout · Damage off' : '');
+  const wild = joined && globalThis.SlimoLand && !SlimoLand.safe();
+  setText($('fieldZone'), joined && insideFightRing(state.p[0].x, state.p[0].z) ? 'Duel ring · Players can hurt you' : '');
   const zone = $('fieldZone');
   if (zone.dataset.fighting !== String(fighting)) zone.dataset.fighting = String(fighting);
-  const disabled = joined && !fighting;
+  const disabled = joined && !fighting && !wild;
   $('aSpit').disabled = false;
   $('aNova').disabled = disabled;
-  $('aNova').title = disabled ? 'Nova is available inside the fight ring' : '';
-  $('aSpit').title = disabled ? 'Playful spit · no damage outside the ring' : 'Spit';
-  setText($('slapActionLabel'), disabled ? 'Play slap' : 'Slap');
+  $('aNova').title = disabled ? 'Nova works outside town' : '';
+  $('aSpit').title = disabled ? 'Playful spit · no damage in town' : 'Spit';
+  setText($('slapActionLabel'), disabled ? 'Play' : 'Slap');
   $('aSlap').setAttribute('aria-label', disabled ? 'Playful slap' : 'Slap');
   $('publicHint').hidden = !joined;
   if (joined) {
     const hint = $('publicHint');
-    setText(hint, fighting ? 'J Slap · E Spit · Shift Dodge · Q Nova · 1–8 Spells · Damage inside ring only' :
-      'J Slap · E Spit · 1–8 Spells · Safe zone: no damage · M Map');
+    setText(hint, disabled ? 'WASD Move · E Talk to keepers · M Map · Enter Chat' : 'J Slap · E Spit · 1–4 Skills · Shift Dodge · Q Nova · R Lock · M Map');
   }
 }
 function updateUnread() {
@@ -6600,7 +6523,7 @@ function clearPeer() {
   currentPeer?.destroy();
 }
 function leave(message = '') {
-  if (mode === 'public' || publicRoom.ws) { meadowSuspended = false; disconnectRoom(); }
+  if (mode === 'public' || publicRoom.ws) { meadowSuspended = false; disconnectRoom(); globalThis.SlimoLand?.left(message); }
   send({ t: 'leave' });
   clearPeer();
   entryNonce++;
@@ -6917,7 +6840,7 @@ async function fullscreen(toggle = false) {
 function updateOrientation() {
   const blocked = (pending || mode !== 'lobby') && !isLandscape();
   $('landscape').hidden = !blocked;
-  $('playUpright').hidden = !(mode === 'bot' || pending?.type === 'bot');
+  $('playUpright').hidden = !(mode === 'bot' || pending?.type === 'bot' || globalThis.SlimoLand?.starting);
   if (blocked) resetInputs();
   if (pending?.ready && !blocked) {
     const { type, code, format } = pending;
@@ -6927,7 +6850,8 @@ function updateOrientation() {
 }
 async function requestEnter(type, code = '', format = lobbyFormat) {
   if (pending || mode !== 'lobby') return;
-  if (type !== 'bot' && !slimoAccount?.username) { globalThis.SlimoHooks?.signIn?.(); return; } // Only online play needs an account.
+  if (type !== 'bot' && code !== 'world' && !slimoAccount?.username) { globalThis.SlimoHooks?.signIn?.(); return; } // Only online play needs an account.
+  if (code !== 'world') globalThis.SlimoLand?.left();
   unlockAudio();
   closeOverlay(false);
   profile = { name: $('playerName').value.trim().slice(0, 16) || 'Jade', color: chosen };
@@ -6957,7 +6881,7 @@ function enter(type, code, format = lobbyFormat) {
   stopFastChannel();
   state = freshMatch(type === 'guest' || type === 'public' ? 'classic' : format);
   state.p[localSlot] = freshPlayer(localSlot, { active:true, name:profile.name, color:chosen, hat:slimoAccount?.hat, accent:slimoAccount?.accent, owner:slimoAccount?.owner });
-  if (type === 'public') Object.assign(state.p[0], { x: -24, z: 15, r: .7 });
+  if (type === 'public') Object.assign(state.p[0], { x: WORLD.spawn.x, z: WORLD.spawn.z, r: 0 });
   state.p[1 - localSlot].active = false;
   inputs = [neutralInput(), neutralInput()];
   inputs[localSlot].a = { ...inputCounts };
@@ -6994,7 +6918,7 @@ function chooseFormat(format) {
 $('rogueMode').onclick = () => chooseFormat('rogue');
 $('classicMode').onclick = () => chooseFormat('classic');
 $('skillBook').onclick = $('battleSkills').onclick = showSkillBook;
-$('draftLock').onclick = submitDraftChoice;
+$('draftLock').onclick = () => globalThis.SlimoBubbles ? SlimoBubbles.confirm() : submitDraftChoice();
 $('draftExit').onclick = () => leave();
 $('practiceSetup').onclick = $('practiceAdjust').onclick = openPractice;
 $('practiceLaunch').onclick = startCustomPractice;
@@ -7143,6 +7067,7 @@ addEventListener('pagehide', event => {
   }
 });
 addEventListener('offline', () => {
+  if (mode === 'public' && globalThis.SlimoLand?.hosted) return; // Your world does not need the internet.
   if (mode === 'public') leave('Connection lost. Rejoin Open Meadow when you’re back online.');
   else if (mode === 'guest') failConnection('Connection lost. Rejoin when you’re back online.');
   else if (mode === 'host' && welcomed) dropRival('Connection lost. Your rival can rejoin when you’re back online.');
@@ -7165,7 +7090,7 @@ function frame(now) {
   previous = now;
   if (document.hidden || graphicsLost) {
     accumulator = 0;
-    requestAnimationFrame(frame);
+    requestAnimationFrame(loop);
     return;
   }
   const dt = Math.min(.145, elapsed);
@@ -7198,10 +7123,10 @@ function frame(now) {
   } else accumulator = 0;
 
   meadowExpansion.visible = inMeadow();
-  if(meadowExpansion.visible)meadowExpansion.update(state.p[localSlot],worldTime,settings);
+  if(meadowExpansion.visible)meadowExpansion.update(state.p[localSlot],worldTime,settings,camera);
   magicView.update(state.format==='rogue'&&mode!=='public'&&state.run?{effects:state.run.spellEffects||[],receivedAt:mode==='guest'&&!state.paused?lastSnapshot:performance.now()}:null,performance.now(),state.p[localSlot],settings);
   $('meadowMapPanel').hidden=mode!=='public'||!meadowMapOpen;
-  const vdt = visualDelta(Math.min(.068, dt));
+  const vdt = visualDelta(Math.min(.068, dt)) * (globalThis.SlimoBubbles?.timeScale ?? 1); // Time slows while you pick a skill.
   worldTime += vdt;
   animateArena(worldTime, vdt);
   animateStage(worldTime);
@@ -7211,6 +7136,12 @@ function frame(now) {
   animateFighters(state.paused && mode !== 'lobby' ? 0 : vdt, worldTime);
   animateGlobs(state.paused ? 0 : vdt, worldTime);
   aimCamera(Math.min(dt, .068), dt);
+  globalThis.SlimoLand?.frame(Math.min(dt, .068));
+  globalThis.SlimoBubbles?.frame(dt);
+  SlimoTrees.frame(foliageTime.value);
+  globalThis.SlimoNature?.frame(vdt);
+  globalThis.SlimoSoundscape?.frame(dt);
+  globalThis.SlimoTalk?.frame(dt);
   batchRoomFighters();
   animateEffects(vdt, dt);
   globalThis.SlimoMotion?.frame(vdt, dt);
@@ -7232,7 +7163,13 @@ function frame(now) {
   drawAtomic(now);
   if(inMeadow())groveSky.position.copy(camera.position);
   (typeof SlimoGraphics === 'object' ? SlimoGraphics : sunLighting).render({meadow:inMeadow(),player:state.p[localSlot],sunOffset:meadowSun,quality:settings.quality,reduced:settings.reduced});
-  requestAnimationFrame(frame);
+  requestAnimationFrame(loop);
 }
 slimoInitAccount();
-requestAnimationFrame(frame);
+// The first frame waits until every script has loaded. One bad frame is reported and skipped: it must never freeze the game.
+let badFrames = 0;
+function loop(now) {
+  try { frame(now); } catch (error) { if (badFrames++ < 5) console.error(error); requestAnimationFrame(loop); }
+}
+if (document.readyState === 'loading') addEventListener('DOMContentLoaded', () => requestAnimationFrame(loop), { once: true });
+else requestAnimationFrame(loop);

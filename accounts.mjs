@@ -1,5 +1,9 @@
 import { DurableObject } from 'cloudflare:workers';
 import './slimo-world.js';
+import './slimo-gear.js';
+import './slimo-legend.js';
+import './slimo-secrets.js';
+import './slimo-solo.js';
 import { AuthError, hash, opaque, verifyGoogleIdToken } from './google-token.mjs';
 
 const WEEK = 604800;
@@ -16,7 +20,7 @@ function json(data, status = 200, cookies = []) {
   for(const value of cookies) headers.append('Set-Cookie', value);
   return new Response(JSON.stringify(data), {status,headers});
 }
-async function body(req) {
+async function body(req, most = 14000) {
   if(!req.headers.get('Content-Type')?.startsWith('application/json')) fail('JSON required.',415);
   const reader = req.body?.getReader();
   if(!reader) fail('Missing request body.');
@@ -26,7 +30,7 @@ async function body(req) {
     const {value,done} = await reader.read();
     if(done) break;
     count += value.byteLength;
-    if(count > 14000) { await reader.cancel(); fail('Request is too large.',413); }
+    if(count > most) { await reader.cancel(); fail('Request is too large.',413); }
     text += decoder.decode(value,{stream:true});
   }
   let data;
@@ -52,6 +56,9 @@ export class SlimoAccounts extends DurableObject {
     this.run('CREATE TABLE IF NOT EXISTS notifications(id TEXT PRIMARY KEY, recipient TEXT, sender TEXT, kind TEXT, room TEXT, created INTEGER)');
     this.run('CREATE INDEX IF NOT EXISTS notifications_target ON notifications(recipient,created)');
     this.run('CREATE TABLE IF NOT EXISTS duels(id TEXT PRIMARY KEY, room TEXT, host TEXT, guest TEXT, expires INTEGER)');
+    this.run('CREATE TABLE IF NOT EXISTS saves(player TEXT PRIMARY KEY, value TEXT NOT NULL, rev INTEGER NOT NULL, at INTEGER NOT NULL, old TEXT)');
+    this.run('CREATE TABLE IF NOT EXISTS scores(board TEXT, player TEXT, value REAL NOT NULL, sure INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(board,player))');
+    this.run('CREATE INDEX IF NOT EXISTS scores_best ON scores(board,value)');
     this.run('CREATE TABLE IF NOT EXISTS duel_votes(duel TEXT, match INTEGER, player TEXT, vote TEXT, PRIMARY KEY(duel,match,player))');
   }
   run(query,...args){ return this.sql.exec(query,...args); }
@@ -72,6 +79,17 @@ export class SlimoAccounts extends DurableObject {
   async session(req) {
     const token = readCookie(req,'slimo_session');
     return TOKEN.test(token) ? this.get('session:'+await hash(token)) : null;
+  }
+  // Keeps the best result of each player. A time the server measured itself beats the same time sent by a phone.
+  score(player,board,value,sure) {
+    const LEGEND = globalThis.SlimoLegend, good = LEGEND.cleanScore(board,value); if(good===null) return false;
+    const old = this.one('SELECT value,sure FROM scores WHERE board=? AND player=?',board,player);
+    if(old && !LEGEND.better(board,good,old.value) && !(good===old.value && sure && !old.sure)) return false;
+    this.run('INSERT OR REPLACE INTO scores VALUES(?,?,?,?,?)',board,player,good,Number(!!sure),Date.now()); return true;
+  }
+  top(board) {
+    const most = globalThis.SlimoLegend.boards[board].most;
+    return this.run(`SELECT p.username,s.value,s.sure FROM scores s JOIN players p ON p.id=s.player WHERE s.board=? AND p.username IS NOT NULL ORDER BY s.value ${most?'DESC':'ASC'}, s.at ASC LIMIT 10`,board).toArray().map(r=>({name:r.username,value:r.value,sure:!!r.sure}));
   }
   notify(recipient,sender,kind,room = null) {
     this.run('INSERT INTO notifications VALUES(?,?,?,?,?,?)',opaque(),recipient,sender,kind,room,Date.now());
@@ -108,6 +126,16 @@ export class SlimoAccounts extends DurableObject {
       if(!profile?.username) fail('Meadow login expired.',401);
       return json({profile:this.summary(profile)});
     }
+    if(path === '/internal/score' && post) {
+      const {players,board,value} = await body(req);
+      for(const id of (Array.isArray(players) ? players : []).slice(0,50)) if(typeof id==='string' && this.player(id)) this.score(id,board,value,true);
+      return json({ok:true});
+    }
+    if(get && path === '/api/slimo/boards') {
+      const board = new URL(req.url).searchParams.get('board') || '';
+      if(!Object.hasOwn(globalThis.SlimoLegend.boards,board)) fail('No such board.',404);
+      return json({board,top:this.top(board)});
+    }
     if(post && req.headers.get('Origin') !== this.env.SLIMO_ORIGIN) fail('Open the Slimo website to sign in.',403);
     if (get && path === '/api/slimo/config') return json({clientId:this.env.GOOGLE_CLIENT_ID || '',workerOrigin:this.env.WORKER_ORIGIN,protocols:{meadow:globalThis.SlimoWorld.protocol,duel:globalThis.SlimoWorld.duelProtocol}});
     if (post && path === '/api/slimo/challenge') {
@@ -142,6 +170,22 @@ export class SlimoAccounts extends DurableObject {
       this.run('DELETE FROM vault WHERE key=?','session:'+await hash(readCookie(req,'slimo_session')));
       return json({ok:true},200,[cookie('slimo_session','',0)]);
     }
+    // Cloud saves. Every upload names the version it started from, so two phones can never overwrite each other unnoticed.
+    if(path === '/api/slimo/save' && get) {
+      const row = this.one('SELECT value,rev,at FROM saves WHERE player=?',p.id);
+      return json(row ? {save:JSON.parse(row.value),rev:row.rev,at:row.at} : {save:null,rev:0,at:0});
+    }
+    if(path === '/api/slimo/save' && post) {
+      const sent = await body(req,120000), SOLO = globalThis.SlimoSolo;
+      if(!sent.save || typeof sent.save !== 'object' || Array.isArray(sent.save) || !Number.isSafeInteger(sent.rev) || sent.rev < 0) fail('That save is not valid.');
+      const clean = SOLO.readSave(sent.save), value = JSON.stringify(clean); if(value.length > 100000) fail('That save is too large.',413);
+      return this.store.transactionSync(()=>{
+        const row = this.one('SELECT value,rev,at FROM saves WHERE player=?',p.id);
+        if((row?.rev || 0) !== sent.rev) return json({error:'Another device saved in the meantime.',conflict:true,save:JSON.parse(row?.value || 'null'),rev:row?.rev || 0,at:row?.at || 0},409);
+        const at = Date.now(); this.run('INSERT OR REPLACE INTO saves VALUES(?,?,?,?,?)',p.id,value,sent.rev+1,at,row?.value || null);
+        return json({ok:true,rev:sent.rev+1,at});
+      });
+    }
     const data = post ? await body(req) : {};
     if(post && path === '/api/slimo/username') {
       const name = typeof data.username==='string' ? data.username.trim().toLowerCase() : '';
@@ -155,6 +199,11 @@ export class SlimoAccounts extends DurableObject {
       return json({profile:this.summary(this.player(p.id))});
     }
     if(!p.username) fail('Choose a username first.',403);
+    if(post && path === '/api/slimo/score') {
+      if(globalThis.SlimoLegend.cleanScore(data.board,data.value)===null) fail('That score is not valid.');
+      const key = 'score:'+p.id; if(this.get(key)) fail('One score at a time.',429); this.put(key,true,3);
+      return json({best:this.score(p.id,data.board,data.value,false),top:this.top(data.board)});
+    }
     if(post && path === '/api/slimo/appearance') {
       if(!Number.isInteger(data.color)||data.color<0||data.color>3||!HATS.includes(data.hat)||!ACCENTS.includes(data.accent)) fail('Invalid appearance.');
       this.run('UPDATE players SET color=?,hat=?,accent=? WHERE id=?',data.color,data.hat,data.accent,p.id);

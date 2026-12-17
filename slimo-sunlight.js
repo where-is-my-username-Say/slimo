@@ -1,118 +1,109 @@
 'use strict';
 
-// Single-scattering sunlight integrated through the actual directional shadow
-// map. Scene depth stops the integration at foreground geometry. No ray meshes.
+// Sun rays as a camera sees them. First a small picture in which only the open sky near the sun is bright and everything
+// solid is black. Then that light is smeared away from the sun, so every crown, tower and ridge cuts its own dark gap.
+// The black shapes come from the depth the game has just drawn. Drawing the world a second time in plain black would give
+// the same picture for several hundred more draw calls. Dust, wind lines and other effects never write depth, and leaves
+// count with their real outline. There are no light-beam meshes anywhere.
 globalThis.SlimoSunlight=(()=>{
+  const smooth=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);};
+  // How strong the rays are for a view direction: full when you look towards the sun, nothing with the sun behind you.
+  const facing=(forward,sunward)=>smooth(.02,.62,forward.x*sunward.x+forward.y*sunward.y+forward.z*sunward.z);
   function create(T,renderer,scene,camera,sun) {
     const supported=renderer.capabilities.isWebGL2||renderer.extensions.has('WEBGL_depth_texture');
-    const size=new T.Vector2(),oldSize=new T.Vector2(),focus=new T.Vector3(),direction=new T.Vector3();
+    const size=new T.Vector2(),focus=new T.Vector3(),spot=new T.Vector3(),look=new T.Vector3(),side=new T.Vector3(),rise=new T.Vector3(),direction=new T.Vector3();
     const quadScene=new T.Scene(),quadCamera=new T.OrthographicCamera(-1,1,1,-1,0,1);
     const quad=new T.Mesh(new T.PlaneGeometry(2,2));quad.frustumCulled=false;quadScene.add(quad);
     if(!sun.target.parent)scene.add(sun.target);
-    let sceneTarget=null,lightTarget=null,wasMeadow=false,disposed=false;
-    const vertex='varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
-    const volume=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{
-      sceneDepth:{value:null},shadowDepth:{value:null},inverseProjection:{value:new T.Matrix4()},cameraWorld:{value:new T.Matrix4()},
-      shadowMatrix:{value:new T.Matrix4()},eye:{value:new T.Vector3()},sunDirection:{value:new T.Vector3()},sunColor:{value:new T.Color()},shadowTexel:{value:new T.Vector2()},steps:{value:12}
-    },vertexShader:vertex,fragmentShader:T.ShaderChunk.packing+`
-      varying vec2 vUv;
-      uniform sampler2D sceneDepth,shadowDepth;
-      uniform mat4 inverseProjection,cameraWorld,shadowMatrix;
-      uniform vec3 eye,sunDirection,sunColor;
-      uniform vec2 shadowTexel;
-      uniform int steps;
-      float visibility(vec3 p){
-        vec4 projected=shadowMatrix*vec4(p,1.);vec3 q=projected.xyz/projected.w;
-        if(q.x<0.||q.x>1.||q.y<0.||q.y>1.||q.z<0.||q.z>1.)return 1.;
-        float a=unpackRGBAToDepth(texture2D(shadowDepth,q.xy+shadowTexel*vec2(-.5,-.5)));
-        float b=unpackRGBAToDepth(texture2D(shadowDepth,q.xy+shadowTexel*vec2(.5,.5)));
-        float edge=min(min(q.x,1.-q.x),min(q.y,1.-q.y));
-        return mix(1.,.5*(step(q.z-.0003,a)+step(q.z-.0003,b)),smoothstep(0.,.04,edge));
-      }
+    let occlusion=null,scattered=null,wasMeadow=false,disposed=false;
+    const vertex='varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',pass=(uniforms,fragmentShader)=>new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms,vertexShader:vertex,fragmentShader});
+    const occlude=pass({tDepth:{value:null},uSunPos:{value:new T.Vector2()},uAspect:{value:1},uFar:{value:.999}},`
+      varying vec2 vUv;uniform highp sampler2D tDepth;uniform vec2 uSunPos;uniform float uAspect,uFar;
       void main(){
-        float depth=texture2D(sceneDepth,vUv).x;
-        vec4 view=inverseProjection*vec4(vUv*2.-1.,depth*2.-1.,1.);view/=view.w;
-        vec3 end=(cameraWorld*view).xyz;vec3 ray=end-eye;
-        float lengthRay=min(length(ray),72.);ray=normalize(ray);
-        float ds=lengthRay/float(steps),transmittance=1.,scatter=0.;
-        float jitter=fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453);
-        float mu=dot(ray,sunDirection),g=.42;
-        float phase=(1.-g*g)/(12.56637*pow(max(.05,1.+g*g-2.*g*mu),1.5));
-        for(int i=0;i<20;i++){
-          if(i>=steps)break;
-          vec3 p=eye+ray*((float(i)+jitter)*ds);
-          float density=.0045*exp(-max(p.y,0.)*.075);
-          float attenuation=exp(-density*ds);
-          scatter+=transmittance*(1.-attenuation)*visibility(p)*phase;
-          transmittance*=attenuation;
-        }
-        gl_FragColor=vec4(sqrt(max(sunColor*scatter*2.4,vec3(0.))),clamp(-view.z/120.,0.,1.));
+        float sky=step(uFar,texture2D(tDepth,vUv).x);vec2 d=(vUv-uSunPos)*vec2(uAspect,1.);float far=length(d);
+        // The disc of the sun, its glare, and a little light from the rest of the sky.
+        gl_FragColor=vec4(vec3(sky*min(1.,smoothstep(.085,.06,far)+.62*exp(-far*1.7)+.16)),1.);
       }
-    `});
-    const composite=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{
-      sceneColor:{value:null},sceneDepth:{value:null},lightColor:{value:null},lightTexel:{value:new T.Vector2()},nearFar:{value:new T.Vector2()}
-    },vertexShader:vertex,fragmentShader:T.ShaderChunk.packing+`
-      varying vec2 vUv;uniform sampler2D sceneColor,sceneDepth,lightColor;
-      uniform vec2 lightTexel,nearFar;
-      vec4 tap(vec2 uv,float z,float weight){
-        vec4 s=texture2D(lightColor,uv);float w=weight*exp(-abs(s.a*120.-z)*.55);
-        return vec4(s.rgb*s.rgb*w,w);
-      }
+    `);
+    const scatter=pass({tOcclusion:{value:null},uSunPos:{value:new T.Vector2()},uExposure:{value:1.35},uDecay:{value:.955},uDensity:{value:.96},uWeight:{value:1},uLightColor:{value:new T.Color()},uIntensity:{value:0},uSamples:{value:16}},`
+      varying vec2 vUv;uniform sampler2D tOcclusion;uniform vec2 uSunPos;uniform vec3 uLightColor;
+      uniform float uExposure,uDecay,uDensity,uWeight,uIntensity;uniform int uSamples;
       void main(){
-        float depth=texture2D(sceneDepth,vUv).x;
-        float z=min(120.,-perspectiveDepthToViewZ(depth,nearFar.x,nearFar.y));
-        vec2 p=vUv/lightTexel-.5,f=fract(p),b=(floor(p)+.5)*lightTexel;
-        vec4 light=tap(b,z,(1.-f.x)*(1.-f.y))+tap(b+vec2(lightTexel.x,0.),z,f.x*(1.-f.y))
-          +tap(b+vec2(0.,lightTexel.y),z,(1.-f.x)*f.y)+tap(b+lightTexel,z,f.x*f.y);
-        vec3 base=texture2D(sceneColor,vUv).rgb;
-        vec3 linear=pow(max(base,vec3(0.)),vec3(2.2));
-        vec3 rays=light.a>.0001?light.rgb/light.a:vec3(0.);
-        gl_FragColor=vec4(pow(max(linear+rays,vec3(0.)),vec3(1./2.2)),1.);
+        vec2 go=uSunPos-vUv;
+        // Stop where the picture ends. Nothing is known about what hides the sun beyond it.
+        vec2 room=vec2(go.x>0.?1.-vUv.x:vUv.x,go.y>0.?1.-vUv.y:vUv.y)/max(abs(go),vec2(.0001));float most=min(1.,min(room.x,room.y));
+        // Sixteen even offsets in every 4 by 4 block: the picture pass averages exactly such a block, so no bands and no grain.
+        vec2 cell=mod(floor(gl_FragCoord.xy),4.),fine=mod(cell,2.),wide=floor(cell*.5);float jitter=(4.*(2.*wide.x+3.*wide.y-4.*wide.x*wide.y)+2.*fine.x+3.*fine.y-4.*fine.x*fine.y+.5)/16.;
+        vec2 pace=go*most*uDensity/float(uSamples),at=vUv+pace*jitter;float decay=pow(uDecay,32./float(uSamples)),keep=1.,light=0.,total=0.;
+        for(int i=0;i<32;i++){if(i>=uSamples)break;light+=texture2D(tOcclusion,at).r*keep;total+=keep;keep*=decay;at+=pace;}
+        light=light/total*uWeight;float open=texture2D(tOcclusion,vUv).r;
+        // The sky is bright already. Rays belong in front of darker things.
+        light*=1.-.72*step(.1,open);light=smoothstep(.02,.62,light)*light;
+        gl_FragColor=vec4(sqrt(max(uLightColor*(light*uExposure*uIntensity),vec3(0.))),1.);
       }
-    `});
-    function resize(){
-      renderer.getDrawingBufferSize(size);if(sceneTarget&&size.equals(oldSize))return;
-      oldSize.copy(size);sceneTarget?.dispose();lightTarget?.dispose();
-      sceneTarget=new T.WebGLRenderTarget(size.x,size.y,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:true,stencilBuffer:false});
-      sceneTarget.texture.encoding=T.sRGBEncoding;sceneTarget.depthTexture=new T.DepthTexture(size.x,size.y,T.UnsignedShortType);
-      lightTarget=new T.WebGLRenderTarget(Math.max(1,Math.ceil(size.x/4)),Math.max(1,Math.ceil(size.y/4)),{minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false,stencilBuffer:false});
-    }
+    `);
+    const target=(w,h)=>{const t=new T.WebGLRenderTarget(w,h,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false,stencilBuffer:false});t.texture.generateMipmaps=false;return t;};
+    function release(){occlusion?.dispose();scattered?.dispose();occlusion=scattered=null;}
     function follow({meadow,player,sunOffset}){
       if(meadow){
-        focus.set(Math.round(player.x/2)*2,0,Math.round(player.z/2)*2);
+        // Moves in steps of 4, each a whole number of shadow pixels, so shadow edges never crawl while you walk.
+        focus.set(Math.round(player.x/4)*4,0,Math.round(player.z/4)*4);const lens=sun.shadow.camera,wide=lens.right-lens.left,tall=lens.top-lens.bottom;
+        look.copy(sunOffset).normalize();side.set(look.z,0,-look.x).normalize();rise.crossVectors(look,side);
+        const stepX=wide/sun.shadow.mapSize.x,stepY=tall/sun.shadow.mapSize.y,u=focus.dot(side),v=focus.dot(rise);focus.addScaledVector(side,Math.round(u/stepX)*stepX-u).addScaledVector(rise,Math.round(v/stepY)*stepY-v);
         if(!sun.target.position.equals(focus))renderer.shadowMap.needsUpdate=true;
         sun.target.position.copy(focus);sun.position.copy(sunOffset).add(focus);sun.target.updateMatrixWorld();
       }else if(wasMeadow){sun.target.position.set(0,0,0);sun.target.updateMatrixWorld();renderer.shadowMap.needsUpdate=true;}
       wasMeadow=meadow;
     }
-    // Trace shafts for another renderer's depth. Values are square roots, as in the composite above.
-    function trace(depth,steps){
-      renderer.getDrawingBufferSize(size);const w=Math.max(1,Math.ceil(size.x/4)),h=Math.max(1,Math.ceil(size.y/4));
-      if(!lightTarget||lightTarget.width!==w||lightTarget.height!==h){lightTarget?.dispose();oldSize.set(-1,-1);lightTarget=new T.WebGLRenderTarget(w,h,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false,stencilBuffer:false});}
-      prepare(depth,steps);quad.material=volume;renderer.setRenderTarget(lightTarget);renderer.render(quadScene,quadCamera);return lightTarget.texture;
+    // Where the sun is on the screen, and how strong its rays are from here.
+    function aim(){
+      direction.copy(sun.position).sub(sun.target.position).normalize();camera.getWorldDirection(look);const power=facing(look,direction);
+      spot.copy(direction).multiplyScalar(300).add(camera.position).project(camera);const x=spot.x*.5+.5,y=spot.y*.5+.5,off=Math.max(0,-x,x-1)*.8+Math.max(0,-y,y-1)*.22;
+      return {x,y,power:power*(1-smooth(.35,1.1,off))};
     }
-    function prepare(depth,steps){
-      const u=volume.uniforms;u.sceneDepth.value=depth;u.shadowDepth.value=sun.shadow.map.texture;
-      u.inverseProjection.value.copy(camera.projectionMatrixInverse);u.cameraWorld.value.copy(camera.matrixWorld);
-      u.shadowMatrix.value.copy(sun.shadow.matrix);u.eye.value.setFromMatrixPosition(camera.matrixWorld);
-      direction.copy(sun.position).sub(sun.target.position).normalize();u.sunDirection.value.copy(direction);u.sunColor.value.copy(sun.color).multiplyScalar(sun.intensity);
-      u.shadowTexel.value.set(1/sun.shadow.mapSize.x,1/sun.shadow.mapSize.y);u.steps.value=steps;
+    // Returns the light to add, or null when there is nothing to see. Values are square roots, so 8 bits are enough.
+    // high: half size and 32 samples, otherwise quarter size and 16. Both pictures are kept from frame to frame.
+    function trace(depth,high){
+      if(disposed||!supported)return null;const at=aim();if(at.power<.01)return null;
+      renderer.getDrawingBufferSize(size);const part=high?.5:.25,w=Math.max(1,Math.ceil(size.x*part)),h=Math.max(1,Math.ceil(size.y*part));
+      if(!occlusion||occlusion.width!==w||occlusion.height!==h){release();occlusion=target(w,h);scattered=target(w,h);}
+      const prior=renderer.getRenderTarget(),o=occlude.uniforms,u=scatter.uniforms,f=camera.far,n=camera.near;
+      o.tDepth.value=depth;o.uSunPos.value.set(at.x,at.y);o.uAspect.value=camera.aspect;o.uFar.value=f/(f-n)*(1-n/230); // Further than 230 m is sky.
+      u.tOcclusion.value=occlusion.texture;u.uSunPos.value.set(at.x,at.y);u.uSamples.value=high?32:16;u.uIntensity.value=at.power;u.uLightColor.value.copy(sun.color).multiplyScalar(sun.intensity);tint(u.uLightColor.value,T);
+      quad.material=occlude;renderer.setRenderTarget(occlusion);renderer.render(quadScene,quadCamera);
+      quad.material=scatter;renderer.setRenderTarget(scattered);renderer.render(quadScene,quadCamera);
+      renderer.setRenderTarget(prior);return scattered.texture;
     }
-    function render(options){
-      if(disposed)return;const {meadow,quality,reduced}=options;follow(options);
-      if(!supported||!meadow||quality===0||reduced){renderer.render(scene,camera);return;}
-      resize();const prior=renderer.getRenderTarget(),autoClear=renderer.autoClear;
-      try{
-        renderer.autoClear=true;renderer.setRenderTarget(sceneTarget);renderer.render(scene,camera);
-        if(!sun.shadow.map){renderer.setRenderTarget(prior);renderer.render(scene,camera);return;}
-        prepare(sceneTarget.depthTexture,quality===2?20:12);
-        quad.material=volume;renderer.setRenderTarget(lightTarget);renderer.render(quadScene,quadCamera);
-        const c=composite.uniforms;c.sceneColor.value=sceneTarget.texture;c.sceneDepth.value=sceneTarget.depthTexture;c.lightColor.value=lightTarget.texture;
-        c.lightTexel.value.set(1/lightTarget.width,1/lightTarget.height);c.nearFar.value.set(camera.near,camera.far);
-        quad.material=composite;renderer.setRenderTarget(prior);renderer.render(quadScene,quadCamera);
-      }finally{renderer.setRenderTarget(prior);renderer.autoClear=autoClear;}
-    }
-    return {render,follow,trace,get supported(){return supported;},dispose(){disposed=true;sceneTarget?.dispose();lightTarget?.dispose();quad.geometry.dispose();volume.dispose();composite.dispose();}};
+    // The plain way, without any picture passes.
+    function render(options){if(disposed)return;follow(options);if(options.quality===0)release();renderer.render(scene,camera);}
+    return {render,follow,trace,aim,release,get supported(){return supported;},get targets(){return occlusion?[occlusion,scattered]:[];},dispose(){disposed=true;release();quad.geometry.dispose();occlude.dispose();scatter.dispose();}};
   }
-  return Object.freeze({create});
+  // One day lasts 20 minutes by the clock on the wall, so it is the same hour for everyone. 60% day, 25% night, the rest
+  // is dusk and dawn. The sun stays where it is, which keeps the shadows cached: only colours and brightness move.
+  const DAY=1200000,ease=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);};
+  function daylight(ms){
+    const t=(ms%DAY+DAY)%DAY/DAY,night=ease(.60,.70,t)*(1-ease(.91,.99,t)),warm=Math.max(ease(.54,.61,t)*(1-ease(.63,.70,t)),ease(.90,.94,t)*(1-ease(.96,1,t)));
+    return {t,night,warm};
+  }
+  const now={night:0,warm:0};let base=null,tones=null;
+  // Rays are pale gold at noon, amber in the evening and morning, and faint silver under the moon.
+  function tint(out,T){tones||=[new T.Color(1,.9,.62),new T.Color(1,.56,.24),new T.Color(.42,.56,.9)];const power=Math.max(out.r,out.g,out.b);return out.copy(tones[0]).lerp(tones[1],now.warm).lerp(tones[2],now.night).multiplyScalar(power*(1+now.warm*.35-now.night*.35));}
+  // How the light and the air change in each land: sun, sky, fog.
+  const LAND={meadow:[[1.02,1,.94],[1,1,1],0xa4bd98],hollow:[[.90,1,.82],[.84,1,.80],0x86a582],lake:[[.97,1.01,1.08],[.95,1,1.08],0xc2dcee],ruins:[[1.10,.96,.82],[1.04,.96,.88],0xdcb08c],crystals:[[1.02,.92,1.10],[.98,.90,1.14],0xb6a2dc],obsidian:[[1.10,.86,.72],[1.02,.88,.82],0xb08478]},air={sun:[1,1,1],sky:[1,1,1],fog:null,on:0};
+  function breathe(place,sun,sky,fog,dome,night,cloud,T){
+    const id=place?.id||'meadow',L=LAND[id],k=.1;air.fog||=new T.Color(LAND.meadow[2]);air.on+=((place?.deep||0)-air.on)*k;for(let i=0;i<3;i++){air.sun[i]+=(L[0][i]-air.sun[i])*k;air.sky[i]+=(L[1][i]-air.sky[i])*k;}air.fog.lerp(new T.Color(L[2]),k);
+    const m=(c,v)=>{c.r*=1+(v[0]-1)*air.on;c.g*=1+(v[1]-1)*air.on;c.b*=1+(v[2]-1)*air.on;};m(sun,air.sun);m(sky,air.sky);fog.lerp(air.fog,air.on*.4*(1-night*.8));
+    if(cloud>0){const gray=new T.Color(0x93a3ad).multiplyScalar(1-night*.75);sun.lerp(new T.Color(0xcfdcea),cloud*.7*(1-night*.6));sky.lerp(new T.Color(0xb4c4d6),cloud*.5*(1-night));fog.lerp(gray,cloud*.62);}
+    if(dome.uniforms.land){dome.uniforms.land.value.copy(air.fog);dome.uniforms.landOn.value=air.on*(1-night*.8)*(1-cloud*.7);}
+  }
+  function paint({sun,hemisphere,rim,fog,sky,renderer},ms,live=true,place=null,cloud=0){
+    const T=globalThis.THREE,c=n=>new T.Color(n);base||={sun:sun.color.clone(),sky:hemisphere.color.clone(),ground:hemisphere.groundColor.clone(),fog:fog.color.clone(),nightSun:c(0x8fa8ff),nightSky:c(0x7f93d8),nightGround:c(0x2c3a5c),nightFog:c(0x26375c),warmSun:c(0xffa05a),warmSky:c(0xe8b8b0),warmFog:c(0xc99a86)};
+    const {night,warm}=live?daylight(ms):{night:0,warm:0},mix=(out,day,w,n)=>out.copy(day).lerp(w,warm*.75).lerp(n,night);now.night=night;now.warm=warm;
+    mix(sun.color,base.sun,base.warmSun,base.nightSun);mix(hemisphere.color,base.sky,base.warmSky,base.nightSky);mix(hemisphere.groundColor,base.ground,base.ground,base.nightGround);mix(fog.color,base.fog,base.warmFog,base.nightFog);
+    // The day values are the ones slimo-graphics.js sets for the meadow.
+    breathe(live?place:null,sun.color,hemisphere.color,fog.color,sky,night,cloud,T);sun.baseFog||=fog.density;fog.density=sun.baseFog*(1+cloud*.5);
+    sun.intensity=1.4336*(1-night*.45)*(1-cloud*.52);hemisphere.intensity=.7052*(1+cloud*.16);rim.intensity=.231;renderer.toneMappingExposure=.73-.04*warm-.35*night;
+    sky.uniforms.night.value=night;sky.uniforms.warm.value=warm;
+  }
+  return Object.freeze({create,daylight,paint,tint,facing,now,DAY});
 })();

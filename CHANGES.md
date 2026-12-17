@@ -1,3 +1,311 @@
+# 6.3.1
+
+Repairs after the hills.
+
+- Roads, lava, glowing rifts and lamplight are cut along the ground, so they no longer dip under it in triangles.
+- Puddles only form where the ground is level. Their reflections fit their own height, and valleys no longer hang upside down in them.
+- Pools, the river and the swamp lie flat instead of climbing their banks.
+- Buildings, rocks, walls, arches and cranes stand straight at one height. Fence posts each stand on their own ground. Rock stripes run level.
+- Both feet of every arch stand on the same level, and so does the road between them. The planks into the swamp are calmer.
+
+# 6.3: Hills
+
+**The world is not flat any more**
+
+- Whispering Woods: rolling hills, a deep mushroom hollow, a lookout at Firefly Rest, and the river in its own valley.
+- Murky Swamp: grassy islands above the water, with hills round the edge.
+- Frozen Peaks: a long climb. The Sacred Crypt is 24 metres above the town.
+- Crimson Barracks: red terraces, trenches and a canyon.
+- Arcane Wastes: wide dunes, with the Moon Gate on a hilltop.
+- Forge Wastes: black slopes with the lava river in a gorge. The Anvil Ring is the highest boss arena.
+- Mountains all round the world close the horizon.
+- Roads climb gently. The town, all bases and all boss arenas are level, so fights are as fair as before.
+- Slimes and monsters lean with the ground. Grass, trees, shadows, rain, loot and every skill effect follow it.
+- Steep ground shows bare earth and rock. The map shows the hills, with a line at every five metres of height.
+
+Online play and the Worker are unchanged by this update.
+
+# 6.2: Show-off
+
+**New skill effects**
+
+- All 16 skills, the 11 finishers and Nova are drawn again: magic circles, slashes, splash crowns, pillars of light, cartoon explosions, flying drops and stones, cracked ground.
+- Your slime acts while it casts: it spins, jumps, winds up, stretches, stomps and shakes.
+- Nova is in your slime's own colour. It pulls light in, then bursts into a crown of goo.
+
+**Boss items**
+
+- Each of the six bosses and the raid's Colossal Slime has its own sword, shield, helmet and armour: 28 pieces in 7 sets.
+- Chance per win: sword 10%, shield, helmet and armour 8% each. After three wins without one, the fourth always gives one. The map shows what the boss of each land drops.
+- Wear all four for the boss's own move on every third hit: knives, poison puddles, hunting souls, cannon shots, void sparks, a splitting ground, little helper slimes.
+
+**Wardrobe**
+
+- 40 new auras from 300 to 80,000 coins: wings, halos, storms, a galaxy, a dragon, the Slime God.
+- 34 hats, 8 hairstyles, 13 faces and small friends, 10 trails, 6 slime skins.
+- Shops show cheap things first, and draw the pictures you are looking at first.
+
+# 6.1.1
+
+- Fixed: the joystick pulled down and to the right as soon as you touched it. It now starts at rest wherever your thumb lands.
+
+# 6.1: Pixel garden
+
+**A new look for every button and screen**
+
+- The whole interface is drawn in pixels, with the game's own pixel letters.
+- Small plants grow on the fight buttons: a tree on Slap, a flower on Spit, a mushroom on Dodge, a sprout on Jump, a butterfly on Nova. Tap and they drop, then grow back. The tree shakes and falls on every fifth tap.
+
+**Buttons where you want them**
+
+- Settings, Controls, "Move and resize buttons": drag any button, set its size and how visible it is. The health, goal and menu boxes move too.
+- Ready layouts: Normal, Big, Left hand. Upright and sideways are saved apart.
+
+**Lock-on**
+
+- One Lock button. Tap to lock the enemy in front of you, tap again to let go.
+- While locked, tap the small arrows or swipe to take the next enemy (Z on a keyboard).
+
+**Settings in pages**
+
+- Graphics, Controls, Sensitivity, Sound, Camera, Game. Each page can be reset alone. Graphics has three ready choices: Fast, Balanced, Beautiful.
+
+**Slower money**
+
+- Monsters, chests, goals and first boss wins pay less, and selling gear pays about a third of what it did.
+
+**Clean trails**
+
+- Walking leaves small pixel bubbles, petals, stars, flames or a rainbow on the ground. No more puffs.
+
+# 6.0: Six real lands
+
+**A world twice as big, made by hand**
+
+- 600 by 576 metres, the city in the middle. Every land has its own shape, roads, ground, light and air, and three named places to find.
+- Whispering Woods: a hollow trunk you walk through, lantern glades, giant mushrooms, a root arena.
+- Murky Swamp: islands in deep water, joined by boardwalks. Mangroves, poison vents, a drowned chapel.
+- Frozen Peaks: snow cliffs in steps, a cracked lake of ice, old stones with runes.
+- Crimson Barracks: red trenches, watchtowers, a road of banners, siege engines.
+- Arcane Wastes: floating islands and obelisks, crystal gardens, cracks of mana, the Moon Gate.
+- Forge Wastes: black ground, a river of lava, basalt steps, chains and gantries.
+- The map is painted again, with every named place on it.
+
+**Plants**
+
+- Only the painted trees and bushes are left, with new kinds for every land: willows, mangroves, snow pines, violet bubble trees, burnt trees.
+- 20,000 flowers in fields, gardens and along the roads. They move with the wind and step aside for you. In the swamp and the Arcane Wastes they glow at night.
+
+**Weather**
+
+- Clouds come, it rains, and the world dries again. Everybody online sees the same weather. Settings has a switch: changing, always clear, always rain.
+- Puddles with rings from the drops. High has a real mirror, Medium reflects the picture, Low the sky. Roofs and stones turn dark and shiny. Snow falls in the Peaks instead.
+- The sound of rain is soft in the streets and loud in the open.
+
+**80 new items**
+
+- 30 new swords, 8 new sets of four, and shields, helmets, armours and charms. Each land drops its own set most often.
+- The bag holds 96.
+- Swords need a level. A locked sword can be looked at, kept, upgraded and sold, but not worn. The server checks it too.
+
+**24 new monsters**
+
+- Four per land, each with its own body and way to fight: shields to break, burrowers, blink cats, bombs, healers, howling war dogs, a hawk that rises from its ashes.
+
+**Fairer fights**
+
+- One jump attack per jump, then a short pause that you can see on the button, and a small stop when you land. Holding the button no longer chains them.
+- Swarms give only coins, and many more of them.
+
+Worker and site must be uploaded together: the game protocol changed.
+
+# 5.2: Real ground, real grass
+
+**Ground**
+
+- Every land has its own close-up surface: turf, soil with pebbles, cracked earth, snow. Where two meet, the higher one wins, so borders look natural. Worn soil shows through the meadow. Tops catch the sun and hollows are dark.
+- Roads are gritty with ragged edges. Cobbles have lit sides.
+
+**Grass**
+
+- Blades are thin, curved and bend over, stand in tufts and differ in height and colour. Some are dry. Roots are dark, tips are pale, and the sun shines through them.
+- The wastes, the barracks and the snow have sparse, dry tufts.
+- Still moves with the wind and bends away from everyone.
+
+**Faster**
+
+- One ground instead of two on top of each other. The old wide grass cards are gone on Medium and High.
+- Grass is cut into tiles, and only tiles in sight are drawn. Before, all blades were worked out every frame, even in town and behind you. Near tiles get full blades, far ones fewer and simpler ones, without popping.
+- 5 to 13% fewer triangles per frame.
+
+# 5.1: Clean lines, real shadows
+
+- **Strange lines on phones are gone.** Phone graphics chips read the distance picture at low precision unless told otherwise, so the ink pass saw edges on flat ground. Every reader now asks for full precision, with a guard against rounding. Small grass and leaves take much less ink.
+- **Shadows you can see.** Grounds used a simpler light that barely got darker in the shade. Houses, trees, monsters and slimes now throw clear, coloured shadows on every ground, in every land, day and night.
+- Walls, rocks and tree trunks turn cool and darker on their shaded side. Corners and places where things touch the ground are darker.
+- Soft cloud shadows drift over the land by day (Medium and High).
+- Medium quality has sharper shadows (1536 instead of 1024). The fine stripes a slime could get from its own shadow are gone.
+
+# 5.0: Anime & Living World
+
+**The look**
+
+- **Cartoon light.** Every solid thing is lit in flat steps with drawn shadow edges, at every quality level. On Medium and High, dark ink lines run round slimes, monsters, houses and trees, and colours are stronger.
+- **True sun rays.** The old light-beam cards in the forest are gone. Rays now come from the picture itself: crowns, gates and ridges cut gaps into the light. Quarter size with 16 samples on Medium, half size with 32 on High, off on Low. Pale gold at noon, amber in the evening, silver at night. The sun stands a little lower, so you see it more often. Nothing is computed when it is behind you.
+- The black shapes for the rays are read from the depth the game has just drawn, instead of drawing the whole world a second time in black. Same shapes, several hundred fewer draw calls per frame.
+
+**Nature**
+
+- Grass waves in long swells that follow the wind and bends away from you, friends, monsters and blows, with bits of leaf flying up.
+- White wind lines curl through the air. Dust in the sun, butterflies over flowers, fireflies in the swamp at night, glowing pollen in the Arcane Wastes, sparks in the Forge Wastes, snow in the Frozen Peaks.
+- Birds sit in the trees and fly off when you run up or a fight starts. More bushes under the trees, and forest beyond the edge of the world.
+
+**Sound**, all made in the browser, no new files
+
+- Wind, leaves, water, birds, crickets, frogs, an owl, the market, the tavern, the fountain and the forge. The mix follows where you are and the hour. Own slider in Settings: Nature and town.
+- Swoosh, Smash, Kapow, Boing and squishes on top of the fight sounds, a level-up fanfare, a boss roar, a chest chime. Music and sounds drop in pitch on a perfect dodge and climb back.
+
+**People**
+
+- Townsfolk nap on benches, gossip in pairs, chase a hen or cheer for you. Roll into one and it tumbles away, complaining.
+- Every shopkeeper has an act and things to say: Mama Bun fights her dough, Coach Splat counts to two, Boss Anvil hammers with his whole body.
+
+**Secrets**
+
+- **Eight hidden shrines,** two of them behind waterfalls. Each gives two minutes of something odd: bouncing, a hen parade, disco, being huge or tiny.
+- **Four cracked walls** that break after three slaps, with treasure behind them.
+- **Chests with legs.** Catch one before it escapes.
+- What you have found is on the map, and the bounty board keeps count.
+
+**Deploy the Worker together with the site.** The world protocol is now 9. Old saves load as they are.
+
+# 4.0: streaks, mutations, totems, pets and a living day
+
+**Fighting**
+
+- **Combo primer.** After the first skill of a finisher a ring closes around you for 2.5 seconds, and the button that finishes it glows with the name of the combo.
+- **Finishers hit harder:** a 45 ms stop, a camera shove in the direction of the blow, a big tilted name on the screen, and everyone involved is squashed. Boss kills too.
+- **Hit streak.** 10, 25 and 50 hits without being hurt give ×1.25, ×1.5 and ×2 coins, and make you walk and slap faster. Being hurt, or 8 seconds without a hit, ends it.
+
+**Your own slime**
+
+- **Mutations** at level 5, 10, 15, 20, 25 and 30. Pick one of three that change slap, dodge, spit, nova, dive or your body. Swap them later in Skills for coins.
+- **Boss souls.** Beating a boss wins its soul. Wear one at a time.
+- **Eight pets** that fetch coins from far away and help now and then. They are earned, not bought.
+- The skill panel has four pages now: Skills, Mutations, Souls and Pets.
+
+**The world**
+
+- **Twelve cursed totems,** two in every land, marked on the map. Waking one locks a 35 m ring for 45 seconds against Vampiric, Swift and Explosive elites. They drop three times the loot and fusion cores.
+- **The golden slime** drops coins while you chase it, and a beam of light shows everyone where it is.
+- **Day and night** in 20 minutes, the same hour for everyone. Lamps and windows light up after dusk.
+- **Bounty board** by the Tavern with three contracts every four hours, and **six townsfolk** with a small errand each per day.
+- **Duel crown.** Whoever wins two or more duels in a row in the gold ring wears a floating crown that everyone sees.
+
+**Gear**
+
+- **Fusing** at the Blacksmith: three items of one rarity become one of the next. Three Legendary items make a **Mythic** one with four lines and a perk of its own. Mythic items never drop.
+
+**Online** (needs the new Worker)
+
+- **Cloud saves** for signed-in players. Two devices can never overwrite each other unnoticed: you choose which save to keep.
+- **Best times and Gauntlet waves** on the Stone of Champions in the square. Boss times measured by the server get a tick. The others are sent by the player's own game and only checked for sense.
+- **Raid boss** in Open Meadow every 20 minutes at one of the four gates, with rewards by your share of the damage.
+
+**Fixes**
+
+- The arrows on the ground lie flat now and point along the way. Before, they stood upright and their tips pointed at the sky.
+- The distance label no longer covers your slime when the phone is held sideways. Messages like "Goal done!" no longer hide behind the goal box.
+
+**Deploy the Worker together with the site.** The world protocol is now 8. Old saves load as they are.
+
+# 3.1: a cleaner screen and better surfaces
+
+- **Four buttons instead of eleven:** Bag, Skills, Map and Menu, each with a picture, top right. Invite, Lock, Chat, Mic, Emotes, Settings and Leave are in the menu. Health, level, coins and the goal line up on the left.
+- **A hand-drawn world map** with trees, mountains, crystals and mesas where they really stand, forts for the bases and skulls for the bosses.
+- **Real surfaces:** stone blocks on walls and towers, round roof tiles, wood grain on beams, doors and bridges, layers in the red rocks. All drawn by the graphics chip, without image files.
+- **Frozen Peaks** has proper mountain ranges, and the crystals of the Arcane Wastes glow in strong colours.
+- Name signs fade out when you stand right under them, and no grass grows in snow, rock or crystal ground any more.
+
+# 3.0: the fortified town and the six enemy bases
+
+- **A walled old town.** Slimo City is now square, with a north, east, south and west gate, towers on every corner, and 30 numbered houses in blocks A to F. Houses have two or three floors, side wings, gardens, fences, sheds, washing lines and chicken coops. 64 townsfolk walk the cobbled streets.
+- **Five bigger shops** round the market square, all of them walk-in: Blacksmith (swords, armour and relics under one roof), Bakery, Tavern (arena fights), Apothecary (auras and skins) and General Store (hats, hair and faces).
+- **Bakery treats.** Honey Bun +25% health, Spicy Pie +15% damage, Lucky Cookie +30% coins. One at a time, for ten minutes.
+- **Six new lands,** each with its own ground, scenery, guarded enemy base with a treasure chest, and boss arena: Whispering Woods (level 1), Murky Swamp (5), Frozen Peaks (7), Crimson Barracks (10), Arcane Wastes (15) and Forge Wastes (20).
+- **12 new enemies** guard the bases, among them bandits, skeletons, cultists, shield guards and haunted armour. Every land now has seven kinds.
+- **Six new bosses, each with its own attack:** Shadow Brigand (knife fans), Sewer Abomination (giant splashes), Necromancer (raises skeletons), Renegade Commander (marching cannon fire), Corrupted Mage (double spark rings) and Ironclad Warlord (lanes of fire). Everything is shown on the ground before it lands. They replace the old six.
+- **New map panel** with the town blocks, bases, arenas and the river.
+- **Your save carries over:** level, skills, gear, coins and the places you can travel to. A goal about an old boss is swapped for a new one.
+- **Deploy the Worker together with the site.** The world protocol is now 7, so old pages cannot join new worlds.
+
+# 2.1: steadier saves, combos and friends
+
+- **Your save is safe.** Every write is checked, a good copy is kept beside it, and a damaged file no longer wipes your progress. You are told if the device refuses to save.
+- **Save codes.** Settings, Your save: copy a code and load it on another phone, in the app or in the browser.
+- **No lost presses.** A press up to 150 ms early is remembered, so Slap, Slap, Heavy Chop works at any speed. Skills too. Dodge and Jump still answer for a tenth of a second after you are hit.
+- **All 11 finishers always fire,** also when a third skill comes in between or the second one misses. Each has its own look and sound.
+- **Elites and bosses show every attack on the ground first:** circles for bites and slams, lanes for shots and charges.
+- **Heavier hits.** A three-frame stop on the Heavy Chop and on finishers, and monsters jolt away from the blow.
+- **Friends move smoothly.** Movement is played back by the time it was sent, not the time it arrived.
+- **Lost connections recover.** The game reconnects by itself. If the host is gone, the next friend becomes the host under the same code. Otherwise you go on in your own Slimo City.
+- **Gold ring.** A shot that leaves the ring can no longer hurt a player, even if it comes back.
+- **The goal trail** goes round buildings and through the gates, and follows the goal as it moves. Tap the goal to turn it on or off.
+- **Bag and Armoury** show what really changes if you wear something, in green and red, with set bonuses you would turn on or lose.
+- **Quality** now also changes view distance, particles and the shine on slimes, without a reload.
+- In the arenas you can move as soon as a skill bubble melts in.
+- **Deploy the Worker together with the site.** Protocol numbers did not change.
+
+# Slimo City, a new skill tree, and goals
+
+- **Slimo City.** The town is now a round city with 30 buildings: the six shops, 18 new houses and 6 landmarks (colosseum, lighthouse, wizard tower, pagoda, clock tower, windmill). Six districts have their own colours, a wall with six gates leads to the six zones, and 30 citizens walk about. Dame Clank sells gear in the new Armoury.
+- **One goal at a time,** always in the corner of the screen. Tap it to be shown the way. Finishing one pays coins and experience.
+- **Quick travel.** Open the map, tap a place you have visited, tap Travel.
+- **24 treasure chests, golden slimes to chase, and monster swarms** near you every few minutes.
+- **New skill tree.** Blade, Heart, Storm and Slime. Every point also adds damage or health for good. 16 new active skills, from Whirl Slash to a sword that falls from the sky, and 11 finishers. Points spent in the old tree come back to you.
+- **12 new monsters,** two per zone, with five new ways to attack: charge, leap, ring, fan and flee.
+- **48 new items and 15 sets.** Two pieces of a set give a small bonus, four give a big one, shown on each item in the bag.
+- **Balance.** Tuned with bots that played for hours of game time: level 5 in about 5 minutes, level 15 in 25, level 30 in an hour. The first two bosses are gentler.
+- **Anime trees and sun rays.** Painted leaf clumps that sway, falling petals, light beams through leaves, a new sky.
+- **Faster.** Fewer than half as many draw calls (about 840 to 310 in town, 800 to 160 in the meadow). Still shadows are drawn once and kept. Scenery behind the camera is skipped.
+- **Fixed:** shadows froze on Low quality. One faulty frame can no longer freeze the game.
+- **Deploy the Worker together with the site.** Protocol numbers did not change, but monsters, skills and gear did.
+
+# Swords, armour and an inventory
+
+- **37 pieces of gear for the world:** 13 swords, 6 shields, 6 helmets, 6 suits of armour and 6 charms, in five rarities from Common to Legendary. Each has its own 3D model on your slime, and friends see yours. Your gear also shows on the home screen.
+- **Swords replace the bare slap.** Every slap becomes a real swing with a light trail, and the third hit is an overhead chop. Some swords burn, chill, heal you, shove enemies twice as far or throw lightning. Shields can block a hit completely. Capes and flags move when you run.
+- **Loot.** Monsters drop gear in a beam of its rarity's colour. Elites drop more, and bosses always drop two pieces. The first sword comes from your second monster. The Relic Forge sells six pieces that change every two hours.
+- **Inventory.** Tap Bag, or press I. Your slime stands on a lit stage and tries on whatever you tap, with every number compared to what you wear. Equip, upgrade, sell, sell everything weaker in one go, sort, filter, hide the helmet, drag to turn.
+- Monsters from Lantern Hollow onwards hit harder and have a little more health, because you now have armour.
+- **Fixed: friends' bodies were invisible in the world** since the new slime look. A missing line break broke their shader.
+- **Deploy the Worker together with the site.** It now needs `slimo-gear.js`. Protocol numbers did not change.
+
+# A skill tree, and a slime that looks like slime
+
+- **Skill tree in the world.** Every level gives one point. Four branches, Sticky, Bouncy, Fizzy and Buddy, with 28 nodes: 16 brand new active skills (Goo Lasso, Glue Bomb, Big Gulp, Pogo Smash, Wrecking Roll, Mega Slime, Bubble Prison, Mini Me, Slime Parade and more) and 12 passives. Open it with the Skills button, the K key, the Skill Dojo or an empty skill button. It replaces the world's bubble picker and the 12 old world skills, and points from an old save come back. The Gauntlet and Champion Road keep their bubbles.
+- **Fixed: skills could not be picked with the phone held upright in the world.** The picking screen never opened there, so taps fell through to the world. Skills also refused to work in town. Now you can try them there, without hurting anyone.
+- **New slime.** The body has the glossy, see-through look of the skill bubbles, only thicker, with a coloured rim, a rainbow film, a gooey puddle at the bottom, round blob hands and big shiny eyes. It applies to you, rivals and friends.
+- Eleven new two-skill finishers to match the new skills.
+
+# The world, the town and 50 new ways to look silly
+
+- **One map, built on a grid.** Three separate random scenery scripts are gone, with 135 trees that had no collision, 5 overlapping pairs, objects on paths and ponds you could walk through. Everything is now placed through one occupancy grid and checked by tests.
+- **Slimo Town.** A safe town with six shops you can walk into: Tailor, Curio Cart, Aura Alchemist, Skill Dojo, Relic Forge and Arena Office. Walk up to a keeper and press E or tap. Champion Road, the Gauntlet and Practice can be reached from the Arena Office.
+- **Six zones by level:** Starter Meadows, Lantern Hollow, Whisper Lake, Ancient Ruins, Crystal Cavern and Obsidian Peaks, with 24 kinds of monsters, elites and a boss each. Monsters walk home and heal if you drag them too far.
+- **Fights with weight.** Normal monsters take about 5 to 8 hits, elites 15 to 26, and bosses have three phases. No hit can kill outright, and the same limit now applies to small enemies in the arenas.
+- **Twelve active skills** learned through the 3D bubbles, one per level, with three tiers. Two matching skills within 2.5 seconds set off one of 11 combo finishers with bonus damage and coins.
+- **65 items** across hats, hair, faces, auras, skins and trails, plus body colours. Tapping one in a shop puts it on your own slime before you pay. Friends see what you wear. Old geometry and materials are disposed on every change.
+- **Play with friends.** Your world runs in your browser. Invite opens it to up to 7 friends with a 5-letter code.
+- Meadow protocol is now 6. **Deploy the Worker together with the site,** or Open Meadow will refuse to connect. Friend duels keep protocol 8.
+
+# Skill choice inside the world
+
+- The skill cards are gone. Three bubbles rise out of an energy core under your slime on curved paths and float in front of it while time runs at 0.15 and the camera moves in. The bubble you take is pulled into the body, breaks the skin with a ripple from the exact entry point, sinks to the middle and melts with a flash, a jelly bounce and a new sound.
+- Bubbles bend the picture behind them, with a thin-film colour shader and 3D emblems. Looking at one shows a small card with its name, tier and effect. Mouse: hover, then click. Touch: first tap reads, second tap takes. Keyboard: 1 to 3 or the arrows, then Enter. The old cards stay in the page for screen readers.
+- Works in Champion Road, the Gauntlet, Practice and online roguelike duels, upright or sideways. Online, the choice is sent the moment you take it, so nobody waits for the animation. Protocols are unchanged.
+- All of it is in `slimo-bubbles.js`. Bubbles, droplets and the core come from a fixed pool, so repeated picks use no extra memory. The skin ripple is two uniforms on the existing slime material.
+
 # Powers: the solo roguelike, rebuilt
 
 - 29 new powers with three ranks and 12 gold fusions replace the old stat upgrades in Champion Road, the Gauntlet and Practice. Every power changes how you slap, spit, dodge, use Nova or survive. Examples: homing magma shards, chain lightning, black holes, ghost fists, lava trails, slime families, exploding slimelings, turrets and bullet time.

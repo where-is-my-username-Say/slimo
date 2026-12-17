@@ -4,6 +4,11 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {MeadowCombat} from './slimo-meadow-combat.js';
 import './slimo-network.js';
+import './slimo-gear.js';
+import './slimo-legend.js';
+import './slimo-secrets.js';
+import './slimo-beasts.js';
+import './slimo-realm.js';
 const W=globalThis.SlimoWorld;
 const source=readFileSync(new URL('./slimo-game.js',import.meta.url),'utf8');
 const wire=source.slice(source.indexOf('const ROOM_CAP ='),source.indexOf('let renderer;'));
@@ -13,9 +18,9 @@ function codec() {
 }
 function room() {
   let source=readFileSync(new URL('./worker.js',import.meta.url),'utf8');
-  source=source.replace(/^import .*;\n/gm,'').replace(/^export \{[^\n]+\n/gm,'').replace('export class GameRoom','class GameRoom');
+  source=source.replace(/^import .*;.*\n/gm,'').replace(/^export \{[^\n]+\n/gm,'').replace('export class GameRoom','class GameRoom');
   source=source.slice(0,source.indexOf('export default'));
-  const context=vm.createContext({console,MeadowCombat,globalThis:{SlimoWorld:W,SlimoNetwork:globalThis.SlimoNetwork},ArrayBuffer,DataView,Date,Math,Map,Set,Number,JSON,Blob,
+  const context=vm.createContext({console,MeadowCombat,globalThis:{SlimoWorld:W,SlimoNetwork:globalThis.SlimoNetwork,SlimoRealm:globalThis.SlimoRealm},ArrayBuffer,DataView,Date,Math,Map,Set,Number,JSON,Blob,
     setInterval:()=>1,clearInterval(){},DurableObject:class{constructor(ctx){this.ctx=ctx;}}});
   const Room=vm.runInContext(source+'\nGameRoom',context);
   const r=new Room({getWebSockets:()=>[]},{}),sent=[];

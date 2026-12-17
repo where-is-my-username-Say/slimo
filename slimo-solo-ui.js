@@ -5,7 +5,7 @@
 (() => {
   const SOLO = globalThis.SlimoSolo, LOOK = SlimoWardrobe, ARENAS = SlimoArenas, RUN = globalThis.SlimoRun, VIEW = SlimoRunView, POW = globalThis.SlimoPowers;
   const SAVE_KEY = 'slimoSolo1';
-  let save = SOLO.readSave(readStore(SAVE_KEY, null));
+  const STORE = globalThis.SlimoStore, opened = STORE.load(SAVE_KEY); let save = SOLO.readSave(opened.data);
   let session = null;   // Set during any solo fight.
   let selected = null;  // Rival shown on the road screen.
   let shelf = 'skin', preview = null, returnView = 'home';
@@ -13,7 +13,12 @@
   let result = null;
   const rng = Math.random;
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
-  const store = () => writeStore(SAVE_KEY, save);
+  const store = () => STORE.write(SAVE_KEY, save);
+  STORE.onFail = () => toast('This device is not saving your progress. Copy your save code in Settings.');
+  if (opened.from === 'backup') setTimeout(() => toast('Your save file was damaged, so the last good copy was loaded.'), 1200);
+  addEventListener('pagehide', store); document.addEventListener('visibilitychange', () => { if (document.hidden) store(); }); navigator.storage?.persist?.().catch(() => {}); // Asks the browser not to clear it when space runs low.
+  // The game open in two tabs: the home screen takes over what the other one saved, so neither undoes the other.
+  addEventListener('storage', e => { if (e.key !== SAVE_KEY || mode !== 'lobby') return; try { save = SOLO.readSave(JSON.parse(e.newValue)); } catch { return; } applyLook(); draw(); globalThis.SlimoLand?.refresh(); });
   const perkPoints = () => SOLO.perkPoints(SOLO.levelOf(save.xp).level);
   const perks = () => SOLO.fitBuild(save.build, perkPoints(), POW.ids);
   const solo = () => mode === 'bot' && session ? session : null;
@@ -34,9 +39,9 @@
   }
   function draw() {
     const level = SOLO.levelOf(save.xp);
-    $('levelText').textContent = 'Level ' + level.level;
+    $('levelText').textContent = 'Rank ' + level.level;
     $('levelBar').style.width = level.into / level.need * 100 + '%';
-    $('levelChip').setAttribute('aria-label', 'Level ' + level.level + ', ' + level.into + ' of ' + level.need + ' XP');
+    $('levelChip').setAttribute('aria-label', 'Arena rank ' + level.level + ', ' + level.into + ' of ' + level.need + ' XP');
     $('coinText').textContent = save.coins.toLocaleString('en');
     $('signInChip').hidden = !!slimoAccount?.username;
     $('signInChip').textContent = 'Sign in';
@@ -97,14 +102,13 @@
     for (const item of SOLO.shelves[shelf]) {
       const owned = SOLO.owns(save, shelf, item.id), b = el('button', 'wear' + (owned ? ' owned' : '')); b.type = 'button';
       b.setAttribute('aria-pressed', String(look[shelf] === item.id));
-      if (shelf === 'trail') { const dots = el('span', 'trail-art'); for (const c of item.colors || []) { const i = el('i'); i.style.background = '#' + c.toString(16).padStart(6, '0'); dots.append(i); } b.append(dots); }
-      else b.innerHTML = LOOK.portrait(shelf === 'skin' ? item.id : look.skin, shelf === 'hat' ? item.id : look.hat);
+      const img = el('img'); img.alt = ''; img.dataset.photo = shelf + ':' + item.id; const was = LOOK.taken(img.dataset.photo); if (was) img.src = was; b.append(img);
       b.append(el('b', '', item.name));
       b.append(el('span', 'price' + (!owned && !item.boss && save.coins < item.cost ? ' short' : ''), owned ? save.look[shelf] === item.id ? 'Wearing' : 'Owned' : item.boss ? 'Beat ' + SOLO.rivalById[item.boss].name : item.cost + ' coins'));
       b.onclick = () => pick(item);
       grid.append(b);
     }
-    grid.scrollTop = scroll;
+    grid.scrollTop = scroll; globalThis.SlimoLand?.develop();
     const item = SOLO.shelves[shelf].find(i => i.id === look[shelf]), owned = SOLO.owns(save, shelf, item.id);
     const buy = $('wardrobeBuy');
     buy.hidden = owned; buy.disabled = !!item.boss || save.coins < item.cost;
@@ -146,6 +150,26 @@
     if (mode !== 'lobby' && mode !== 'bot') return;
     p.color = look.skin; p.hat = look.hat; p.trail = look.trail;
   }
+  // ---------------------------------------------------------------- save codes
+  const tell = s => 'Level ' + s.world.level + ', ' + s.coins.toLocaleString('en') + ' coins, ' + SOLO.allStars(s) + ' stars';
+  const codeBox = $('saveCode'), codeNote = $('saveNote'); let waiting = null;
+  const note = text => { codeNote.textContent = text; };
+  async function copyCode() {
+    store(); const code = await STORE.encode(save); codeBox.value = code; waiting = null; $('saveLoad').textContent = 'Load code'; let ok = false;
+    try { await navigator.clipboard.writeText(code); ok = true; } catch { codeBox.focus(); codeBox.select(); try { ok = document.execCommand('copy'); } catch {} }
+    note(ok ? 'Copied. Paste it somewhere safe, like a note or a message to yourself. (' + tell(save) + ')' : 'Select the code and copy it.');
+  }
+  function replace(next) { if (mode !== 'lobby') leave(); STORE.write(SAVE_KEY + '.before', save); save = next; store(); applyLook(); draw(); globalThis.SlimoLand?.refresh(); }
+  // First press reads the code and says what is in it. The second one replaces your save.
+  async function loadCode() {
+    const b = $('saveLoad');
+    if (waiting) { const next = waiting; waiting = null; b.textContent = 'Load code'; replace(next); codeBox.value = ''; note('Done. You now have: ' + tell(save) + '.'); playSound('upgrade'); return; }
+    if (!codeBox.value.trim()) { try { codeBox.value = await navigator.clipboard.readText(); } catch {} if (!codeBox.value.trim()) { codeBox.focus(); return note('Paste your code in the box first.'); } }
+    try { waiting = SOLO.readSave(await STORE.decode(codeBox.value)); } catch (e) { return note(e.message); }
+    b.textContent = 'Replace my save'; note('This code has: ' + tell(waiting) + '. It replaces what you have now: ' + tell(save) + '.');
+  }
+  $('saveCopy').onclick = copyCode; $('saveLoad').onclick = loadCode; codeBox.oninput = () => { waiting = null; $('saveLoad').textContent = 'Load code'; note(''); };
+  globalThis.SlimoSave = { get: () => save, store, apply: applyLook, replace };
   function openGate() { $('accountGate').hidden = false; if (!slimoAccount && $('googleSlot').childElementCount === 0) void slimoBoot(); }
 
   // ---------------------------------------------------------------- starting fights
@@ -313,7 +337,7 @@
     } else if (s.kind === 'gauntlet') {
       const score = SOLO.waveScore(s.cleared, s.stats); reward = SOLO.gauntletReward(s.cleared); s.score = score;
       record = s.cleared > 0 && (s.cleared > save.best.wave || s.cleared === save.best.wave && score > save.best.score);
-      if (record) save.best = { wave: s.cleared, score: Math.max(score, save.best.score) };
+      if (record) { save.best = { wave: s.cleared, score: Math.max(score, save.best.score) }; globalThis.SlimoLegendUI?.post('gauntlet', s.cleared); }
     } else if (!idle) reward = won ? { xp: 20, coins: 8 } : { xp: 8, coins: 2 };
     const quests = commit(won); save.xp += reward.xp; save.coins += reward.coins; store();
     const after = SOLO.levelOf(save.xp);
@@ -326,7 +350,7 @@
     const goals = $('resultGoals'); goals.hidden = s.kind !== 'road';
     if (s.kind === 'road') goals.replaceChildren(...['Win', s.rival.boss ? '40% health left' : 'Every bout, 30% health left', s.rival.goal.text].map((text, i) => el('li', (stars | old) & 1 << i ? 'done' + (old & 1 << i ? '' : ' fresh') : '', text)));
     const st = s.stats; $('resultStats').replaceChildren(...[['Damage', Math.round(st.damage)], ['Best combo', st.combo], ['Perfect dodges', st.perfect], ['Time', Math.floor(st.seconds / 60) + ':' + String(Math.floor(st.seconds % 60)).padStart(2, '0')]].flatMap(([n, v]) => [el('dt', '', n), el('dd', '', v)]));
-    const extra = []; if (after.level > before) extra.push('Level ' + after.level + '! You have a new perk point.');
+    const extra = []; if (after.level > before) extra.push('Rank ' + after.level + '! You have a new perk point.');
     const prize = s.kind === 'road' && won && !(old & 1) && SOLO.hats.find(h => h.boss === s.rival.id); if (prize) extra.push('New hat: ' + prize.name);
     for (const q of quests) extra.push('Quest done: ' + q.text);
     $('resultReward').textContent = idle ? 'No rewards against a training dummy' : '+' + reward.xp + ' XP   +' + reward.coins + ' coins';
@@ -415,7 +439,7 @@
     entered(type) {
       if (type !== 'bot') session = null;
       else if (!session) session = { kind: 'practice', rival: null, stats: SOLO.freshStats(), clock: 0, hazards: [], lost: 0, counted: false, rerolls: 2, bonus: 0, chain: 0 };
-      returnView = type !== 'bot' ? 'duel' : session.kind === 'road' ? 'road' : 'home';
+      returnView = type !== 'bot' ? globalThis.SlimoLand?.starting ? 'home' : 'duel' : session.kind === 'road' ? 'road' : 'home';
       document.body.classList.toggle('solo-play', type === 'bot'); hideResult();
     },
     left() { commit(false); session = null; hideResult(); $('comboMeter').hidden = true; ARENAS.drawRules(null, 0); RUN.end(); $('buildStrip').hidden = true; document.body.classList.remove('solo-play', 'boss-fight'); show(returnView, false); },
@@ -481,7 +505,11 @@
       if (s.brain.flash) { s.brain.flash = 0; word({ x: me.x, z: me.z, height: me.air + (me.size - 1) * 2, id: 2 }, '!', '#ffd257'); playSound('tick', me.x, me.z); }
     },
     look(m, p, time) {
-      LOOK.wear(m, p, time); LOOK.trail(m, p, time);
+      if (p.look && m !== fighters[0]) return; // Friends are dressed by SlimoLand.dressRoom.
+      const duel = mode === 'host' || mode === 'guest', mine = m === fighters[0], look0 = duel || !mine ? null : globalThis.SlimoLand?.shopping ? SlimoLand.look() : { ...save.look, ...preview }; let look = look0;
+      const worn = mine && globalThis.SlimoBag?.outfit() || null; if (look && worn?.helm) look = { ...look, hat: 'none', hair: 'none' };
+      if (look && (mode === 'public' || worn?.helm)) p = { ...p, hat: look.hat, trail: look.trail };
+      LOOK.wear(m, duel && ['halo', 'horns'].includes(p.hat) ? { hat: '' } : p, time); LOOK.trail(m, p, time); LOOK.dress(m, look, time, p); if (look && m.crown) m.crown.visible = look.hat === 'crown'; if (worn) SlimoArmory.wear(m, worn, m.jelly); else if (m.armory) SlimoArmory.drop(m);
       if (p.vanish) m.root.visible = m.shadow.visible = false;
     },
     frame(dt, time) {

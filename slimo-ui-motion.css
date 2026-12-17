@@ -20,7 +20,7 @@ button.popped { animation: button-release .34s cubic-bezier(.2, .9, .3, 1); }
 .tap-dot { border-radius: 50%; }
 
 /* Panels pop open, then shrink away. The backdrop blurs in. */
-.overlay, #accountGate { backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); background: #0b160ebd; }
+.overlay, #accountGate { backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); background: #121625bd; }
 .overlay.opening, #accountGate.opening { animation: veil-in .24s ease-out; }
 .overlay.opening > *, #accountGate.opening > * { animation: panel-in .36s cubic-bezier(.2, 1.35, .4, 1); }
 .overlay.closing[hidden], #accountGate.closing[hidden] { display: grid !important; pointer-events: none; animation: veil-out .19s ease-in forwards; }
@@ -53,7 +53,7 @@ body.gpu-impact #slimoImpact, body.gpu-impact[data-impact-frame="negative"] #sli
 .wardrobe-head .mode-select { grid-template-columns: repeat(4, 1fr); }
 .wardrobe-grid.royal { grid-template-columns: 1fr; gap: 7px; }
 .royal-note { margin: 2px 2px 5px; font-size: 14px; line-height: 1.4; color: #ffd873; }
-.royal-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 13px; min-height: 60px; border-radius: 13px; background: #21342a; }
+.royal-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 13px; min-height: 60px; border-radius: 13px; background: #2a3147; }
 .royal-item div { display: grid; gap: 2px; } .royal-item b { font-size: 15px; } .royal-item div span { font-size: 13px; color: var(--muted); }
 .royal-item:not(.open) b { color: var(--muted); } .royal-item.open { background: #453a1c; } .royal-state { font-size: 13px; font-weight: 700; color: var(--muted); } .royal-item.open .royal-state { color: #ffd873; }
 .royal-item button { min-width: 76px; } .wardrobe-grid.royal > button { min-height: 48px; margin-top: 4px; }
@@ -62,3 +62,31 @@ body.gpu-impact #slimoImpact, body.gpu-impact[data-impact-frame="negative"] #sli
 body.reduced button, body.reduced .card-face, body.reduced .slime-face { transition: none; }
 body.reduced button:not(:disabled):active { scale: 1; translate: none; }
 body.reduced .draft-card, body.reduced button.popped { animation: none; }
+
+/* Skill bubbles. The choice happens in the world, so the old sheet keeps only its small controls. */
+#draftPanel { background: radial-gradient(ellipse at 50% 46%, transparent 42%, #0e111d8c 112%); overflow: hidden; touch-action: none; animation: none; }
+body.solo-play #draftPanel:not([hidden]) { display: block; }
+#draftPanel .draft-sheet, body.solo-play .draft-sheet { position: absolute; inset: 0; width: auto; max-height: none; margin: 0; padding: 0; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; pointer-events: none; animation: none; }
+#draftPanel .draft-head { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: max-content; max-width: 92vw; gap: 12px; }
+#draftTitle, #draftPreview, #draftCards, #draftLock { position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#draftPanel .draft-kicker { padding: 7px 14px; border-radius: 99px; color: #eef7e8; background: #13182999; backdrop-filter: blur(8px); font-size: 13px; letter-spacing: 0; text-transform: none; text-align: center; }
+#draftPanel #draftMeter { align-self: center; min-width: 0; padding: 6px 12px 8px; font-size: 17px; border-radius: 99px; background: #131829b0; }
+#draftNext { position: absolute; top: calc(max(14px, env(safe-area-inset-top)) + 38px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 88vw; margin: 0; color: #d7dcee; font-size: 13px; text-align: center; text-shadow: 0 1px 6px #0e111d, 0 0 14px #0e111d; }
+#draftBuild { position: absolute; left: var(--pad-left); bottom: max(18px, env(safe-area-inset-bottom)); max-width: 34vw; margin: 0 !important; }
+#draftPanel .draft-footer { position: absolute; right: var(--pad-right); bottom: max(16px, env(safe-area-inset-bottom)); margin: 0; align-items: center; }
+#draftPanel .draft-footer button, #draftExit { pointer-events: auto; min-height: 42px; padding: 8px 16px; border-radius: 99px; font-size: 14px; background: #131829b8; border: 1px solid #ffffff2e; color: #eef7e8; backdrop-filter: blur(8px); }
+#draftExit { position: absolute; top: max(12px, env(safe-area-inset-top)); left: var(--pad-left); margin: 0; min-height: 36px; padding: 6px 14px; font-size: 13px; color: #b9c3e3; }
+#draftRival { color: #e4eee0; font-size: 13px; text-shadow: 0 1px 6px #0e111d; }
+#bubblePrompt { position: absolute; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0; color: #f3fbee; font-size: 15px; font-weight: 700; text-shadow: 0 1px 7px #0e111d, 0 0 16px #0e111d; pointer-events: none; white-space: nowrap; }
+#bubbleCard { position: absolute; left: 0; top: 0; width: max-content; max-width: min(292px, 82vw); padding: 11px 15px 10px; border-radius: 16px; pointer-events: none; opacity: 0; transition: opacity .14s; color: #f4fbf1; background: linear-gradient(160deg, color-mix(in srgb, var(--c, #fff) 24%, #14192ae0), #121625ea); border: 1px solid color-mix(in srgb, var(--c, #fff) 62%, #ffffff40); box-shadow: 0 10px 34px #0d101b70, inset 0 1px #ffffff3d; backdrop-filter: blur(13px) saturate(1.3); }
+#bubbleCard.on { opacity: 1; }
+#bubbleCard div { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; } #bubbleName { font-size: 18px; font-weight: 850; letter-spacing: -.015em; } #bubbleTier { color: color-mix(in srgb, var(--c, #fff) 72%, #fff); font-size: 13px; white-space: nowrap; }
+#bubbleText { margin: 3px 0 0; font-size: 14px; line-height: 1.34; color: #e6f0e2; } #bubbleHint { display: block; margin-top: 5px; font-size: 13px; font-style: normal; font-weight: 700; color: #ffe08a; } #bubbleHint[hidden] { display: none; }
+#bubbleTap { display: block; margin-top: 6px; font-size: 12px; color: #a5b1da; } #bubbleCard.gold { border-color: #ffd45c; box-shadow: 0 0 26px #ffc93c55, inset 0 1px #fff6; }
+@media (orientation: portrait) { #draftBuild { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 54px); max-width: 70vw; } #draftPanel .draft-head { top: calc(max(12px, env(safe-area-inset-top)) + 46px); } #draftNext { top: calc(max(12px, env(safe-area-inset-top)) + 84px); } #bubblePrompt { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 100px); } #draftExit { left: 14px; } #draftPanel .draft-footer { right: 14px; } #draftBuild { left: 14px; } }
+@media (orientation: portrait) { body.solo-play #callout { top: calc(env(safe-area-inset-top) + 166px); } #bubblePrompt { bottom: auto; top: 75.5%; } }
+@media (max-height: 500px) and (orientation: landscape) { body.solo-play #callout { margin-top: 18px; } #draftNext { top: 46px; font-size: 12px; } #draftPanel .draft-kicker { padding: 5px 12px; } #bubbleCard { max-width: 270px; padding: 8px 13px; } }
+
+/* The pause after a jump attack. Slap itself still works on the ground. */
+.ability .air-ring { --left: 0; position: absolute; inset: -6px; border-radius: 50%; pointer-events: none; background: conic-gradient(#ffd45c calc((1 - var(--left)) * 360deg), #171a2799 0); -webkit-mask: radial-gradient(closest-side, #0000 calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(closest-side, #0000 calc(100% - 5px), #000 calc(100% - 4px)); }
+.ability .air-ring[hidden] { display: none; }

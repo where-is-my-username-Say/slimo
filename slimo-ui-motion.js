@@ -23,7 +23,7 @@
   const live = []; const combat = '#touchControls';
   function burst(button, x, y) {
     while (live.length > 34) live.shift().remove();
-    const style = getComputedStyle(button), box = button.getBoundingClientRect(), strong = button.matches('.primary, .mode-card');
+    const style = getComputedStyle(button), box = button.getBoundingClientRect(), strong = button.matches('.primary, .mode-card'); if (!box.width || !box.height) return; // Already off the screen.
     const color = strong ? style.backgroundColor : 'rgb(213, 245, 138)';
     const ring = document.createElement('i'); ring.className = 'tap-ring'; ring.style.cssText = `left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px;border-radius:${style.borderRadius};color:${color}`;
     layer.append(ring); live.push(ring);
@@ -41,5 +41,13 @@
     burst(button, keyboard ? box.left + box.width / 2 : event.clientX, keyboard ? box.top + box.height / 2 : event.clientY);
     button.classList.remove('popped'); void button.offsetWidth; button.classList.add('popped');
   }, true);
+  // ------------------------------------------------------------ jump attack: a ring round Slap fills up until the next one is ready
+  const slapButton = $('aSlap'), sweep = document.createElement('em'); sweep.className = 'air-ring'; sweep.setAttribute('aria-hidden', 'true'); slapButton.append(sweep);
+  let diving = false, readyAt = 0, drawn = -1;
+  (function watch() {
+    requestAnimationFrame(watch); const p = typeof state === 'object' && state.p?.[mode === 'public' ? 0 : localSlot || 0]; if (!p) return; const now = performance.now(), wait = AIR.cooldown * 1000;
+    if (p.airMove > 0) diving = true; else if (diving) { diving = false; readyAt = now + wait; }
+    const left = diving ? 1 : Math.max(0, (readyAt - now) / wait), step = Math.ceil(left * 40); if (step === drawn) return; drawn = step; sweep.hidden = !step; sweep.style.setProperty('--left', left.toFixed(3));
+  })();
   document.addEventListener('animationend', event => { if (event.animationName === 'button-release') event.target.classList.remove('popped'); });
 })();

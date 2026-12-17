@@ -7,6 +7,18 @@ const SlimoGraphics = (() => {
   const gl2 = renderer.capabilities.isWebGL2;
   const glsl = { time: { value: 0 } };
   const noiseCode = 'float gh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1,0)),f.x),mix(gh(i+vec2(0,1)),gh(i+1.),f.x),f.y);}float gf(vec2 p){return gn(p)*.55+gn(p*2.1+3.7)*.28+gn(p*4.3+9.1)*.17;}\n';
+  // ------------------------------------------------------------ cartoon light
+  // Direct light falls in three flat tones with short, soft steps, and shadows have a drawn edge. This changes the light
+  // code that every solid material shares, so it costs nothing extra and works at every quality level.
+  {
+    const chunk = T.ShaderChunk, change = (name, from, to) => { if (!chunk[name].includes(from)) return false; chunk[name] = chunk[name].replace(from, to); return true; };
+    change('lights_physical_pars_fragment', 'void RE_Direct_Physical(', 'float celShade = 1.;\nfloat celStep( const in float l ) { return .34 * smoothstep( .02, .10, l ) + .31 * smoothstep( .36, .44, l ) + .35 * smoothstep( .76, .84, l ); }\nvoid RE_Direct_Physical(');
+    change('lights_physical_pars_fragment', 'float dotNL = saturate( dot( geometry.normal, directLight.direction ) );', 'float dotNL = celStep( saturate( dot( geometry.normal, directLight.direction ) ) );');
+    change('lights_fragment_begin', 'directLight.color *= all( bvec2( directLight.visible, receiveShadow ) ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;', 'directLight.color *= all( bvec2( directLight.visible, receiveShadow ) ) ? smoothstep( .25, .75, getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) ) : 1.0; celShade = directLight.color.g / max( directionalLight.color.g, 1e-4 ) * smoothstep( .0, .10, dot( geometry.normal, directLight.direction ) );');
+    chunk.lights_fragment_end += '\n#if defined( RE_IndirectDiffuse ) && defined( USE_SHADOWMAP )\n\treflectedLight.indirectDiffuse *= mix( mix( vec3( .54, .59, .74 ), vec3( .42, .48, .66 ), smoothstep( .5, .95, dot( geometry.normal, viewMatrix[ 1 ].xyz ) ) ), vec3( 1. ), celShade );\n#endif';
+    // Grounds and grass use the simpler light, which needs the same shade.
+    const plain = T.ShaderLib.lambert; plain.fragmentShader = plain.fragmentShader.replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'float sunny = smoothstep( .25, .75, getShadowMask() );\n\treflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * sunny;\n\treflectedLight.indirectDiffuse *= mix( vec3( .66, .72, .92 ), vec3( 1. ), sunny );');
+  }
   function patch(mat, key, change) {
     const before = mat.onBeforeCompile, old = before.toString();
     mat.onBeforeCompile = (shader, r) => { before.call(mat, shader, r); change(shader); };
@@ -60,15 +72,15 @@ const SlimoGraphics = (() => {
         else{gfxUv=vGfxWorld.xy;gfxT=vec3(1,0,0);gfxB=vec3(0,1,0);}
         vec4 gfxS=texture2D(gfxDetail,gfxUv*${scale.toFixed(3)}),gfxL=texture2D(gfxDetail,gfxUv*${(scale * .21).toFixed(3)}+.37);
         vec2 gfxD=(gfxS.rg-.5)*1.3+(gfxL.rg-.5)*.9;
-        gfxN=normalize(gfxN+(gfxT*gfxD.x+gfxB*gfxD.y)*${relief.toFixed(3)});normal=normalize((viewMatrix*vec4(gfxN,0.)).xyz);
-        diffuseColor.rgb*=mix(.62,1.12,gfxS.b)*mix(.80,1.20,gfxL.a);
+        gfxN=normalize(gfxN+(gfxT*gfxD.x+gfxB*gfxD.y)*${(relief * .3).toFixed(3)});normal=normalize((viewMatrix*vec4(gfxN,0.)).xyz);
+        diffuseColor.rgb*=mix(.80,1.06,gfxS.b)*mix(.90,1.10,smoothstep(.42,.58,gfxL.a));
         roughnessFactor=clamp(roughnessFactor*mix(1.1,.82,gfxS.a),.04,1.);`);
     });
   }
 
   // ------------------------------------------------------------ reflections of the sky
   const pmrem = new T.PMREMGenerator(renderer), envScene = new T.Scene(), envCache = {};
-  const envMat = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, toneMapped: false,
+  const envMat = new T.ShaderMaterial({ userData: { level: true }, side: T.BackSide, depthWrite: false, toneMapped: false,
     uniforms: { low: { value: new T.Color() }, high: { value: new T.Color() }, floor: { value: new T.Color() }, glow: { value: new T.Color() }, sunAt: { value: new T.Vector3() }, power: { value: 9 } },
     vertexShader: 'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `varying vec3 vD;uniform vec3 low,high,floor,glow,sunAt;uniform float power;void main(){vec3 d=normalize(vD);
@@ -124,18 +136,20 @@ const SlimoGraphics = (() => {
           gl_FragColor.rgb=mix(gl_FragColor.rgb,mc,gfxMirrorOn*${shine[0].toFixed(2)}*(.34+.66*fr)*(1.-far*.35));}`);
     });
   }
-  const mirrorTarget = { t: null }, mirrorCam = new T.PerspectiveCamera(), upAxis = new T.Vector3(0, 1, 0), look = new T.Vector3(), bias = new T.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1);
+  const cutPlane = new T.Plane(), cut4 = new T.Vector4(), mirrorTarget = { t: null }, mirrorCam = new T.PerspectiveCamera(), upAxis = new T.Vector3(0, 1, 0), look = new T.Vector3(), bias = new T.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1);
   const MIRROR_LAYER = 2;
-  function drawMirror(full) {
-    const w = Math.max(2, size.x >> 1), h = Math.max(2, size.y >> 1);
+  function drawMirror(full, share = 2, extra = []) {
+    const w = Math.max(2, Math.round(size.x / share)), h = Math.max(2, Math.round(size.y / share));
     if (!mirrorTarget.t || mirrorTarget.t.width !== w || mirrorTarget.t.height !== h) { mirrorTarget.t?.dispose(); mirrorTarget.t = new T.WebGLRenderTarget(w, h, { minFilter: T.LinearFilter, magFilter: T.LinearFilter }); mirrorTarget.t.texture.encoding = T.sRGBEncoding; }
     camera.getWorldDirection(look); mirrorCam.position.copy(camera.position); mirrorCam.position.y *= -1;
     mirrorCam.up.copy(upAxis).applyQuaternion(camera.quaternion); mirrorCam.up.y *= -1;
     look.y *= -1; look.add(mirrorCam.position); mirrorCam.lookAt(look);
     mirrorCam.near = camera.near; mirrorCam.far = camera.far; mirrorCam.projectionMatrix.copy(camera.projectionMatrix); mirrorCam.projectionMatrixInverse.copy(camera.projectionMatrixInverse); mirrorCam.updateMatrixWorld();
+    // What lies lower than the water is cut away, or a valley would hang upside down in it.
+    cutPlane.setComponents(0, 1, 0, .04).applyMatrix4(mirrorCam.matrixWorldInverse); { const e = mirrorCam.projectionMatrix.elements, n = cutPlane.normal, q = cut4.set((Math.sign(n.x) + e[8]) / e[0], (Math.sign(n.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]), k = 2 / (n.x * q.x + n.y * q.y - n.z + cutPlane.constant * q.w); if (isFinite(k) && k > 0) { e[2] = n.x * k; e[6] = n.y * k; e[10] = n.z * k + 1; e[14] = cutPlane.constant * k; } }
     mirrorCam.layers.mask = full ? 1 | 1 << MIRROR_LAYER : 1 << MIRROR_LAYER;
     mirrorMatrix.value.copy(bias).multiply(mirrorCam.projectionMatrix).multiply(mirrorCam.matrixWorldInverse);
-    const hidden = [sand, ground, ...fighters.map(m => m.shadow)].filter(o => o.visible); for (const o of hidden) o.visible = false;
+    const hidden = [sand, ground, ...fighters.map(m => m.shadow), ...extra].filter(o => o?.visible); for (const o of hidden) o.visible = false;
     mirrorMap.value = null; mirrorOn.value = 0;
     renderer.setRenderTarget(mirrorTarget.t); renderer.autoClear = true; renderer.render(scene, mirrorCam);
     for (const o of hidden) o.visible = true;
@@ -176,72 +190,18 @@ const SlimoGraphics = (() => {
 
   // ------------------------------------------------------------ meadow: leaves and grass
   {
-    const leafTex = texture(256, 256, c => {
-      c.fillStyle = '#000'; c.fillRect(0, 0, 256, 256); const r = seeded(3391);
-      for (let i = 0; i < 420; i++) { const x = r() * 256, y = r() * 256, a = r() * TAU, v = Math.floor(90 + r() * 165), s = .75 + r() * .7; c.fillStyle = `rgb(${v},${v},${v})`; for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) { if (Math.abs(x + ox - 128) > 150 || Math.abs(y + oy - 128) > 150) continue; c.save(); c.translate(x + ox, y + oy); c.rotate(a); c.scale(s, s); c.beginPath(); c.moveTo(-11, 0); c.quadraticCurveTo(0, -8, 12, 0); c.quadraticCurveTo(0, 8, -11, 0); c.fill(); c.restore(); } }
-    }, false); leafTex.wrapS = leafTex.wrapT = T.RepeatWrapping;
-    const leafy = mat => { mat.flatShading = false; mat.side = T.DoubleSide; mat.envMapIntensity = .25; mat.roughness = .7; patch(mat, 'leafy', shader => {
-      worldVertex(shader); shader.uniforms.gfxLeaf = { value: leafTex };
-      shader.fragmentShader = 'uniform sampler2D gfxLeaf;\n' + shader.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        vec3 lw=abs(inverseTransformDirection(normal,viewMatrix));vec2 lu=lw.y>max(lw.x,lw.z)?vGfxWorld.xz:lw.x>lw.z?vGfxWorld.zy:vGfxWorld.xy;
-        float leaf=texture2D(gfxLeaf,lu*.42).r,leaf2=texture2D(gfxLeaf,lu*.93+.31).r;
-        float facing=abs(dot(normal,normalize(vViewPosition)));
-        // Ragged, see-through edges turn a smooth blob into a leafy crown.
-        if(max(leaf,leaf2*.8)<mix(.62,.0,smoothstep(.12,.62,facing)))discard;
-        normal=normalize(normal+vec3(dFdx(leaf),dFdy(leaf),0.)*-1.2);
-        float up=clamp(inverseTransformDirection(normal,viewMatrix).y*.5+.5,0.,1.);
-        diffuseColor.rgb*=mix(.42,1.5,leaf*.6+leaf2*.4)*mix(vec3(.5,.72,.78),vec3(1.25,1.3,.62),up);
-        totalEmissiveRadiance+=diffuseColor.rgb*vec3(.5,.6,.16)*pow(max(0.,dot(-normalize(vViewPosition),directionalLights[0].direction)),2.)*.75;`);
-    }); };
     const seen = new Set();
     groveRoot.traverse(o => { if (!o.isMesh || !o.material?.isMeshStandardMaterial || seen.has(o.material)) return; const m = o.material; seen.add(m);
-      const g = o.geometry;
-      if (m === leavesMaterial || o.isInstancedMesh && g.type === 'IcosahedronGeometry' && !g.parameters?.detail && m.color.getHex() === 0x527e5e) leafy(m);
-      else if (m === grassMat) { m.envMapIntensity = .15; }
+      if (m.userData.plain) { m.envMapIntensity = .3; return; }
+      if (m === grassMat) { m.envMapIntensity = .15; patch(m, 'no ink', shader => { shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a = 0.;'); }); } // Small blades of grass get no ink line.
       else if (m.transparent || m.emissiveIntensity > .5 && m.emissive.getHex()) m.envMapIntensity = .9;
-      else { if (m.flatShading) m.flatShading = false; rough(m, m === meadowFloor.material ? .55 : .4, m === meadowFloor.material ? .9 : .7, .16, m === meadowFloor.material ? soil : detail); }
+      else { if (m.flatShading) m.flatShading = false; rough(m, .4, .7, .16, detail); }
     });
 
-    groveRoot.traverse(o => {
-      if (!o.isInstancedMesh) return;
-      if (o.count === boughs.length && o.material === bark) o.visible = false; // Cut-off stubs under the fuller crowns.
-      if (o.material.color?.getHex() === 0x527e5e) { o.geometry = leafMesh.clone().scale(2.1, 1.65, 2.1); o.material.color.setHex(0xb9d9a4); }
-    });
-    // A field of blades that stays around the camera. Positions wrap in the vertex shader.
-    const COUNT = coarse ? 20000 : 46000, SPAN = coarse ? 15 : 20, blade = new T.InstancedBufferGeometry(), r = seeded(77123);
-    blade.setAttribute('position', new T.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, -.36, .4, 0, .36, .4, 0, -.2, .75, 0, .2, .75, 0, 0, 1, 0], 3));
-    blade.setAttribute('normal', new T.Float32BufferAttribute(Array(7).fill([0, 1, 0]).flat(), 3));
-    blade.setIndex([0, 1, 2, 2, 1, 3, 2, 3, 4, 4, 3, 5, 4, 5, 6]);
-    const seeds = new Float32Array(COUNT * 4); for (let i = 0; i < COUNT * 4; i++) seeds[i] = r();
-    blade.setAttribute('seed', new T.InstancedBufferAttribute(seeds, 4)); blade.instanceCount = COUNT;
-    const bare = [...WORLD.landmarks.filter(p => p.id !== 'ring').map(p => [p.x, p.z, 16.5, 16.5]), [-50, -31, 13, 9], [47, 39, 15, 11], [52, -39, 10, 8]];
-    const ringOn = { value: 0 }, eye = { value: new T.Vector3() }, push = { value: [new T.Vector3(0, 0, 99), new T.Vector3(0, 0, 99)] };
-    const mat = new T.MeshLambertMaterial({ color: 0xffffff, side: T.DoubleSide });
-    patch(mat, 'blades', shader => {
-      Object.assign(shader.uniforms, { gfxTime: glsl.time, gfxEye: eye, gfxPush: push, gfxGround: { value: meadowFloorTex }, gfxRing: ringOn });
-      shader.vertexShader = `attribute vec4 seed;uniform float gfxTime;uniform vec3 gfxEye,gfxPush[2];uniform float gfxRing;varying float vTip;varying vec2 vGround;varying float vTone;\n` + noiseCode + shader.vertexShader.replace('#include <begin_vertex>', `
-        vec2 cell=(seed.xy-.5)*${SPAN.toFixed(1)}*2.;vec2 at=gfxEye.xz+mod(cell-gfxEye.xz+${SPAN.toFixed(1)},${(SPAN * 2).toFixed(1)})-${SPAN.toFixed(1)};
-        float away=length(at-gfxEye.xz)/${SPAN.toFixed(1)};float clump=gn(at*.33+7.);
-        float tall=(.2+clump*.62+seed.z*.2)*(1.-smoothstep(.72,1.,away));
-        tall*=mix(.46,1.,smoothstep(.75,1.15,length(at/vec2(11.5,9.3))));
-        tall*=mix(1.,smoothstep(${MEADOW_RING_RADIUS.toFixed(1)}-.2,${MEADOW_RING_RADIUS.toFixed(1)}+1.2,length(at-vec2(${MEADOW_RING_X.toFixed(1)},${MEADOW_RING_Z.toFixed(1)}))),gfxRing);
-        ${bare.map(([x, z, a, b]) => `tall*=smoothstep(.96,1.06,length((at-vec2(${x.toFixed(1)},${z.toFixed(1)}))/vec2(${a.toFixed(1)},${b.toFixed(1)})));`).join('')}
-        float turn=seed.w*6.2832,w=(.030+seed.z*.024)*(1.+away*1.9);
-        vec2 gust=vec2(sin(gfxTime*1.3+at.x*.16+at.y*.11),cos(gfxTime*1.05+at.x*.09-at.y*.14))*.16+(vec2(gn(at*.2-gfxTime*.55),gn(at*.2+31.-gfxTime*.5))-.5)*.75;
-        vec2 bend=(vec2(cos(turn*3.),sin(turn*3.))*.32+gust)*tall;
-        for(int i=0;i<2;i++){vec2 q=at-gfxPush[i].xy;float d=length(q);bend+=q/max(d,.1)*smoothstep(1.9,.5,d)*.6*step(gfxPush[i].z,.8);tall*=mix(1.,.45,smoothstep(1.4,.5,d)*step(gfxPush[i].z,.8));}
-        float k=position.y*position.y;vTip=position.y;vTone=clump*.5+seed.z*.5;
-        vec3 transformed=vec3(at.x+cos(turn)*position.x*w+bend.x*k,position.y*tall-.015,at.y+sin(turn)*position.x*w+bend.y*k);
-        vGround=vec2(at.x/${(MEADOW_X * 2 + 110).toFixed(1)}+.5,.5-at.y/${(MEADOW_Z * 2 + 110).toFixed(1)});`);
-      shader.fragmentShader = 'varying float vTip;varying vec2 vGround;varying float vTone;uniform sampler2D gfxGround;\n' + shader.fragmentShader.replace('#include <color_fragment>', `
-        vec3 gr=pow(texture2D(gfxGround,vGround).rgb,vec3(2.2));diffuseColor.rgb=mix(gr*vec3(.36,.5,.26),gr*mix(vec3(.62,1.1,.42),vec3(1.35,1.6,.62),vTone),smoothstep(0.,.95,vTip));`);
-      // Both faces of a blade catch the same light.
-      shader.vertexShader = shader.vertexShader.replace('#include <lights_lambert_vertex>', '#include <lights_lambert_vertex>\n#ifdef DOUBLE_SIDED\nvLightBack=vLightFront;vIndirectBack=vIndirectFront;\n#endif');
-    });
-    const field = new T.Mesh(blade, mat); field.frustumCulled = false; field.receiveShadow = true; groveRoot.add(field);
-    patch.field = { field, eye, push, ringOn };
-    // The original flat tufts sit behind the new blades as taller accents.
-    grassMat.emissiveIntensity = .3; grassMat.color.setHex(0x9fd05a); meadowFloor.material.color.setHex(0xa5bd84);
+    // The ground and the grass on it are made in slimo-ground.js.
+    patch.field = SlimoGround.create({ T, renderer, world: WORLD, root: groveRoot, floor: meadowFloor, patch, seeded, wind: SlimoTrees.shared.uWind, time: glsl.time, coarse, sun, ring: { x: MEADOW_RING_X, z: MEADOW_RING_Z, radius: MEADOW_RING_RADIUS } });
+    // The original flat tufts are only for Low quality, which has no blades.
+    grassMat.emissiveIntensity = .3; grassMat.color.setHex(0x9fd05a);
   }
 
   // ------------------------------------------------------------ roman set and props
@@ -260,37 +220,51 @@ const SlimoGraphics = (() => {
   const pass = (uniforms, fragmentShader) => new T.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms, vertexShader: vertex, fragmentShader: 'varying vec2 vUv;\n' + fragmentShader });
   const floatOk = gl2 && !!renderer.extensions.get('EXT_color_buffer_float');
   const target = (w, h, float = false, depth = false) => { const t = new T.WebGLRenderTarget(Math.max(1, Math.round(w)), Math.max(1, Math.round(h)), { minFilter: T.LinearFilter, magFilter: T.LinearFilter, type: float && floatOk ? T.HalfFloatType : T.UnsignedByteType, depthBuffer: depth, stencilBuffer: false }); t.texture.generateMipmaps = false; return t; };
-  const shade = pass({ depth: { value: null }, inverse: { value: new T.Matrix4() }, px: { value: new T.Vector2() }, reach: { value: 1 }, taps: { value: 8 } }, `
-    uniform sampler2D depth;uniform mat4 inverse;uniform vec2 px;uniform float reach;uniform int taps;
+  const shade = pass({ depth: { value: null }, inverse: { value: new T.Matrix4() }, px: { value: new T.Vector2() }, reach: { value: 1 }, taps: { value: 8 }, world: { value: new T.Matrix4() }, drift: { value: new T.Vector3() } }, noiseCode + `
+    // Phones read a texture at half precision unless told otherwise. That is far too coarse for depth.
+    uniform highp sampler2D depth;uniform mat4 inverse,world;uniform vec3 drift;uniform vec2 px;uniform float reach;uniform int taps;
     vec3 at(vec2 u){float d=texture2D(depth,u).x;vec4 v=inverse*vec4(u*2.-1.,d*2.-1.,1.);return v.xyz/v.w;}
-    void main(){vec3 p=at(vUv);if(p.z<-70.){gl_FragColor=vec4(1.);return;}
+    // Shadows of the clouds: big soft shapes that drift over the land with the wind. drift.z is their strength.
+    float clouds(vec3 p){if(drift.z<=0.||p.z<-190.)return 0.;vec2 q=(world*vec4(p,1.)).xz*.0135+drift.xy;float n=gn(q)*.62+gn(q*2.3+7.)*.27+gn(q*5.1+3.)*.11;return smoothstep(.53,.60,n)*smoothstep(-190.,-130.,p.z)*drift.z;}
+    void main(){vec3 p=at(vUv);float cloud=clouds(p);if(p.z<-70.){gl_FragColor=vec4(1.,1.,cloud,1.);return;}
       vec3 a=at(vUv+vec2(px.x,0.))-p,b=p-at(vUv-vec2(px.x,0.)),c=at(vUv+vec2(0.,px.y))-p,d=p-at(vUv-vec2(0.,px.y));
       vec3 n=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(d.z)?c:d));
       float turn=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))*6.2832,r=min(.16,reach/-p.z),sum=0.;
       for(int i=0;i<12;i++){if(i>=taps)break;float k=(float(i)+.5)/float(taps),ang=turn+float(i)*2.39996;vec2 o=vec2(cos(ang),sin(ang)*px.y/px.x)*r*sqrt(k);
         vec3 v=at(vUv+o)-p;float l=dot(v,v);sum+=max(0.,dot(v,n)-.02-.0022*-p.z)/(l+.12)*smoothstep(3.2,0.,l);}
-      gl_FragColor=vec4(vec3(pow(clamp(1.-sum*1.15/float(taps),0.,1.),1.4)),1.);gl_FragColor.g=clamp(-p.z/70.,0.,1.);}`);
-  const calm = pass({ src: { value: null }, px: { value: new T.Vector2() } }, `uniform sampler2D src;uniform vec2 px;void main(){vec2 c=texture2D(src,vUv).rg;float s=c.r,w=1.;
-    for(int x=-1;x<=2;x++)for(int y=-1;y<=2;y++){vec2 q=texture2D(src,vUv+(vec2(float(x),float(y))-.5)*px).rg;float k=exp(-abs(q.g-c.g)*240.);s+=q.r*k;w+=k;}gl_FragColor=vec4(s/w,c.g,0.,1.);}`);
+      gl_FragColor=vec4(vec3(pow(clamp(1.-sum*1.15/float(taps),0.,1.),1.4)),1.);gl_FragColor.g=clamp(-p.z/70.,0.,1.);gl_FragColor.b=cloud;}`);
+  const calm = pass({ src: { value: null }, px: { value: new T.Vector2() } }, `uniform sampler2D src;uniform vec2 px;void main(){vec3 c=texture2D(src,vUv).rgb;float s=c.r,w=1.;
+    for(int x=-1;x<=2;x++)for(int y=-1;y<=2;y++){vec2 q=texture2D(src,vUv+(vec2(float(x),float(y))-.5)*px).rg;float k=exp(-abs(q.g-c.g)*240.);s+=q.r*k;w+=k;}gl_FragColor=vec4(s/w,c.g,c.b,1.);}`);
   const bright = pass({ src: { value: null }, px: { value: new T.Vector2() }, cut: { value: .86 } }, `uniform sampler2D src;uniform vec2 px;uniform float cut;
     vec3 s(vec2 o){vec3 c=pow(texture2D(src,vUv+o*px).rgb,vec3(2.2));float m=max(c.r,max(c.g,c.b));return c*smoothstep(cut*cut,1.,m)*(1.+2.6*m*m)/(1.+m*.5);}
     void main(){gl_FragColor=vec4((s(vec2(-1.))+s(vec2(1.,-1.))+s(vec2(-1.,1.))+s(vec2(1.)))*.25,1.);}`);
   const down = pass({ src: { value: null }, px: { value: new T.Vector2() } }, 'uniform sampler2D src;uniform vec2 px;void main(){vec3 c=texture2D(src,vUv).rgb*4.;c+=texture2D(src,vUv-px).rgb+texture2D(src,vUv+px).rgb+texture2D(src,vUv+vec2(px.x,-px.y)).rgb+texture2D(src,vUv+vec2(-px.x,px.y)).rgb;gl_FragColor=vec4(c/8.,1.);}');
   const up = new T.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor, transparent: true, uniforms: { src: { value: null }, px: { value: new T.Vector2() }, gain: { value: .8 } }, vertexShader: vertex,
     fragmentShader: 'varying vec2 vUv;uniform sampler2D src;uniform vec2 px;uniform float gain;void main(){vec3 c=texture2D(src,vUv+vec2(-px.x*2.,0.)).rgb+texture2D(src,vUv+vec2(px.x*2.,0.)).rgb+texture2D(src,vUv+vec2(0.,px.y*2.)).rgb+texture2D(src,vUv-vec2(0.,px.y*2.)).rgb;c+=2.*(texture2D(src,vUv+px).rgb+texture2D(src,vUv-px).rgb+texture2D(src,vUv+vec2(px.x,-px.y)).rgb+texture2D(src,vUv+vec2(-px.x,px.y)).rgb);gl_FragColor=vec4(c/12.*gain,1.);}' });
-  const finish = pass({ src: { value: null }, glow: { value: null }, ao: { value: null }, rays: { value: null }, use: { value: new T.Vector3(1, 1, 1) }, time: glsl.time, shadow: { value: new T.Color() }, light: { value: new T.Color() }, sat: { value: 1.1 }, contrast: { value: 1.08 }, lift: { value: 1 }, haze: { value: 0 }, split: { value: 0 }, frame: { value: 0 }, px: { value: new T.Vector2() } }, noiseCode + `
-    uniform sampler2D src,glow,ao,rays;uniform vec3 use,shadow,light;uniform float time,sat,contrast,lift,haze,split,frame;uniform vec2 px;
+  const finish = pass({ src: { value: null }, glow: { value: null }, ao: { value: null }, rays: { value: null }, depth: { value: null }, lens: { value: new T.Vector3(1, 1, 1) }, ink: { value: 1 }, raysPx: { value: new T.Vector2() }, use: { value: new T.Vector3(1, 1, 1) }, time: glsl.time, shadow: { value: new T.Color() }, light: { value: new T.Color() }, sat: { value: 1.1 }, contrast: { value: 1.08 }, lift: { value: 1 }, haze: { value: 0 }, split: { value: 0 }, frame: { value: 0 }, px: { value: new T.Vector2() } }, noiseCode + `
+    uniform sampler2D src,glow,ao,rays;uniform highp sampler2D depth;uniform vec3 use,shadow,light,lens;uniform vec2 raysPx;uniform float ink;uniform float time,sat,contrast,lift,haze,split,frame;uniform vec2 px;
+    // One over the distance. On any flat surface it changes evenly across the screen, so only real edges stand out.
+    float near(vec2 u){return lens.x-texture2D(depth,u).x*lens.y;}
+    float line(vec2 uv){
+      vec4 here=texture2D(src,uv);float c=near(uv),z=1./max(c,1e-5);if(z>110.||here.a<.05)return 0.;
+      vec2 t=px*lens.z*(z<9.?1.35:1.);
+      float a=near(uv+vec2(t.x,0.))+near(uv-vec2(t.x,0.))-2.*c,b=near(uv+vec2(0.,t.y))+near(uv-vec2(0.,t.y))-2.*c,d=near(uv+t*.7)+near(uv-t*.7)-2.*c,e=near(uv+vec2(t.x,-t.y)*.7)+near(uv-vec2(t.x,-t.y)*.7)-2.*c;
+      // Only the nearer side is drawn, so a line belongs to the thing in front. Leaves need a bigger gap behind them.
+      float edge=-min(min(a,b),min(d,e))*z-lens.y*z*9e-7,leaf=step(here.a,.7);
+      return smoothstep(mix(.035,.24,leaf),mix(.10,.52,leaf),edge)*(1.-smoothstep(32.,110.,z))*mix(1.,.42,leaf);
+    }
     void main(){vec2 uv=vUv,c=vUv-.5;
       if(haze>0.){float m=smoothstep(.2,.55,vUv.y)*smoothstep(.95,.6,vUv.y);uv+=(vec2(gn(vUv*vec2(26.,15.)-vec2(0.,time*2.3)),gn(vUv*vec2(22.,17.)+vec2(5.,-time*2.)))-.5)*haze*m;}
       vec3 s=texture2D(src,uv).rgb;
       if(split>0.){s.r=texture2D(src,uv+c*split).r;s.b=texture2D(src,uv-c*split).b;}
       vec3 l=pow(max(s,0.),vec3(2.2));float y0=dot(l,vec3(.2126,.7152,.0722));
-      if(use.x>0.)l*=mix(1.,texture2D(ao,uv).r,use.x*(1.-smoothstep(.55,1.,y0)));
-      if(use.y>0.){vec3 r=texture2D(rays,uv).rgb;l+=r*r*use.y;}
+      if(use.x>0.){vec3 o=texture2D(ao,uv).rgb;l*=mix(1.,o.r,use.x*(1.-smoothstep(.55,1.,y0)))*mix(vec3(1.),vec3(.52,.60,.80),o.b);}
+      if(use.y>0.){vec2 q=raysPx;vec3 r=(texture2D(rays,uv+vec2(-q.x,-q.y)).rgb+texture2D(rays,uv+vec2(q.x,-q.y)).rgb+texture2D(rays,uv+vec2(-q.x,q.y)).rgb+texture2D(rays,uv+q).rgb)*.25;l+=r*r*use.y;}
       l+=texture2D(glow,uv).rgb*use.z;
       l*=lift;float y=dot(l,vec3(.2126,.7152,.0722));
       l=mix(vec3(y),l,sat);l*=mix(shadow,light,smoothstep(.02,.5,y))*2.;
       vec3 d=pow(clamp(l,0.,4.),vec3(1./2.2));d=(d-.46)*contrast+.46;d=mix(d,1.-exp(-d*1.0-.35*d*d),smoothstep(.72,1.25,max(d.r,max(d.g,d.b)))*.65);
+      if(ink>0.){float k=line(uv)*ink;d=mix(d,d*d*vec3(.30,.24,.34)+vec3(.035,.022,.05),k);}
       if(frame>.5){ // Impact frame: hard two-tone ink with drawn edges, its negative, or inverted colour.
         if(frame>2.5)d=1.-d;else{float g=dot(d,vec3(.3,.59,.11)),e=0.;
           for(int i=0;i<4;i++){vec2 o=i==0?vec2(px.x,0.):i==1?vec2(-px.x,0.):i==2?vec2(0.,px.y):vec2(0.,-px.y);e+=abs(dot(texture2D(src,uv+o*1.6).rgb-s,vec3(.3,.59,.11)));}
@@ -316,11 +290,12 @@ const SlimoGraphics = (() => {
   function run(material, output) { quad.material = material; renderer.setRenderTarget(output); renderer.render(quadScene, quadCam); }
   // Shadows tint, highlights tint (0.5 is neutral), saturation, contrast, glow, shafts, lift.
   const grades = {
-    meadow: [[.43, .50, .54], [.55, .51, .43], 1.34, 1.2, .5, .62, 1.02], rome: [[.46, .46, .56], [.55, .5, .44], 1.14, 1.12, .6, 1.6, 1.02],
+    stage: [[.5, .5, .5], [.5, .5, .5], 1.36, 1.12, .34, 0, 1],
+    meadow: [[.44, .49, .56], [.54, .51, .44], 1.32, 1.2, .5, 1.5, 1], rome: [[.46, .46, .56], [.55, .5, .44], 1.14, 1.12, .6, 1.6, 1.02],
     candy: [[.53, .46, .55], [.52, .505, .49], 1.22, 1.1, .42, .5, .98], frost: [[.42, .49, .6], [.505, .51, .51], 1.16, 1.16, .5, .9, .93],
     volcano: [[.5, .43, .5], [.57, .5, .42], 1.16, 1.16, .95, 1.8, 1.08], midnight: [[.44, .44, .62], [.52, .5, .52], 1.2, 1.12, .95, 1.7, 1.1]
   };
-  let name = 'meadow', cutback = 0;
+  let name = 'meadow', cutback = 0; const clock = { at: 0 };
   function environment(id) {
     name = id; const theme = SlimoArenas.themes[id];
     scene.environment = environmentFor(id);
@@ -335,40 +310,57 @@ const SlimoGraphics = (() => {
   }
   // Only the important moving things are mirrored on phones.
   for (const o of [hemisphere, sun, rim, sparkLight, sky, flames, bitMesh]) o.layers.enable(MIRROR_LAYER);
-  for (const m of fighters) m.root.traverse(o => o.layers.enable(MIRROR_LAYER));
+  for (const m of fighters) { m.root.traverse(o => o.layers.enable(MIRROR_LAYER)); SlimoHills.solidAll(m.root); }
   function flash(x, y, z, color, power) { if (settings.reduced || settings.quality === 0 || power < sparkPower) return; sparkPower = power; sparkLight.color.setHex(color); sparkLight.position.set(x, y, z); }
-  function render(options) {
+  // Your own slime stands on the hill only while the picture is drawn. Everything else keeps counting from flat ground.
+  function render(options) { const down = options.meadow ? [...new Set([fighters[0], ...fighters, ...publicRoom.models.values()])].filter(m => m?.root && (m.root.visible || m.cloth?.visible)).map(m => SlimoHills.stand(m)) : []; try { draw(options); } finally { for (const d of down) d(); } }
+  function draw(options) {
     const time = performance.now() / 1000 % 3600; glsl.time.value = settings.reduced ? 3 : time;
     sparkPower *= .86; sparkLight.intensity = sparkPower < .02 ? 0 : sparkPower;
-    const { field, eye, push, ringOn } = patch.field; ringOn.value = mode === 'public' ? 1 : 0; field.visible = settings.quality > 0; field.geometry.instanceCount = Math.round(field.geometry.attributes.seed.count * [0, .62, 1][settings.quality] * (cutback > 1 ? .55 : 1));
-    if (options.meadow) { look.set(0, 0, -1).applyQuaternion(camera.quaternion); eye.value.set(camera.position.x + look.x * (coarse ? 11 : 14), 0, camera.position.z + look.z * (coarse ? 11 : 14)); push.value.forEach((v, i) => { const m = fighters[i]; if (m.root.visible) v.set(m.root.position.x, m.root.position.z, m.root.position.y); else v.z = 99; }); }
+    if (options.meadow) { patch.field.update(camera, settings.quality, cutback, mode === 'public'); globalThis.SlimoFlora?.frame(camera, settings.quality, fighters[0].root.position); const { push } = patch.field; for (const [v, m] of [[push.value[0], fighters[0]], [push.value[2], nearOther()]]) { if (m) v.set(m.x ?? m.root.position.x, m.z ?? m.root.position.z, 1.9, (m.root ? m.root.position.y : m.y || 0) < .8 ? 1 : 0); else v.w = 0; } }
+    { const was = clock.at; clock.at = performance.now(); if (options.meadow) globalThis.SlimoWeather?.frame({ camera, dt: Math.min(.1, (clock.at - was) / 1000), setting: settings.weather, quality: settings.quality, reduced: settings.reduced, show: !globalThis.SlimoBag?.open, night: globalThis.SlimoSunlight.now.night }); else if (globalThis.SlimoWeather?.view) globalThis.SlimoWeather.view.streaks.visible = globalThis.SlimoWeather.view.rings.visible = false; }
     const gpu = gl2 && settings.quality > 0; if (document.body.classList.contains('gpu-impact') !== gpu) document.body.classList.toggle('gpu-impact', gpu);
-    if (!gl2 || settings.quality === 0) { mirrorOn.value = 0; sunLighting.render({ ...options, quality: 0 }); return; }
-    const high = settings.quality === 2 && cutback === 0, grade = grades[name] || grades.rome;
+    if (!gl2 || settings.quality === 0) { mirrorOn.value = 0; if (options.meadow) weather(false, false); sunLighting.render({ ...options, quality: 0 }); return; }
+    const high = settings.quality === 2 && cutback === 0, stage = !!globalThis.SlimoBag?.open, grade = stage ? grades.stage : grades[name] || grades.rome;
     sunLighting.follow(options); resize();
     const clear = renderer.autoClear; renderer.autoClear = true;
-    if (!options.meadow && ['frost', 'midnight', 'candy'].includes(name) && cutback < 2) drawMirror(high); else mirrorOn.value = 0;
+    if (!options.meadow && ['frost', 'midnight', 'candy'].includes(name) && cutback < 2) drawMirror(high); else { mirrorOn.value = 0; weather(options.meadow && !stage, high); }
     renderer.setRenderTarget(targets.scene); renderer.render(scene, camera);
-    const depth = targets.scene.depthTexture, u = finish.uniforms, useAo = cutback < 2, shafts = !settings.reduced && cutback < 2 && !!sun.shadow.map;
+    const depth = targets.scene.depthTexture, u = finish.uniforms, useAo = cutback < 2, shafts = !stage && !settings.reduced && cutback < 2 && !!sun.shadow.map;
     if (useAo) {
-      shade.uniforms.depth.value = depth; shade.uniforms.inverse.value.copy(camera.projectionMatrixInverse); shade.uniforms.px.value.set(1 / targets.ao.width, 1 / targets.ao.height); shade.uniforms.reach.value = .62 * camera.projectionMatrix.elements[0]; shade.uniforms.taps.value = high ? 11 : 7;
+      shade.uniforms.depth.value = depth; shade.uniforms.inverse.value.copy(camera.projectionMatrixInverse); shade.uniforms.px.value.set(1 / targets.ao.width, 1 / targets.ao.height); shade.uniforms.reach.value = .62 * camera.projectionMatrix.elements[0]; shade.uniforms.taps.value = high ? 11 : 7; shade.uniforms.world.value.copy(camera.matrixWorld); { const night = globalThis.SlimoSunlight.now.night; shade.uniforms.drift.value.set(-.62 * glsl.time.value * .012, -.5 * glsl.time.value * .012, options.meadow && !stage ? .8 * (1 - night) * (1 - (globalThis.SlimoWeather?.now.cloud || 0)) : 0); }
       run(shade, targets.ao); calm.uniforms.src.value = targets.ao.texture; calm.uniforms.px.value.copy(shade.uniforms.px.value); run(calm, targets.ao2);
     }
-    if (shafts) u.rays.value = sunLighting.trace(depth, high ? 20 : 12);
+    const rays = shafts ? sunLighting.trace(depth, high) : null; if (rays) { u.rays.value = rays; const t = sunLighting.targets[1]; u.raysPx.value.set(1 / t.width, 1 / t.height); } else if (stage || cutback > 1) sunLighting.release();
+    { const n = camera.near, f = camera.far; u.depth.value = depth; u.lens.value.set(1 / n, (f - n) / (n * f), Math.max(1, size.y / 620)); u.ink.value = cutback < 2 ? .92 : 0; }
     const m = targets.mips; bright.uniforms.src.value = targets.scene.texture; bright.uniforms.px.value.set(1 / size.x, 1 / size.y); run(bright, m[0]);
     for (let i = 1; i < m.length; i++) { down.uniforms.src.value = m[i - 1].texture; down.uniforms.px.value.set(1 / m[i - 1].width, 1 / m[i - 1].height); run(down, m[i]); }
     renderer.autoClear = false;
     for (let i = m.length - 1; i > 0; i--) { up.uniforms.src.value = m[i].texture; up.uniforms.px.value.set(.5 / m[i].width, .5 / m[i].height); run(up, m[i - 1]); }
     renderer.autoClear = true;
     u.src.value = targets.scene.texture; u.glow.value = m[0].texture; u.ao.value = targets.ao2.texture;
-    u.use.value.set(useAo ? .5 : 0, shafts ? grade[5] : 0, grade[4] * .42); u.shadow.value.setRGB(...grade[0]); u.light.value.setRGB(...grade[1]); u.sat.value = grade[2]; u.contrast.value = grade[3]; u.lift.value = grade[6];
+    u.use.value.set(useAo ? .62 : 0, rays ? grade[5] * (1 - (options.meadow ? globalThis.SlimoWeather?.now.cloud || 0 : 0) * .72) : 0, grade[4] * .42); u.shadow.value.setRGB(...grade[0]); u.light.value.setRGB(...grade[1]); u.sat.value = grade[2]; u.contrast.value = grade[3]; u.lift.value = grade[6];
     u.haze.value = name === 'volcano' && !options.meadow && !settings.reduced ? .0042 : 0; u.split.value = settings.reduced ? 0 : clamp(view.shake * .03, 0, .012);
     u.frame.value = { ink: 1, negative: 2, invert: 3 }[document.body.dataset.impactFrame] || 0; u.px.value.set(1 / size.x, 1 / size.y);
     run(finish, targets.out); edges.uniforms.src.value = targets.out.texture; edges.uniforms.px.value.set(1 / size.x, 1 / size.y); run(edges, null);
     renderer.autoClear = clear;
   }
+  // Puddles: a real mirror on High, the last picture on Medium, the colours of the sky on Low. The mirror is small, drawn every
+  // second frame and only while there is water to see it in; its memory is given back when the ground is dry again.
+  const puddle = { turn: 0, held: false, view: new T.Matrix4() };
+  function weather(on, high) {
+    const W = globalThis.SlimoWeather; if (!W?.view) return; const s = W.shared, wet = W.now.wet > .03 && on;
+    if (!wet) { if (puddle.held) { puddle.held = false; mirrorTarget.t?.dispose(); mirrorTarget.t = null; mirrorMap.value = null; } s.gfxWet.value[2] = 0; s.gfxSeen.value = s.gfxMirror.value = W.view.blank; return; }
+    if (high) {
+      if (!puddle.held || ++puddle.turn % 2) { s.gfxMirror.value = W.view.blank; s.gfxWet.value[2] = 0; const auto = renderer.shadowMap.autoUpdate, far = camera.far; renderer.shadowMap.autoUpdate = false; camera.far = 95; camera.updateProjectionMatrix(); drawMirror(true, 2.6, [patch.field.group, meadowFloor, globalThis.SlimoFlora?.group, W.view.streaks, W.view.rings]); camera.far = far; camera.updateProjectionMatrix(); renderer.shadowMap.autoUpdate = auto; mirrorOn.value = 0; puddle.held = true; }
+      s.gfxMirror.value = mirrorTarget.t.texture; s.gfxMirrorMatrix.value.copy(mirrorMatrix.value); s.gfxWet.value[2] = 2;
+    } else { camera.updateMatrixWorld(); s.gfxSeenBy.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); s.gfxSeen.value = targets.out.texture; s.gfxWet.value[2] = 1; }
+  }
+  globalThis.SlimoWeather?.start({ T, scene, root: groveRoot, sky: groveSky.material, sunAt: meadowSun, wind: SlimoTrees.shared.uWind, coarse });
+  // Whoever else is closest, so grass also parts for friends, rivals and monsters.
+  function nearOther() { const p = fighters[0].root.position; let best = fighters[1].root.visible ? fighters[1] : null, least = 14; if (mode !== 'public') return best; best = null; for (const m of publicRoom.models.values()) { const d = Math.hypot(m.x - p.x, m.z - p.z); if (d < least) { least = d; best = m; } } for (const m of globalThis.SlimoLandView?.all() || []) { const d = Math.hypot(m.x - p.x, m.z - p.z); if (d < least) { least = d; best = m; } } return best; }
   // Called when the frame rate stays low after resolution has already dropped.
   function ease() { if (cutback < 2) { cutback++; return true; } return false; }
-  return { render, environment, flash, ease, reset() { cutback = 0; }, rough, get cutback() { return cutback; }, detail };
+  return { render, environment, flash, ease, reset() { cutback = 0; }, rough, get cutback() { return cutback; }, detail, grass: patch.field.push.value, field: patch.field };
 })();
 globalThis.SlimoFlash = SlimoGraphics.flash;
