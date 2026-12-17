@@ -56,7 +56,7 @@ const config = [
   ]],
   ['Camera', [
     ['fov', 'Field of view', 45, 85, 1], ['dist', 'Camera distance', 5, 11, .25], ['shake', 'Screen shake', 0, 1.5, .1],
-    ['cinema', 'Cinematic knockouts'], ['frames', 'Impact frames (black-and-white flashes)'], ['reduced', 'Reduce motion']
+    ['cinema', 'Cinematic knockouts'], ['frames', 'Impact frames (black-and-white flashes)'], ['jiggle', 'Jelly wobble'], ['reduced', 'Reduce motion']
   ]],
   ['Audio & vibration', [['vol', 'Master volume', 0, 1, .05], ['music', 'Background music', 0, 1, .05], ['sfx', 'Combat sounds', 0, 1, .05], ['amb', 'Nature and town', 0, 1, .05], ['alerts', 'Charge, Nova and low-health sound cues'], ['haptic', 'Mobile vibration']]],
   ['Graphics', [
@@ -67,8 +67,8 @@ const config = [
 ];
 const defaults = {
   sens: 1, sensY: 1, dyn: .35, smooth: .24, inv: false, floating: true, stickSize: 1, dead: .1, btn: 1, btnOp: 1,
-  assist: .32, hold: true, autoLock: true, fov: 56, dist: 7.25, shake: prefersReduced ? 0 : .85,
-  cinema: !prefersReduced, frames: !prefersReduced, reduced: prefersReduced, vol: .85, music: .25, sfx: .90, amb: .7, alerts: true, haptic: true,
+  assist: .32, hold: true, autoLock: coarse, fov: 56, dist: 7.25, shake: prefersReduced ? .25 : .85,
+  cinema: !prefersReduced, frames: !prefersReduced, reduced: false, jiggle: true, vol: .85, music: .25, sfx: .90, amb: .7, alerts: true, haptic: true,
   quality: coarse ? 1 : 2, parts: 1, crowd: true, adaptive: true, dmg: true, vig: true, cross: true, fps: false, bot: 1, weather: 0
 };
 function readStore(key, fallback) {
@@ -83,6 +83,7 @@ let settings = { ...defaults };
 for (const [, group] of config) {
   for (const [key, , min, max] of group) {
     const value = stored[key];
+    if (key === 'reduced' && prefersReduced && !stored.motionSet) continue; // A computer that asks for calm windows still wobbles. Flashes and shaking stay low. Your own choice in Settings counts.
     if (key === 'music' && value === .58) continue; // Previous default was off the slider's step.
     if (typeof value === 'boolean' && min === undefined) settings[key] = value;
     if (Number.isFinite(value) && min !== undefined) {
@@ -205,6 +206,7 @@ function buildSettings() {
   }
 }
 function saveSettings(key) {
+  if (key === 'reduced') settings.motionSet = true;
   writeStore('slimeRomeSettings', settings);
   applySettings(key);
   if (key === 'music' || key === 'sfx' || key === 'vol' || !key) unlockAudio();
@@ -1873,14 +1875,15 @@ function snapFighters() {
 
 function animateRag(m, dt, audible = true) { SlimoKnockout.move(m, dt, audible); }
 const rotatedCenter = new T.Vector3();
-function animateFighters(dt, time) {
-  for (const [i, m] of fighters.entries()) {
-    const p = renderedPose(i);
+function animateFighters(dt, time) { for (const [i, m] of fighters.entries()) animateFighter(m, renderedPose(i), i, dt, time); }
+// i is 0 and 1 for the two main slimes. Friends come from slimo-friends.js with 2 and up.
+function animateFighter(m, p, i, dt, time) {
+  {
     globalThis.SlimoKnockout?.tidy(m);
     const present = p.active && !(mode === 'public' && i === 1);
     m.root.visible = m.shadow.visible = present;
     m.dizzy.visible = false;
-    if (!present) continue;
+    if (!present) return;
     const dx = p.x - m.x, dz = p.z - m.z;
     m.x += dx * damp(mode === 'guest' ? 23 : 28, dt);
     m.z += dz * damp(mode === 'guest' ? 23 : 28, dt);
@@ -1949,7 +1952,7 @@ function animateFighters(dt, time) {
     m.jelly.rotation.set(dash ? .32 : recoil * -.20 - speed * .04, pose * side * -.34, pose * side * -.23 + breath * .5);
     m.face.rotation.x = puff * -.065 + recoil * -.10;
     m.crown.rotation.z = -.06 + pose * -.22 * side + Math.sin(time * 4 + i) * .018 + m.wobble * .20;
-    m.shadow.position.set(rootX, .024 + .002 * i, rootZ);
+    m.shadow.position.set(rootX, .024 + .002 * Math.min(i, 6), rootZ);
     m.shadow.scale.setScalar(physicalSize + (ragY + p.air) * .11);
     m.shadow.material.opacity = (inMeadow() ? .26 : .34) / (1 + (ragY + p.air) * .7);
     setFighterColor(m, p.color);
@@ -1961,7 +1964,7 @@ function animateFighters(dt, time) {
     else m.fill.emissive.setHex(palette[p.color].dark);
     m.fill.emissiveIntensity = isSpit && fire ? .30 + puff * fire * .26 : p.hit > .08 ? .50 : isNova ? .34 + flex * .56 : .1;
 
-    const rival = state.p[1 - i];
+    const rival = state.p[i ? 0 : 1];
     const glance = mode === 'lobby' ? -.14 : clamp(angleDiff(m.yaw, Math.atan2(rival.x - p.x, rival.z - p.z)) * .26, -.24, .24);
     const blink = (time + i * 1.71) % 4.06;
     const grimace = hurt || !!knock;
@@ -3015,7 +3018,8 @@ function beginKnockout(q, m = fighters[q.i], cinematic = true) {
   if (!m) return;
   const nx = q.nx || .001, nz = q.nz || 0;
   // The main fighters have the full model. Others in Open Meadow use the simple launch.
-  m.rag = SlimoKnockout.begin(q, m, !m.crown, globalThis.SlimoMotion?.royalAttacker(q));
+  m.rag = SlimoKnockout.begin(q, m, !m.eyes, globalThis.SlimoMotion?.royalAttacker(q));
+  if (m.full) m.full.rag = SlimoKnockout.begin(q, m.full, false, globalThis.SlimoMotion?.royalAttacker(q));
   playSound('ko', q.x, q.z);
   particles(q.x, .89 + (q.height || 0), q.z, 12, 0xe9b65c, 11, 5.4, .45, 'line', Math.atan2(nx, nz));
   particles(q.x, 1.1, q.z, 26, (palette[q.color] || palette[0]).body, 6.4, 6.4, .8, 'drop');
@@ -3330,7 +3334,7 @@ function batchRoomFighters() {
   roomProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
   roomFrustum.setFromProjectionMatrix(roomProjection);
   for (const model of publicRoom.models.values()) {
-    if (!model.root.visible) continue;
+    if (!model.root.visible || model.full) continue;
     roomBound.center.copy(model.root.position).add(roomFrustumHeight);
     if (!roomFrustum.intersectsSphere(roomBound)) continue;
     const down = SlimoHills.stand(model); model.root.updateMatrixWorld();
@@ -3391,7 +3395,7 @@ function animateRoomFighter(m, p, dt, time, selected) {
   }
   globalThis.SlimoMotion?.room(m, p, dt, time, publicRoom.roster.get(p.id)?.royal);
   if (m.rag) {
-    animateRag(m, dt, selected);
+    animateRag(m, dt, selected && !m.full);
     const q = m.rag;
     const middle = .81 * p.size * q.high;
     m.root.position.set(q.x, q.y + middle, q.z);
@@ -3658,13 +3662,15 @@ function repeatInput() {
   if (!settings.hold || state.phase !== 'fight' || !gameReady()) return;
   const p = mode === 'public' ? publicPose() : state.p[localSlot];
   for (const name of ['slap']) {
-    const key = name === 'slap' ? keys.has('j') || keys.has(' ') : keys.has('e');
+    const key = name === 'slap' ? keys.has('j') : keys.has('e');
     if (p.airMove || p.air>.1 || (!key && !held.has(name)) || clock - lastRepeat[name] < .24 || p.attackTime > .095 || p.stun > .05 || p.dashTime > .08) continue;
     trigger(name);
   }
 }
 
-const KEY_ACTION = { j: 'slap', ' ': 'slap', e: 'spit', q: 'nova', shift: 'dash', f: 'jump' };
+// Keys go by their place on the keyboard, so every language works.
+function slimoKey(event) { const c = event.code || ''; return /^Key[A-Z]$/.test(c) ? c[3].toLowerCase() : /^Digit\d$/.test(c) ? c[5] : c === 'Space' ? ' ' : String(event.key || '').toLowerCase(); }
+const KEY_ACTION = { j: 'slap', ' ': 'jump', e: 'spit', q: 'nova', shift: 'dash', f: 'jump' };
 const MOVE_KEYS = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'];
 addEventListener('keydown', event => {
   if (event.key === 'Escape' && !$('quickChatBar').hidden) { closeQuickChat(); event.preventDefault(); return; }
@@ -3694,7 +3700,7 @@ addEventListener('keydown', event => {
     draftKeys(event);
     return;
   }
-  const key = event.key.toLowerCase();
+  const key = slimoKey(event);
     if(mode==='public' && key==='m' && !event.repeat){toggleMeadowMap();event.preventDefault();return;}
   if (key === ' ' && event.target.closest?.('button')) return;
   if (key === 'r' && !event.repeat) lockOn(mode === 'public' ? !publicRoom.locked : !view.lock);
@@ -3708,14 +3714,15 @@ addEventListener('keydown', event => {
   if(!event.repeat && key==='x') slimoActivateEmote('atomic');
 });
 addEventListener('keyup', event => {
-  const key=event.key.toLowerCase();
+  const key=slimoKey(event);
   keys.delete(key);
   if(key==='e') releaseSpitHold();
-  if((key==='j'||key===' ')&&!keys.has('j')&&!keys.has(' '))setSlapHeld(false);
+  if(key==='j')setSlapHeld(false);
 });
 addEventListener('blur', resetInputs);
 canvas.addEventListener('contextmenu', event => event.preventDefault());
 canvas.addEventListener('pointerdown', event => {
+  if (globalThis.SlimoPC?.down(event)) return;
   if (mode === 'lobby' || activeOverlay || drag || (event.pointerType === 'mouse' && ![0, 2].includes(event.button))) return;
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   unlockAudio();
@@ -5749,7 +5756,7 @@ function disconnectRoom() {
     ws.close(1000, 'Left public meadow');
   }
   clearRoomBatches();
-  for (const m of room.models.values()) globalThis.SlimoLand?.dropRoom(m);
+  for (const m of room.models.values()) { globalThis.SlimoLand?.dropRoom(m); globalThis.SlimoFriends?.drop(m); }
   for (const el of room.labels.values()) el.remove();
   room.models.clear();
   room.labels.clear();
@@ -6130,7 +6137,7 @@ function dropRoomModel(id) {
   const room = publicRoom;
   const pc = roomVoice.peers.get(id);
   if (pc) { pc.close(); pc._voiceAudio?.remove(); roomVoice.peers.delete(id); }
-  const gone = room.models.get(id); if (gone) globalThis.SlimoLand?.dropRoom(gone);
+  const gone = room.models.get(id); if (gone) { globalThis.SlimoLand?.dropRoom(gone); globalThis.SlimoFriends?.drop(gone); }
   room.models.delete(id);
   room.labels.get(id)?.remove();
   room.labels.delete(id);
@@ -6250,6 +6257,7 @@ function animatePublic(dt, time) {
         room.labels.set(id, label);
       }
       animateRoomFighter(model, roomPose(meta, pose), dt, time, id === room.target);
+      if (globalThis.SlimoFriends?.show(model, meta, roomPose(meta, pose), dt, time)) { if (model.cloth) globalThis.SlimoLand?.dropRoom(model); continue; }
       slimoLook(model, meta.look ? { ...meta, hat: 'none' } : meta, time);
       if (meta.look) globalThis.SlimoLand?.dressRoom(model, meta, time, roomPose(meta, pose));
     }
@@ -6316,7 +6324,7 @@ function updateSocialControls() {
   $('publicHint').hidden = !joined;
   if (joined) {
     const hint = $('publicHint');
-    setText(hint, disabled ? 'WASD Move · E Talk to keepers · M Map · Enter Chat' : 'J Slap · E Spit · 1–4 Skills · Shift Dodge · Q Nova · R Lock · M Map');
+    setText(hint, disabled ? 'WASD Move · E Talk to keepers · M Map · Enter Chat' : 'Click Slap · Right-click Spit · Space Jump · Shift Dodge · 1–4 Skills · Q Nova · Ctrl Lock on · M Map');
   }
 }
 function updateUnread() {
@@ -6478,7 +6486,7 @@ function prepareSocialControls() {
 }
 function publicSocialKey(event) {
   if (mode !== 'public' || !publicRoom.id || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return false;
-  const key = event.key.toLowerCase();
+  const key = slimoKey(event);
   if (key === 't') {
     openRoomChat();
   } else if (key === 'enter' && !event.target.closest?.('button')) {
@@ -7133,6 +7141,7 @@ function frame(now) {
   globalThis.SlimoHooks?.frame?.(dt, worldTime);
   animateFightRing(worldTime);
   audioFrame();
+  globalThis.SlimoPC?.frame();
   animateFighters(state.paused && mode !== 'lobby' ? 0 : vdt, worldTime);
   animateGlobs(state.paused ? 0 : vdt, worldTime);
   aimCamera(Math.min(dt, .068), dt);

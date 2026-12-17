@@ -276,3 +276,6 @@ body:has(#accountGate:not([hidden])) #lobby { visibility: hidden; }
   .swatch { width: 25px; }
   .profile { gap: 5px; }
 }
+
+/* Mouse players: how to catch the mouse. */
+#mouseHint { position: absolute; z-index: 6; left: 50%; top: 16%; transform: translateX(-50%); padding: 9px 16px; border-radius: 12px; background: #1c2132e8; color: #fff3c4; font-size: 15px; pointer-events: none; white-space: nowrap; } #mouseHint[hidden] { display: none; } .mouse-look #pcHint { opacity: .75; }

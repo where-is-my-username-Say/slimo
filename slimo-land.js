@@ -225,7 +225,7 @@ globalThis.SlimoLand = (() => {
 
   // ------------------------------------------------------------ wiring
   addEventListener('keydown', e => {
-    if (!inWorld() || activeOverlay || !$('quickChatBar').hidden || e.target.matches?.('input, textarea, select, [contenteditable]') || e.repeat) return; const k = e.key.toLowerCase();
+    if (!inWorld() || activeOverlay || !$('quickChatBar').hidden || e.target.matches?.('input, textarea, select, [contenteditable]') || e.repeat) return; const k = slimoKey(e);
     if (BAG()?.key(k, e)) return;
     if (G.shop) { if (k === 'escape') { closeShop(); } else if (k === 'tab' || k === 'enter' || k === ' ' || k.startsWith('arrow')) return; e.stopImmediatePropagation(); if (k === 'escape') e.preventDefault(); return; } 
     if (G.tree) { if (k === 'escape' || k === 'k') { closeTree(); e.preventDefault(); } else if (k === 'tab' || k === 'enter' || k === ' ') return; e.stopImmediatePropagation(); return; } if (k === 'k') { openTree(); e.preventDefault(); e.stopImmediatePropagation(); return; }

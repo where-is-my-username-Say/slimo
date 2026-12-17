@@ -310,10 +310,10 @@ const SlimoGraphics = (() => {
   }
   // Only the important moving things are mirrored on phones.
   for (const o of [hemisphere, sun, rim, sparkLight, sky, flames, bitMesh]) o.layers.enable(MIRROR_LAYER);
-  for (const m of fighters) { m.root.traverse(o => o.layers.enable(MIRROR_LAYER)); SlimoHills.solidAll(m.root); }
+  const join = m => { m.root.traverse(o => o.layers.enable(MIRROR_LAYER)); SlimoHills.solidAll(m.root); }; for (const m of fighters) join(m);
   function flash(x, y, z, color, power) { if (settings.reduced || settings.quality === 0 || power < sparkPower) return; sparkPower = power; sparkLight.color.setHex(color); sparkLight.position.set(x, y, z); }
   // Your own slime stands on the hill only while the picture is drawn. Everything else keeps counting from flat ground.
-  function render(options) { const down = options.meadow ? [...new Set([fighters[0], ...fighters, ...publicRoom.models.values()])].filter(m => m?.root && (m.root.visible || m.cloth?.visible)).map(m => SlimoHills.stand(m)) : []; try { draw(options); } finally { for (const d of down) d(); } }
+  function render(options) { const down = options.meadow ? [...new Set([fighters[0], ...fighters, ...publicRoom.models.values(), ...(globalThis.SlimoFriends?.models() || [])])].filter(m => m?.root && !m.full && (m.root.visible || m.cloth?.visible)).map(m => SlimoHills.stand(m)) : []; try { draw(options); } finally { for (const d of down) d(); } }
   function draw(options) {
     const time = performance.now() / 1000 % 3600; glsl.time.value = settings.reduced ? 3 : time;
     sparkPower *= .86; sparkLight.intensity = sparkPower < .02 ? 0 : sparkPower;
@@ -361,6 +361,6 @@ const SlimoGraphics = (() => {
   function nearOther() { const p = fighters[0].root.position; let best = fighters[1].root.visible ? fighters[1] : null, least = 14; if (mode !== 'public') return best; best = null; for (const m of publicRoom.models.values()) { const d = Math.hypot(m.x - p.x, m.z - p.z); if (d < least) { least = d; best = m; } } for (const m of globalThis.SlimoLandView?.all() || []) { const d = Math.hypot(m.x - p.x, m.z - p.z); if (d < least) { least = d; best = m; } } return best; }
   // Called when the frame rate stays low after resolution has already dropped.
   function ease() { if (cutback < 2) { cutback++; return true; } return false; }
-  return { render, environment, flash, ease, reset() { cutback = 0; }, rough, get cutback() { return cutback; }, detail, grass: patch.field.push.value, field: patch.field };
+  return { render, join, environment, flash, ease, reset() { cutback = 0; }, rough, get cutback() { return cutback; }, detail, grass: patch.field.push.value, field: patch.field };
 })();
 globalThis.SlimoFlash = SlimoGraphics.flash;

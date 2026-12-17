@@ -1,3 +1,16 @@
+# 6.3.2
+
+**Playing on a computer**
+
+- Click once and the mouse looks around. Left click slaps (hold to keep slapping), right click spits (hold to charge), the wheel moves the camera, Ctrl, R or a middle click locks on to the enemy in front of you. Ctrl also catches the mouse when it is free. Esc, or opening any window, gives the mouse back.
+- Space jumps. W A S D and all other keys work with every keyboard language, also Arabic.
+- The jelly wobble works on every computer. Windows with its animation effects off used to switch it off. There is a Jelly wobble switch in Settings now.
+
+**Friends**
+
+- Friends near you are drawn with the same slime as your own: gel body, real face, arms, skins, clothes, sword and wobble.
+- Fixed: a friend's knockout could stop halfway.
+
 # 6.3.1
 
 Repairs after the hills.

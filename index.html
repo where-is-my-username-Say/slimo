@@ -1057,7 +1057,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
   <section id="meadowMapPanel" aria-label="Meadow map" hidden><canvas id="meadowMapCanvas" width="1024" height="965" role="img" aria-label="World map. Tap a place to be guided there"></canvas><div id="bossDrops" hidden></div><p id="meadowLocation"></p><button id="mapGo" class="primary" type="button">Travel to Slimo City</button><button id="mapRing" type="button">Show me the way</button><button id="mapClose" type="button">Close map</button></section>
   <div id="ringCompass" role="status" hidden></div>
   <div id="publicHint" hidden></div>
-  <div id="pcHint">WASD Move <span>·</span> J Slap <span>·</span> Hold E to charge spit <span>·</span> F Jump <span>·</span> Shift Dodge <span>·</span> Q Nova</div>
+  <div id="pcHint">WASD Move <span>·</span> Click Slap <span>·</span> Hold right-click to charge spit <span>·</span> Space Jump <span>·</span> Shift Dodge <span>·</span> Ctrl Lock on <span>·</span> Q Nova</div>
 </div>
 
 <div id="touchControls" hidden>
@@ -1099,7 +1099,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
     <p>In the world, the city is safe. Walk out of a gate to find monsters. The box at the top left always shows your next goal and what it pays; tap it and an arrow shows the way. Open treasure chests, chase the golden slime and survive swarms. Every level gives more health, more damage and one point for the <b>skill tree</b>. Use two matching skills within 2.5 seconds for a combo finisher. Monsters drop swords and armour: walk over them, then tap <b>Bag</b> (<kbd>I</kbd>). Four pieces of the same set give a strong bonus. Open the <b>Map</b> to travel home or to any zone you have visited. Tap <b>Invite</b> to get a code, and friends who enter it join your world.</p>
     <p>Players can only hurt each other inside the gold ring in town. View chat with <kbd>T</kbd>, or type instantly with <kbd>Enter</kbd>, and open emotes with <kbd>B</kbd>.</p>
     <dl class="guide">
-      <div><dt>Move <kbd>WASD</kbd></dt><dd>Strafe or close the gap. Use the left joystick on touch. Jump with F or Jump; tap Slap in the air to dive, or hold then release for a charged slam. Spits can hit you in the air.</dd></div>
+      <div><dt>Move <kbd>WASD</kbd></dt><dd>Strafe or close the gap. Use the left joystick on touch. On a computer the mouse looks around: left slaps, right spits, Space jumps. On touch use Jump; tap Slap in the air to dive, or hold then release for a charged slam. Spits can hit you in the air.</dd></div>
       <div><dt>Slap <kbd>J</kbd> or click</dt><dd>Chain three close-range slaps to launch your rival. Time a slap to send their spit back.</dd></div>
       <div><dt>Spit <kbd>E</kbd> or right-click</dt><dd>Hold and release for a larger, faster glob. At full charge it tracks rivals. Dodge or slap it back.</dd></div>
       <div><dt>Dodge <kbd>Shift</kbd></dt><dd>Slip past a hit at the last second to power up your next slap. Perfectly dodge or slap an incoming jump attack for a Suplex City counter.</dd></div>
@@ -1305,6 +1305,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
 <script src="./slimo-land.js"></script>
 <script src="./slimo-guide.js"></script>
 <script src="./slimo-bag.js"></script>
+<script src="./slimo-friends.js"></script>
 <script src="./slimo-legend-ui.js"></script>
 <script src="./slimo-secrets-ui.js"></script>
 <script src="./slimo-talk.js"></script>
@@ -1312,5 +1313,6 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
 <script src="./slimo-soundscape.js"></script>
 <script src="./slimo-ui-motion.js"></script>
 <script src="./slimo-layout.js"></script>
+<script src="./slimo-pc.js"></script>
 </body>
 </html>

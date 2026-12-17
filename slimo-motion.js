@@ -78,7 +78,7 @@ globalThis.SlimoMotion = (() => {
   function fighter(m, p, i, dt, time) {
     const j = m.jiggle ||= freshJiggle(), s = p.size || 1, royal = isRoyal(i) ? 1 : 0;
     stance(m, p, i, dt, time, royal);
-    if (settings.reduced) { release(m); return; }
+    if (settings.reduced || settings.jiggle === false) { release(m); return; }
     if (track(j, m.x, p.air, m.z, dt)) step(j, m.yaw, dt);
     const b = j.body, h = j.hat, t = j.tip, a = j.arm, tall = 1 + j.tall.x;
     m.jelly.scale.y *= tall; const thin = 1 / Math.sqrt(tall); m.jelly.scale.x *= thin; m.jelly.scale.z *= thin;
@@ -99,18 +99,19 @@ globalThis.SlimoMotion = (() => {
   function room(m, p, dt, time, royal) {
     if (m.rag) { release(m); return; }
     if (royal) stanceRoom(m, p, time);
-    if (settings.reduced) { release(m); return; }
+    if (settings.reduced || settings.jiggle === false) { release(m); return; }
     const j = m.jiggle ||= freshJiggle(); if (track(j, m.x, p.air, m.z, dt)) step(j, 0, dt);
     const tall = 1 + j.tall.x, thin = 1 / Math.sqrt(tall); m.jelly.scale.y *= tall; m.jelly.scale.x *= thin; m.jelly.scale.z *= thin;
     for (const [k, arm] of m.arms.entries()) arm.position.y += lim(j.lift.x * .5, 0, .3) + (k ? 1 : -1) * j.arm.a.x * .12;
     lean(m.jelly, j.body.a.x, j.body.b.x);
   }
-  function kick(m, nx, nz, power) { if (m?.jelly) kickJiggle(m.jiggle ||= freshJiggle(), nx, nz, power, m.tilt ? m.yaw : 0); }
+  function kick(m, nx, nz, power) { if (m?.full) m = m.full; if (m?.jelly) kickJiggle(m.jiggle ||= freshJiggle(), nx, nz, power, m.tilt ? m.yaw : 0); }
 
   // ------------------------------------------------------------ owner animations
   // The server decides who has them: the Owner, or an account that beat the Owner.
   const mine = () => slimoAccount?.atomic === true;
   function isRoyal(slot) {
+    if (slot > 1) return publicRoom.roster.get(slot - 2)?.royal === true;
     if (mode === 'host') return slot === 0 ? mine() : slimoDuel?.guest?.atomic === true;
     if (mode === 'guest') return slot === 1 ? mine() : slimoDuel?.host?.atomic === true;
     return slot === 0 && mine();
