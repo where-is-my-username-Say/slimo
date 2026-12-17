@@ -178,6 +178,8 @@ globalThis.SlimoLandView = (() => {
 
   // ------------------------------------------------------------ one frame
   function draw(dt, tools, time) {
+    globalThis.SlimoShade?.begin(time); try { scenery(dt, tools, time); } finally { globalThis.SlimoShade?.end(); } }
+  function scenery(dt, tools, time) {
     if (mode !== 'public') { if (mobs.size) reset(); return; } T0 = tools; const { at, floor, rings, hot, ball, rod, aura, stick, spike, cube } = tools, f = damp(13, dt), late = (performance.now() - stamp) / 1000;
     for (const m of mobs.values()) { const gone = Math.hypot(m.tx - m.x, m.tz - m.z); m.x += (m.tx - m.x) * f; m.z += (m.tz - m.z) * f; m.air += (m.tair - m.air) * f; m.yaw += angleDiff(m.yaw, m.tr) * f; m.hop += dt * (gone > .05 ? 9 : 2); m.flash = Math.max(0, m.flash - dt * 7); m.squash = Math.max(0, (m.squash || 0) - dt * 3.2); if (m.kind) { tools.hold(m.x, m.z); creature(m, time); tools.hold(); } }
     globalThis.SlimoGuide?.draw(tools, time, state.p[0], settings.reduced); globalThis.SlimoLegendUI?.draw(dt, tools, time); globalThis.SlimoSecretsUI?.draw(dt, tools, time); globalThis.SlimoPlaysUI?.draw(dt, tools, time); globalThis.SlimoStoryUI?.draw(dt, tools, time);

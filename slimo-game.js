@@ -3480,6 +3480,15 @@ function cameraLimit(anchorX, anchorY, anchorZ, point) {
     point.z /= limit;
   }
 }
+// Past the usual range the camera swings over your head to look straight down, or sinks behind you to look into the sky.
+const LOOK = { up: -1.5, down: 1.55 };
+function lookFar(pitch, spot, target, x, y, z) {
+  const down = Math.max(0, pitch - .49), up = Math.max(0, -.15 - pitch); if (!down && !up) return;
+  const dx = target.x - spot.x, dz = target.z - spot.z, flat = Math.hypot(dx, dz) || 1, was = Math.atan2(target.y - spot.y, flat), tilt = clamp(was - down * 1.12 + up, -1.5, 1.45);
+  if (down) { const bx = spot.x - x, bz = spot.z - z, r = Math.hypot(bx, bz) || 1, h = spot.y - y, turn = Math.min(1.5, Math.atan2(h, r) + down * .95), far = Math.hypot(r, h), k = far * Math.cos(turn) / r; spot.set(x + bx * k, y + far * Math.sin(turn), z + bz * k); }
+  else spot.y = Math.max(.55, spot.y - up * 1.5);
+  target.set(spot.x + dx / flat * Math.cos(tilt) * 20, spot.y + Math.sin(tilt) * 20, spot.z + dz / flat * Math.cos(tilt) * 20);
+}
 function aimCamera(dt, realDt) {
   let fov = settings.fov;
   let mix = 0;
@@ -3504,14 +3513,15 @@ function aimCamera(dt, realDt) {
     view.anchorX = lerp(view.anchorX, selfModel.x, damp(21, dt));
     view.anchorZ = lerp(view.anchorZ, selfModel.z, damp(21, dt));
     const shoulder = view.lock ? 1.48 + close * 2.85 : .98;
-    normalSpot.set(view.anchorX - fx * back + rx * shoulder, 2.68 + close * .58 + view.pitch * 3.8 + own.air * .40 + (own.size - 1) * 1.8 + ((globalThis.SlimoHooks?.zoom?.() || 0) + (globalThis.SlimoLand?.zoom || 0)) * .38,
+    normalSpot.set(view.anchorX - fx * back + rx * shoulder, 2.68 + close * .58 + clamp(view.pitch, -.15, .49) * 3.8 + own.air * .40 + (own.size - 1) * 1.8 + ((globalThis.SlimoHooks?.zoom?.() || 0) + (globalThis.SlimoLand?.zoom || 0)) * .38,
       view.anchorZ - fz * back + rz * shoulder);
     if (view.lock && rival.active) {
       const lead = clamp(range * .67 + .16, 1.48, 8);
       normalTarget.set(view.anchorX + fx * lead, 1.12 + rival.air * .43 + own.air * .16, view.anchorZ + fz * lead);
     } else {
-      normalTarget.set(view.anchorX + fx * 17, 1.05 - Math.tan(view.pitch - .14) * 12, view.anchorZ + fz * 17);
+      normalTarget.set(view.anchorX + fx * 17, 1.05 - Math.tan(clamp(view.pitch, -.15, .49) - .14) * 12, view.anchorZ + fz * 17);
     }
+    lookFar(view.pitch, normalSpot, normalTarget, view.anchorX, 1.2 + own.air * .4, view.anchorZ);
     cameraLimit(view.anchorX, 1.16 + own.air * .35, view.anchorZ, normalSpot);
     cameraSpot.copy(normalSpot);
     cameraTarget.copy(normalTarget);
@@ -3749,7 +3759,7 @@ canvas.addEventListener('pointermove', event => {
   const sensitivity = 680 / Math.max(innerHeight, 360);
   const acceleration = 1 + settings.dyn * smooth(.35, 2.5, speed) * 1.55;
   view.targetYaw = (view.targetYaw - dx * .0041 * settings.sens * sensitivity * acceleration) % TAU;
-  view.targetPitch = clamp(view.targetPitch + dy * .0032 * settings.sensY * sensitivity * (settings.inv ? -1 : 1), -.15, .49);
+  view.targetPitch = clamp(view.targetPitch + dy * .0032 * settings.sensY * sensitivity * (settings.inv ? -1 : 1), LOOK.up, LOOK.down);
 });
 function releaseDrag(event) {
   if (drag?.id !== event.pointerId) return;

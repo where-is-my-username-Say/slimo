@@ -1,3 +1,14 @@
+# 7.1
+
+- "What went wrong in the world" is a new film. It starts in the good city, before the rat: painted houses, a market, a fountain and their leader with his crown.
+- The cave is a real cave now: a cauldron that lights the room, candles, shelves and skulls, and the wizard's huge shadow on the wall.
+- The Dark Lord's shadow is new everywhere, in the films and in the last fight: living smoke with claws, torn ears and burning eyes.
+- The dark power catches slimes with its arms, climbs up their skin, and a real monster breaks out of them. Their leader becomes the Ironclad Warlord.
+- The big explosion has a new sound: a charge that climbs, a moment of silence, then the blast and a long echo.
+- Look straight up into the sky or straight down on yourself. The old limit is gone.
+- An Update button on the menu when there is a newer version, and a check in Settings, Game. The version stands under the name of the game.
+- The skill tree no longer opens on top of the first film.
+
 # 7.0.1
 
 - The dark power, the bursting shadow and the end of the rat now go off with the big atomic explosion: it falls in on itself first, then come the flash, the pillar of light, the domes and the rings on the ground.

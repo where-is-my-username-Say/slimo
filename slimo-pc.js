@@ -20,7 +20,7 @@ globalThis.SlimoPC = (() => {
   document.addEventListener('mousemove', event => {
     if (!caught() || windowOpen()) return; if (P.skip > 0) { P.skip--; return; } const dx = clamp(event.movementX || 0, -260, 260), dy = clamp(event.movementY || 0, -260, 260), now = performance.now();
     if (view.lock) { P.pull = now - P.pullAt > 260 ? dx : P.pull + dx; P.pullAt = now; if (Math.abs(P.pull) > 260) { P.pull = 0; lockOn(false); } return; } // A hard pull lets go of the enemy.
-    view.targetYaw = (view.targetYaw - dx * .0024 * settings.sens) % TAU; view.targetPitch = clamp(view.targetPitch + dy * .0017 * settings.sensY * (settings.inv ? -1 : 1), -.15, .49); if (!view.finish) { view.yaw += angleDiff(view.yaw, view.targetYaw) * .7; view.pitch += (view.targetPitch - view.pitch) * .7; }
+    view.targetYaw = (view.targetYaw - dx * .0024 * settings.sens) % TAU; view.targetPitch = clamp(view.targetPitch + dy * .0017 * settings.sensY * (settings.inv ? -1 : 1), LOOK.up, LOOK.down); if (!view.finish) { view.yaw += angleDiff(view.yaw, view.targetYaw) * .7; view.pitch += (view.targetPitch - view.pitch) * .7; }
   });
   document.addEventListener('mousedown', event => {
     if (!caught() || windowOpen()) return; event.preventDefault();
