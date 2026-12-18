@@ -12,7 +12,20 @@ globalThis.SlimoRunView = (() => {
   function bank(geometry, material, cap, order = 0, shadow = false) {
     const mesh = new T.InstancedMesh(geometry, material, cap); mesh.frustumCulled = false; mesh.castShadow = shadow; mesh.renderOrder = order; mesh.instanceMatrix.setUsage(T.DynamicDrawUsage); mesh.setColorAt(0, new T.Color()); mesh.instanceColor.setUsage(T.DynamicDrawUsage); mesh.count = 0; root.add(mesh);
     const flat = geometry === ground; if (!flat) { SlimoHills.solid(material); mesh.customDepthMaterial = SlimoHills.shade; }
-    const set = { mesh, n: 0, cap, put(color) { if (set.n >= cap) return; const up = flat || !SlimoHills.frame[0] ? 0 : lift(tempObject.position); tempObject.position.y += up; tempObject.updateMatrix(); tempObject.position.y -= up; mesh.setMatrixAt(set.n, tempObject.matrix); mesh.setColorAt(set.n++, tempColor.setHex(color)); } }; sets.push(set); return set;
+    geometry.computeBoundingSphere(); const set = { mesh, n: 0, cap, cull: !shadow, reach: geometry.boundingSphere.radius + geometry.boundingSphere.center.length() + .02, low: null, put(color) { if (set.n >= cap) return; const up = flat || !SlimoHills.frame[0] ? 0 : lift(tempObject.position); tempObject.position.y += up; tempObject.updateMatrix(); tempObject.position.y -= up; mesh.setMatrixAt(set.n, tempObject.matrix); mesh.setColorAt(set.n++, tempColor.setHex(color)); } }; sets.push(set); return set;
+  }
+  // Before the picture: parts outside the view are left out (except those that cast a shadow, or show in a puddle), and a round
+  // part so small or far that a simpler ball could not differ by half a pixel is drawn with the simpler ball.
+  function twin(set, geometry, err) { const m = set.mesh, t = new T.InstancedMesh(geometry, m.material, set.cap); Object.assign(t, { frustumCulled: false, castShadow: m.castShadow, renderOrder: m.renderOrder, customDepthMaterial: m.customDepthMaterial }); t.instanceMatrix.setUsage(T.DynamicDrawUsage); t.setColorAt(0, new T.Color()); t.instanceColor.setUsage(T.DynamicDrawUsage); t.count = 0; t.visible = false; root.add(t); set.low = { mesh: t, err }; }
+  const view = new T.Frustum(), PV = new T.Matrix4(), S = new T.Sphere();
+  function fit(camera, height) {
+    camera.updateMatrixWorld(); PV.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); view.setFromProjectionMatrix(PV); const px = height * .5 * camera.projectionMatrix.elements[5], eye = camera.position, wet = (globalThis.SlimoWeather?.now.wet || 0) > .03;
+    for (const s of sets) { const L = s.low; if (L) { L.mesh.count = 0; L.mesh.visible = false; } if (!s.n || !(s.cull && !wet) && !L) continue; const a = s.mesh.instanceMatrix.array, c = s.mesh.instanceColor.array; let keep = 0, lo = 0;
+      for (let i = 0; i < s.n; i++) { const o = i * 16, x = a[o + 12], y = a[o + 13], z = a[o + 14], r = Math.sqrt(Math.max(a[o] * a[o] + a[o + 1] * a[o + 1] + a[o + 2] * a[o + 2], a[o + 4] * a[o + 4] + a[o + 5] * a[o + 5] + a[o + 6] * a[o + 6], a[o + 8] * a[o + 8] + a[o + 9] * a[o + 9] + a[o + 10] * a[o + 10])) * s.reach;
+        if (s.cull && !wet) { S.center.set(x, y, z); S.radius = r + 2.5; if (!view.intersectsSphere(S)) continue; }
+        if (L && L.err * r * px <= .5 * Math.max(.01, Math.hypot(x - eye.x, y - eye.y, z - eye.z) - r - 2.5)) { L.mesh.instanceMatrix.array.set(a.subarray(o, o + 16), lo * 16); L.mesh.instanceColor.array.set(c.subarray(i * 3, i * 3 + 3), lo * 3); lo++; continue; }
+        if (keep !== i) { a.copyWithin(keep * 16, o, o + 16); c.copyWithin(keep * 3, i * 3, i * 3 + 3); } keep++; }
+      s.mesh.count = keep; s.mesh.visible = keep > 0; if (L && lo) { L.mesh.count = lo; L.mesh.visible = true; L.mesh.instanceMatrix.needsUpdate = L.mesh.instanceColor.needsUpdate = true; } }
   }
   const at = (x, y, z, sx, sy = sx, sz = sx, ry = 0, rx = 0, rz = 0) => { tempObject.position.set(x, y, z); tempObject.rotation.set(rx, ry, rz, 'YXZ'); tempObject.scale.set(Math.max(sx, .0001), Math.max(sy, .0001), Math.max(sz, .0001)); };
   const round = new T.SphereGeometry(1, 20, 14), low = new T.SphereGeometry(1, 10, 8);
@@ -25,6 +38,7 @@ globalThis.SlimoRunView = (() => {
   const paint = (map, opacity) => new T.MeshBasicMaterial({ map, transparent: true, opacity, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 });
   const plain = new T.MeshBasicMaterial({ toneMapped: false });
   const body = bank(drop, glowing(.1, { roughness: .3, envMapIntensity: .5 }), 90, 0, true), white = bank(low, standard(0xffffff, { roughness: .2 }), 190), dark = bank(low, standard(0x20182a, { roughness: .15 }), 260), ball = bank(round, glowing(.12, { roughness: .4, envMapIntensity: .25 }), 620);
+  twin(body, (() => { const g = new T.SphereGeometry(1, 11, 8), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), f = 1 + .16 * Math.max(0, -y); p.setXYZ(i, p.getX(i) * f, y < -.62 ? -.62 - (y + .62) * .1 : y, p.getZ(i) * f); } g.translate(0, .64, 0); g.computeVertexNormals(); return g; })(), 1 - Math.cos(Math.PI / 11)); twin(ball, low, 1 - Math.cos(Math.PI / 10));
   const floor = bank(flat, paint(pool, .62), 150, 1), rings = bank(flat, paint(halo, .9), 110, 2), rod = bank(new T.BoxGeometry(1, 1, 1), plain, 420, 4), aura = bank(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ transparent: true, opacity: .3, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }), 420, 3);
   const hot = bank(low, plain, 420), cube = bank(new T.BoxGeometry(1, 1, 1), glowing(.08, { roughness: .6, envMapIntensity: .3 }), 260, 0, true), gem = bank(new T.OctahedronGeometry(1, 0), glowing(.35, { roughness: .15, flatShading: true, envMapIntensity: .8 }), 90);
   const spike = bank(new T.ConeGeometry(.5, 1.7, 5), standard(0xffffff, { roughness: .9, flatShading: true }), 420, 0, true), ice = bank(new T.IcosahedronGeometry(1, 0), standard(0xffffff, { roughness: .08, transparent: true, opacity: .5, flatShading: true, depthWrite: false, envMapIntensity: 1.4 }), 40, 3);
@@ -135,5 +149,5 @@ else if (s.kind === 'magma') { at(s.x - s.vx * .012, s.y, s.z - s.vz * .012, s.s
     for (let i = -1; i <= 1; i++) { at(x + fx * s * .72 + fz * i * s * .52, y + s * .18, z + fz * s * .72 - fx * i * s * .52, s * .36, s * .42, s * .36, yaw); ball.put(0xc08af8); }
     at(x + fz * s * .85 + fx * s * .2, y - s * .1, z - fx * s * .85 + fz * s * .2, s * .34); ball.put(0xc08af8);
   }
-  return { frame, sound };
+  return { frame, sound, fit };
 })();

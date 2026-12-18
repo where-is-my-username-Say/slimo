@@ -37,6 +37,28 @@ const SlimoMeadowMap = (() => {
       float edge=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),2.2);totalEmissiveRadiance*=vColor*vColor*(.5+edge*1.5);diffuseColor.rgb*=vColor*.8;
       #endif`); }; M.crystal.customProgramCacheKey = () => 'paint-crystal';
     const O = new T.Object3D(), C = new T.Color(), N3 = new T.Matrix3(), V = new T.Vector3();
+    // ------------------------------------------------------------ far away, the same parts with fewer corners
+    // How far a simpler shape can stray from the full one, for a part 1 m in size: 1 - cos(pi / sides) for round things.
+    // A simpler mesh is only shown where that gap is smaller than half a pixel on this screen, so nobody can see the change.
+    const bend = n => 1 - Math.cos(Math.PI / n), LOW = new Map(), lumpOf = d => { const g = new T.IcosahedronGeometry(1, d), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), f = 1 + Math.sin(x * 6 + z * 7) * Math.cos(y * 8 + z * 3) * .08; p.setXYZ(i, x * f, y * f, z * f); } g.computeVertexNormals(); return g; };
+    const LIMITS = [.012, .035, .1], lods = [];
+    for (const [hi, lo, e] of [[tube, new T.CylinderGeometry(1, 1, 1, 7), bend(7)], [cone, new T.ConeGeometry(1, 1, 6), bend(6)], [ball, new T.SphereGeometry(1, 8, 6), bend(8)], [bead, new T.SphereGeometry(1, 5, 4), bend(5)], [lump, lumpOf(2), .05], [pebble, new T.DodecahedronGeometry(1, 0), .2], [dome, new T.SphereGeometry(1, 10, 5, 0, TAU, 0, Math.PI / 2), bend(10)], [hoop, new T.TorusGeometry(1, .09, 5, 15), bend(15) + bend(5) * .09], [trunkGeo, new T.CylinderGeometry(.6, .9, 1, 4), bend(4)]]) LOW.set(hi, [lo, e]);
+    function far(m, material, parts) {
+      const steps = []; let last = m.geometry.index.count, eAll = 0; for (const limit of LIMITS) { let e = 0, any = false, faces = 0; for (const { geo, list } of parts) { const q = LOW.get(geo); for (const it of list) { const err = q ? q[1] * Math.max(it[3], it[4], it[5]) : Infinity; if (err <= limit) { e = Math.max(e, err); any = true; faces += q[0].index ? q[0].index.count : q[0].attributes.position.count; } else faces += (geo.index ? geo.index.count : geo.attributes.position.count); } }
+        if (!any || faces > last * .85) continue; last = faces; steps.push({ limit, e: Math.max(e, eAll), mesh: null }); eAll = Math.max(e, eAll); }
+      if (steps.length) { m.userData.far = { material, parts, steps, ball: m.geometry.boundingSphere, at: new T.Vector3(), mask: m.layers.mask }; lods.push(m); }
+    }
+    const lowSwap = limit => (geo, it) => { const q = LOW.get(geo); return q && q[1] * Math.max(it[3], it[4], it[5]) <= limit ? q[0] : geo; };
+    // Called after the camera is aimed for this frame. Moving things and their shadows always keep the full shapes.
+    function lod(camera, height) {
+      const px = height * .5 * camera.projectionMatrix.elements[5], eye = camera.position;
+      for (const m of lods) { const L = m.userData.far; if (L.still === undefined) { L.still = true; for (let o = m.parent; o && o !== root; o = o.parent) if (o.userData.moves) L.still = false; } if (!L.still || !m.parent?.visible) continue;
+        L.at.copy(L.ball.center).applyMatrix4(m.matrixWorld); const d = eye.distanceTo(L.at) - L.ball.radius - 4; let pick = -1; for (let i = 0; i < L.steps.length; i++) if (L.steps[i].e * px <= .5 * d) pick = i;
+        for (let i = 0; i < L.steps.length; i++) { const st = L.steps[i]; if (i === pick && !st.mesh) { st.mesh = new T.Mesh(weld(L.material, L.parts, lowSwap(st.limit)), L.material); st.mesh.receiveShadow = true; st.mesh.matrixAutoUpdate = false; st.mesh.userData.low = true; m.parent.add(st.mesh); } if (st.mesh) { st.mesh.visible = i === pick; st.mesh.layers.mask = L.mask & ~64; } }
+        // The full mesh stays in the still shadow picture, it only leaves the camera's view.
+        m.layers.mask = pick < 0 ? L.mask | (m.layers.mask & 64) : m.layers.mask & 64; }
+    }
+    root.lod = camera => { if (typeof renderer !== 'undefined') lod(camera, renderer.domElement.height); };
     // Metres across and along (or up) each face of a part.
     function measure(out, v, geo, x, y, z, sx, sy, sz, tilted, long) {
       const p = geo.attributes.position, q = geo.attributes.normal, uv = geo.attributes.uv, round = /Cylinder|Cone|Lathe/.test(geo.type), seed = (x * 7.31 + z * 3.77) % 40;
@@ -47,6 +69,17 @@ const SlimoMeadowMap = (() => {
         out[(v + i) * 2] = a; out[(v + i) * 2 + 1] = b;
       }
     }
+    // One mesh from many parts. swap may hand a simpler shape for a part, see far() below.
+    const keep = geo => geo;
+    function weld(material, parts, swap) {
+          let corners = 0, faces = 0; for (const { geo: g0, list } of parts) for (const it of list) { const geo = swap(g0, it); corners += geo.attributes.position.count; faces += geo.index ? geo.index.count : geo.attributes.position.count; }
+          const paint = material.userData.paint && material.userData.paint !== 'layers' ? new Float32Array(corners * 2) : null, long = paint && /grain|planks/.test(material.userData.paint); const pos = new Float32Array(corners * 3), nor = new Float32Array(corners * 3), tint = new Float32Array(corners * 3), index = new (corners > 65535 ? Uint32Array : Uint16Array)(faces); let v = 0, f = 0;
+          for (const { geo: g0, list } of parts) for (const it of list) { const geo = swap(g0, it), p = geo.attributes.position, q = geo.attributes.normal, at = geo.index, n = p.count; { const [x, y, z, sx, sy, sz, ry, rx, rz, color, hold] = it; O.position.set(x, y, z); O.rotation.set(rx, ry, rz, 'YXZ'); O.scale.set(sx, sy, sz); O.updateMatrix(); N3.getNormalMatrix(O.matrix); C.setHex(color ?? 0xffffff); for (let i = 0; i < n; i++) { V.fromBufferAttribute(p, i).applyMatrix4(O.matrix).toArray(pos, (v + i) * 3); V.fromBufferAttribute(q, i).applyMatrix3(N3).normalize().toArray(nor, (v + i) * 3); C.toArray(tint, (v + i) * 3); }
+            if (hold !== null) SlimoHills.straighten(pos, v, v + n, hold);
+            if (paint) measure(paint, v, geo, x, y, z, sx, sy, sz, rx || rz, long); for (let i = 0, k = at ? at.count : n; i < k; i++) index[f++] = v + (at ? at.getX(i) : i); v += n; } }
+          const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('color', new T.BufferAttribute(tint, 3)); if (paint) g.setAttribute('paint', new T.BufferAttribute(paint, 2)); g.setIndex(new T.BufferAttribute(index, 1)); g.computeBoundingSphere(); material.vertexColors = true;
+          return g;
+    }
     // Collects parts, then welds everything that shares a material into one mesh with its colours in the corners.
     function kit(group) {
       const bins = new Map();
@@ -54,13 +87,7 @@ const SlimoMeadowMap = (() => {
       add.done = () => {
         const byMaterial = new Map(); for (const bin of bins.values()) { if (!byMaterial.has(bin.material)) byMaterial.set(bin.material, []); byMaterial.get(bin.material).push(bin); }
         for (const [material, parts] of byMaterial) {
-          let corners = 0, faces = 0; for (const { geo, list } of parts) { corners += geo.attributes.position.count * list.length; faces += (geo.index ? geo.index.count : geo.attributes.position.count) * list.length; }
-          const paint = material.userData.paint && material.userData.paint !== 'layers' ? new Float32Array(corners * 2) : null, long = paint && /grain|planks/.test(material.userData.paint); const pos = new Float32Array(corners * 3), nor = new Float32Array(corners * 3), tint = new Float32Array(corners * 3), index = new (corners > 65535 ? Uint32Array : Uint16Array)(faces); let v = 0, f = 0;
-          for (const { geo, list } of parts) { const p = geo.attributes.position, q = geo.attributes.normal, at = geo.index, n = p.count; for (const [x, y, z, sx, sy, sz, ry, rx, rz, color, hold] of list) { O.position.set(x, y, z); O.rotation.set(rx, ry, rz, 'YXZ'); O.scale.set(sx, sy, sz); O.updateMatrix(); N3.getNormalMatrix(O.matrix); C.setHex(color ?? 0xffffff); for (let i = 0; i < n; i++) { V.fromBufferAttribute(p, i).applyMatrix4(O.matrix).toArray(pos, (v + i) * 3); V.fromBufferAttribute(q, i).applyMatrix3(N3).normalize().toArray(nor, (v + i) * 3); C.toArray(tint, (v + i) * 3); }
-            if (hold !== null) SlimoHills.straighten(pos, v, v + n, hold);
-            if (paint) measure(paint, v, geo, x, y, z, sx, sy, sz, rx || rz, long); for (let i = 0, k = at ? at.count : n; i < k; i++) index[f++] = v + (at ? at.getX(i) : i); v += n; } }
-          const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('color', new T.BufferAttribute(tint, 3)); if (paint) g.setAttribute('paint', new T.BufferAttribute(paint, 2)); g.setIndex(new T.BufferAttribute(index, 1)); g.computeBoundingSphere(); material.vertexColors = true;
-          const m = new T.Mesh(g, material); m.castShadow = !material.isMeshBasicMaterial && !material.transparent; m.receiveShadow = true; group.add(m);
+          const g = weld(material, parts, keep), m = new T.Mesh(g, material); m.castShadow = !material.isMeshBasicMaterial && !material.transparent; m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m); far(m, material, parts); // its own place never changes
         } bins.clear(); return group; };
       return add;
     }
@@ -196,7 +223,8 @@ const SlimoMeadowMap = (() => {
       time.value = settings.reduced ? 0 : seconds; castle?.update(player, time.value, night);
       // Only what the camera can see is drawn. Shadows have their own list, so nothing leaves a hole in them.
       if (camera) { camera.updateMatrixWorld(); frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, view.copy(camera.matrixWorld).invert())); }
-      for (const p of places) { const ball = p.ball ||= bounds(p.group); if (p.far > 997) { p.far = (p.far === 998 ? 88 : 125) + ball.radius; p.x = ball.center.x; p.z = ball.center.z; } p.group.visible = Math.hypot(p.x - player.x, p.z - player.z) < p.far * [.7, .9, 1][settings.quality] && (!camera || frustum.intersectsSphere(ball)); }
+      for (const p of places) { const ball = p.ball ||= bounds(p.group); if (p.far > 997) { p.far = (p.far === 998 ? 88 : 125) + ball.radius; p.x = ball.center.x; p.z = ball.center.z; } if (!p.fixed) { p.fixed = true; if (!p.group.userData.moves) { p.group.updateMatrix(); p.group.matrixAutoUpdate = false; } } // places stand still once built
+        p.group.visible = Math.hypot(p.x - player.x, p.z - player.z) < p.far * [.7, .9, 1][settings.quality] && (!camera || frustum.intersectsSphere(ball)); }
       for (const s of labels) { const d = Math.hypot(s.position.x - player.x, s.position.z - player.z), reach = s.scale.x > 8 ? 120 : s.scale.x > 6.8 ? 70 : s.scale.x > 4 ? 46 : 16; const near = s.scale.x * 1.15; s.visible = !globalThis.SlimoCinema?.on && d < reach && d > near; s.material.opacity = Math.min(1, (reach - d) / (reach * .2), (d - near) / (near * .5)); }
       for (const s of halos) s.visible = Math.hypot(s.position.x - player.x, s.position.z - player.z) < 55;
       // Step inside and the roof lifts off, with the walls cut down so you can see yourself and the keeper.

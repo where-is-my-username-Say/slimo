@@ -169,7 +169,7 @@ globalThis.SlimoHills = (() => {
   // The ground itself: one corner for each number in the map.
   function ground() { const g = new T.PlaneGeometry(WIDE, DEEP, NX - 1, NZ - 1), p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / (W.x * 2 + 110) + .5, p.getY(i) / (W.z * 2 + 110) + .5); return g; }
   // Cuts the ground into tiles that share its corners, so only what is in sight is drawn. Tiles in the mountains need no more either.
-  function tile(floor, n = 10) {
+  function tile(floor, n = 5) { // Each tile is one draw call; small ones cost more calls than the triangles they save.
     const g = floor.geometry, idx = g.index.array, wide = NX - 1, deep = NZ - 1, p = g.attributes.position, all = []; for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) {
       const i0 = Math.floor(a * wide / n), i1 = Math.floor((a + 1) * wide / n), j0 = Math.floor(b * deep / n), j1 = Math.floor((b + 1) * deep / n), list = []; let low = 1e9, high = -1e9; for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) { const o = (j * wide + i) * 6; for (let e = 0; e < 6; e++) list.push(idx[o + e]); const h = H[j * NX + i]; low = Math.min(low, h); high = Math.max(high, h); }
       const q = new T.BufferGeometry(); for (const k of Object.keys(g.attributes)) q.setAttribute(k, g.attributes[k]); q.setIndex(list); const x = p.getX(j0 * NX + i0), y = p.getY(j0 * NX + i0), x1 = p.getX(j1 * NX + i1), y1 = p.getY(j1 * NX + i1), c = new T.Vector3((x + x1) / 2, (y + y1) / 2, 0); q.boundingSphere = new T.Sphere(c, Math.hypot(x1 - x, y1 - y) / 2 + (high - low) * .5); all.push(q);

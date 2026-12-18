@@ -128,7 +128,8 @@ function overlayInert(open) {
 }
 
 let upright = false; // Solo players may choose to play in portrait.
-function isLandscape() { return innerWidth >= innerHeight || upright && (mode === 'bot' || pending?.type === 'bot' || globalThis.SlimoLand?.starting); }
+let wideView = innerWidth >= innerHeight; for (const e of ['resize', 'orientationchange']) addEventListener(e, () => { wideView = innerWidth >= innerHeight; }, { passive: true }); // read many times a frame
+function isLandscape() { return wideView || upright && (mode === 'bot' || pending?.type === 'bot' || globalThis.SlimoLand?.starting); }
 function setStatus(message) { $('status').textContent = message; }
 function toast(message) {
   const el = $('toast');
@@ -7185,6 +7186,8 @@ function frame(now) {
   drawSlimoImpact(now);
   drawAtomic(now);
   if(inMeadow())groveSky.position.copy(camera.position);
+  if (meadowExpansion?.visible) meadowExpansion.lod?.(camera); // far shapes, chosen with this frame's camera
+  globalThis.SlimoRunView?.fit(camera, renderer.domElement.height); // parts out of view are skipped, tiny ones get simpler balls
   (typeof SlimoGraphics === 'object' ? SlimoGraphics : sunLighting).render({meadow:inMeadow(),player:globalThis.SlimoCinema?.spot||state.p[localSlot],sunOffset:meadowSun,quality:settings.quality,reduced:settings.reduced});
   requestAnimationFrame(loop);
 }

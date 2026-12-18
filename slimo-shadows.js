@@ -7,7 +7,7 @@ const SlimoShadows = (() => {
   const stillEye = { layers: new T.Layers() }; stillEye.layers.set(LAYER);
   let still = null, live = null, stills = null, roofs = '', stale = true; const at = new T.Vector3(1e9, 0, 0);
   // Things inside the meadow that cast a shadow and never move. They only cast while the still picture is drawn.
-  function collect() { stills = []; const visit = (o, moves) => { moves = moves || !!o.userData.moves; if (o.isMesh && o.castShadow && !moves) { o.layers.enable(LAYER); o.castShadow = false; stills.push(o); } for (const c of o.children) visit(c, moves); }; visit(groveRoot, false); }
+  function collect() { stills = []; const visit = (o, moves) => { moves = moves || !!o.userData.moves; if (o.isMesh && o.castShadow && !moves && !o.userData.low) { o.layers.enable(LAYER); o.castShadow = false; stills.push(o); } for (const c of o.children) visit(c, moves); }; visit(groveRoot, false); }
   function forget() { for (const t of [still, live]) t?.dispose(); if (sun.shadow.map && (sun.shadow.map === live || sun.shadow.map === still)) sun.shadow.map = null; still = live = null; stale = true; }
   const buffer = t => renderer.properties.get(t).__webglFramebuffer;
   // Goes where the shadow map would be wiped: puts the still picture there instead, colour and depth.

@@ -23,3 +23,9 @@ test('looking far up and down swings the camera without ever turning it over', (
 test('the first film has its place, its light and its sound', () => {
   const s = read('slimo-prologue.js'); assert.match(s, /CIN\.films\.world = \{/); assert.match(s, /SlimoCastle\.forget\(\)/); assert.ok(existsSync(new URL('./atomic-fx.mp3', import.meta.url))); assert.match(read('slimo-audio-files.js'), /"atomic-fx"/); const h = read('index.html'), at = f => h.indexOf('"./' + f + '"'); assert.ok(at('slimo-shade.js') > 0 && at('slimo-shade.js') < at('slimo-cinema.js') && at('slimo-cinema.js') < at('slimo-prologue.js') && at('slimo-prologue.js') < at('slimo-story-ui.js')); assert.ok(at('slimo-update.js') < at('slimo-layout.js'));
 });
+test('the lighter drawing keeps its promises', () => {
+  const m = read('slimo-meadow-map.js'), r = read('slimo-run-view.js'), g = read('slimo-game.js');
+  assert.match(m, /e \* px <= \.5 \* d/); assert.match(m, /m\.layers\.mask & 64/); assert.match(read('slimo-shadows.js'), /!o\.userData\.low/);
+  assert.match(r, /cull: !shadow/); assert.match(r, /wet = \(globalThis\.SlimoWeather\?\.now\.wet \|\| 0\) > \.03/); assert.match(r, /L\.err \* r \* px <= \.5/);
+  const at = g.indexOf('meadowExpansion.lod?.(camera)'), aim = g.indexOf('aimCamera(Math.min(dt'), draw = g.indexOf("(typeof SlimoGraphics === 'object' ? SlimoGraphics : sunLighting).render("); assert.ok(aim > 0 && at > aim && draw > at);
+});

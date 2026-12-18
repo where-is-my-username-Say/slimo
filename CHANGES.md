@@ -1,3 +1,12 @@
+# 7.1.1
+
+- Runs lighter, looks the same. Pictures before and after were compared pixel by pixel in eight places and in the first film.
+- The ground is drawn in 25 pieces instead of 100: about 30 fewer draw calls in every frame.
+- Houses, trees, rocks and lamps far away are drawn with fewer corners, but only where the difference is smaller than half a pixel on your screen. Their shadows keep the full shapes.
+- Parts of effects and creatures that are outside the screen are no longer drawn, and tiny far-away balls use a simpler ball.
+- Half of the objects in the world no longer recalculate their place every frame, because they never move.
+- The screen shape is read once when it changes, not many times in every frame.
+
 # 7.1
 
 - "What went wrong in the world" is a new film. It starts in the good city, before the rat: painted houses, a market, a fountain and their leader with his crown.
