@@ -2,7 +2,7 @@
 
 Live updated game: **https://slimo-ten.vercel.app/api/slimo/play**. Reload this address on both phones before creating a fresh friend-duel invitation. The original Vercel root may still contain older frontend files.
 
-The existing Cloudflare `slimo-meadow` Worker serves accounts, Open Meadow, an authenticated friend-duel relay, and a matching browser client through Vercel's existing API rewrite. Recorded audio is included as MP3 files beside `index.html`. The slime model and basic slap/spit/dodge/Nova parameters are retained.
+The existing Cloudflare `slimo-meadow` Worker serves accounts, online saves, an authenticated friend-duel relay, and a matching browser client through Vercel's existing API rewrite. Recorded audio is included as MP3 files beside `index.html`. The slime model and basic slap/spit/dodge/Nova parameters are retained.
 
 ## Solo modes
 

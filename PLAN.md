@@ -16,6 +16,8 @@ Read this before every phase. Tick a phase when it is live. Do not change the pl
 - Publish each phase to main when it is tested, without asking. Tell the owner the version. Nothing here can be tested on a real phone: say so.
 - Keep the walk as it is (the small quick bounce). The interface stays calm, not shiny.
 
+- There is one world: your own, or a friend's by code (same Wi-Fi or anywhere). The online Open Meadow was removed on 22 December 2026 at the owner's wish; what it had (raid bosses) is in the world now.
+
 ## Story
 1. **Opening film, longer.** The happy city at night. A strange beep... beep... beep, then the explosion, and everyone loses their mind. No rat and no cooking scene in it: nobody may know who did it.
 2. **During the game** the villain is only a huge, plain dark shadow. No glowing eyes, no colours in it.

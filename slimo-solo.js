@@ -7,7 +7,7 @@ globalThis.SlimoSolo = (() => {
 
   // ---------------------------------------------------------------- arenas
   const arenas = Object.freeze({
-    meadow: { name: 'Open Meadow', rule: '', note: 'No special rule.' },
+    meadow: { name: 'Green Meadow', rule: '', note: 'No special rule.' },
     rome: { name: 'Colosseum', rule: '', note: 'No special rule.' },
     candy: { name: 'Candy Coliseum', rule: 'Sugar rush', note: 'Grab gumdrops to heal and run faster.' },
     frost: { name: 'Frostbite Rink', rule: 'Thin ice', note: 'The floor is slippery. Everyone slides.' },

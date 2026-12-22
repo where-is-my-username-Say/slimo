@@ -1,3 +1,8 @@
+# 8.1.1: One world
+
+- The online Open Meadow is gone from the game. There is one world: your own, and your friends join it with a code.
+- The raid boss, which only came to the Open Meadow, now comes to your world every 20 minutes, alone or with friends.
+
 # 8.1: Level 60 and three new skill trees
 
 - **Level cap 60** (was 36). Every level gives health, damage and a skill point, as before.

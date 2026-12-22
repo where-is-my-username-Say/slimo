@@ -701,13 +701,7 @@ body.meadow #lobby .primary { background: #f4c080; border-color: #ffdda0; }
 body.meadow #lobby .primary:hover { background: #ffdaa7; }
 body.meadow .lobby-links button { color: #cee9ed; }
 .meadow-entry { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; margin: 8px 0; }
-.meadow-entry #openMeadow {
-  display: flex; align-items: center; justify-content: space-between; gap: 6px;
-  border-color: #b7d6a778; background: #305055ef; color: #ebf2c9; white-space: nowrap;
-}
-.meadow-entry #openMeadow:hover { background: #50838b; }
-#publicCount, #fieldCount { font-variant-numeric: tabular-nums; color: #f5d297; white-space: nowrap; }
-#publicCount { font-size: 11px; }
+#fieldCount { font-variant-numeric: tabular-nums; color: #f5d297; white-space: nowrap; }
 #practiceSetup { font-size: 12px; }
 .setup-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .setup-fields label { display: grid; gap: 5px; font-size: 12px; color: #efcfb5; font-weight: 750; }
@@ -990,15 +984,12 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
           <button id="classicMode" type="button" aria-pressed="false">Classic duel</button>
         </div>
         <div class="entry-buttons"><button id="host" class="primary">Friend duel <span aria-hidden="true">→</span></button></div>
-        <div class="meadow-entry">
-          <button id="openMeadow" type="button"><strong>Join Open Meadow</strong><span id="publicCount">—/50</span></button>
-        </div>
       </div>
       <div class="deck-section">
         <label class="deck-label" for="joinCode">Join by invite</label>
         <form id="joinForm" class="join-line"><input id="joinCode" type="text" maxlength="1024" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="Invite link or room code"><button id="join">Join</button></form>
         <p id="status" role="status"></p>
-        <nav class="lobby-links" aria-label="Lobby tools"><button id="openGuide">How to play</button><button id="skillBook">Skills</button><button id="roomBuild">Meadow build</button><button id="friends">Friends</button><button id="openSet">Settings</button><button id="soundToggle" type="button" aria-pressed="true" aria-label="Mute game audio">Sound on</button></nav>
+        <nav class="lobby-links" aria-label="Lobby tools"><button id="openGuide">How to play</button><button id="skillBook">Skills</button><button id="friends">Friends</button><button id="openSet">Settings</button><button id="soundToggle" type="button" aria-pressed="true" aria-label="Mute game audio">Sound on</button></nav>
       </div>
     </section>
   </div>
@@ -1020,7 +1011,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
   </div>
   <div id="connection"></div><div class="account-row" id="duelTools" style="position:absolute;top:20%;left:12px;pointer-events:auto" hidden><button id="duelFriends">Friends</button><button id="ownerWave" hidden>Wave</button><button id="atomicEmote" hidden>Atomic</button><button id="bowEmote" hidden>Bow</button><button id="meteorEmote" hidden>Meteor</button></div>
   <div id="publicHud" hidden>
-    <div><strong>Open Meadow</strong><b id="fieldCount">—/50</b></div>
+    <div><strong>Slimo City</strong><b id="fieldCount"></b></div>
     <span id="fieldKills"></span><span id="fieldStatus"></span>
     <strong id="fieldRespawn" hidden></strong>
     <span id="fieldZone" aria-live="polite"></span>
@@ -1048,7 +1039,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
   <nav id="duelMenu" aria-label="Duel controls"><button id="landFriends" type="button">Invite</button>
     <button id="lock" aria-pressed="true" title="Toggle lock-on (R)">Lock on</button>
     <button id="invite">Invite</button><button id="addFriend">Save rival</button>
-    <button id="fieldChat" hidden title="View room chat (T)">Chat</button><button id="fieldMic" hidden title="Hold to talk in Open Meadow" aria-label="Hold to talk">Mic</button><button id="fieldQuickChat" hidden title="Type a message (Enter)">Type</button>
+    <button id="fieldChat" hidden title="View room chat (T)">Chat</button><button id="fieldMic" hidden title="Hold to talk to your friends" aria-label="Hold to talk">Mic</button><button id="fieldQuickChat" hidden title="Type a message (Enter)">Type</button>
     <button id="fieldEmotes" hidden title="Emotes (B)">Emotes</button><button id="photoOpen" type="button" title="Photo (P)">Photo</button>
     <button id="fieldBuild" hidden>Build</button><button id="fieldMap" hidden>Map</button><button id="practiceAdjust" hidden>Practice setup</button><button id="battleSkills" hidden>Skills</button><button id="setBtn">Settings</button><button id="battleSound" type="button" aria-pressed="true" aria-label="Mute game audio">Sound on</button><button id="fs" title="Toggle fullscreen">Fullscreen</button><button id="quit">Leave</button>
   </nav>
@@ -1118,7 +1109,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
     <h2 id="practiceTitle">Practice setup</h2>
     <div class="setup-fields">
       <label>Format<select id="practiceFormat"><option value="rogue">Roguelike with drafts</option><option value="classic">Classic rounds</option><option value="sandbox">Free training</option></select></label>
-      <label>Arena<select id="practiceArena"><option value="meadow">Open Meadow</option><option value="rome">Colosseum</option><option value="candy">Candy Coliseum</option><option value="frost">Frostbite Rink</option><option value="volcano">Ember Pit</option><option value="midnight">Midnight Court</option></select></label>
+      <label>Arena<select id="practiceArena"><option value="meadow">Green Meadow</option><option value="rome">Colosseum</option><option value="candy">Candy Coliseum</option><option value="frost">Frostbite Rink</option><option value="volcano">Ember Pit</option><option value="midnight">Midnight Court</option></select></label>
       <label>Bouts<input id="practiceBouts" type="number" min="1" max="15" value="7"></label>
       <label>Seconds per bout<input id="practiceSeconds" type="number" min="20" max="180" value="48"></label>
       <label>Opponent<select id="practiceAI"><option value="active">Active rival</option><option value="dummy">Training dummy</option><option value="mirror">Copy my attacks</option></select></label>
@@ -1248,7 +1239,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
 <div id="slimoImpact" aria-hidden="true" hidden></div>
 <div id="accountGate" hidden><section class="account-card" aria-labelledby="accountTitle">
 <div class="brand"><span class="crest" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 25V14a10 10 0 0 1 20 0v11M12 25V14a4 4 0 0 1 8 0v11M3 25h26M4 8h24"/></svg></span> CIRCUIT DE ROME</div>
-<h1 id="accountTitle">SLIMO</h1><p>Sign in to duel friends and join Open Meadow. You don’t need an account to play solo.</p>
+<h1 id="accountTitle">SLIMO</h1><p>Sign in to duel friends and keep your save online. You don’t need an account to explore the world, alone or with friends.</p>
 <div id="googleSlot"></div>
 <form id="usernameForm" hidden><div class="account-row"><label for="newUsername">Unique username</label><input id="newUsername" minLength="3" maxLength="16" pattern="[A-Za-z0-9_]{3,16}" autocomplete="username" autocapitalize="off" spellcheck="false" required><button class="primary">Create account</button></div></form>
 <p id="accountStatus" role="status">Connecting to Slimo…</p><div class="gate-actions"><button id="retryGoogle" type="button">Retry sign-in</button><button id="gateSolo" class="primary" type="button">Play solo</button></div>

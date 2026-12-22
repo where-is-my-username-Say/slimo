@@ -97,7 +97,7 @@ globalThis.SlimoStoryUI = (() => {
   }
   // Seeing the films again is for the Owner's account alone. Settings, Story films.
   const REELS = [['world', 'What went wrong'], ['chicken', 'Save your chicken!'], ['reveal', 'The shadow bursts'], ['rescue', 'The rescue'], ['home', 'At home'], ['stay', 'The coconut']], owner = () => typeof slimoAccount !== 'undefined' && slimoAccount?.owner === true;
-  function replay(name) { if (!owner() || F.on || S.talk || S.mind) return false; if (mode !== 'public' || !(me().hp > 0)) { toast('Start the Open Meadow first.'); return false; } closeOverlay(false); globalThis.SlimoLegendUI?.closeBoard(true);
+  function replay(name) { if (!owner() || F.on || S.talk || S.mind) return false; if (mode !== 'public' || !(me().hp > 0)) { toast('Enter the world first.'); return false; } closeOverlay(false); globalThis.SlimoLegendUI?.closeBoard(true);
     let left = 40; (function go() { if (publicRoom.id) F.play(name); else if (mode === 'public' && left-- > 0) setTimeout(go, 200); })(); return true; } // Online, closing the settings joins the room again first.
   return { S, receive, event, view, draw, frame, reach, goal, map, story, shadow, intro, REELS, owner, replay, choice, ending, talk, bench, knock, get gloom() { return S.gloom; }, get busy() { return F.on || !!S.talk || !!S.mind; } };
 })();

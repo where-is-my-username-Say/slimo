@@ -415,7 +415,7 @@ const MEADOW_RING_Z = WORLD.ring.z;
 const MEADOW_RING_RADIUS = WORLD.ring.radius;
 function insideFightRing(x,z) { return WORLD.insideRing(x,z); }
 
-/* Shared Open Meadow social state and text limits. */
+/* Shared social state of the world and text limits. */
 const ROOM_CHAT_LIMIT = 160;
 const ROOM_EMOTES = [
   { key: 'none', label: 'Stop', duration: 0 },
@@ -437,7 +437,7 @@ function cleanRoomChat(value) {
 
 /* Compact 20 Hz movement and projectile snapshots for the shared meadow. */
 const ROOM_CAP = 50;
-const MEADOW_ROOM = 'Open Meadow';
+const MEADOW_ROOM = 'Slimo City';
 const MEADOW_PROTOCOL = WORLD.protocol;
 const ROOM_INPUT = 54;
 const ROOM_STATE = 55;
@@ -561,7 +561,7 @@ try {
   renderer = new T.WebGLRenderer({ antialias: settings.quality === 0 || typeof WebGL2RenderingContext === 'undefined', /* the picture passes smooth edges themselves */ alpha: false, powerPreference: 'high-performance' });
 } catch (error) {
   setStatus('This game needs WebGL. Open it in a browser with hardware acceleration enabled.');
-  for (const id of ['practiceSetup', 'host', 'openMeadow', 'join', 'openSet', 'friends', 'openGuide']) $(id).disabled = true;
+  for (const id of ['practiceSetup', 'host', 'join', 'openSet', 'friends', 'openGuide']) $(id).disabled = true;
   throw error;
 }
 renderer.outputEncoding = T.sRGBEncoding;
@@ -3036,7 +3036,7 @@ function impactDebris(x, z, nx = 0, nz = 1) {
 function beginKnockout(q, m = fighters[q.i], cinematic = true) {
   if (!m) return;
   const nx = q.nx || .001, nz = q.nz || 0;
-  // The main fighters have the full model. Others in Open Meadow use the simple launch.
+  // The main fighters have the full model. Others in the world use the simple launch.
   m.rag = SlimoKnockout.begin(q, m, !m.eyes, globalThis.SlimoMotion?.royalAttacker(q));
   if (m.full) m.full.rag = SlimoKnockout.begin(q, m.full, false, globalThis.SlimoMotion?.royalAttacker(q));
   playSound('ko', q.x, q.z);
@@ -3987,7 +3987,7 @@ function banner() {
   const winner = style === 'over' && run ? run.winner : state.winner;
   const winning = winner === localSlot;
   if (mode === 'public') {
-    if (!publicRoom.id) { title = globalThis.SlimoLand?.starting ? SlimoLand.G.kind === 'own' ? 'Slimo City' : 'Friend’s world' : 'Open Meadow'; detail = 'Connecting…'; }
+    if (!publicRoom.id) { title = globalThis.SlimoLand?.starting ? SlimoLand.G.kind === 'own' ? 'Slimo City' : 'Friend’s world' : 'Slimo City'; detail = 'Connecting…'; }
   } else if (state.paused && !['waiting', 'over', 'draft'].includes(state.phase)) {
     style = 'paused';
     title = 'Duel paused';
@@ -5691,7 +5691,7 @@ function openBuild(context) {
     starter.onclick=()=>{editableBuild={...WORLD.starterBuild};selectedBuildSkill='power';drawBuild();};presets.append(starter);
   }
   $('buildAll').hidden = context !== 'practice';
-  setText($('buildTitle'), context === 'room' ? 'Open Meadow build' : context === 'road' ? 'Your perks' : 'Practice build');
+  setText($('buildTitle'), context === 'room' ? 'World build' : context === 'road' ? 'Your perks' : 'Practice build');
   setText($('buildSave'), context === 'room' ? 'Equip build' : context === 'road' ? 'Equip perks' : 'Save build');
   drawBuild();
   openOverlay('buildOverlay');
@@ -5744,7 +5744,7 @@ function finishBuild(save) {
       writeStore('slimeMeadowRoomBuild', ranks);
       if (mode === 'public' && publicRoom.ws?.readyState === 1) publicRoom.ws.send(JSON.stringify({ t: 'build', ranks }));
     }
-    $(mode === 'lobby' ? 'roomBuild' : 'fieldBuild').focus({ preventScroll: true });
+    $(mode === 'lobby' ? 'practiceSetup' : 'fieldBuild').focus({ preventScroll: true });
   }
 }
 
@@ -5783,27 +5783,8 @@ const publicRoom = {
   lastPing: 0, timeout: 0, lastKo: null, kills: 0, clock: SlimoNetwork.playback(), silent: 0
 };
 
-function roomUnavailable() {
-  return location.protocol === 'file:' ? 'Start the Open Meadow server, then open the game at localhost:8080.' :
-    'Open Meadow could not connect to Cloudflare. Check the multiplayer Worker deployment and GAME_ROOM binding.';
-}
-function displayRoomCount(count) {
-  const text = (Number.isInteger(count) ? clamp(count, 0, ROOM_CAP) : '—') + '/' + ROOM_CAP;
-  setText($('publicCount'), text);
-  setText($('fieldCount'), text);
-}
-async function checkRoom() {
-  const request = ++publicRoom.entry;
-  try {
-    const response = await fetch(new URL('/api/room', slimoWorker), { cache: 'no-store', signal: AbortSignal.timeout(2800) });
-    if (!response.ok) throw Error('room');
-    const data = await response.json();
-    if (request !== publicRoom.entry || mode !== 'lobby') return;
-    displayRoomCount(data.protocol === MEADOW_PROTOCOL && data.capacity === ROOM_CAP ? data.players : null);
-  } catch {
-    if (request === publicRoom.entry && mode === 'lobby') displayRoomCount(null);
-  }
-}
+function roomUnavailable() { return 'The world could not be opened. Reload the page and try again.'; }
+function displayRoomCount(count) { setText($('fieldCount'), Number.isInteger(count) && count > 1 ? count + ' players' : ''); }
 function disconnectRoom() {
   stopRoomVoice(true);
   const room = publicRoom;
@@ -6015,7 +5996,7 @@ async function openPublicConnection() {
         state.paused = false;
         $('publicHud').hidden = false;
         view.fresh = true;
-        if (!globalThis.SlimoLand?.starting) toast('You joined Open Meadow');
+        if (!globalThis.SlimoLand?.starting) toast('You joined the world');
       }
       const players = new Map();
       for (const p of packet.roster) {
@@ -6066,7 +6047,7 @@ async function openPublicConnection() {
     }
   });
   ws.addEventListener('close', () => {
-    if (room.ws === ws) roomLost(ws.reason || (room.id ? 'You left Open Meadow because the connection closed.' : roomUnavailable()));
+    if (room.ws === ws) roomLost(ws.reason || (room.id ? 'You left the world because the connection closed.' : roomUnavailable()));
   });
   ws.addEventListener('error', () => {
     if (room.ws === ws && !room.id) roomLost(ws.reason || roomUnavailable());
@@ -6325,15 +6306,11 @@ function animatePublic(dt, time) {
   }
   roomEffects();
 }
-function refreshRoomLobby() {
-  if (document.hidden || mode !== 'lobby') return;
-  checkRoom();
-}
 function drawPublicHud() {
   const room = publicRoom, p = state.p[0];
   updateSocialControls();
   if (!room.id) {
-    setText($('fieldStatus'), globalThis.SlimoLand?.starting ? 'Entering…' : 'Connecting to Open Meadow…');
+    setText($('fieldStatus'), globalThis.SlimoLand?.starting ? 'Entering…' : 'Connecting…');
     return;
   }
   setText($('fieldStatus'), room.rtt === null ? '' : room.rtt + ' ms');
@@ -6612,7 +6589,6 @@ function leave(message = '') {
   $('toast').hidden = true;
   setStatus(message);
   prepareLobby();
-  refreshRoomLobby();
   refreshAudio();
   if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
 }
@@ -6919,6 +6895,7 @@ function updateOrientation() {
 }
 async function requestEnter(type, code = '', format = lobbyFormat) {
   if (pending || mode !== 'lobby') return;
+  if (type === 'public' && code !== 'world') return; // There is one world: your own, or a friend's.
   if (type !== 'bot' && code !== 'world' && !slimoAccount?.username) { globalThis.SlimoHooks?.signIn?.(); return; } // Only online play needs an account.
   if (code !== 'world') globalThis.SlimoLand?.left();
   unlockAudio();
@@ -6997,9 +6974,7 @@ $('practiceFormat').onchange = () => {
   const sandbox = $('practiceFormat').value === 'sandbox';
   $('practiceBouts').disabled = $('practiceSeconds').disabled = sandbox;
 };
-$('openMeadow').onclick = () => requestEnter('public');
-setInterval(refreshRoomLobby, 6000);
-$('roomBuild').onclick = $('fieldBuild').onclick = () => openBuild('room');
+$('fieldBuild').onclick = () => openBuild('room');
 $('buildSave').onclick = () => finishBuild(true);
 $('buildCancel').onclick = () => finishBuild(false);
 $('buildClear').onclick = () => { editableBuild = {}; drawBuild(); };
@@ -7138,7 +7113,7 @@ addEventListener('pagehide', event => {
 });
 addEventListener('offline', () => {
   if (mode === 'public' && globalThis.SlimoLand?.hosted) return; // Your world does not need the internet.
-  if (mode === 'public') leave('Connection lost. Rejoin Open Meadow when you’re back online.');
+  if (mode === 'public') leave('Connection lost. Enter the world again when you’re back online.');
   else if (mode === 'guest') failConnection('Connection lost. Rejoin when you’re back online.');
   else if (mode === 'host' && welcomed) dropRival('Connection lost. Your rival can rejoin when you’re back online.');
 });
@@ -7153,7 +7128,6 @@ const sunLighting=SlimoSunlight.create(T,renderer,scene,camera,sun);
 prepareLobby();
 prepareSocialControls();
 applySettings();
-refreshRoomLobby();
 let previous = performance.now(), accumulator = 0, worldTime = 0, shadowAt = -Infinity;
 function frame(now) {
   const elapsed = Math.max(0, (now - previous) / 1000);

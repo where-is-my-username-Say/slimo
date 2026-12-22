@@ -17,7 +17,7 @@ globalThis.SlimoRealmNet = (() => {
   }
 
   class RealmRoom {
-    constructor() { this.players = new Map(); this.realm = new Realm(this.players); this.beat = 0; this.turn = 0; this.chatId = 0; this.paused = false; this.pace = () => 1; this.last = performance.now(); this.debt = 0; this.timer = setInterval(() => this.run(), 50); this.onroster = () => {}; }
+    constructor() { this.players = new Map(); this.realm = new Realm(this.players); this.realm.raids = true; this.beat = 0; this.turn = 0; this.chatId = 0; this.paused = false; this.pace = () => 1; this.last = performance.now(); this.debt = 0; this.timer = setInterval(() => this.run(), 50); this.onroster = () => {}; }
     get size() { return this.roster().length; }
     roster() { return [...this.players.values()].filter(p => p.joined).map(p => ({ id: p.id, name: p.name, color: p.color, ranks: p.ranks, wins: p.wins || 0, maxHp: p.maxHp, level: p.hero.level, look: p.hero.look, gear: p.hero.gear, pet: p.hero.pet || '', duel: p.duel || 0 })); }
     all(data) { const raw = JSON.stringify(data); for (const p of this.players.values()) if (p.joined) p.post(raw); }

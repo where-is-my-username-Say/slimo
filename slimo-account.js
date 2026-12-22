@@ -71,7 +71,7 @@ async function slimoGoogle(config) {
         const {profile:p} = await slimoApi('login',{credential});
         slimoUseProfile(p);
         slimoStatus(p.username ? '' : 'Choose a unique username.');
-        if(p.username) {refreshRoomLobby();void slimoRefreshSocial();}
+        if(p.username) {void slimoRefreshSocial();}
       } catch(error) { slimoStatus(error.message); }
     }
   });
@@ -84,7 +84,7 @@ async function slimoBoot() {
     if(config.workerOrigin) slimoWorker=config.workerOrigin;
     slimoUseProfile(p);
     if(!p) await slimoGoogle(config);
-    else if(p.username) { void slimoRefreshSocial(); refreshRoomLobby(); }
+    else if(p.username) { void slimoRefreshSocial(); }
     else slimoStatus('Choose a unique username.');
   } catch(error) { slimoStatus(error.message); }
 }
@@ -192,7 +192,7 @@ function slimoInitAccount() {
     event.preventDefault();
     try {
       const {profile:p}=await slimoApi('username',{username:$('newUsername').value});
-      slimoUseProfile(p);refreshRoomLobby();void slimoRefreshSocial();
+      slimoUseProfile(p);void slimoRefreshSocial();
     } catch(error) { slimoStatus(error.message); }
   };
   $('saveSlimoLook').onclick=slimoSaveAppearance;

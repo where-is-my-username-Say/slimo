@@ -184,7 +184,7 @@ globalThis.SlimoLegend = (() => {
           if (here && this.time < f.until) continue; t.fight = null; t.back = this.time + 45; this.monsters = this.monsters.filter(m => m.totem !== t.id); this.say('cursed', t.x, t.z, { won: 0, r: TOTEM.r }); for (const id of f.team) { const p = this.players.get(id); if (p) this.tell(p, { t: 'totem', lost: 1 }); } }
       }
       travel(p, to) { if (this.totems.some(t => t.fight?.team.has(p.id))) return this.tell(p, { t: 'nope', why: 'The curse holds you here.' }); super.travel(p, to); }
-      // ---- the raid: every 20 minutes by the clock, in Open Meadow
+      // ---- the raid: every 20 minutes by the clock
       tickRaid() {
         if (!this.raids) return; const slot = Math.floor(this.now / (RAID.every * 1000)), was = this.raidSlot; this.raidSlot = slot; if (was === undefined || slot === was || this.monsters.some(m => m.raid)) return; this.raid(slot);
       }

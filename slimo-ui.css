@@ -147,16 +147,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .entry-buttons > * { min-height: 44px; }
 .entry-buttons .primary { display: flex; align-items: center; justify-content: space-between; text-align: left; }
 .meadow-entry { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; margin-top: 7px; }
-.meadow-entry #openMeadow {
-  min-height: 45px;
-  padding-inline: 12px;
-  background: linear-gradient(103deg, #4f575c, #383e41);
-  border-color: #a4d28670;
-  color: var(--paper);
-}
-.meadow-entry #openMeadow:hover { background: #5a6469; }
-#openMeadow strong { white-space: normal; }
-#publicCount, #fieldCount {
+#fieldCount {
   color: var(--accent);
   background: #272c2f;
   padding: 3px 8px;
@@ -264,7 +255,7 @@ body:has(#accountGate:not([hidden])) #lobby { visibility: hidden; }
   .lobby-deck h2 { font-size: 22px; margin-bottom: 8px; }
   .deck-section + .deck-section { margin-top: 7px; padding-top: 7px; }
   .deck-label { margin-bottom: 3px; }
-  .entry-buttons > *, .meadow-entry #openMeadow { min-height: 33px; }
+  .entry-buttons > * { min-height: 33px; }
   .profile input, .join-line input, .join-line button { min-height: 32px; }
   .mode-select button { min-height: 25px; }
   .lobby-links { margin-top: 4px; }
