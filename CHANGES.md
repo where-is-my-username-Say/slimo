@@ -1,3 +1,12 @@
+# 8.5: Skylands
+
+- **12 Skylands, level 52+.** A mountain in three steps with deep chasms between them, and then clouds. Some clouds stand still, some move, some come and go, one throws you up, and a dark one is struck by lightning every five seconds. Fall, and you stand again where you last stood, a little hurt. Higher up the wind blows in gusts: the wind socks fill before it comes.
+- **Ten golden feathers.** With all ten you never fall hard again, and a warm wind lifts you to a hidden nest.
+- **The Storm Bird:** it leaves the ring, crosses it with wings as wide as a street, sends whirlwinds round, and turns half the ring into lightning. In its triple counter it is the bird itself that comes.
+- **Eight new monsters** with their own body and attack: Puffling, Paper Ace, Feather Diva, Kite Fox, Cloud Ram, Star Moth, Weathercock and Rainy Day. Three small bosses. Nine new sets of six.
+- **New boss music.** Three tunes in the manner of the magma land: war drums, a growling fifth and one slow melody. One for the old lands (it is the magma melody itself), one for the islands, one for the Storm Bird. Skylands has its own tune too.
+- **Sound in Chrome.** On a phone Chrome could stay silent for good: it never answers when sound is asked for before the first tap has ended, and the game waited for that answer. Now every tap asks again.
+
 # 8.4.1: the Android app updates itself
 
 - The Android app was still 7.1.1: everything is packed inside it, and it was never told that there was something new. The app file on the website is new now.

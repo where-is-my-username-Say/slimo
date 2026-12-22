@@ -7,7 +7,7 @@ Read this before every phase. Tick a phase when it is live. Do not change the pl
 - [x] **Phase 3, 8.2:** ocean, boat, sea wind, Index, 7 Sunken Desert
 - [x] **Phase 4, 8.3:** 8 Coral Deep, 9 Candy Canyon
 - [x] **Phase 5, 8.4:** 10 Haunted Carnival, 11 Clockwork City
-- [ ] **Phase 6, 8.5:** 12 Skylands
+- [x] **Phase 6, 8.5:** 12 Skylands
 - [ ] **Phase 7, 8.6:** 13 the castle, all story films, improve the city and the Old Mine
 
 ## How to work (the owner's words)

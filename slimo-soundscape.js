@@ -40,7 +40,7 @@ globalThis.SlimoSoundscape = (() => {
   function mix(x, z, night = 0, rain = 0) {
     const town = W.inTown(x, z), zone = town ? 'town' : W.landAt(x, z)?.id || 'meadow', green = { meadow: 1, hollow: .7, town: .25, lake: .25 }[zone] || .05, day = (1 - night) * (1 - rain * .85), stall = town ? near(x, z, W.buildings, 1, 9) : 0;
     return {
-      rain: rain * (town ? .24 - .12 * stall : .46), wind: { town: .10, meadow: .14, hollow: .13, lake: .34, ruins: .28, crystals: .2, obsidian: .26, desert: .36 + .5 * (globalThis.SlimoSea?.storm.value || 0), coral: .03, candy: .22, carnival: .34, clock: .1 }[zone] ?? .3, leaves: .2 * green, water: Math.max(.34 * near(x, z, fountain, 2, 17), .3 * near(x, z, river, 2, 18), .2 * near(x, z, W.ponds, 1, 10)),
+      rain: rain * (town ? .24 - .12 * stall : .46), wind: { town: .10, meadow: .14, hollow: .13, lake: .34, ruins: .28, crystals: .2, obsidian: .26, desert: .36 + .5 * (globalThis.SlimoSea?.storm.value || 0), coral: .03, candy: .22, carnival: .34, clock: .1, sky: .5 + .45 * (globalThis.SlimoSea?.state.gust || 0) }[zone] ?? .3, leaves: .2 * green, water: Math.max(.34 * near(x, z, fountain, 2, 17), .3 * near(x, z, river, 2, 18), .2 * near(x, z, W.ponds, 1, 10)),
       chatter: town ? Math.max(.3 * near(x, z, [tavern], 6, 24), .2 * near(x, z, [{ x: 0, z: 0 }], 12, 46) * (.35 + .65 * day)) : 0, crickets: .12 * night * (1 - rain) * (green > .2 ? 1 : 0), frogs: zone === 'hollow' ? .1 + .2 * night : 0, birds: green * day, clang: town ? near(x, z, [forge], 5, 30) : zone === 'obsidian' ? .5 : 0
     };
   }

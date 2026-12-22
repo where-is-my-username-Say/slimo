@@ -5345,9 +5345,8 @@ function unlockAudio() {
       };
       ctx.addEventListener?.('statechange', updateAudioControls);
     }
-    if (audio.ctx.state !== 'running' && !audio.resuming) {
-      audio.resuming = audio.ctx.resume().catch(() => {}).finally(() => { audio.resuming = null; });
-    }
+    // Chrome never answers a resume() that came before the first real tap, so ask again on every tap and never wait for an old one.
+    if (audio.ctx.state !== 'running') audio.ctx.resume().then(() => refreshAudio(), () => {});
     if (settings.vol > 0 && settings.sfx > 0) {
       for (const name of new Set([...slapSamples, ...Object.values(clipMap)])) loadAudioClip(name);
     }
@@ -7056,7 +7055,8 @@ function resumeAudioFromGesture() {
   if (!audio || audio.ctx.state !== 'running' || (track?.level && track.track.paused)) unlockAudio();
 }
 // Capture activation before fullscreen, network waits, or a child handler.
-document.addEventListener('pointerdown', resumeAudioFromGesture, { capture: true });
+// A finger going down is no permission yet in Chrome; lifting it is.
+for (const type of ['pointerdown', 'pointerup', 'touchend']) document.addEventListener(type, resumeAudioFromGesture, { capture: true, passive: true });
 document.addEventListener('keydown', resumeAudioFromGesture, { capture: true });
 document.addEventListener('click', resumeAudioFromGesture, { capture: true });
 addEventListener('resize', () => {

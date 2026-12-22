@@ -1,12 +1,13 @@
 'use strict';
-// Which tune plays where: one for every land, one for Slimo City and one for a boss. A file is only fetched once you get
+// Which tune plays where: one for every land, one for Slimo City and three for bosses (all three made in the manner of the magma land's tune). A file is only fetched once you get
 // there. The mixing and fading are in slimo-game.js. The tunes were made for this game. Loads after slimo-plays-ui.js.
 globalThis.SlimoMusic = (() => {
-  const LAND = { meadow: 'meadow-music', hollow: 'music-hollow', lake: 'music-lake', ruins: 'music-ruins', crystals: 'music-crystals', obsidian: 'music-obsidian', desert: 'music-desert', coral: 'music-coral', candy: 'music-candy', carnival: 'music-carnival', clock: 'music-clock' }, S = { now: '', next: '', since: 0 };
+  const LAND = { meadow: 'meadow-music', hollow: 'music-hollow', lake: 'music-lake', ruins: 'music-ruins', crystals: 'music-crystals', obsidian: 'music-obsidian', desert: 'music-desert', coral: 'music-coral', candy: 'music-candy', carnival: 'music-carnival', clock: 'music-clock', sky: 'music-sky' }, S = { now: '', next: '', since: 0 };
   // Where you are decides. Crossing a border back and forth does not: a new land has to last a moment.
-  const want = (p, boss) => boss ? 'music-boss' : globalThis.SlimoWorld.sea.atSea(p.x, p.z) ? 'music-sea' : globalThis.SlimoWorld.castle.near(p.x, p.z) ? 'music-castle' : globalThis.SlimoWorld.inTown(p.x, p.z) ? 'music-town' : LAND[globalThis.SlimoWorld.landAt(p.x, p.z)?.id] || 'meadow-music';
+  const fight = id => id === 'sky' ? 'music-boss-storm' : ['coral', 'candy', 'carnival', 'clock'].includes(id) ? 'music-boss-isles' : 'music-boss';
+  const want = (p, boss) => boss ? fight(globalThis.SlimoWorld.landAt(p.x, p.z)?.id) : globalThis.SlimoWorld.sea.atSea(p.x, p.z) ? 'music-sea' : globalThis.SlimoWorld.castle.near(p.x, p.z) ? 'music-castle' : globalThis.SlimoWorld.inTown(p.x, p.z) ? 'music-town' : LAND[globalThis.SlimoWorld.landAt(p.x, p.z)?.id] || 'meadow-music';
   function pick(now = performance.now()) {
-    const film = globalThis.SlimoCinema?.music; if (film) { S.next = ''; if (audio?.tracks.size) addTrack(film); return film; } const name = want(state.p[0], !!globalThis.SlimoPlaysUI?.V.ring); if (name !== S.next) { S.next = name; S.since = now; } if (!S.now || name === 'music-boss' || now - S.since > 2600) S.now = name; if (typeof addTrack === 'function' && audio?.tracks.size) addTrack(S.now); return S.now;
+    const film = globalThis.SlimoCinema?.music; if (film) { S.next = ''; if (audio?.tracks.size) addTrack(film); return film; } const name = want(state.p[0], !!globalThis.SlimoPlaysUI?.V.ring); if (name !== S.next) { S.next = name; S.since = now; } if (!S.now || name.startsWith('music-boss') || now - S.since > 2600) S.now = name; if (typeof addTrack === 'function' && audio?.tracks.size) addTrack(S.now); return S.now;
   }
   return { LAND, want, pick, S };
 })();

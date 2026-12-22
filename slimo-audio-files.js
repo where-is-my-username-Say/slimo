@@ -24,12 +24,15 @@ const AUDIO_FILES = {
   "music-crystals": "./music-crystals.mp3",
   "music-obsidian": "./music-obsidian.mp3",
   "music-boss": "./music-boss.mp3",
+  "music-boss-isles": "./music-boss-isles.mp3",
+  "music-boss-storm": "./music-boss-storm.mp3",
   "music-castle": "./music-castle.mp3",
   "music-desert": "./music-desert.mp3",
   "music-coral": "./music-coral.mp3",
   "music-candy": "./music-candy.mp3",
   "music-carnival": "./music-carnival.mp3",
   "music-clock": "./music-clock.mp3",
+  "music-sky": "./music-sky.mp3",
   "music-sea": "./music-sea.mp3",
   "atomic-fx": "./atomic-fx.mp3"
 };

@@ -27,7 +27,7 @@ globalThis.SlimoCarnival = (() => {
 
   const extend = Base => class extends Base {
     prepare(p) { super.prepare(p); p.play = null; p.gloomy = 0; return p; }
-    setHero(p, raw) { const old = p.hero?.fair || 0; super.setHero(p, raw); if (old) { let n = 0; for (let i = 0; i < 3; i++) n |= Math.max(old >> i * 2 & 3, (p.hero.fair || 0) >> i * 2 & 3) << i * 2; p.hero.fair = n | ((old | p.hero.fair || 0) & 960); } }
+    setHero(p, raw) { const old = p.hero?.fair || 0; super.setHero(p, raw); if (old) { let n = 0; for (let i = 0; i < 3; i++) n |= Math.max(old >> i * 2 & 3, (p.hero.fair || 0) >> i * 2 & 3) << i * 2; p.hero.fair = n | ((old | p.hero.fair || 0) & 1048512); } }
     born(m) { super.born(m); m.faded = 0; m.boxed = m.kind === 'jackbox'; m.spun = 0; return m; }
     flags(m) { return super.flags(m) | (m.kind === 'jackbox' && m.boxed && !(m.wind > 0) ? 65536 : 0) | (m.faded > this.time || m.spun > this.time ? 131072 : 0) | (m.kind === 'ringmaster' && m.show > this.time ? 524288 : 0); }
     near(x, z, r) { return super.near(x, z, r).filter(m => !(m.faded > this.time)); }

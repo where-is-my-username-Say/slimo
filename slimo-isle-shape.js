@@ -51,6 +51,13 @@ globalThis.SlimoIsleShape = (() => {
       const flats = [{ ...q.landing, r: 12, fade: 14, to: .7 }, { x: q.arena.x, z: q.arena.z, r: q.arena.r + 5, fade: 14, to: 6.2 }, { x: q.base.x, z: q.base.z, r: q.base.r + 5, fade: 15, to: 5 }, { ...p('square'), r: 18, fade: 10, to: 3.8 }, { ...p('yard'), r: 17, fade: 10, to: 4.4 }, { x: q.pit.x, z: q.pit.z, r: 18.5, fade: 10, to: 4 }, { ...p('belts'), r: 17, fade: 9, to: 3 }, { ...p('scrap'), r: 9, fade: 9 }, ...q.chiefs.map(c => ({ x: c.x, z: c.z, r: 9, fade: 9 })), ...q.steam.map(([x, z]) => ({ x, z, r: 2.4, fade: 4 }))];
       return finish(q, S, CELL, x0, z0, t, h, { flats, beach: 11, cliffs: (x, z) => smooth(.42, .54, noise(x, z, 60, 83)) * smooth(22, 44, Math.hypot(x - q.landing.x, z - q.landing.z)) });
     },
+    // Three steps, each as high as a house on a house, and behind the last one nothing: there the map only says how high the clouds lie.
+    sky(q, S, CELL, x0, z0, t) {
+      const { noise, smooth } = t, I = globalThis.SlimoIsles, h = (x, z) => { const b = z - q.z, air = I.tread(x, z) === 3, rough = air ? 0 : 2.6 * noise(x, z, 34, 91) + .5 * noise(x, z, 9, 92); return 1.3 + 5 * smooth(136, 94, b) + 9.5 * smooth(89, 67, b) + 13 * smooth(29, 7, b) + 8 * smooth(-32, -58, b) + 3 * smooth(-86, -106, b) + rough; };
+      const p = id => { const a = q.areas.find(o => (o.look || o[0]) === id); return Array.isArray(a) ? { x: a[2], z: a[3] } : { x: a.x, z: a.z }; };
+      const flats = [{ ...q.landing, r: 12, fade: 14, to: .7 }, { ...p('kites'), r: 15, fade: 9 }, { ...p('steps'), r: 11, fade: 8 }, { ...p('garden'), r: 12, fade: 9 }, ...q.chiefs.slice(0, 2).map(c => ({ x: c.x, z: c.z, r: 8, fade: 8 })), { x: q.base.x, z: q.base.z, r: 32, fade: 7, to: 38 }, { ...p('pasture'), r: 16, fade: 7, to: 38.6 }, { ...p('cells'), r: 13, fade: 6, to: 41 }, { x: q.chiefs[2].x, z: q.chiefs[2].z, r: 10, fade: 6, to: 42.4 }, { x: q.arena.x, z: q.arena.z, r: 32, fade: 7, to: 43 }, { x: q.nest.x, z: q.nest.z, r: 8, fade: 8, to: 47 }];
+      return finish(q, S, CELL, x0, z0, t, h, { flats, beach: 15, cliffs: (x, z) => smooth(100, 88, z - q.z) });
+    },
     // A ring of sand, then down: a hollow as deep as a house is high, with hills of coral rock and a trench for the boss.
     coral(q, S, CELL, x0, z0, t) {
       const { noise, smooth, mix } = t, I = globalThis.SlimoIsles, floor = (x, z) => -12.6 + 4.6 * noise(x, z, 44, 51) ** 1.4 + 2.2 * noise(x, z, 17, 52) - .4, rim = (x, z) => .7 + 1.5 * noise(x, z, 40, 53), h = (x, z) => mix(rim(x, z), floor(x, z), smooth(25, 62, I.depth(q, x, z) + (noise(x, z, 26, 54) - .5) * 8));

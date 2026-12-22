@@ -286,7 +286,7 @@ globalThis.SlimoWorld = (() => {
   })();
   function isPositionWalkable(px, pz, clearance = .9) {
     if (castle.inside(px, pz, clearance)) return true;
-    { const q = ISLES.isleAt(px, pz); if (q) return ISLES.depth(q, px, pz) > clearance + 1.5 && coverNear(px, pz, clearance + 1).every(c => Math.hypot(c.x - px, c.z - pz) >= c.r + clearance); }
+    { const q = ISLES.isleAt(px, pz); if (q) return ISLES.depth(q, px, pz) > clearance + 1.5 && !ISLES.airy(px, pz, Math.min(1, clearance * .6)) && coverNear(px, pz, clearance + 1).every(c => Math.hypot(c.x - px, c.z - pz) >= c.r + clearance); }
     if (!Number.isFinite(px) || !Number.isFinite(pz) || Math.hypot(px / (x - clearance), pz / (z - clearance)) > 1) return false;
     return coverNear(px, pz, clearance + 1).every(c => Math.hypot(c.x - px, c.z - pz) >= c.r + clearance);
   }
