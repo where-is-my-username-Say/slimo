@@ -10,7 +10,7 @@ globalThis.SlimoClock = (() => {
     pistonpal: K('Piston Pal', 1.06, 1.5, 1.15, 3.6, 'pistons', 8, 4, 0x8f9aa8, { shield: true }), tesla: K('Professor Zap', 1, 1.05, 1.15, 4, 'arcs', 12, 3.8, 0x8fd8ff, { fly: true }), clocktitan: K('The Clock Titan', 2.4, 1.5, 1.25, 3.8, 'boss', 5, 2, 0xe0a850)
   };
   const roster = ['windup', 'cogling', 'kettler', 'cuckoo', 'magnetron', 'repairspider', 'pistonpal', 'tesla', 'windup', 'cogling', 'kettler', 'clocktitan'];
-  const tier = { hp: 735, def: 122, atk: 187, xp: 410, coins: [72, 96] };
+  const tier = { hp: 6700, def: 122, atk: 650, elite: 3.3, big: 4.25, cap: 135, xp: 410, coins: [72, 96] };
   const WANT = { salvo: 9, cogs: 4, steam: 4, hands: 7.5, magnet: 5.5, mines: 7, pistons: 4.6, arcs: 8.5 }, WIND = { salvo: .8, cogs: .6, steam: .7, hands: .5, magnet: .5, mines: .6, pistons: .75, arcs: .6 }, SHY = ['salvo', 'hands', 'mines', 'arcs'];
   const moves = { clocktitan: ['bighands', 'stopclock', 'pendulum'] }, LONG = { bighands: 4.6, stopclock: 3.4, pendulum: 4.4 };
   const trials = { clocktitan: { share: .4, name: 'Three O’Clock Sharp', beats: [[2, 3, 4], [2, 3.4, 4.1]], fake: [[3.5], [2.7]] } };

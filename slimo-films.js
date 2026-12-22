@@ -57,21 +57,7 @@
     }
   };
 
-  // ------------------------------------------------------------ The shadow bursts. How big can the thing that threw it be?
-  const y0 = C.stages[3], R = stage(y0.x, y0.z, C.yaw + PI), rat = (t, x, y, z, yaw, o = {}) => globalThis.SlimoLandView.actor(t, 'ratling', { x: R.x(x, z), y, z: R.z(x, z), yaw: yaw + C.yaw + PI, s: .62, t: F.t, ...o });
-  const crates = t => { R.put(t, 'cube', 0x9a5a2c, 0, .3, 0, .95, .6, .95, .1); R.put(t, 'cube', 0xb5713a, 0, .86, 0, .74, .54, .74, .5); for (const e of [-1, 1]) { R.put(t, 'cube', 0x6e3f20, 0, .3, e * .48, .97, .08, .03, .1); } R.put(t, 'cube', 0x6a4a30, 1.7, .5, 2.3, .4, 1, .4, .3); R.put(t, 'gem', 0xffe27a, 1.7, 1.3, 2.3, .26, .34, .26); R.put(t, 'hot', 0xfff4c8, 1.7, 1.3, 2.3, .14, .2, .14); };
-  CIN.films.reveal = {
-    long: 9.2, at: y0, music: '', play(t, s) {
-      if (s < 2) { const f = ease(part(s, 1, 1.7)); K.atomic('reveal', s < 1.7 ? 5.6 + s / 1.7 * 2.6 : K.BLAST + (s - 1.7) * 1.4, y0.x, 0, y0.z, 1.25, 1); if (s < 1.75) K.shadow(t, y0.x, f * .6, y0.z, C.yaw + PI, (1.95 + Math.sin(s * 40) * .07 * s) * (1 - f * .5), { raise: ease(part(s, .05, .5)), gone: part(s, .7, 1.7) * .9, open: 1.4 }); R.hero(0, 0, 7.6, PI, { tilt: -.12, stretch: .94 }); R.shot(s, 0, 2, [3.4, 1.4, 12.4, 0, 3.4, 0, 50], [2.4, 1.1, 10.6, 0, 3.0, 0, 56]); cue(.02, () => K.thunder(K.HIT - 1.7)); cue(.15, () => { noise('boom'); say('No! My shadow!'); }); cue(1.7, () => { noise('smash'); boom(.7); say(''); }); fill('#fff', part(s, 1.66, 1.72)); black(1 - part(s, .05, .4)); return; }
-      const calmDust = 1 - part(s, 2, 5.4); for (let i = 0; i < 34; i++) { const a = i * 2.4 + s * .2, d = 2 + i % 6 * 1.1; SH.puff(R.x(Math.sin(a) * d, Math.cos(a) * d - 1.5), .5 + i % 4 * .8, R.z(Math.sin(a) * d, Math.cos(a) * d - 1.5), 2 + i % 3, .5 * calmDust, a, i, .3); } crates(t);
-      if (s < 4.9) { // A giant on the wall, and then its owner.
-        const w = Math.sin(s * 1.6) * .12, b = (x, y, sx, sy = sx) => R.put(t, 'hot', 0x0a0814, x + w * y * .12, y, -7.2, sx, sy, .04), k = 1.12; b(0, 2.6 * k, 2.3 * k, 2.8 * k); b(0, 5.9 * k, 1.75 * k, 1.6 * k); for (const e of [-1, 1]) { b(e * 1.75 * k, 7.5 * k, 1.15 * k); b(e * 2.5 * k, 3.4 * k + Math.sin(s * 3 + e) * .2, .55 * k, .75 * k); } for (let i = -1; i <= 1; i++) R.put(t, 'hot', 0x0a0814, i * .7 * k + w, 7.9 * k, -7.2, .42, 1.1, .03); rat(t, 0, 1.13, 0, .1, { angry: false }); R.shot(s, 3.1, 4.7, [.7, 2.4, 6.4, 0, 8.4, -7, 50], [.3, 1.7, 4.6, 0, 1.75, 0, 38]); fill('#fff', 1 - part(s, 2, 2.7)); cue(2.6, () => noise('low')); cue(4.35, () => noise('squeak'));
-      } else if (s < 6.2) { rat(t, 0, 1.13, 0, .1 + Math.sin((s - 4.9) * 4.6) * .45); R.shot(s, 4.9, 6.2, [.5, 1.7, 3.5, 0, 1.85, 0, 36], [.35, 1.7, 3.1, 0, 1.85, 0, 34]); cue(5.05, () => { noise('squeak'); say('...squeak?'); });
-      } else if (s < 7.3) { R.hero(0, 0, 5.2, PI, { stretch: 1, lids: .42, mouth: 'pout', gaze: [0, .1], roll: ease(part(s, 6.35, 6.7)) * .13, brow: -.2 }); R.shot(s, 6.2, 7.3, [-.5, 1.5, 1.6, 0, 1.15, 5.2, 40], [-.4, 1.45, 1.9, 0, 1.15, 5.2, 38]); cue(6.25, () => say(''));
-      } else { const hop = Math.abs(Math.sin((s - 7.3) * 11)) * .16, z = ease(part(s, 7.3, 7.5)); rat(t, 0, 1.13 + hop, 0, .05, { wind: true, angry: true, walk: s * 12 }); R.shot(s, 7.3, 9.4, [.3, 1.35, mix(3.5, 2.7, z), 0, 1.95, 0, mix(38, 46, z)], [.1, 1.3, 2.5, 0, 1.95, 0, 48]); cue(7.35, () => { noise('squeak'); noise('bonk'); boom(.12); say('WHAT ARE YOU LOOKING AT?!'); }); cue(8, () => noise('squeak')); black(part(s, 8.9, 9.15)); }
-    }
-  };
-
+  const y0 = C.stages[3];
   // ------------------------------------------------------------ Together again
   const cage = C.at(y0.s + 3, 5.5), G = (() => { const dx = y0.x - cage.x, dz = y0.z - cage.z, turn = Math.atan2(dx, dz); return stage(cage.x, cage.z, turn); })(), far = Math.min(6.6, Math.hypot(y0.x - cage.x, y0.z - cage.z) + 2.6); // From the cage toward the middle of the hall.
   CIN.films.rescue = {

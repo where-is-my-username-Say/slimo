@@ -147,9 +147,9 @@ globalThis.SlimoLegendUI = (() => {
   function pick(level, id, card) { if (U.picking) return; U.picking = true; hero().muts = { ...hero().muts, [level]: id }; store(); LAND.tellHero(); card.classList.add('picked'); playSound('upgrade'); vibrate('heavy'); setTimeout(() => { U.picking = false; closeMut(true); starburst(me().x, 1.2, me().z, 0x8ff0c8, true); shockRing(me().x, .1, me().z, .4, 5, 0x8ff0c8, .6, 1); SlimoMotion.kick(fighters[0], 0, 1, 10); callout(L.mutations[id].name, L.mutations[id].text, 2.6); }, settings.reduced ? 60 : 420); }
 
   // ------------------------------------------------------------ the other pages of the skill panel
-  const PAGES = [['skills', 'Skills'], ['fusion', 'Fusion'], ['muts', 'Mutations'], ['souls', 'Souls'], ['pets', 'Pets']];
+  const PAGES = [['skills', 'Upgrades'], ['muts', 'Mutations'], ['souls', 'Souls'], ['pets', 'Pets']];
   function treeTabs() {
-    const h = hero(), box = $('treeTabs'), extra = $('treeExtra'); box.replaceChildren(...PAGES.map(([id, name]) => { const b = button('', name, () => { U.tab = id; playSound('ui'); LAND.drawTree(); extra.scrollTop = 0; }); b.setAttribute('aria-pressed', String(U.tab === id)); return b; })); const other = U.tab !== 'skills' && U.tab !== 'fusion', top = extra.scrollTop; $('treePanel').classList.toggle('other', other); extra.hidden = !other; if (!other) return; extra.replaceChildren();
+    const h = hero(), box = $('treeTabs'), extra = $('treeExtra'); box.replaceChildren(...PAGES.map(([id, name]) => { const b = button('', name, () => { U.tab = id; playSound('ui'); LAND.drawTree(); extra.scrollTop = 0; }); b.setAttribute('aria-pressed', String(U.tab === id)); return b; })); const other = U.tab !== 'skills', top = extra.scrollTop; $('treePanel').classList.toggle('other', other); extra.hidden = !other; if (!other) return; extra.replaceChildren();
     const art = (inner, color) => { const a = el('span', 'row-art'); a.style.setProperty('--c', color); a.append(inner); return a; };
     if (U.tab === 'muts') for (const level of L.MUT_LEVELS) {
       const got = h.muts?.[level], open = h.level >= level, sec = el('section', 'mut-row' + (open ? '' : ' locked')); sec.append(el('h3', '', L.mutations[L.choices(level)[0]].move), el('em', '', open ? got ? 'Swap: ' + num(L.swapCost(h.level)) + ' coins' : 'Choose one' : 'Level ' + level));

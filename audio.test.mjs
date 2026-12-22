@@ -124,7 +124,7 @@ test('procedural cues are finite, short, quiet at boundaries and within peak bud
   const buffers = h.run('[...SlimoAudioSynth.createBuffers(audio.ctx)]');
   assert.ok(buffers.length >= 20);
   for (const [name, b] of buffers) {
-    assert.ok(b.duration > 0 && b.duration < (name === 'blast' ? 3.5 : 1.5)); // The big explosion alone rolls on.
+    assert.ok(b.duration > 0 && b.duration < ({ blast: 3.5, bell: 3 }[name] || 1.5)); // Only the big explosion and the bell of the town hall roll on.
     const samples = b.getChannelData(0);
     assert.equal(samples[0], 0);
     assert.ok(Math.abs(samples.at(-1)) < .01);

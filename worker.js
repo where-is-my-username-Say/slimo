@@ -12,7 +12,7 @@ import './slimo-secrets.js';
 import './slimo-plays.js';
 import './slimo-fights.js';
 import './slimo-story.js';
-import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-carnival.js'; import './slimo-clock.js'; import './slimo-sky.js'; import './slimo-seas.js'; import './slimo-boss.js';
+import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-carnival.js'; import './slimo-clock.js'; import './slimo-sky.js'; import './slimo-dark.js'; import './slimo-seas.js'; import './slimo-boss.js';
 import './slimo-ascend.js';
 import './slimo-beasts.js';
 import './slimo-realm.js';

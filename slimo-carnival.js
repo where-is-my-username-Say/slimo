@@ -2,7 +2,7 @@
 // Haunted Carnival: lights that go out, a train that does not stop, three games with medals, a maze of mirrors, eight monsters
 // and the Ringmaster. Pure rules, read by slimo-seas.js, which puts this layer on top. Loads after slimo-candy.js.
 globalThis.SlimoCarnival = (() => {
-  const W = globalThis.SlimoWorld, I = globalThis.SlimoIsles, TAU = Math.PI * 2, far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), Q = W.isles.find(q => q.id === 'carnival');
+  const W = globalThis.SlimoWorld, I = globalThis.SlimoIsles, TAU = Math.PI * 2, far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), Q = W.isles.find(q => q.id === 'carnival'), CLOCK = W.isles.find(q => q.id === 'clock');
   const K = (name, size, hp, atk, speed, move, range, every, color, extra = {}) => ({ name, size, hp, atk, speed, move, range, every, color, ...extra });
   const kinds = {
     jackbox: K('Jack In A Bad Mood', .98, 1.35, 1.1, 3.4, 'spring', 9, 3.4, 0xd8485a, { shield: true }), silentmime: K('Silent Partner', .96, 1.1, 1, 4.6, 'glassbox', 10, 4, 0xf2f0ea), balloonist: K('Balloon Clown', .98, 1.05, 1, 3.6, 'poodles', 12, 4, 0xffb03c, { fly: true }),
@@ -10,7 +10,7 @@ globalThis.SlimoCarnival = (() => {
     tinduck: K('Tin Duck', .96, 1.3, 1, 3.6, 'corks', 12, 3.7, 0xf2c83c), dancebear: K('Dancing Bear', 1.12, 1.55, 1.15, 3.8, 'barbell', 10.5, 4.2, 0x9a6238), ringmaster: K('The Ringmaster', 2.05, 1.45, 1.25, 4.6, 'boss', 5, 2, 0xb8283c)
   };
   const roster = ['jackbox', 'silentmime', 'balloonist', 'stiltwalker', 'teacup', 'lostghost', 'tinduck', 'dancebear', 'jackbox', 'tinduck', 'teacup', 'ringmaster'];
-  const tier = { hp: 585, def: 98, atk: 150, xp: 290, coins: [54, 73] };
+  const tier = { hp: 4900, def: 98, atk: 520, elite: 3.2, big: 3.77, cap: 125, xp: 290, coins: [54, 73] };
   const WANT = { spring: 5.5, glassbox: 6.5, poodles: 8.5, stilts: 6, teaspin: 6, boo: 7, corks: 8, barbell: 7 }, WIND = { spring: .75, glassbox: .55, poodles: .7, stilts: .6, teaspin: .65, boo: .5, corks: .75, barbell: .75 }, SHY = ['glassbox', 'poodles', 'corks'];
   const moves = { ringmaster: ['whip', 'hoops', 'spotlight'] }, LONG = { whip: 3.6, hoops: 4.6, spotlight: 4.4 };
   const trials = { ringmaster: { share: .4, name: 'The Greatest Slap On Earth', beats: [[1.9, 2.6, 4.4], [2.2, 3.7, 4.35]], fake: [[3.6], [2.95]] } };
@@ -64,7 +64,7 @@ globalThis.SlimoCarnival = (() => {
       if (g?.k === 'moles') { const q = g.up.filter(q => Math.hypot(holes[q.i].x - x, holes[q.i].z - z) < 1.9).sort((a, b) => Math.hypot(holes[a.i].x - x, holes[a.i].z - z) - Math.hypot(holes[b.i].x - x, holes[b.i].z - z))[0]; if (q) { g.up.splice(g.up.indexOf(q), 1); this.point(p, q.bad ? -2 : 1); this.tell(p, { t: 'game', s: 'bonk', i: q.i }); this.say('molebonk', holes[q.i].x, holes[q.i].z, { bad: q.bad }); } }
       else if (Math.hypot(p.x - sx, p.z - sz) < 2.3 && (p.playWait || 0) < this.time) { const n = strikeAt(this.time); p.playWait = this.time + 2.2; this.say('strikerhit', sx, sz - 1.9, { h: +n.toFixed(2) }); this.after(.7, () => { if (p.joined) this.prize(p, 'striker', n); }); }
     }
-    press(p, name) { const ok = super.press(p, name); if (ok && name === 'slap' && (Math.abs(p.x - Q.x) < Q.r && Math.abs(p.z - Q.z) < Q.r || p.x > 520 && p.z < 120)) this.after(.14, () => { if (this.alive(p)) this.bonk(p); }); return ok; }
+    press(p, name) { const ok = super.press(p, name); if (ok && name === 'slap' && (Math.abs(p.x - Q.x) < Q.r && Math.abs(p.z - Q.z) < Q.r || CLOCK && Math.hypot(p.x - CLOCK.x, p.z - CLOCK.z) < CLOCK.r * 1.1)) this.after(.14, () => { if (this.alive(p)) this.bonk(p); }); return ok; }
 
     // ------------------------------------------------------------ the monsters
     act(m, dt, people) {

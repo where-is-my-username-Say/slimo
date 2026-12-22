@@ -57,17 +57,16 @@ globalThis.SlimoShade = (() => {
   let shapes = null; const parts = () => shapes ||= { torso: carve(torso, [-1.9, -1.45, -1.75], [1.9, 5.8, 1.85], .1), limb: carve(limb, [-.6, -1.75, -.6], [1.5, .6, 2.4], .065), card: new T.PlaneGeometry(2, 2) };
 
   // ------------------------------------------------------------ the Dark Lord
-  const lords = new Map(), violet = T && lin(0xa44bff);
+  const lords = new Map(), violet = T && lin(0x2c2838);
   function makeLord() {
     const g = parts(), root = new T.Group(), skins = [0, .3, .62, 1].map(inkMaterial), all = [], layer = (geo, to) => skins.forEach((m, i) => { const q = new T.Mesh(geo, m); q.renderOrder = 20 + i; q.frustumCulled = false; to.add(q); all.push(q); }); layer(g.torso, root);
-    const arms = [-1, 1].map(e => { const a = new T.Group(); a.position.set(e * .98, 2.2, 0); a.scale.x = e; layer(g.limb, a); root.add(a); return a; }), eyes = [-1, 1].map(e => { const q = new T.Group(), hot = new T.Mesh(g.card, level(new T.ShaderMaterial({ ...soft, depthWrite: false, side: T.DoubleSide, uniforms: { open: { value: 1 }, tone: { value: lin(0xffc21e) } }, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform float open;uniform vec3 tone;void main(){float x=u.x,lid=(1.-x*x)*.62*open,top=lid*(.55-.5*x),low=-lid*.8,a=smoothstep(top+.05,top-.05,u.y)*smoothstep(low-.05,low+.05,u.y);if(a<.02)discard;float c=smoothstep(.5,0.,length(u*vec2(1.2,1.6)));gl_FragColor=vec4(mix(tone*1.3,vec3(3.,2.7,1.8),c),a);\n#include <encodings_fragment>\n}' }))), halo = new T.Mesh(g.card, glowMaterial()); hot.renderOrder = 30; halo.renderOrder = 31; halo.material.uniforms.tone.value.copy(lin(0xffa51e)); hot.scale.set(-e * .23, .2, 1); halo.scale.setScalar(.62); q.position.set(e * .4, 3.3, .98); q.rotation.set(-.12, e * .42, 0); q.add(hot, halo); root.add(q); return { q, hot, halo }; });
-    root.traverse(o => { o.castShadow = o.receiveShadow = false; }); scene.add(root); return { root, skins, arms, eyes };
+    const arms = [-1, 1].map(e => { const a = new T.Group(); a.position.set(e * .98, 2.2, 0); a.scale.x = e; layer(g.limb, a); root.add(a); return a; }); // No eyes. He is a shadow, and a shadow has none.
+    root.traverse(o => { o.castShadow = o.receiveShadow = false; }); scene.add(root); return { root, skins, arms };
   }
-  // k is its size; about five k high. o: raise and reach 0..1, gone 0..1 (falls apart), blind, calm feet (no smoke at the floor)
+  // k is its size; about five k high. o: raise and reach 0..1, gone 0..1 (falls apart), calm feet (no smoke at the floor)
   function lord(id, x, y, z, yaw, k, o = {}) {
     let q = lords.get(id); if (!q) lords.set(id, q = makeLord()); q.used = true; const s = time.value, up = lift(x, z), raise = o.raise || 0, reach = o.reach || 0; q.root.visible = true; q.root.position.set(x, y + up, z); q.root.rotation.set(Math.sin(s * .7) * .03 + (o.lean || 0), yaw, Math.sin(s * .9) * .03); q.root.scale.setScalar(k);
     q.arms.forEach((a, i) => { const w = Math.sin(s * 1.1 + i * 2) * .08, e = i ? 1 : -1; a.rotation.set(-raise * 1.5 - reach * .5 + w, e * (-.15 + reach * -.35), e * (raise * .75 + w * .6)); }); for (const m of q.skins) { m.uniforms.gone.value = o.gone || 0; m.uniforms.power.value = o.feet ?? 1; m.uniforms.rimTone.value.copy(violet).multiplyScalar(o.rim ?? 1); } q.skins[0].depthWrite = !o.sky; q.skins[0].transparent = !!o.sky; // Against the sky it must not catch the light shafts.
-    for (const e of q.eyes) { const blink = Math.sin(s * .8) > .985 ? .1 : 1; e.q.visible = !o.blind && (o.gone || 0) < .5; e.hot.material.uniforms.open.value = blink * (o.open ?? 1); e.halo.material.uniforms.a.value = .5 + Math.sin(s * 6) * .08; }
     if (o.smoke !== 0) for (let i = 0; i < 22; i++) { const f = (s * .22 + i * .618) % 1, a = i * 2.4 + s * .3, d = (1.25 + f * .5) * k, h = i % 3 ? f * 1.4 : 1.5 + f * 3; puff(x + Math.sin(a) * d * (i % 3 ? 1 : .6), y + h * k, z + Math.cos(a) * d * (i % 3 ? 1 : .55), (.55 + f * .7) * k, .55 * Math.sin(f * Math.PI) * (1 - (o.gone || 0)), a + f, i); }
   }
 

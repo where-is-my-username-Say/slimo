@@ -38,8 +38,6 @@ globalThis.SlimoHills = (() => {
     });
     const at0 = (x, z) => H[clamp(Math.round((z + DEEP / 2) / CELL), 0, NZ - 1) * NX + clamp(Math.round((x + WIDE / 2) / CELL), 0, NX - 1)], level = [];
     for (const q of W.zones) { level.push({ x: q.base.x, z: q.base.z, r: q.base.r + 6, to: at0(q.base.x, q.base.z) + BASE[q.id], fade: 20 }, { x: q.arena.x, z: q.arena.z, r: q.arena.r + 5, to: at0(q.arena.x, q.arena.z) + ARENA[q.id], fade: 20 }); for (const a of q.areas || []) if (PLACES[a.name] !== undefined) level.push({ x: a.x, z: a.z, r: a.r * .75, to: Math.max(0, at0(a.x, a.z) + PLACES[a.name]), fade: 17, soft: true }); }
-    // The castle climbs a little from yard to yard.
-    if (W.castle) { const C = W.castle, up = s => 11.5 + Math.max(0, s - 286) * .045; for (let s = 264; s <= 414; s += 6) { const y = C.stages.find(y => Math.abs(y.s - s) < 3.1), p = C.at(y ? y.s : s); level.push({ x: p.x, z: p.z, r: y ? y.r + 4 : 8, to: up(y ? y.s : s), fade: 7 }); } }
     for (const q of W.ice) level.push({ x: q.x, z: q.z, r: q.r + 3, to: Math.max(0, at0(q.x, q.z) - 2), fade: 15 });
     const flatten = (list, hard) => { for (const p of list) { const n = Math.ceil((p.r + p.fade) / CELL), ci = Math.round((p.x + WIDE / 2) / CELL), cj = Math.round((p.z + DEEP / 2) / CELL); if (hard) { let low = 1e9; for (let j = cj - n; j <= cj + n; j++) for (let i = ci - n; i <= ci + n; i++) if (Math.hypot(X(i) - p.x, Z(j) - p.z) <= p.r) low = Math.min(low, H[j * NX + i]); p.to = low; } for (let j = Math.max(0, cj - n); j <= Math.min(NZ - 1, cj + n); j++) for (let i = Math.max(0, ci - n); i <= Math.min(NX - 1, ci + n); i++) { const d = Math.hypot(X(i) - p.x, Z(j) - p.z), k = 1 - smooth(p.r, p.r + p.fade, d); if (k > 0) H[j * NX + i] = mix(H[j * NX + i], p.to, hard ? d <= p.r ? 1 : 0 : k); } } };
     flatten(level);
@@ -130,6 +128,16 @@ globalThis.SlimoHills = (() => {
   function follow(on, x, z, dt) { on = can && on; if (!on) { frame[0] = 0; fresh = true; return; } const to = at(x, z); frame[2] = fresh || Math.abs(to - frame[2]) > 5 ? to : frame[2] + (to - frame[2]) * (1 - Math.exp(-14 * dt)); frame[0] = 1; fresh = false; }
   // Keeps the camera out of the hills, also the ones between you and it, and looks a little up when the way goes up.
   let raise = 0;
+  // In the castle the camera may end up behind a wall. Then everything from it up to the inside of that wall is cut away, like a
+  // doll's house, so you always see yourself and who is hitting you.
+  function clip(cam, x, z, on) {
+    const C = W.castle, at0 = cam.position; let near = .13;
+    if (on && C?.inside(x, z) && !C.inside(at0.x, at0.z, .4)) {
+      const e = cam.matrixWorld.elements; cam.updateMatrixWorld(); const fx = -e[8], fy = -e[9], fz = -e[10], floor = lift(x, z), deep = (px, py, pz) => (px - at0.x) * fx + (py - at0.y) * fy + (pz - at0.z) * fz; let k = 0; while (k < 1 && C.inside(x + (at0.x - x) * k, z + (at0.z - z) * k)) k += .02;
+      near = Math.max(.13, Math.min(deep(x, floor + .2, z) - 1.55, deep(x + (at0.x - x) * k, floor, z + (at0.z - z) * k) + .7));
+    }
+    if (Math.abs(cam.near - near) > .001) { cam.near = near; cam.updateProjectionMatrix(); }
+  }
   function camera(spot, target, x, z, dt = .016) {
     if (!frame[0]) { raise = 0; return; } let need = 0; for (let i = 2; i <= 6; i++) { const k = i / 6, px = x + (spot.x - x) * k, pz = z + (spot.z - z) * k, y = 1.1 + (spot.y - 1.1) * k; need = Math.max(need, (lift(px, pz) + (k > .7 ? 1.15 : .7) - y) / k); }
     raise += (need - raise) * (1 - Math.exp(-(need > raise ? 16 : 5) * dt)); spot.y += raise; const ahead = (lift(x + (target.x - x) * .5, z + (target.z - z) * .5) + lift(target.x, target.z)) * .5; target.y += clamp(ahead * .62, -5, 3.4) + raise * .3;
@@ -189,5 +197,5 @@ globalThis.SlimoHills = (() => {
       const q = new T.BufferGeometry(); for (const k of Object.keys(g.attributes)) q.setAttribute(k, g.attributes[k]); q.setIndex(list); const x = p.getX(j0 * NX + i0), y = p.getY(j0 * NX + i0), x1 = p.getX(j1 * NX + i1), y1 = p.getY(j1 * NX + i1), c = new T.Vector3((x + x1) / 2, (y + y1) / 2, 0); q.boundingSphere = new T.Sphere(c, Math.hypot(x1 - x, y1 - y) / 2 + (high - low) * .5); all.push(q);
     } floor.geometry = all.shift(); floor.frustumCulled = true; for (const q of all) { const m = new T.Mesh(q, floor.material); m.receiveShadow = floor.receiveShadow; m.renderOrder = floor.renderOrder; floor.add(m); }
   }
-  return Object.assign(S, { tile, H, NX, NZ, CELL, WIDE, DEEP, SEA, HOME, deepMap, rise, noise, ridge, at, lift, slope, frame, follow, camera, solid, solidAll, stand, hold, settle, straighten, drape, sea, shade, off, ground, PARS, can, map, shadowAt(x, z) { frame[3] = at(x, z); } });
+  return Object.assign(S, { tile, H, NX, NZ, CELL, WIDE, DEEP, SEA, HOME, deepMap, rise, noise, ridge, at, lift, slope, frame, follow, camera, clip, solid, solidAll, stand, hold, settle, straighten, drape, sea, shade, off, ground, PARS, can, map, shadowAt(x, z) { frame[3] = at(x, z); } });
 })();

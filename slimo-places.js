@@ -3,7 +3,7 @@
 // shape. Also water, lava, glowing rifts, ice, boardwalks and bridges. Loads before slimo-lands.js, which calls it.
 const SlimoPlaces = (() => {
   const TAU = Math.PI * 2;
-  function create({ T, root, world, M, kit, section, shapes, fire, puff, K, at, live, rnd, shade }) {
+  function create({ T, root, world, M, kit, section, shapes, fire, puff, K, at, live, rnd, shade, picture }) {
     const { box, tube, taper, cone, bead, ball, gem, dome, hoop, gable, spike, lump, pebble, crag, peak, shard, tip } = shapes, glows = [], bobs = [];
     const glow = (o, x, y, z, s, c) => { const a = o.yaw || 0, px = o.x + x * Math.cos(a) + z * Math.sin(a), pz = o.z + z * Math.cos(a) - x * Math.sin(a); glows.push([px, y + SlimoHills.settle(o, px, pz), pz, s, c]); };
     const LOG = [0x8a6a48, 0x7a5c3e, 0x977552], MOSS = [0x6f9f42, 0x86b850, 0x5d8a3a], BASALT = [0x3f3d46, 0x4a4852, 0x35333c], SNOW = 0xf4faff, hex = (() => { const g = new T.CylinderGeometry(1, 1, 1, 6).translate(0, .5, 0); const n = g.toNonIndexed(); n.computeVertexNormals(); return n; })();
@@ -55,6 +55,7 @@ const SlimoPlaces = (() => {
       chainpost: (p, o) => { p(hex, M.paint, 0, -.1, 0, .75, 2.6, .75, 0, 0, 0, BASALT[o.n % 3]); p(hoop, M.iron, 0, 2.1, .4, .3, .3, 1.6); for (let i = 1; i < 8; i++) { const t = i / 8, x = t * o.len; p(hoop, M.iron, x, 2.1 - Math.sin(t * Math.PI) * .9, .3, .16, .24, .9, (i % 2) * 1.57, 0, 1.2 * (t - .5)); } if (o.n % 3 === 0) fire(o, 0, 2.8, 0, .8); },
       firevent: (p, o) => { p(crag, M.paint, 0, -.1, 0, 1.2, 1.3, 1.2, o.x, 0, 0, BASALT[0]); p(tube, M.ember, 0, 1.18, 0, .62, .06, .62); for (let i = 0; i < 4; i++) { const a = i * 1.6; p(pebble, M.ember, Math.sin(a) * 1.15, .12, Math.cos(a) * 1.15, .16); } puff(o, 0, 1.6, 0, 1.1); if (o.n % 2) fire(o, 0, 1.4, 0, .7); glow(o, 0, 1.5, 0, 3, 0xff6a1c); }
     };
+    Object.assign(DRAW, SlimoMine.create({ T, root, M, kit, shapes, fire, puff, glow, live, picture }));
 
     // ------------------------------------------------------------ ribbons on the ground: lava, rifts and the moat
     const time = { value: 0 }, eye = { value: new T.Vector2() }, NOISE = 'highp float khm(highp float x){return x-floor((x+.5)*(1./289.))*289.;}highp float khp(highp float x){return khm((34.*x+10.)*x);}float h(highp vec2 p){p=floor(p+.5);highp vec2 q=vec2(khm(p.x),khm(p.y));return khp(khp(q.x)+q.y)*(1./289.);}float n(highp vec2 p){highp vec2 i=floor(p);vec2 f=vec2(p-i);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}';

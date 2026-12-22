@@ -8,7 +8,7 @@ Read this before every phase. Tick a phase when it is live. Do not change the pl
 - [x] **Phase 4, 8.3:** 8 Coral Deep, 9 Candy Canyon
 - [x] **Phase 5, 8.4:** 10 Haunted Carnival, 11 Clockwork City
 - [x] **Phase 6, 8.5:** 12 Skylands
-- [ ] **Phase 7, 8.6:** 13 the castle, all story films, improve the city and the Old Mine
+- [x] **Phase 7, 8.6:** 13 the castle, all story films, improve the city and the Old Mine
 
 ## How to work (the owner's words)
 - Take as much time as needed. Make every detail good. Never make sets, enemies or effects simple because it is faster.
@@ -37,7 +37,7 @@ Read this before every phase. Tick a phase when it is live. Do not change the pl
   - 10 Haunted Carnival, level 40: carnival games with prizes, a mirror maze. Boss: Ringmaster.
   - 11 Clockwork City, level 46: moving platforms, lasers, lever puzzles. Boss: Clock Titan.
   - 12 Skylands, level 52: climb a mountain by parkour, then jump from cloud to cloud above the clouds to the boss. Beating it opens the last land. Boss: Storm Bird.
-- **13 The castle**, level 58, on its own island, reached from the top of Skylands. Two bosses at once with huge damage and bleeding: every attack must be dodged, it should be hard. A checkpoint close by. Then the last room. Until phase 7 the castle stays where and how it is.
+- **13 The castle**, level 58, on its own island, reached from the top of Skylands. Two bosses at once with huge damage and bleeding: every attack must be dodged, it should be hard. A checkpoint close by. Then the last room. Done in 8.6.
 - Only the island you are near is loaded, so the bigger world does not lag.
 
 ## Fighting
@@ -58,7 +58,7 @@ Read this before every phase. Tick a phase when it is live. Do not change the pl
 - Every new skill has its own effects and its own player animation.
 
 ## Working notes for phases 3 to 7 (how the bigger world is built)
-- One coordinate space. The old map is the main island (ellipse 300 x 288, castle on a cape in the north-west). The new islands lie in a ring about 640 to 760 m from the middle: 7 desert (-640, 60), 8 coral (-430, 560), 9 candy (60, 690), 10 carnival (560, 480), 11 clockwork (700, -60), 12 sky (440, -600), 13 castle (-60, -760). The world is 1800 m wide.
+- One coordinate space. The old map is the main island (ellipse 300 x 288). Since 8.6 the islands lie scattered, some near, some far (owner's wish): 7 desert (-572, -96), 8 coral (-742, 470), 9 candy (-138, 648), 10 carnival (336, 500), 11 clockwork (764, 690), 12 sky (612, -222), 13 dark (-690, -740) with the castle. The world is 1800 m wide.
 - `slimo-isles.js` holds the islands as data and the rules of the sea (who may be where, boat, wind). `W.zones` stays the six lands; `W.isles` are the new ones; `W.land(id)` finds either.
 - Heights: `hillMap` covers the whole world. Outside land it holds the level of the sea, so everything at sea floats; the sea bed is baked into the ground mesh instead.
 - Positions on the wire are in steps of 1/32 m, so 1000 m from the middle is the limit.
@@ -68,8 +68,10 @@ Read this before every phase. Tick a phase when it is live. Do not change the pl
 - Ids of set pieces must not exist in `slimo-gear.js` already: the newer one silently wins. Each boss and monster is tested against a hero who stands still: an attack that never hits is a bug.
 - Drawing budget: about 0.5 million triangles in a frame. `maker()` gives small parts fewer corners, `sorted()` puts big parts first so far blocks draw only those, still things cast into the kept shadow picture (`SlimoShadows.add`), and an island is built over many frames (`raise`).
 - Shader noise: never hash with `fract` of big products or `sin`. Phone chips round it differently on both sides of a square and it shows as blocks. Use the `mod 289` hash of `slimo-sea.js`. `h1(i*1.0000002+...)` in place of `h1(i+...)` shows the fault on a desktop.
-- Owner, 22 December 2026: the rat gets his own last island (phase 7, as planned), so the castle leaves the old land then.
 - Story bits: 13 is the boat, 14 and up the island bosses in the order of the list.
-- The castle bosses (knight, elf, strongest knight, dark lord) still have no sets of their own. They get them in phase 7.
+- The castle bosses have their sets since 8.6 (`slimo-isle-sets.js`, shapes in `slimo-dark-armory.js`). The two in the hall are rules in `slimo-dark.js`; a hit there is one cut (`CUT`).
 - Since 8.4: `hero.fair` keeps the medals of the carnival (bits 0 to 5), 128 all gold, 256 the cage in Clockwork City. The page moves you on belts and plates with `SlimoIsles.carry`. A boss move must never have the name of a skill: both are methods of the same class (tested).
 - **Android app, since 8.4.1:** after every version run `node app/build-files.mjs` (tested). The app compares `app-files.json` and fetches what changed. `Slimo.apk` only has to be packed again when `app/boot.html`, `app/slimo-app.js` or the shell need it from the first start, with `python3 app/build-apk.py KEY.pem`. The key is NOT in the repository; the owner has it (slimo-app-key.pem).
+- **Balance, since 8.6** (owner: it got easier and easier after level 4 to 7): `balance.test.mjs` lets a robot fight at many levels. Keep to it: a normal monster about 3 s, an elite 5 to 14 s, a boss 33 s at the start and 2 to 4 minutes late; four normals cost up to half your health.
+- The skill tree is drawn by `slimo-tree-ui.js` and `slimo-tree.css` (last stylesheet). Its look is the owner's wish (like the upgrade tree of Pets Go) and is the one place that may glow.
+- `SlimoHills.clip` moves the near plane of the camera to the inside of the castle wall. The Old Mine (`slimo-mine.js`) is set down last in `slimo-world.js`, so nothing else moves for it.

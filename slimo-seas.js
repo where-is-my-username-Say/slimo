@@ -5,7 +5,7 @@
 globalThis.SlimoSeas = (() => {
   const W = globalThis.SlimoWorld, I = globalThis.SlimoIsles, GEAR = globalThis.SlimoGear, TAU = Math.PI * 2, far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
   // Bits of the story number (slimo-story.js) that belong to the sea: the boat is yours, then one for the boss of every island.
-  const BOAT = 13, bossBit = id => 14 + I.list.findIndex(q => q.id === id), LANDS = [globalThis.SlimoCoral, globalThis.SlimoCandy, globalThis.SlimoCarnival, globalThis.SlimoClock, globalThis.SlimoSky].filter(Boolean), all = key => Object.assign({}, ...LANDS.map(q => q[key])), bosses = { desert: 'sandworm', ...Object.fromEntries(LANDS.map(q => [q.id, q.boss])) };
+  const BOAT = 13, bossBit = id => 14 + I.list.findIndex(q => q.id === id), LANDS = [globalThis.SlimoCoral, globalThis.SlimoCandy, globalThis.SlimoCarnival, globalThis.SlimoClock, globalThis.SlimoSky, globalThis.SlimoDark].filter(Boolean), all = key => Object.assign({}, ...LANDS.map(q => q[key])), bosses = { desert: 'sandworm', ...Object.fromEntries(LANDS.map(q => [q.id, q.boss])) };
   const K = (name, size, hp, atk, speed, move, range, every, color, extra = {}) => ({ name, size, hp, atk, speed, move, range, every, color, ...extra });
   const kinds = {
     skitter: K('Skitter', .9, 1.05, 1, 5.6, 'sting', 5.4, 2.6, 0xd9803a), jarling: K('Jarling', .86, 1.1, .95, 4.2, 'jars', 12, 3.3, 0xc8743c), glassman: K('Glass Golem', 1.06, 1.45, 1.1, 3.1, 'sunray', 11, 3.8, 0x9fe8e0, { shield: true }),
@@ -16,7 +16,7 @@ globalThis.SlimoSeas = (() => {
   const moves = { sandworm: ['tailfall', 'sandspit', 'dive'], ...all('moves') };
   const trials = { sandworm: { share: .4, name: 'Jaws Of The Desert', beats: [[2, 3.2, 4.5], [1.8, 3.4, 4.1]], fake: [[2.65], [2.6]] }, ...all('trials') };
   const scripts = { sandworm: { gap: 1.8, list: [['tailfall', 'trial', 'dive', 'rest', 'sandspit', 'rest'], ['dive', 'gulp', 'trial', 'tailfall', 'rest', 'sandspit', 'rest'], ['dive', 'tide', 'trial', 'tailfall', 'sandspit', 'gulp', 'dive', 'rest']] }, ...all('scripts') }, LONG = { tailfall: 2.6, sandspit: 1.9, dive: 4.6, ...all('LONG') };
-  const tier = { hp: 292, def: 47, atk: 76, xp: 104, coins: [23, 32] }, tiers = [tier, ...LANDS.map(q => q.tier)];
+  const tier = { hp: 1850, def: 47, atk: 225, elite: 2.4, big: 2.81, cap: 95, xp: 104, coins: [23, 32] }, tiers = [tier, ...LANDS.map(q => q.tier)];
   const WANT = { sting: 3.6, jars: 8, sunray: 7.5, swoop: 6, needles: 5, sunspots: 8.5, trample: 7, breach: 2, ...all('WANT') }, WIND = { sting: .6, jars: .7, sunray: .95, swoop: .7, needles: .8, sunspots: .7, trample: .85, breach: .6, ...all('WIND') }, SHY = ['jars', 'sunray', 'sunspots', ...LANDS.flatMap(q => q.SHY)];
   const STORM = { every: 150, long: 38 }, ownBoat = st => (st >> BOAT & 1) === 1, beat = (st, id) => (st >> bossBit(id) & 1) === 1;
 
@@ -44,7 +44,7 @@ globalThis.SlimoSeas = (() => {
       target(p) { return I.next(id => beat(this.st(p), W.isles.find(q => bosses[q.id] === id)?.id), id => bosses[id]); }
       tickBoat(p, dt) {
         if (!p.boat) { p.grip = 1; p.swept = false; p.lost = 0; p.gloom = Math.max(0, p.gloom - dt * .3); if (W.sea.atSea(p.x, p.z) && !p.leap && !p.beam) { const at = this.shoreNear(p); Object.assign(p, at || W.spawn); } return; }
-        const sea = W.sea.atSea(p.x, p.z), to = this.target(p); if (sea) this.gale(p, to, dt); else { p.swept = false; p.lost = 0; p.gloom = Math.max(0, p.gloom - dt * .3); } const wind = !sea ? null : p.swept ? I.currentAt(p.x, p.z, to) : I.windAt(p.x, p.z, to), k = I.sail(p, dt, I.ground.slope?.(p.x, p.z), sea, wind, p.swept); p.pace = p.swept && sea ? k : (p.pace || 1) * k; if (W.inTown(p.x, p.z, 1)) this.board(p, false);
+        const sea = W.sea.atSea(p.x, p.z), to = this.target(p); if (sea) this.gale(p, to, dt); else { p.swept = false; p.lost = 0; p.gloom = Math.max(0, p.gloom - dt * .3); } const wind = !sea ? null : p.swept ? I.currentAt(p.x, p.z, to) : I.windAt(p.x, p.z, to), k = I.sail(p, dt, I.ground.slope?.(p.x, p.z), sea, wind, p.swept); p.pace = p.swept && sea ? k : (p.pace || 1) * k; if (W.inTown(p.x, p.z, 1) || W.castle.near(p.x, p.z) && W.castle.along(p.x, p.z).s > 276) this.board(p, false);
       }
       // Off the way the sky closes in. After a few seconds the storm takes the boat and does not let go before the next island.
       // Drifting about for long without getting nearer counts as lost too.

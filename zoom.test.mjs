@@ -8,7 +8,7 @@ test('pinching apart comes closer, together goes further, and never past the end
   assert.ok(Z.wheeled(8, 120) > 8 && Z.wheeled(8, -120) < 8); let d = 8; for (let i = 0; i < 99; i++) d = Z.wheeled(d, 120); assert.equal(d, Z.FAR);
 });
 test('the settings and the page know the whole range', () => {
-  const html = read('index.html'); assert.ok(html.indexOf('slimo-zoom.js') > html.indexOf('slimo-pc.js')); for (const f of ['slimo-game.js', 'slimo-layout.js']) assert.match(read(f), new RegExp(`'dist', '[^']+', ('slide', )?${Z.NEAR}, ${Z.FAR},`));
+  const d = read('slimo-diary.js'); for (const id of ['squish', 'diary']) assert.match(d, new RegExp(`CIN\\.films\\.${id} = \\{`)); const html = read('index.html'); assert.ok(html.indexOf('slimo-zoom.js') > html.indexOf('slimo-pc.js')); for (const f of ['slimo-game.js', 'slimo-layout.js']) assert.match(read(f), new RegExp(`'dist', '[^']+', ('slide', )?${Z.NEAR}, ${Z.FAR},`));
 });
 test('every picture of the bakery is sound: no attribute twice, every tag closed', () => {
   const B = globalThis.SlimoBakery; for (const id of [...Object.keys(B.food), ...Object.keys(B.drink), 'cupcake']) {
@@ -20,5 +20,5 @@ test('a hop never stops half way: the curves run through their points', () => {
   assert.ok(Math.abs(A.ring(1, 0)) === 1 && Math.abs(A.ring(1, 1.9)) < .01 && A.ring(1, -1) === 0);
 });
 test('the films are all there and end by themselves', () => {
-  const f = read('slimo-films.js'); for (const id of ['chicken', 'reveal', 'rescue', 'home', 'stay']) assert.match(f, new RegExp(`CIN\\.films\\.${id} = \\{\\s+long: [\\d.]+`)); const html = read('index.html'); assert.ok(html.indexOf('slimo-films.js') > html.indexOf('slimo-prologue.js') && html.indexOf('slimo-films.js') < html.indexOf('slimo-story-ui.js'));
+  const f = read('slimo-films.js'); for (const id of ['chicken', 'rescue', 'home', 'stay']) assert.match(f, new RegExp(`CIN\\.films\\.${id} = \\{\\s+long: [\\d.]+`)); const d = read('slimo-diary.js'); for (const id of ['squish', 'diary']) assert.match(d, new RegExp(`CIN\\.films\\.${id} = \\{`)); const html = read('index.html'); assert.ok(html.indexOf('slimo-films.js') > html.indexOf('slimo-prologue.js') && html.indexOf('slimo-films.js') < html.indexOf('slimo-story-ui.js'));
 });

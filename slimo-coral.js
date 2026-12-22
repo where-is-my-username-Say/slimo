@@ -10,7 +10,7 @@ globalThis.SlimoCoral = (() => {
     seaknight: K('Sea Knight', 1.04, 1.3, 1.15, 4.8, 'joust', 13, 4, 0xffa24a, { shield: true, fly: true }), octodrum: K('Octo Drummer', 1.02, 1.4, 1.05, 3.3, 'drum', 7.5, 4.3, 0xff7fa8), lanternfish: K('The Lantern Fish', 2.35, 1.35, 1.25, 4.2, 'boss', 4.6, 2, 0x3a5a8c)
   };
   const roster = ['pincer', 'puffer', 'jellybell', 'sockeel', 'anchorite', 'urchin', 'seaknight', 'octodrum', 'pincer', 'jellybell', 'puffer', 'lanternfish'];
-  const tier = { hp: 372, def: 61, atk: 97, xp: 150, coins: [31, 43] }, BREATH = 34, FILL = 2.6;
+  const tier = { hp: 2600, def: 61, atk: 320, elite: 2.8, big: 3.33, cap: 105, xp: 150, coins: [31, 43] }, BREATH = 34, FILL = 2.6;
   const WANT = { box: 3.4, puff: 2.6, volt: 7.5, snap: 6.5, anchor: 7.5, pinball: 7, joust: 8, drum: 4.4 }, WIND = { box: .5, puff: .95, volt: .7, snap: .75, anchor: .75, pinball: .6, joust: .85, drum: .7 }, SHY = ['volt', 'snap', 'anchor'];
   const moves = { lanternfish: ['school', 'lights', 'bubbles'] }, LONG = { lights: 5, school: 3.4, bubbles: 3.6 };
   const trials = { lanternfish: { share: .4, name: 'Teeth In The Dark', beats: [[2, 3.6, 4.6], [1.7, 2.9, 4.6]], fake: [[2.8], [3.7]] } };

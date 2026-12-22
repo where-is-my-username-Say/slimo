@@ -7,7 +7,7 @@ import './slimo-bakery.js'; import './slimo-meadow-combat.js';
 import './slimo-network.js';
 import './slimo-isle-sets.js'; import './slimo-gear.js';
 import './slimo-legend.js';
-import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-carnival.js'; import './slimo-clock.js'; import './slimo-sky.js'; import './slimo-seas.js'; import './slimo-boss.js';import './slimo-ascend.js';
+import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-carnival.js'; import './slimo-clock.js'; import './slimo-sky.js'; import './slimo-dark.js'; import './slimo-seas.js'; import './slimo-boss.js';import './slimo-ascend.js';
 import './slimo-beasts.js';
 import './slimo-realm.js';
 import './slimo-solo.js';
@@ -24,6 +24,7 @@ function world(hero = {}, count = 1) {
   return { realm, players, p: players.get(1), run, meet, pick, dummy };
 }
 // ---- phase 1
+Object.assign(globalThis.SlimoRealm.GROW, { hp: 0, atk: 0 }); // Growing monsters have a test of their own in balance.test.mjs.
 test('the hit streak climbs 1, 1.25, 1.5, 2 and speeds up slaps, feet and coins', () => {
   assert.deepEqual([0, 9, 10, 24, 25, 49, 50, 500].map(n => L.STREAK[L.streakTier(n)].mult), [1, 1, 1.25, 1.25, 1.5, 1.5, 2, 2]);
   assert.equal(L.streakTier(5, true), 1); for (let i = 1; i < 4; i++) assert.ok(L.STREAK[i].pace > L.STREAK[i - 1].pace && L.STREAK[i].haste < L.STREAK[i - 1].haste);

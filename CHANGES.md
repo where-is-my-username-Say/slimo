@@ -1,3 +1,17 @@
+# 8.6: The Dark Isle, and how it all began
+
+- **13 The Dark Isle, level 58+.** The castle has its own last island now. Green shards beep before they burst, black roses, holes that lead somewhere, new monsters with their own sets. In the Great Hall two bosses wait at once: the Strongest Knight and the new Royal Butcher. They hit very hard, they throw each other, and every hit makes you **bleed**: red drops beside your coins show how badly. Do not get hit for five seconds and the cuts close. A checkpoint is right before the hall.
+- **The end of the story.** There is no fight in the last room. What happens there, and why everything happened, is told in new films: the last room, the diary, and a longer opening film. The villain is a plain dark shadow, without glowing eyes.
+- **Sets for the castle bosses:** Knight, Elf, Strongest Knight and Butcher, each with its own effect.
+- **The skills are one big upgrade tree.** You stand in the middle and everything is connected. Tiles pop in, light runs along the lines, and an upgrade bursts and wakes the next ones. Drag it, pinch it, or tap the frame to see all of it. The coin upgrades of the smith hang on it too.
+- **The whole game is rebalanced.** It stayed fair at the start but became easier and easier after level 4 to 7. Monsters and bosses now grow with you all the way to level 60.
+- **The islands lie scattered.** Some are close, some are far, none in a neat ring. Your boat and your progress stay.
+- **The city:** a town hall with a clock that follows the sun and a bell in the morning and the evening, flags and lanterns, washing between the houses, roses, shop signs, painted houses, a new fountain, a picture laid in stone in the market, and doves that fly up when you run at them.
+- **The Old Mine:** a real mine now, with a hill, a gold chamber with a chest, a winding tower, a hut, and an ore cart that still goes in and out by itself.
+- **Postcards:** one for every island and one for the sea.
+- Two new tunes: the Dark Isle, and one for the two bosses.
+- In the castle the walls between you and the camera are cut away, so you always see the fight. No grass grows on the sea any more. A chosen mutation can be read again. Slapping in the Haunted Carnival no longer breaks the game.
+
 # 8.5: Skylands
 
 - **12 Skylands, level 52+.** A mountain in three steps with deep chasms between them, and then clouds. Some clouds stand still, some move, some come and go, one throws you up, and a dark one is struck by lightning every five seconds. Fall, and you stand again where you last stood, a little hurt. Higher up the wind blows in gusts: the wind socks fill before it comes.

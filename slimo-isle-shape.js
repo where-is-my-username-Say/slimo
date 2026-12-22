@@ -26,7 +26,7 @@ globalThis.SlimoIsleShape = (() => {
       const h = (x, z) => { const track = q.areas.find(a => (a[0] || a.look) === 'race'); return 1.2 + dune(x, z) + 3.4 * noise(x, z, 90, 43) + .5 * noise(x, z, 9, 44); };
       const area = id => { const a = q.areas.find(o => (o.look || o[0]) === id); return Array.isArray(a) ? { x: a[2], z: a[3], r: a[4] } : a; }, p = id => ({ x: area(id).x, z: area(id).z });
       const flats = [{ ...q.landing, r: 12, fade: 16, to: .5 }, { x: q.arena.x, z: q.arena.z, r: q.arena.r + 5, fade: 14, to: 2.2, dip: 0 }, { x: q.base.x, z: q.base.z, r: q.base.r + 6, fade: 18, to: 5.2 }, { ...p('oasis'), r: 11, fade: 12, to: .7 }, { ...p('bones'), r: 9, fade: 12 }, { ...p('pillars'), r: 10, fade: 12, up: 2 }, { ...p('jars'), r: 10, fade: 10 }, ...q.chiefs.map(c => ({ x: c.x, z: c.z, r: 9, fade: 10 })), ...q.quick.map(([x, z, r]) => ({ x, z, r: r + 1.5, fade: 7, dip: 1.5 }))];
-      return finish(q, S, CELL, x0, z0, t, h, { flats, beach: 20, cliffs: (x, z) => smooth(-735, -765, x) * smooth(-120, -90, z) });
+      return finish(q, S, CELL, x0, z0, t, h, { flats, beach: 20, cliffs: (x, z) => smooth(-735, -765, x - q.dx) * smooth(-120, -90, z - q.dz) });
     },
     // Layers of cake: flat steps with a soft edge, a valley where the gumballs roll, and the bed of the chocolate river.
     candy(q, S, CELL, x0, z0, t) {
@@ -43,6 +43,14 @@ globalThis.SlimoIsleShape = (() => {
       const p = id => { const a = q.areas.find(o => (o.look || o[0]) === id); return Array.isArray(a) ? { x: a[2], z: a[3] } : { x: a.x, z: a.z }; };
       const flats = [{ ...q.landing, r: 12, fade: 14, to: .7 }, { x: q.arena.x, z: q.arena.z, r: q.arena.r + 5, fade: 15, to: 3.6 }, { x: q.base.x, z: q.base.z, r: q.base.r + 5, fade: 16, to: 4.6 }, { ...p('midway'), r: 17, fade: 8, to: 2.4 }, { x: q.games.balloons[0], z: q.games.balloons[1], r: 9, fade: 8, to: 2.4 }, { ...p('maze'), r: 18, fade: 8, to: 3 }, { ...p('wheel'), r: 11, fade: 10, to: 2.6 }, { ...p('carousel'), r: 10, fade: 9, to: 2.8 }, { ...p('graves'), r: 8, fade: 10, up: 1.5 }, ...q.chiefs.map(c => ({ x: c.x, z: c.z, r: 9, fade: 9 }))];
       return finish(q, S, CELL, x0, z0, t, h, { flats, beach: 15, cliffs: (x, z) => smooth(.48, .6, noise(x, z, 50, 75)) * smooth(22, 46, Math.hypot(x - q.landing.x, z - q.landing.z)) });
+    },
+    // A dark back that climbs out of the sea, with the castle on it. One side has a hole in it.
+    dark(q, S, CELL, x0, z0, t) {
+      const { noise, smooth, mix } = t, C = globalThis.SlimoWorld.castle, up = s => 11.5 + Math.max(0, s - 286) * .05;
+      const h = (x, z) => { const k = C.along(x, z), ridge = smooth(74, 24, Math.abs(k.t)) * smooth(228, 290, k.s), low = 2 + 5.5 * noise(x, z, 40, 101) ** 1.5 + 2.4 * smooth(236, 330, k.s) + 1.8 * noise(x, z, 90, 102) + .5 * noise(x, z, 10, 103); return mix(low, up(k.s) - .4, ridge); };
+      const p = id => { const a = q.areas.find(o => (o.look || o[0]) === id); return Array.isArray(a) ? { x: a[2], z: a[3] } : { x: a.x, z: a.z }; }, rows = []; for (let s = 264; s <= C.stages[3].s + 24; s += 6) { const o = C.at(s); rows.push({ x: o.x, z: o.z, r: 12, fade: 9, to: up(s) }); } for (const y of C.stages) { const o = C.at(y.s); rows.push({ x: o.x, z: o.z, r: y.r + 1.6, fade: 4, to: up(y.s) }); } // The yards last: they have to be quite level.
+      const flats = [{ ...q.landing, r: 12, fade: 16, to: .7 }, { x: q.base.x, z: q.base.z, r: q.base.r + 5, fade: 14, to: 5 }, { ...p('forest'), r: 13, fade: 12 }, { ...p('roses'), r: 15, fade: 10, to: 6.5 }, { ...p('crater'), r: 17, fade: 9, to: 7, dip: 4.2 }, { ...p('holes'), r: 12, fade: 10, to: 7.5 }, { ...p('toys'), r: 10, fade: 10, to: 4 }, ...q.chiefs.map(c => ({ x: c.x, z: c.z, r: 9, fade: 9 })), ...rows];
+      return finish(q, S, CELL, x0, z0, t, h, { flats, beach: 13, cliffs: (x, z) => smooth(250, 300, C.along(x, z).s) * smooth(24, 46, Math.hypot(x - q.landing.x, z - q.landing.z)) });
     },
     // A city on plates: every plate is level and lies a step above the next one.
     clock(q, S, CELL, x0, z0, t) {

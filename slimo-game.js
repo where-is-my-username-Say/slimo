@@ -1475,7 +1475,7 @@ const gateTexture = texture(768, 224, (c, w, h) => {
     c.fill();
   }
 });
-const sign = new T.Sprite(new T.SpriteMaterial({ map: gateTexture, transparent: true, depthWrite: false, toneMapped: false }));
+const sign = new T.Sprite(new T.SpriteMaterial({ map: gateTexture, transparent: true, depthWrite: true, alphaTest: .4, toneMapped: false }));
 sign.position.set(0, 5.6, 0); // Above the middle, like the shop names, so nothing stands in anyone's way.
 sign.scale.set(4.4, 1.3, 1);
 fightRing.add(sign);
@@ -3499,6 +3499,7 @@ function cameraLimit(anchorX, anchorY, anchorZ, point) {
     point.set(lerp(anchorX, point.x, f), lerp(anchorY, point.y, f) + .12, lerp(anchorZ, point.z, f));
     if (inMeadow() && f < .75) { cameraPinch = (.75 - f) / .7; point.y += cameraPinch * 4.6; const k = houseLimit(anchorX, anchorY, anchorZ, point); if (k < 1) point.set(lerp(anchorX, point.x, k * .92), lerp(anchorY, point.y, k * .92), lerp(anchorZ, point.z, k * .92)); } // A wall right behind you: look down over your slime instead of into its back.
   }
+  if (inMeadow() && WORLD.castle.inside(state.p[localSlot].x, state.p[localSlot].z)) return; // The walls are cut away: SlimoHills.clip.
   if (inMeadow()) { const q = { x: point.x, z: point.z, boat: !!state.p[localSlot].boat }; if (WORLD.castle.hold(q, .5)) { point.x = q.x; point.z = q.z; return; } } // Between the walls of the castle.
   const bounds = arenaSize();
   const limit = Math.hypot(point.x / (bounds.x + .70), point.z / (bounds.z + .62));
@@ -3610,6 +3611,7 @@ function aimCamera(dt, realDt) {
   globalThis.SlimoBossUI?.aim(camera);
   globalThis.SlimoCinema?.aim(camera);
   globalThis.SlimoPhoto?.aim(camera);
+  SlimoHills.clip(camera, stand.x, stand.z, inMeadow() && !globalThis.SlimoCinema?.on && !globalThis.SlimoBag?.open);
   camera.updateMatrixWorld();
 }
 function visualDelta(realDt) {

@@ -94,7 +94,7 @@ globalThis.SlimoRealm = (() => {
     moves = { brigand: ['knives', 'charge', 'ring'], abomination: ['puddles', 'ring', 'charge'], necromancer: ['raise', 'ring', 'rain'], commander: ['volley', 'charge', 'ring'], mage: ['twin', 'rain', 'charge'], warlord: ['lanes', 'charge', 'rain'], raid: ['puddles', 'twin', 'rain'], ...STORY.moves, ...SEAS.moves }, KINDS = 11;
   for (const land of Object.keys(roster)) roster[land].splice(7, 0, ...BEASTS.of(land)); Object.assign(roster, SEAS.roster);
   // Health and defence per tier. cap is the most one hit may take, so nothing ever dies in one blow.
-  const tiers = [null, { hp: 70, def: 3, atk: 9, xp: 9, coins: [1, 3] }, { hp: 118, def: 8, atk: 17, xp: 17, coins: [3, 5] }, { hp: 164, def: 15, atk: 28, xp: 30, coins: [6, 9] }, { hp: 200, def: 24, atk: 42, xp: 48, coins: [10, 14] }, { hp: 238, def: 35, atk: 58, xp: 72, coins: [16, 23] }, ...SEAS.tiers];
+  const tiers = [null, { hp: 76, def: 3, atk: 10, elite: 1.05, big: 1.27, cap: 45, xp: 9, coins: [1, 3] }, { hp: 235, def: 8, atk: 33, elite: 1.3, big: 1.72, cap: 55, xp: 20, coins: [3, 5] }, { hp: 480, def: 15, atk: 54, elite: 1.7, big: 2.08, cap: 65, xp: 38, coins: [6, 9] }, { hp: 740, def: 24, atk: 88, elite: 1.9, big: 2.6, cap: 75, xp: 62, coins: [10, 14] }, { hp: 1150, def: 35, atk: 122, elite: 2.2, big: 2.74, cap: 85, xp: 92, coins: [16, 23] }, ...SEAS.tiers];
   const ranks = { normal: { hp: 1, atk: 1, size: 1, xp: 1, coins: 1, cap: 4, aggro: 9, leash: 22, back: 12 }, elite: { hp: 3.3, atk: 1.35, size: 1.4, xp: 4.5, coins: 3.5, cap: 15, aggro: 11, leash: 24, back: 40 }, boss: { hp: 26, atk: 1.5, size: 1.18, xp: 26, coins: 18, cap: 58, aggro: 13, leash: 27, back: 75 } };
   const rankIds = Object.keys(ranks), SWARM = Object.freeze({ each: 3, prize: 34 }); // Swarms give coins and nothing else: three times each, and a big pile at the end.
 
@@ -131,6 +131,7 @@ globalThis.SlimoRealm = (() => {
   // Damage = (power x combo) - 65% of defence, within 8% either way, never below 1.
   const finalDamage = (power, combo, defense, roll = .5) => Math.max(1, Math.round(Math.max(1, Math.round(power * combo - defense * .65)) * (.92 + roll * .16)));
 
+  const GROW = { most: 8, hp: .06, atk: .045 };
   class Realm extends MeadowCombat {
     constructor(players = new Map(), random = Math.random) {
       super(players); this.random = random; this.monsters = []; this.shots = []; this.fields = []; this.later = []; this.drops = []; this.mail = []; this.fx = []; this.uid = 1000; this.clones = []; this.chests = W.chests.map(c => ({ ...c, back: 0 })); this.nextEvent = 70; this.swarm = null;
@@ -140,10 +141,13 @@ globalThis.SlimoRealm = (() => {
     born(m) {
       const n = m.node, list = roster[n.zone], kind = m.kind || (n.rank === 'boss' ? list[KINDS] : list[n.kind]), k = kinds[kind], t = tiers[n.tier], r = ranks[n.rank];
       const spot = W.nearestWalkable(n.x, n.z, Math.min(1.6, k.size * r.size));
-      Object.assign(m, { kind, tier: n.tier, rank: n.rank, size: k.size * r.size, maxHp: Math.round(t.hp * k.hp * r.hp), def: t.def * (n.rank === 'normal' ? 1 : 1.25), atk: t.atk * k.atk * r.atk, speed: k.speed * (n.rank === 'elite' ? 1.08 : 1),
+      Object.assign(m, { kind, tier: n.tier, rank: n.rank, size: k.size * r.size, g: 0, maxHp: Math.round(t.hp * k.hp * r.hp * (n.rank === 'boss' ? t.big || 1 : n.rank === 'elite' ? t.elite || 1 : 1)), def: t.def * (n.rank === 'normal' ? 1 : 1.25), atk: t.atk * k.atk * r.atk * (n.rank === 'boss' ? t.fury || 1 : 1), speed: k.speed * (n.rank === 'elite' ? 1.08 : 1),
         x: spot.x, z: spot.z, r: this.random() * 6.28, kx: 0, kz: 0, air: 0, vy: 0, state: 'idle', target: 0, wind: 0, plan: '', cool: 1 + this.random() * 2, stun: 0, frozen: 0, slow: 0, flash: 0, hitBy: new Map(), phase: 0, special: 5, roam: null, stuck: 0, side: this.random() < .5 ? -1 : 1, deadAt: 0 });
-      m.hp = m.maxHp; return m;
+      m.hp = m.maxHp; this.suit(m); return m;
     }
+    // Monsters keep up with a hero who stays: up to 8 levels over their land they gain health and strength, less than you gain.
+    over(m) { const land = W.land(m.node?.zone); if (!land) return 0; let top = 0; for (const p of this.players.values()) if (p.joined && p.hero?.level > top) top = p.hero.level; return clamp(top - land.level - 1, 0, GROW.most); }
+    suit(m) { const g = this.over(m); if (g === (m.g || 0)) return; const k = v => 1 + v * GROW.hp, a = v => 1 + v * GROW.atk, was = m.g || 0, part = m.hp / m.maxHp; m.maxHp = Math.max(1, Math.round(m.maxHp * k(g) / k(was))); m.hp = Math.max(1, Math.round(m.maxHp * part)); m.atk *= a(g) / a(was); m.g = g; }
     prepare(p) { super.prepare(p); p.hero ||= cleanHero(null); p.cool = {}; p.flow = { n: 0, until: 0, last: '', at: -9 }; p.leap = p.beam = p.waiting = p.queued = null; p.finishers = new Map(); p.grace = 0; p.mega = p.gasp = p.ward = p.wardUntil = p.storm = 0; p.blades = null; this.fit(p); p.hp = p.maxHp; return p; }
     fit(p) { const full = p.maxHp ? p.hp / p.maxHp : 1; p.maxHp = Math.round((1 + taste(p.hero, 'life') + ASC.lifeShare(p.hero)) * (100 + (globalThis.SlimoWorld.stat(p, 'colossus', 'hp') || 0) + (p.hero.level - 1) * 9 + ASC.HEARTS[p.hero.skills.bigheart || 0] + gift(p.hero, 'life') + (p.hero.relics.vigor || 0) * 20 + (p.gear = GEAR.total(p.hero.gear)).life)); p.hp = Math.min(p.maxHp, p.maxHp * full); }
     setHero(p, raw) { const up = raw?.level > p.hero.level; p.hero = cleanHero(raw); this.fit(p); if (up) { p.hp = p.maxHp; this.say('levelup', p.x, p.z, { i: p.id, level: p.hero.level }); } this.rosterDirty = true; }
@@ -164,7 +168,7 @@ globalThis.SlimoRealm = (() => {
       const g = this.has(p, 'sticky'); if (o.basic) { if (g && o.slap) o = { ...o, slow: 1.2 }; if (p.mega > this.time) power *= skills.mega.levels[(this.has(p, 'mega') || 1) - 1].mult; }
       else power *= 1 + .1 * this.has(p, 'focus'); if (held) power *= 1 + .08 * g; if (o.pal) power *= 1 + .25 * this.has(p, 'spirit'); if (m.hp < m.maxHp * .4) power *= 1 + .2 * this.has(p, 'doom') + p.gear.reap;
       let n = finalDamage(power * this.might(p) * (crit ? 1.6 : 1) * (m.frozen > 0 ? 1.2 : 1), 1 + chain * .06, m.def, this.random());
-      n = Math.min(n, Math.max(1, Math.floor(m.maxHp / ranks[m.rank].cap))); m.hp -= n; m.flash = .15; m.hitBy.set(p.id, (m.hitBy.get(p.id) || 0) + n);
+      n = Math.min(n, Math.max(1, Math.floor(m.maxHp / (m.rank === 'boss' ? tiers[m.tier].cap || ranks.boss.cap : m.rank === 'elite' ? Math.min(24, 12 + m.tier) : m.tier > 5 ? 5 : 4)))); m.hp -= n; m.flash = .15; m.hitBy.set(p.id, (m.hitBy.get(p.id) || 0) + n);
       if (m.state !== 'chase' || !this.alive(this.players.get(m.target))) { m.state = 'chase'; m.target = p.id; }
       const hold = m.rank === 'boss' ? .12 : m.rank === 'elite' ? .5 : 1, push = (o.push || 0) * hold;
       if (push) { const dx = m.x - (o.x ?? p.x), dz = m.z - (o.z ?? p.z), d = Math.hypot(dx, dz) || 1; m.kx += dx / d * push; m.kz += dz / d * push; }
@@ -420,6 +424,7 @@ globalThis.SlimoRealm = (() => {
     // -------------------------------------------------------- monster minds
     tickMonsters(dt) {
       const people = [...this.players.values()].filter(p => p.joined);
+      if ((this.suited || 0) <= this.time) { this.suited = this.time + 2; for (const m of this.monsters) if (m.hp > 0 && m.state === 'idle' && !m.summoned) this.suit(m); }
       for (const m of [...this.monsters]) {
         if (m.hp <= 0) { if (!m.summoned && this.time - m.deadAt > ranks[m.rank].back && !people.some(p => far(p, m.node) < 7)) { this.born(m); this.say('mborn', m.x, m.z, { m: m.id }); } continue; }
         let close = Infinity; for (const p of people) close = Math.min(close, far(p, m)); if (close > 62 && !m.raid) { if (m.summoned) this.monsters = this.monsters.filter(o => o !== m); else if (m.state !== 'idle' || m.hp < m.maxHp) { const keep = m.deadAt; this.born(m); m.deadAt = keep; } continue; } // Nobody near: asleep and healed.
@@ -518,7 +523,7 @@ globalThis.SlimoRealm = (() => {
     view(p) {
       const near = o => Math.abs(o.x - p.x) < 64 && Math.abs(o.z - p.z) < 64, f = n => Math.round(n * 100) / 100;
       return { t: 'realm', time: f(this.time), b: this.chests.filter(c => c.back <= this.time && near(c)).map(c => c.id),
-        m: this.monsters.filter(m => m.hp > 0 && near(m)).map(m => [m.id, kindIds.indexOf(m.kind), m.tier, rankIds.indexOf(m.rank), f(m.x), f(m.z), f(m.r), Math.max(1, Math.round(m.hp / m.maxHp * 1000)), (m.wind > 0 ? 1 : 0) | (m.frozen > 0 ? 2 : 0) | (m.slow > 0 ? 4 : 0) | (m.state === 'chase' ? 8 : 0) | (m.state === 'return' ? 16 : 0) | (m.stun > 0 ? 32 : 0) | this.flags(m), f(m.air)]),
+        m: this.monsters.filter(m => m.hp > 0 && near(m)).map(m => [m.id, kindIds.indexOf(m.kind), m.tier, rankIds.indexOf(m.rank), f(m.x), f(m.z), f(m.r), Math.max(1, Math.round(m.hp / m.maxHp * 1000)), (m.wind > 0 ? 1 : 0) | (m.frozen > 0 ? 2 : 0) | (m.slow > 0 ? 4 : 0) | (m.state === 'chase' ? 8 : 0) | (m.state === 'return' ? 16 : 0) | (m.stun > 0 ? 32 : 0) | this.flags(m), f(m.air), m.maxHp]),
         s: this.shots.filter(near).map(q => [q.id, f(q.x), f(q.z), f(q.vx), f(q.vz), q.foe ? 1 : 0, q.look]), f: this.fields.filter(near).map(q => [q.id, q.kind, f(q.x), f(q.z), q.r, f(q.time - q.age)]),
         d: this.drops.filter(d => d.to === p.id && near(d)).map(d => [d.id, f(d.x), f(d.z), d.coins, ...(d.gear ? [d.gear.r, GEAR.baseIds.indexOf(d.gear.b)] : [])]), c: this.clones.filter(near).map(c => [c.id, f(c.x), f(c.z), f(c.r), c.owner, c.decoy ? 1 : c.bone ? 2 : c.twin ? 3 : 0]),
 u: [...this.players.values()].filter(q => q.joined && (q.beam || q.ward > 0 || q.mega > this.time || q.blades || q.storm > this.time) && near(q)).map(q => [q.id, q.beam ? 2 : 0, q.ward > 0 ? 1 : 0, f(q.aim || 0), q.mega > this.time ? 1 : 0, q.blades?.n || 0, q.storm > this.time ? 1 : 0]) };
@@ -534,5 +539,5 @@ u: [...this.players.values()].filter(q => q.joined && (q.beam || q.ward > 0 || q
     takeMail() { return this.mail.splice(0); }
   }
   const Full = SEAS.extend(globalThis.SlimoBoss.extend(ASC.extend(STORY.extend(FIGHTS.extend(PLAYS.extend(SECRETS.extend(LEGEND.extend(BEASTS.extend(Realm, { kinds, ranks, tiers }), { tiers, ranks, kinds, roster, KINDS, GEAR, COMBO_WINDOW }), { tiers, roster, kinds }), { tiers, roster, kinds, KINDS }), { kinds }), { tiers }), { tree }), { kinds, ranks }), { kinds, ranks });
-  return Object.freeze({ SWARM, Realm: Full, tree, treeIds, branches, ROW_NEEDS, MAX_RANK, skills, skillIds, combos, COMBO_WINDOW, kinds, kindIds, rankIds, ranks, tiers, roster, moves, KINDS, treats, TREAT_TIME, treatCost, relics, RELIC_MAX, relicCost, LEVELS, xpFor, cleanHero, gift, spent, points, blocked, comboWith, finalDamage });
+  return Object.freeze({ SWARM, Realm: Full, GROW, tree, treeIds, branches, ROW_NEEDS, MAX_RANK, skills, skillIds, combos, COMBO_WINDOW, kinds, kindIds, rankIds, ranks, tiers, roster, moves, KINDS, treats, TREAT_TIME, treatCost, relics, RELIC_MAX, relicCost, LEVELS, xpFor, cleanHero, gift, spent, points, blocked, comboWith, finalDamage });
 })();

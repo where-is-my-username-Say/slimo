@@ -10,7 +10,7 @@ globalThis.SlimoSky = (() => {
     weathercock: K('Weathercock', 1.02, 1.35, 1.1, 3.8, 'skyvane', 9, 3.9, 0xc8843c), parasol: K('Rainy Day', 1, 1.25, 1, 3.8, 'skydrops', 11, 4, 0x4f8fd8, { shield: true }), stormbird: K('The Storm Bird', 2.3, 1.55, 1.25, 5, 'boss', 5, 2, 0x4a6ad0)
   };
   const roster = ['puffling', 'paperace', 'featherdiva', 'kitefox', 'cloudram', 'starmoth', 'weathercock', 'parasol', 'cloudram', 'kitefox', 'weathercock', 'stormbird'];
-  const tier = { hp: 920, def: 150, atk: 230, xp: 570, coins: [94, 126] };
+  const tier = { hp: 9400, def: 150, atk: 820, elite: 3.4, big: 4.3, cap: 145, xp: 570, coins: [94, 126] };
   const WANT = { skygale: 5, skyloops: 7.5, skyfan: 6, skykite: 4.4, skystomps: 7, skystars: 8, skyvane: 5, skydrops: 7 }, WIND = { skygale: .75, skyloops: .6, skyfan: .65, skykite: .55, skystomps: .6, skystars: .55, skyvane: .6, skydrops: .6 }, SHY = ['skyloops', 'skystars', 'skydrops'];
   const moves = { stormbird: ['divebomb', 'whirlwalk', 'thundercall'] }, LONG = { divebomb: 4.4, whirlwalk: 4.2, thundercall: 4.2 };
   const trials = { stormbird: { share: .4, name: 'The Sky Falls', beats: [[1.7, 2.8, 3.6], [2.1, 2.8, 4.2]], fake: [[2.25], [3.5]] } };

@@ -10,7 +10,7 @@ globalThis.SlimoCandy = (() => {
     toffeetoad: K('Toffee Toad', 1.06, 1.45, 1.15, 3.8, 'lick', 9.5, 3.6, 0xc8843a), cupcaptain: K('Cupcake Captain', 1, 1.3, 1.15, 3.6, 'cherries', 13, 4, 0x8fd8ff), gummygiant: K('The Gummy Giant', 2.5, 1.4, 1.25, 4, 'boss', 5, 2, 0xff4a5c)
   };
   const roster = ['gumdrop', 'canedancer', 'chocobunny', 'donutter', 'cottonsheep', 'popper', 'toffeetoad', 'cupcaptain', 'gumdrop', 'canedancer', 'popper', 'gummygiant'];
-  const tier = { hp: 468, def: 78, atk: 122, xp: 210, coins: [41, 56] };
+  const tier = { hp: 3600, def: 78, atk: 420, elite: 3.0, big: 3.53, cap: 115, xp: 210, coins: [41, 56] };
   const WANT = { hops: 6, twirl: 3.6, eggs: 7, donuts: 7.5, sprinkles: 8.5, popcorn: 5, lick: 6, cherries: 9 }, WIND = { hops: .5, twirl: .7, eggs: .65, donuts: .7, sprinkles: .75, popcorn: .95, lick: .7, cherries: .7 }, SHY = ['eggs', 'sprinkles', 'cherries'];
   const moves = { gummygiant: ['armswing', 'splat', 'jellyrain'] }, LONG = { armswing: 3.4, splat: 4.6, jellyrain: 3.6 };
   const trials = { gummygiant: { share: .4, name: 'Squish, Squash, Splat', beats: [[1.8, 2.7, 4.3], [2.1, 3.5, 4.2]], fake: [[3.5], [2.8]] } };

@@ -3,7 +3,7 @@
 // and the slimes who live there. Where everything stands comes from slimo-world.js, which follows the town map.
 // Loads before slimo-meadow-map.js, which hands over its tools.
 const SlimoCity = (() => {
-  const TAU = Math.PI * 2, WALLS = [0xf6ead0, 0xf1dcb8, 0xfaf1de, 0xe9d2aa, 0xf4e2c4], ROOFS = [0xb9492f, 0xc4573a, 0xa83f2c, 0xbd5c36, 0xb04a3c], TRIMS = [0x6b4630, 0x5a3a2a, 0x7a5236], DOORS = [0x8a4a34, 0x3f7f78, 0x6a4a86, 0x4f7f3f, 0x9c5a2a], CLOTHS = [[0xd9483a, 0xfff3dc], [0x3f8fc4, 0xffffff], [0xe3a234, 0xfff3dc], [0x5a9c58, 0xfff6e2]];
+  const TAU = Math.PI * 2, WALLS = [0xf8ecd2, 0xf2c79a, 0xf4d98a, 0xf0b8a4, 0xc6dbb4, 0xb8d3df, 0xfaf1de], ROOFS = [0xb9492f, 0xc4573a, 0xa83f2c, 0xbd5c36, 0xb04a3c], TRIMS = [0x6b4630, 0x5a3a2a, 0x7a5236], DOORS = [0x8a4a34, 0x3f7f78, 0x6a4a86, 0x4f7f3f, 0x9c5a2a], CLOTHS = [[0xd9483a, 0xfff3dc], [0x3f8fc4, 0xffffff], [0xe3a234, 0xfff3dc], [0x5a9c58, 0xfff6e2]];
 
   function create({ T, root, world, M, kit, section, places, label, picture, shapes }) {
     const { box, tube, taper, cone, pyramid, bead, ball, gem, dome, hoop, gable } = shapes, live = [], hard = g => { const n = g.index ? g.toNonIndexed() : g; n.computeVertexNormals(); return n; };
@@ -29,7 +29,7 @@ const SlimoCity = (() => {
 
     // ------------------------------------------------------------ a house: stone ground floor, timber floors above, steep tiled roof, and its wing
     function house(put, h) {
-      const n = h.n, S = styleOf(n), w = h.w, d = h.d, F = 2.9, B = .45, floors = h.floors, wall = WALLS[n % 5], stone = n % 3 === 0, top = B + F * floors, flip = h.yaw === 0 ? 1 : -1;
+      const n = h.n, S = styleOf(n), w = h.w, d = h.d, F = 2.9, B = .45, floors = h.floors, wall = WALLS[n * 3 % 7], stone = n % 3 === 0, top = B + F * floors, flip = h.yaw === 0 ? 1 : -1;
       put(box, M.stone, 0, B / 2, 0, w + .2, B, d + .2);
       for (let f = 0; f < floors; f++) {
         const grow = f ? .34 : 0, W = w + grow, D = d + grow, y = B + f * F; put(box, !f && stone ? M.stone : M.paint, 0, y + F / 2, 0, W, F, D, 0, 0, 0, !f && stone ? 0xfff6e6 : f ? wall : shade(wall, .94));
@@ -49,7 +49,10 @@ const SlimoCity = (() => {
 
     // ------------------------------------------------------------ yards and street furniture
     const park = {
-      fountain: p => { p(drum, M.stone, 0, .3, 0, 1.7, .6, 1.7); p(drum, M.paint, 0, .56, 0, 1.45, .1, 1.45, 0, 0, 0, 0x6fd0ea); p(tube, M.stone, 0, .9, 0, .3, 1.2, .3); p(drum, M.stone, 0, 1.45, 0, .8, .16, .8); p(drum, M.paint, 0, 1.54, 0, .68, .05, .68, 0, 0, 0, 0x8fe4f4); p(bead, M.paint, 0, 1.85, 0, .3, .34, .3, 0, 0, 0, 0x7fe0c0); for (const e of [-1, 1]) p(bead, M.black, e * .1, 1.93, .26, .05); },
+      fountain: p => { // Eight sides, two bowls, and a stone slime with a crown on top. The jets are in slimo-city-dress.js.
+        for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; p(box, M.stone, Math.sin(a) * 1.56, .34, Math.cos(a) * 1.56, 1.32, .68, .3, a); p(box, M.slab, Math.sin(a) * 1.56, .72, Math.cos(a) * 1.56, 1.42, .14, .44, a); p(box, M.slab, Math.sin(a + TAU / 16) * 1.7, .45, Math.cos(a + TAU / 16) * 1.7, .3, .9, .3, a + TAU / 16); }
+        p(drum, M.paint, 0, .5, 0, 1.46, .1, 1.46, 0, 0, 0, 0x5fc4e4); p(drum, M.paint, 0, .555, 0, 1.1, .01, 1.1, 0, 0, 0, 0x8adcf0); p(taper, M.stone, 0, .95, 0, .5, .9, .5); p(drum, M.slab, 0, 1.42, 0, .86, .12, .86); p(taper, M.stone, 0, 1.3, 0, .74, .26, .74, 0, Math.PI); p(drum, M.paint, 0, 1.5, 0, .74, .05, .74, 0, 0, 0, 0x8adcf0); p(tube, M.stone, 0, 1.68, 0, .3, .36, .3);
+        p(bead, M.slab, 0, 2.1, 0, .46, .42, .46, 0, 0, 0, 0xbfe6d4); p(bead, M.slab, 0, 1.92, 0, .52, .2, .52, 0, 0, 0, 0xbfe6d4); for (const e of [-1, 1]) { p(bead, M.black, e * .15, 2.18, .4, .05, .08, .04); p(bead, M.slab, e * .5, 2.05, 0, .12, .1, .12, 0, 0, 0, 0xbfe6d4); } p(tube, M.gold, 0, 2.52, 0, .24, .12, .24); for (let i = 0; i < 5; i++) p(cone, M.gold, Math.sin(i / 5 * TAU) * .2, 2.66, Math.cos(i / 5 * TAU) * .2, .07, .18, .07); },
       stall: (p, o, S) => { p(box, M.plank, 0, .45, .1, 2.2, .9, 1.1); for (const e of [-1, 1]) for (const f of [-.5, .6]) p(tube, M.dark, e * 1.05, 1.2, f, .06, 2.4, .06); for (let i = 0; i < 6; i++) p(box, M.paint, -1.05 + i * .42, 2.5, .05, .42, .07, 1.7, 0, .16, 0, S.cloth[i % 2]); const c = [[0xff5a4a, 0xff9a3c, 0x9bd64a], [0xffe07a, 0xffffff, 0xe2a04a], [0xff7fa8, 0xb58cff, 0x7fd8ff]][Math.abs(Math.round(o.x * 3 + o.z)) % 3]; for (let i = 0; i < 12; i++) p(bead, M.paint, -.85 + i % 6 * .34, 1.02 + (i > 5 ? .12 : 0), .3 - (i > 5 ? .4 : 0), .16, .15, .16, 0, 0, 0, c[i % 3]); },
       flowers: (p, o) => { p(drum, M.stone, 0, .13, 0, 1, .26, 1); p(drum, M.paint, 0, .25, 0, .88, .08, .88, 0, 0, 0, 0x5a4030); for (let i = 0; i < 13; i++) { const a = i * 2.4, r = Math.sqrt(i / 13) * .78, y = .52 + i % 3 * .08; p(tube, M.paint, Math.sin(a) * r, y / 2 + .1, Math.cos(a) * r, .025, y, .025, 0, 0, 0, 0x5fa04a); p(bead, M.paint, Math.sin(a) * r, y + .1, Math.cos(a) * r, .15, .1, .15, 0, 0, 0, [0xff7fa8, 0xffe07a, 0xffffff, 0xb58cff, 0xff8a5c][(i + Math.abs(Math.round(o.x))) % 5]); } },
       dummy: p => { p(tube, M.wood, 0, .8, 0, .1, 1.6, .1); p(tube, M.plank, 0, 1.05, 0, .42, .95, .42); p(bead, M.plank, 0, 1.75, 0, .32); p(box, M.wood, 0, 1.25, 0, 1.7, .14, .14); for (const r of [.3, .2, .1]) p(tube, M.paint, 0, 1.1, .4 + (.3 - r) * .1, r, .04, r, 0, Math.PI / 2, 0, r === .2 ? 0xffffff : 0xd9382e); },
@@ -117,9 +120,13 @@ const SlimoCity = (() => {
         const cut = layer(), m = cut.getContext('2d'); m.fillStyle = '#fff'; rect(m, -67.6, -67.6, 67.6, 67.6, 7); m.globalCompositeOperation = 'destination-out'; for (const q of world.blocks) rect(m, q.x0, q.z0, q.x1, q.z1, 2.2); m.globalCompositeOperation = 'source-over'; rect(m, -4.6, -R, 4.6, R); rect(m, -R, -3.9, R, 3.9); rect(m, -27, -26, 27, 26); g.globalCompositeOperation = 'destination-in'; g.drawImage(cut, 0, 0);
         c.drawImage(dirt, 0, 0); c.save(); c.shadowColor = 'rgba(70,52,30,.55)'; c.shadowBlur = u * .7; c.drawImage(stones, 0, 0); c.restore();
         // The market is warmer and worn smooth, with a ring of darker stones round the duel ring.
-        c.fillStyle = 'rgba(232,218,192,.42)'; rect(c, -25.6, -25.2, 25.6, 25.2, 3); c.lineWidth = .55 * u; for (const [r, col] of [[10.9, '#8f8a84'], [11.9, '#e0d6c0']]) { c.strokeStyle = col; c.beginPath(); c.arc(w / 2, w / 2, r * u, 0, 7); c.stroke(); } c.strokeStyle = '#a7a29b'; c.lineWidth = .34 * u; /* kerb stones */ for (const q of world.blocks) { c.strokeRect(to(q.x0) - u * .1, to(q.z0) - u * .1, (q.x1 - q.x0) * u, (q.z1 - q.z0) * u); }
+        c.fillStyle = 'rgba(232,218,192,.42)'; rect(c, -25.6, -25.2, 25.6, 25.2, 3); c.lineWidth = .55 * u; for (const [r, col] of [[10.9, '#8f8a84'], [11.9, '#e0d6c0']]) { c.strokeStyle = col; c.beginPath(); c.arc(w / 2, w / 2, r * u, 0, 7); c.stroke(); } { // A picture laid in coloured stone: a wreath of blue and red round the ring, and a sun of eight points in the middle.
+          const M0 = w / 2, wedge = (r0, r1, a0, a1, col) => { c.fillStyle = col; c.beginPath(); c.arc(M0, M0, r1 * u, a0, a1); c.arc(M0, M0, r0 * u, a1, a0, true); c.closePath(); c.fill(); }; c.globalAlpha = .62; for (let i = 0; i < 48; i++) wedge(12.4, 13.3, i / 48 * TAU, (i + .86) / 48 * TAU, ['#c2694a', '#e8d2a0', '#5f8fae', '#e8d2a0'][i % 4]); for (let i = 0; i < 24; i++) wedge(9.7, 10.3, i / 24 * TAU, (i + .8) / 24 * TAU, i % 2 ? '#5f8fae' : '#e6c888');
+          const star = (n, r1, r0, turn, col) => { c.fillStyle = col; c.beginPath(); for (let i = 0; i < n * 2; i++) { const a = turn + i / n * Math.PI, r = (i % 2 ? r0 : r1) * u; c.lineTo(M0 + Math.sin(a) * r, M0 + Math.cos(a) * r); } c.closePath(); c.fill(); }; star(8, 7.6, 3, Math.PI / 8, '#d9a65a'); star(8, 8.6, 3, 0, '#5f93ab'); star(8, 4.6, 2.2, 0, '#c2694a'); c.beginPath(); c.fillStyle = '#efe0b8'; c.arc(M0, M0, 2 * u, 0, 7); c.fill(); c.fillStyle = '#58b894'; c.beginPath(); c.ellipse(M0, M0, 1.5 * u, 1.2 * u, 0, 0, 7); c.fill(); c.fillStyle = '#2c4a44'; for (const e of [-1, 1]) { c.beginPath(); c.arc(M0 + e * .45 * u, M0 - .12 * u, .17 * u, 0, 7); c.fill(); } c.globalAlpha = 1; }
+        c.strokeStyle = '#a7a29b'; c.lineWidth = .34 * u; /* kerb stones */ for (const q of world.blocks) { c.strokeRect(to(q.x0) - u * .1, to(q.z0) - u * .1, (q.x1 - q.x0) * u, (q.z1 - q.z0) * u); }
       });
     }
+    globalThis.SlimoCityDress?.create({ T, root, world, M, kit, section, places, picture, shapes, at, live });
     return { ground, update(time, still) { for (const f of live) f(still ? 1 : time); } };
   }
 
