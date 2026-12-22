@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import './slimo-world.js'; import './slimo-network.js'; import './slimo-air-combat.js'; import './slimo-combat-core.js'; import './slimo-gear.js'; import './slimo-legend.js'; import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js'; import './slimo-beasts.js'; import './slimo-realm.js';
+import './slimo-acting.js'; import './slimo-world.js'; import './slimo-network.js'; import './slimo-air-combat.js'; import './slimo-combat-core.js'; import './slimo-gear.js'; import './slimo-legend.js'; import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js'; import './slimo-beasts.js'; import './slimo-realm.js';
 const W = globalThis.SlimoWorld, R = globalThis.SlimoRealm, G = globalThis.SlimoGear, X = globalThis.SlimoPlays, read = f => readFileSync(new URL('./' + f, import.meta.url), 'utf8'), far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const seeded = (s = 7) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 function world(hero = { level: 20 }) {
@@ -69,7 +69,7 @@ test('your view says whether you fight, and shows the ring of the arena', () => 
 });
 
 test('slapping a citizen never hurts, makes it jump, shout and run off, and then it comes back', () => {
-  const said = [], ctx = { performance: { now: () => 0 }, settings: { quality: 2, reduced: false }, rollFx: () => .4, playSound() {}, particles() {}, fighters: [{ vx: 0, vz: 0 }], state: { p: [{ maxHp: 10, hp: 10 }] }, angleDiff: (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), globalThis: { SlimoWorld: W, SlimoTalk: { say: (who, at, text) => said.push(text), icon() {} } } };
+  const said = [], ctx = { performance: { now: () => 0 }, settings: { quality: 2, reduced: false }, rollFx: () => .4, playSound() {}, particles() {}, fighters: [{ vx: 0, vz: 0 }], state: { p: [{ maxHp: 10, hp: 10 }] }, angleDiff: (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), globalThis: { SlimoWorld: W, SlimoActing: globalThis.SlimoActing, SlimoTalk: { say: (who, at, text) => said.push(text), icon() {} } } };
   const C = new Function(...Object.keys(ctx), read('slimo-city.js') + ';return SlimoCity;')(...Object.values(ctx)), none = new Proxy({}, { get: (o, k) => k === 'at' ? () => {} : { put() {} } }), me = { x: 0, z: 0, r: 0, dashTime: 0, hp: 10, attack: '', attackTime: 0, duration: .4, attackAim: 0 };
   for (let i = 0; i < 40; i++) C.citizens(none, .05, i * .05, me); const s = C.folk.find(s => s.role === 'stroll' && s.i < 20); me.x = s.x; me.z = s.z - 2; me.attack = 'slap'; me.attackTime = .1; me.attackAim = 0; C.citizens(none, .05, 2, me);
   assert.ok(s.scared > 5); assert.ok(C.LINES.slap.some(l => said.includes(l))); assert.equal(me.hp, 10); assert.equal('hp' in s, false); me.attack = ''; me.attackTime = 0; const from = { x: me.x, z: me.z }; let most = 0; for (let i = 0; i < 110; i++) { C.citizens(none, .05, 2 + i * .05, me); most = Math.max(most, far(s, from)); } assert.ok(most > 5.5, 'ran ' + most); for (let i = 0; i < 200; i++) C.citizens(none, .05, 8 + i * .05, me); assert.equal(s.scared, 0); assert.ok(Math.hypot(s.ox, s.oz) < .5);

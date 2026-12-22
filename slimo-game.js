@@ -1908,10 +1908,13 @@ function animateFighter(m, p, i, dt, time) {
     const heavy = p.combo === 2 || p.countering;
     const side = p.combo === 1 ? -1 : 1;
     m.hopPhase += dt * (5 + speed * 9);
-    m.bob = lerp(m.bob, Math.abs(Math.sin(m.hopPhase)) * .155 * speed, damp(15, dt));
+    // Hops, leans, somersaults, rolls and idling: slimo-acting.js.
+    const act = SlimoActing.body(m, p, knock ? 0 : dt, time, i, settings.reduced, i === 0 ? globalThis.SlimoPhoto?.pose : '');
+    m.bob = act.y;
+    if (act.landed && !settings.reduced && i === 0) particles(m.x, .06, m.z, 2, inMeadow() && !WORLD.inTown(m.x, m.z) ? 0xc9b48a : 0xe8dcc4, 1.5, .8, .3, 'dust');
     m.wobbleSpeed += (-125 * m.wobble - 14 * m.wobbleSpeed) * dt;
     m.wobble += m.wobbleSpeed * dt;
-    const breath = Math.sin(time * 3.2 + i * 2) * .020;
+    const breath = SlimoActing.breath(time, i);
     if (knock) animateRag(m, dt);
     const ragY = knock ? knock.y : 0;
     const rootX = knock ? knock.x : m.x;
@@ -1926,7 +1929,7 @@ function animateFighter(m, p, i, dt, time) {
     const physicalSize = p.growth > 0 ? lerp(1 + (skills.colossus.levels[growthRank - 2]?.size || 0), p.size, smooth(0, .66, growthAge)) : p.size;
     if(m.lastAir>.1&&p.air<=.01)m.landAt=time;m.lastAir=p.air;
     const airPose=AIR.pose(p,time-(m.landAt??-99),settings.reduced),airborneStretch=airPose.stretch-1;
-    const stretch = clamp(1 + airborneStretch + breath + swell + m.bob * .63 + m.wobble * .27 - (dash ? .25 : 0) - puff * .11 + recoil * .19 + flex * .21 + cheer * .10 + pose * (heavy ? .29 : .16) - (knock ? knock.squash : 0), .49, 1.63);
+    const stretch = clamp(1 + airborneStretch + breath + swell + (knock ? 0 : act.stretch - 1) + m.wobble * .27 - puff * .17 + recoil * .24 + flex * .21 + cheer * .10 + pose * (heavy ? .29 : .18) - (knock ? knock.squash : 0), .49, 1.63);
     m.root.position.set(rootX, p.air, rootZ);
     m.root.rotation.set(knock ? knock.rx : airPose.tilt, 0, knock ? knock.rz : 0);
     if (knock) {
@@ -1947,10 +1950,15 @@ function animateFighter(m, p, i, dt, time) {
       }
     }
     m.tilt.rotation.set(hurt && !knock ? m.hitZ * m.wobble * .67 : 0, m.yaw, hurt && !knock ? -m.hitX * m.wobble * .67 : 0, 'YXZ');
-    m.jelly.position.set(0, dash || knock ? 0 : m.bob + cheer * .15, 0);
-    m.jelly.scale.set((1 + puff * .17) / Math.sqrt(stretch), stretch, (1 + puff * .11 + (dash ? .20 : 0)) / Math.sqrt(stretch));
+    const leap = isSlap && heavy ? Math.sin(clamp(age / Math.max(.1, at + .04), 0, 1) * Math.PI) * .42 * (settings.reduced ? 0 : 1) : 0; // The third slap comes from above.
+    m.jelly.position.set(0, knock ? 0 : m.bob + cheer * .15 + leap, isSlap && !knock ? pose * (heavy ? .34 : .2) : recoil * .14);
+    m.jelly.scale.set((1 + puff * .25) / Math.sqrt(stretch), stretch, (1 + puff * .17) / Math.sqrt(stretch));
     m.jelly.scale.multiplyScalar(physicalSize);
-    m.jelly.rotation.set(dash ? .32 : recoil * -.20 - speed * .04, pose * side * -.34, pose * side * -.23 + breath * .5);
+    m.jelly.rotation.set((knock ? 0 : act.pitch) - puff * .20 + recoil * (age < at + .09 ? .20 : -.16) + (isSlap ? pose * (heavy ? .24 : .10) : 0), pose * side * -.52 + (knock ? 0 : act.yaw), pose * side * -.23 + (knock ? 0 : act.roll));
+    if (!knock && (act.rollAngle || act.sideAngle)) { // Rolls turn round the middle of the body, not round the feet.
+      const [up, along] = SlimoActing.pivot(act.rollAngle || act.sideAngle, .8 * stretch * physicalSize); m.jelly.position.y += up;
+      if (act.rollAngle) { m.jelly.rotation.x += act.rollAngle; m.jelly.position.z += along; } else { m.jelly.rotation.z += act.sideAngle; m.jelly.position.x -= along; }
+    }
     m.face.rotation.x = puff * -.065 + recoil * -.10;
     m.crown.rotation.z = -.06 + pose * -.22 * side + Math.sin(time * 4 + i) * .018 + m.wobble * .20;
     m.shadow.position.set(rootX, .024 + .002 * Math.min(i, 6), rootZ);
@@ -1966,22 +1974,23 @@ function animateFighter(m, p, i, dt, time) {
     m.fill.emissiveIntensity = isSpit && fire ? .30 + puff * fire * .26 : p.hit > .08 ? .50 : isNova ? .34 + flex * .56 : .1;
 
     const rival = state.p[i ? 0 : 1];
-    const glance = mode === 'lobby' ? -.14 : clamp(angleDiff(m.yaw, Math.atan2(rival.x - p.x, rival.z - p.z)) * .26, -.24, .24);
+    const glance = mode === 'lobby' ? -.14 : clamp(angleDiff(m.yaw, Math.atan2(rival.x - p.x, rival.z - p.z)) * .26, -.24, .24) * (1 - Math.abs(act.look)) + act.look * .24;
     const blink = (time + i * 1.71) % 4.06;
     const grimace = hurt || !!knock;
     for (const e of m.eyes) {
       const wince = knock ? (knock.rest ? .14 : .91) : hurt ? (e.side === side ? .28 : .79) : 1;
-      e.eye.scale.set(1 + (knock && !knock.rest ? .11 : puff * .05), wince * (blink < .115 && !grimace ? .14 + .86 * Math.abs(blink - .057) / .057 : 1 + flex * .14), 1);
+      e.eye.scale.set(1 + (knock && !knock.rest ? .11 : puff * .05), wince * (blink < .115 && !grimace ? .14 + .86 * Math.abs(blink - .057) / .057 : 1 + flex * .14) * (knock ? 1 : 1 - act.lids * .88), 1);
       e.pupil.position.x = .018 + glance * .35 + (knock && !knock.rest ? Math.sin(time * 21 + e.side) * .056 : 0);
       e.pupil.position.y = knock && !knock.rest ? .043 : -.016 + pose * .045;
       e.pupil.scale.setScalar(knock && !knock.rest ? .63 : 1 - puff * .15);
       e.brow.rotation.z = e.side * (grimace ? -.34 : isSlap || isNova ? .44 * (1 - settle) : puff * -.30);
       e.brow.position.y = 1.43 + (knock && !knock.rest ? .075 : 0) + puff * .056;
     }
-    m.smile.visible = !isSpit && !grimace && !isNova && !celebrating;
+    const agape = !knock && !p.attack && act.mouth > .12;
+    m.smile.visible = !isSpit && !grimace && !isNova && !celebrating && !agape;
     m.pout.visible = isSpit && age < at * .46 && !grimace;
     m.mouth.visible = !m.smile.visible && !m.pout.visible;
-    m.mouth.scale.set(grimace ? 1.18 : isSpit ? .69 + recoil * .64 : 1.20, grimace ? .88 + (knock ? .25 : 0) : .72 + puff * .32 + recoil * .69, 1);
+    m.mouth.scale.set(grimace ? 1.18 : isSpit ? .69 + recoil * .64 : 1.20, grimace ? .88 + (knock ? .25 : 0) : agape ? .35 + act.mouth * 1.05 : .72 + puff * .32 + recoil * .69, 1);
     m.tongue.visible = !isSpit || grimace;
     m.tongue.position.set(knock && knock.rest ? .07 : 0, knock && knock.rest ? -.14 : -.061, .064);
     m.tongue.scale.y = knock && knock.rest ? .101 : .039;
@@ -2004,7 +2013,8 @@ function animateFighter(m, p, i, dt, time) {
       arm.shoulder.scale.set(.69 + power * .36, .76 + power * .37, .78 + power * .32);
       arm.shoulder.position.y = .57 + (strike ? anticipation * (1 - settle) * (heavy ? .54 : .34) : 0) + flex * .34;
       arm.shoulder.position.z = .035 + power * .40;
-      arm.shoulder.rotation.set(flex * -.56-airPose.arms*.7, arm.side * (swing + .09), arm.side * (.14 + ready + cheer * .82 + power * (heavy ? .47 : .24) - (dash ? .43 : 0)));
+      arm.shoulder.rotation.set(flex * -.56-airPose.arms*.7, arm.side * (swing + .09), arm.side * (.14 + ready + cheer * .82 + power * (heavy ? .47 : .24) - (dash ? .43 : 0) + (knock ? 0 : act.arms * .8 + (arm.side > 0 ? act.wave : 0))));
+      if (!knock) arm.shoulder.position.y += Math.max(0, act.arms + (arm.side > 0 ? act.wave : 0)) * .22;
       arm.palm.scale.setScalar(1 + power * ((heavy ? .88 : .55) + skillRank(p, 'power') * .16));
       arm.palm.position.x = arm.side * (.56 + power * skillValue(p, 'reach', 'reach') * .68);
       arm.palm.rotation.set(puff * -.3, arm.side * (-.25 + snap * power * .68), arm.side * (.25 - power * .67));
@@ -3252,7 +3262,7 @@ function animateWords(dt) {
       continue;
     }
     const spot = project(mark.x, mark.y + t * (mark.damage ? .64 : .43), mark.z);
-    if (!spot) {
+    if (!spot || document.body.classList.contains('in-land') && spot.x < Math.min(330, innerWidth * .4) && spot.y < 190) { // Never across your own health and goal.
       mark.el.hidden = true;
       continue;
     }
@@ -3361,19 +3371,20 @@ function animateRoomFighter(m, p, dt, time, selected) {
   m.shadow.visible = m.root.visible;
   if (!m.root.visible) return;
   const speed = clamp(Math.hypot(p.vx, p.vz) / 7.35, 0, 1);
-  const bob = Math.abs(Math.sin(time * 11.5 + p.id)) * .095 * speed;
+  const act = SlimoActing.body(m, { ...p, knockedOut: false }, m.rag ? 0 : dt, time, p.id % 97, settings.reduced), bob = act.y;
   const age = p.duration - p.attackTime;
   const strike = p.attack === 'slap' ? Math.sin(clamp(age / Math.max(.15, p.duration), 0, 1) * Math.PI) : 0;
   const recoil = p.attack === 'spit' ? Math.sin(clamp(age / Math.max(.16, p.duration), 0, 1) * Math.PI) * .14 : 0;
   const flash = p.hit > 0 ? Math.sin(time * 27 + p.id) * .07 : 0;
   if(m.lastAir>.1&&p.air<=.01)m.landAt=time;m.lastAir=p.air;
   const airPose=AIR.pose(p,time-(m.landAt??-99),settings.reduced);
-  const squash = airPose.stretch + bob * .43 - (p.dashTime > 0 ? .18 : 0) + flash;
+  const squash = Math.max(.5, airPose.stretch + act.stretch - 1 + flash);
   const social = meadowPose(p, dt, m);
   const width = (m.size / Math.sqrt(squash) + recoil) * social.width;
   m.jelly.scale.set(width, m.size * squash * social.height, width);
-  m.jelly.rotation.set(recoil * -.8, m.yaw + social.yaw, flash + social.roll + strike * .14 * (p.combo === 1 ? -1 : 1));
-  m.jelly.position.y = bob + social.y;
+  m.jelly.rotation.set(recoil * -.8 + act.pitch, m.yaw + social.yaw + act.yaw, flash + social.roll + act.roll + strike * .14 * (p.combo === 1 ? -1 : 1), 'YXZ');
+  m.jelly.position.set(0, bob + social.y, 0);
+  if (act.rollAngle) { const [up, along] = SlimoActing.pivot(act.rollAngle, .8 * squash * m.size); m.jelly.rotation.x += act.rollAngle; m.jelly.position.set(Math.sin(m.yaw) * along, bob + social.y + up, Math.cos(m.yaw) * along); }
   globalThis.SlimoLandView?.pose(m, p.id, dt);
   m.root.position.set(m.x, p.air, m.z);
   m.root.rotation.set(airPose.tilt, 0, 0);
@@ -3389,7 +3400,7 @@ function animateRoomFighter(m, p, dt, time, selected) {
   for (const [i, arm] of m.arms.entries()) {
     const side = i ? 1 : -1;
     const swing = (p.combo === 1 ? i === 0 : i === 1) ? strike : 0;
-    const gesture = social.arm + airPose.arms + (side > 0 ? social.wave : 0);
+    const gesture = social.arm + airPose.arms + act.arms * .6 + (side > 0 ? social.wave : 0);
     arm.position.set(side * (1.11 + swing * .48 + gesture * .17), .59 + swing * .31 + gesture * .64, swing * 1.05 + gesture * .19);
     arm.rotation.z = side * gesture * .35;
     arm.scale.set(.28 + swing * .22, .21 + swing * .16, .27 + swing * .34);
@@ -3414,7 +3425,7 @@ const view = {
 const cameraTarget = new T.Vector3();
 const cameraSpot = new T.Vector3();
 const normalSpot = new T.Vector3();
-const normalTarget = new T.Vector3();
+const normalTarget = new T.Vector3(), pinchTarget = new T.Vector3();
 const cinemaSpot = new T.Vector3();
 const cinemaTarget = new T.Vector3();
 function resetViewForRound() {
@@ -3462,16 +3473,18 @@ function updateLook(dt) {
   view.yaw += angleDiff(view.yaw, view.targetYaw) * damp(view.lock ? 14 : 52 - settings.smooth * 47, dt);
   view.pitch = lerp(view.pitch, view.targetPitch, damp(20 - settings.smooth * 14, dt));
 }
+let cameraPinch = 0; // 0 free, 1 with a wall right behind you.
 function cameraLimit(anchorX, anchorY, anchorZ, point) {
-  let first = 1;
+  let first = 1; cameraPinch = 0;
   for (const p of runCover()) {
     if (p.kind === 'wall' && meadowExpansion?.indoors) continue; // Shop walls fold down while you are inside.
     const fraction = segmentCircle(anchorX, anchorZ, point.x, point.z, p.x, p.z, p.r + .40);
     if (fraction < first && lerp(anchorY, point.y, fraction) < p.height + .30) first = fraction;
   }
   if (first < 1) {
-    const f = Math.max(.24, first - .081);
+    const f = Math.max(inMeadow() ? .05 : .24, first - .081);
     point.set(lerp(anchorX, point.x, f), lerp(anchorY, point.y, f) + .12, lerp(anchorZ, point.z, f));
+    if (inMeadow() && f < .75) { cameraPinch = (.75 - f) / .7; point.y += cameraPinch * 4.6; } // A wall right behind you: look down over your slime instead of into its back.
   }
   if (inMeadow()) { const q = { x: point.x, z: point.z }; if (WORLD.castle.hold(q, .5)) { point.x = q.x; point.z = q.z; return; } } // Between the walls of the castle.
   const bounds = arenaSize();
@@ -3524,6 +3537,8 @@ function aimCamera(dt, realDt) {
     }
     lookFar(view.pitch, normalSpot, normalTarget, view.anchorX, 1.2 + own.air * .4, view.anchorZ);
     cameraLimit(view.anchorX, 1.16 + own.air * .35, view.anchorZ, normalSpot);
+    view.pinch = lerp(view.pinch || 0, view.pitch > -.3 ? cameraPinch : 0, damp(6, dt)); // Slowly, so passing a tree never jerks.
+    if (view.pinch > .01) normalTarget.lerp(pinchTarget.set(view.anchorX + fx * 2.6, .7 + own.air * .6, view.anchorZ + fz * 2.6), Math.min(1, view.pinch * 1.15));
     cameraSpot.copy(normalSpot);
     cameraTarget.copy(normalTarget);
     fov += racing * 4.4 + view.fov;
@@ -3577,6 +3592,7 @@ function aimCamera(dt, realDt) {
   if (mode !== 'lobby' && !settings.reduced) camera.rotateZ(view.roll + mix * .026 * (view.finish?.side ?? 0));
   camera.updateProjectionMatrix();
   globalThis.SlimoCinema?.aim(camera);
+  globalThis.SlimoPhoto?.aim(camera);
   camera.updateMatrixWorld();
 }
 function visualDelta(realDt) {
@@ -7189,6 +7205,7 @@ function frame(now) {
   if (meadowExpansion?.visible) meadowExpansion.lod?.(camera); // far shapes, chosen with this frame's camera
   globalThis.SlimoRunView?.fit(camera, renderer.domElement.height); // parts out of view are skipped, tiny ones get simpler balls
   (typeof SlimoGraphics === 'object' ? SlimoGraphics : sunLighting).render({meadow:inMeadow(),player:globalThis.SlimoCinema?.spot||state.p[localSlot],sunOffset:meadowSun,quality:settings.quality,reduced:settings.reduced});
+  globalThis.SlimoPhoto?.develop(); // The picture is only there until this frame ends.
   requestAnimationFrame(loop);
 }
 slimoInitAccount();

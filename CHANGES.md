@@ -1,3 +1,28 @@
+# 7.2: Alive
+
+**Every slime moves in a new way**
+
+- Walking is real hopping: it lands and sinks in, pushes off long and thin, and floats over the top. It leans into bends, leans forward when it speeds up and back when it brakes.
+- Jump while you run and it turns a somersault. Dodge is a roll now, forwards, backwards or over a side.
+- Slaps twist the whole body, and the third one comes from above. Spit takes a deep breath first.
+- Leave it alone and it looks around, yawns, stretches, wiggles or hops.
+- Monsters and citizens hop the same way. Monsters crouch before they strike and spring out of it.
+- Tap your slime on the first screen.
+- Reduced motion keeps the hops small and switches off flips, rolls and idling. Fights, speeds and hits are unchanged.
+
+**Photo mode and postcards**
+
+- Menu, Photo (or P). Drag to go round your slime, pinch or scroll to come closer. Eight poses and five colours. The world waits while you are alone in it.
+- Save the picture or share it.
+- The first photo in each of the eight places is a postcard: 150 coins each, and 2,500 more for all of them.
+
+**Repairs**
+
+- The name of a land no longer runs into the goal box, and messages no longer cover your slime.
+- With a wall right behind you the camera looks over your slime instead of into its back.
+- Shouts and damage numbers no longer cross your health and goal.
+- Opening the menu closes the map. The version number no longer shows through the Back button.
+
 # 7.1.1
 
 - Runs lighter, looks the same. Pictures before and after were compared pixel by pixel in eight places and in the first film.
