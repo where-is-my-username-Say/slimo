@@ -15,7 +15,7 @@ globalThis.SlimoStory = (() => {
     { id: 'warlord', land: 'obsidian', level: 21, who: 'He led the dark city before its new boss came.', says: ['It was MY castle. MY chair!', 'Then HE came. I never saw his face. Only his shadow.', 'Take the black aura. Mix it in. And kick him out.'], item: 'aura' }
   ], items = {
     key: { name: 'Mysterious key', text: 'It must fit a door somewhere.' }, fire: { name: 'Fire spit', text: 'Your spit sets enemies on fire.' }, ice: { name: 'Ice spit', text: 'Your spit slows enemies down.' },
-    half: { name: 'Half of a tool', text: 'It could mix fire and ice.' }, half2: { name: 'The other half', text: 'Two halves. Now they need a workbench.' }, tool: { name: 'The spit mixer', text: 'Every spit is fire and ice at once.' }, aura: { name: 'Black aura', text: 'The last thing the mixer needs.' }, final: { name: 'The final spit', text: 'Fire, ice and the black aura in one.' }
+    half: { name: 'Half of a tool', text: 'It could mix fire and ice.' }, half2: { name: 'The other half', text: 'Two halves. Now they need a workbench.' }, tool: { name: 'The spit mixer', text: 'Every spit is fire and ice at once.' }, aura: { name: 'Black aura', text: 'The last thing the mixer needs.' }, boatkey: { name: 'A key that smells of salt', text: 'The warlord hid something on the west shore.' }, final: { name: 'The final spit', text: 'Fire, ice and the black aura in one.' }
   };
   // The castle: its bosses, one for each yard.
   const hall = [
@@ -26,9 +26,9 @@ globalThis.SlimoStory = (() => {
   ];
   const BIT = { tool: 10, final: 11, end: 12 }, lands = minds.map(m => m.land), HOUSE = 23, whole = v => Number.isInteger(v) && v > 0;
   // The story part of a save.
-  function clean(raw) { const o = raw && typeof raw === 'object' ? raw : {}; return { seen: [...new Set(Array.isArray(o.seen) ? o.seen.filter(s => typeof s === 'string' && /^[a-z0-9]{1,16}$/.test(s)) : [])].slice(0, 60), tool: !!o.tool, final: !!o.final && !!o.tool, house: !!o.house, end: ['home', 'stay'].includes(o.end) ? o.end : '' }; }
+  function clean(raw) { const o = raw && typeof raw === 'object' ? raw : {}; return { boat: !!o.boat, seen: [...new Set(Array.isArray(o.seen) ? o.seen.filter(s => typeof s === 'string' && /^[a-z0-9]{1,16}$/.test(s)) : [])].slice(0, 60), tool: !!o.tool, final: !!o.final && !!o.tool, house: !!o.house, end: ['home', 'stay'].includes(o.end) ? o.end : '' }; }
   // What is done, as one number, for the world. Bits 0 to 5: the minds. 6 to 9: the castle. Then the tool, the final spit, the end.
-  function mask(hero) { const b = hero.bosses || {}, s = clean(hero.story); let n = 0; minds.forEach((m, i) => { if (b[m.id] > 0) n |= 1 << i; }); hall.forEach((h, i) => { if (b[h.id] > 0) n |= 64 << i; }); if (s.tool && (n & 24) === 24) n |= 1 << BIT.tool; if (s.final && (n & 63) === 63 && n >> BIT.tool & 1) n |= 1 << BIT.final; if (s.end) n |= 1 << BIT.end; return n; }
+  function mask(hero) { const b = hero.bosses || {}, s = clean(hero.story); let n = 0; minds.forEach((m, i) => { if (b[m.id] > 0) n |= 1 << i; }); hall.forEach((h, i) => { if (b[h.id] > 0) n |= 64 << i; }); if (s.tool && (n & 24) === 24) n |= 1 << BIT.tool; if (s.final && (n & 63) === 63 && n >> BIT.tool & 1) n |= 1 << BIT.final; if (s.end) n |= 1 << BIT.end; if (s.boat && n >> 5 & 1) n |= 1 << 13; for (const [i, id] of Object.values(globalThis.SlimoSeas?.bosses || {}).entries()) if (b[id] > 0) n |= 1 << 14 + i; return n; }
   const has = (st, bit) => (st >> bit & 1) === 1, freed = (st, land) => has(st, lands.indexOf(land)), spits = st => has(st, BIT.final) ? 'final' : has(st, BIT.tool) ? 'both' : has(st, 1) && has(st, 2) ? 'turns' : has(st, 1) ? 'fire' : has(st, 2) ? 'ice' : '';
   // How deep into the castle you may go: 0 stops you at the black fog.
   const depth = st => !has(st, BIT.final) ? 0 : !has(st, 6) ? 1 : !has(st, 7) ? 2 : !has(st, 8) ? 3 : 4;

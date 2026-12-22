@@ -2,18 +2,21 @@
 // Shows the way. Finds a path on the world's own grid, so it goes round houses, walls and ponds and through the gates,
 // then draws arrows on the ground ahead of you and a beam of light at the end. Loads after slimo-land.js.
 globalThis.SlimoGuide = (() => {
-  const W = globalThis.SlimoWorld, STEP = 2, NX = Math.ceil(W.x * 2 / STEP) + 1, NZ = Math.ceil(W.z * 2 / STEP) + 1, N = NX * NZ, BODY = .9;
-  const px = i => (i % NX) * STEP - W.x, pz = i => Math.floor(i / NX) * STEP - W.z, far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  const W = globalThis.SlimoWorld, far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  // One grid for a piece of land: its middle, half its size, and a spot everybody can reach.
+  function mapOf(CX, CZ, RX, RZ, START) {
+  const STEP = 2, NX = Math.ceil(RX * 2 / STEP) + 1, NZ = Math.ceil(RZ * 2 / STEP) + 1, N = NX * NZ, BODY = .9;
+  const px = i => (i % NX) * STEP - RX + CX, pz = i => Math.floor(i / NX) * STEP - RZ + CZ;
   const known = new Uint8Array(N), cost = new Float32Array(N), from = new Int32Array(N), mark = new Uint32Array(N), done = new Uint32Array(N); let run = 0;
   // 1 = open ground, 2 = blocked, 3 = road. Looked up once per spot.
   function ground(i) { if (known[i]) return known[i]; const x = px(i), z = pz(i); return known[i] = !W.isPositionWalkable(x, z, BODY) ? 2 : [W.grid.kinds.ROAD, W.grid.kinds.PLAZA].includes(W.grid.at(x, z)) ? 3 : 1; }
   // Little corners nobody can walk to are treated as blocked, so a way never starts or ends in one.
   let sealed = false;
-  function seal() { sealed = true; const s = nearest(W.spawn), seen = new Uint8Array(N), list = [s]; seen[s] = 1; while (list.length) { const i = list.pop(), x = i % NX; for (const [n, ok] of [[i - 1, x > 0], [i + 1, x < NX - 1], [i - NX, i >= NX], [i + NX, i < N - NX]]) if (ok && !seen[n] && ground(n) !== 2 && clear(i, n)) { seen[n] = 1; list.push(n); } } for (let i = 0; i < N; i++) if (!seen[i]) known[i] = 2; }
+  function seal() { sealed = true; const s = nearest(START), seen = new Uint8Array(N), list = [s]; seen[s] = 1; while (list.length) { const i = list.pop(), x = i % NX; for (const [n, ok] of [[i - 1, x > 0], [i + 1, x < NX - 1], [i - NX, i >= NX], [i + NX, i < N - NX]]) if (ok && !seen[n] && ground(n) !== 2 && clear(i, n)) { seen[n] = 1; list.push(n); } } for (let i = 0; i < N; i++) if (!seen[i]) known[i] = 2; }
   // Something thin can stand between two open spots, so the middle is looked at too. Also once per spot.
   const HX = NX * 2, half = new Uint8Array(HX * NZ * 2);
-  function clear(a, b) { const x = a % NX + b % NX, z = Math.floor(a / NX) + Math.floor(b / NX), h = z * HX + x; return (half[h] ||= W.isPositionWalkable(x * STEP / 2 - W.x, z * STEP / 2 - W.z, BODY - .2) ? 1 : 2) === 1; }
-  function nearest(p) { const cx = Math.round((p.x + W.x) / STEP), cz = Math.round((p.z + W.z) / STEP); let best = -1, least = Infinity; for (let r = 0; r < 7 && best < 0; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue; const x = cx + i, z = cz + j; if (x < 0 || z < 0 || x >= NX || z >= NZ) continue; const n = z * NX + x; if (ground(n) === 2) continue; const d = Math.hypot(px(n) - p.x, pz(n) - p.z); if (d < least) { least = d; best = n; } } return best; }
+  function clear(a, b) { const x = a % NX + b % NX, z = Math.floor(a / NX) + Math.floor(b / NX), h = z * HX + x; return (half[h] ||= W.isPositionWalkable(x * STEP / 2 - RX + CX, z * STEP / 2 - RZ + CZ, BODY - .2) ? 1 : 2) === 1; }
+  function nearest(p) { const cx = Math.round((p.x - CX + RX) / STEP), cz = Math.round((p.z - CZ + RZ) / STEP); let best = -1, least = Infinity; for (let r = 0; r < 7 && best < 0; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue; const x = cx + i, z = cz + j; if (x < 0 || z < 0 || x >= NX || z >= NZ) continue; const n = z * NX + x; if (ground(n) === 2) continue; const d = Math.hypot(px(n) - p.x, pz(n) - p.z); if (d < least) { least = d; best = n; } } return best; }
   const open = (a, b) => { const d = far(a, b), n = Math.ceil(d / .5); for (let k = 1; k < n; k++) if (!W.isPositionWalkable(a.x + (b.x - a.x) * k / n, a.z + (b.z - a.z) * k / n, BODY - .1)) return false; return true; };
   // A* with a small heap. Roads are a little cheaper, so the way looks like one a person would choose.
   function path(a, b) {
@@ -31,6 +34,10 @@ globalThis.SlimoGuide = (() => {
     if (!found) return [{ x: b.x, z: b.z }]; const cells = []; for (let i = g; i >= 0; i = from[i]) cells.push({ x: px(i), z: pz(i) }); cells.reverse(); cells[0] = { x: a.x, z: a.z }; cells.push({ x: b.x, z: b.z });
     const out = [cells[0]]; for (let k = 0; k < cells.length - 1;) { let j = Math.min(cells.length - 1, k + 12); while (j > k + 1 && !open(cells[k], cells[j])) j--; out.push(cells[j]); k = j; } return out; // Straightened wherever nothing is in the way.
   }
+    return path;
+  }
+  const maps = new Map(); // The old land and every island have their own; over open water the way is a straight line.
+  function path(a, b) { const I = globalThis.SlimoIsles, p = I.isleAt(a.x, a.z, 4), q = I.isleAt(b.x, b.z, 4); if (p !== q || W.sea.atSea(a.x, a.z)) return [{ x: a.x, z: a.z }, { x: b.x, z: b.z }]; const id = q?.id || ''; if (!maps.has(id)) maps.set(id, q ? mapOf(q.x, q.z, q.r * 1.12, q.r * 1.12, q.landing) : mapOf(0, 0, W.x, W.z, W.spawn)); return maps.get(id)(a, b); }
   // The point `ahead` metres further along a way, seen from the closest point on it to p.
   function along(way, p, ahead) {
     let best = { d: Infinity, k: 0, u: 0 }; for (let k = 0; k < way.length - 1; k++) { const a = way[k], b = way[k + 1], x = b.x - a.x, z = b.z - a.z, l = x * x + z * z || 1, u = Math.max(0, Math.min(1, ((p.x - a.x) * x + (p.z - a.z) * z) / l)), d = Math.hypot(a.x + x * u - p.x, a.z + z * u - p.z); if (d < best.d - .01) best = { d, k, u }; }

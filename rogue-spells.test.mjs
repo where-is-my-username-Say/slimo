@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import './slimo-world.js';
+import './slimo-isles.js'; import './slimo-world.js';
 import './slimo-air-combat.js';
 import './slimo-rogue-spells.js';
 const W=globalThis.SlimoWorld,S=globalThis.SlimoRogueSpells;

@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {DatabaseSync} from 'node:sqlite';
 import {AuthError,hash,opaque,verifyGoogleIdToken} from './google-token.mjs';
-import './slimo-world.js';
+import './slimo-isles.js'; import './slimo-world.js';
 const read=name=>readFileSync(new URL('./'+name,import.meta.url),'utf8');
 const flush=async()=>{for(let i=0;i<12;i++)await new Promise(resolve=>setImmediate(resolve));};
 

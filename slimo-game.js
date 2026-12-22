@@ -473,10 +473,14 @@ function decodeRoomInput(buffer) {
     x: wireNumber(v.getInt16(8) / 16000, -1, 1), z: wireNumber(v.getInt16(10) / 16000, -1, 1),
     aim: v.getInt16(12) / 10000, spitCharge: v.getUint8(24)/255, slapHeld:!!v.getUint8(25), a };
 }
+globalThis.SlimoSeaState = () => state;
+// How you move right now: how fast, in a boat or not, how much grip. The world says it; every guess of where you are uses it.
+const moveKind = { pace: 1, boat: false, grip: 1 }; globalThis.SlimoMoveKind = moveKind; globalThis.SlimoSeaView = () => view;
+const WIDE_WORLD = 100; // Added to the protocol number when places are in steps of 1/32 m, for a world 2 km wide.
 function encodeRoomState(tick, ack, players, bullets) {
   const v = new DataView(new ArrayBuffer(12 + players.length * PLAYER_BYTES + bullets.length * GLOB_BYTES));
   v.setUint8(0, ROOM_STATE);
-  v.setUint8(1, MEADOW_PROTOCOL);
+  v.setUint8(1, MEADOW_PROTOCOL + WIDE_WORLD);
   v.setUint32(2, tick);
   v.setUint32(6, ack);
   v.setUint8(10, players.length);
@@ -486,9 +490,9 @@ function encodeRoomState(tick, ack, players, bullets) {
   const time = (at, n) => v.setUint8(at, Math.round(wireNumber(n, 0, 2.55) * 100));
   for (const p of players) {
     v.setUint16(o, p.id);
-    number(o + 2, p.x, 100); number(o + 4, p.z, 100); number(o + 6, wireAngle(p.r), 10000);
+    number(o + 2, p.x, 32); number(o + 4, p.z, 32); number(o + 6, wireAngle(p.r), 10000);
     number(o + 8, p.vx, 300); number(o + 10, p.vz, 300); number(o + 12, p.kx, 300); number(o + 14, p.kz, 300);
-    v.setUint16(o + 16, Math.round(wireNumber(p.hp, 0, 900) * 10));
+    v.setUint16(o + 16, Math.round(wireNumber(p.hp, 0, 6500) * 10));
     v.setUint8(o + 18, Math.round(wireNumber(p.en, 0, 100)));
     v.setUint8(o + 19, (meleeFlag[p.attack] || 0) | (p.combo & 3) << 2 | (p.countering ? 16 : 0) |
       (p.respawnAt ? 32 : 0) | (p.hit > .05 ? 64 : 0) | (p.shield > 0 ? 128 : 0));
@@ -506,7 +510,7 @@ function encodeRoomState(tick, ack, players, bullets) {
   for (const q of bullets) {
     v.setUint32(o, q.id);
     v.setUint16(o + 4, q.owner);
-    number(o + 6, q.x, 100); number(o + 8, q.z, 100); number(o + 10, q.vx, 300); number(o + 12, q.vz, 300);
+    number(o + 6, q.x, 32); number(o + 8, q.z, 32); number(o + 10, q.vx, 300); number(o + 12, q.vz, 300);
     v.setUint8(o + 14, q.color || 0);
     v.setUint8(o + 15, q.fire || 0);
     v.setUint8(o + 16, q.frost || 0);
@@ -523,14 +527,15 @@ function encodeRoomState(tick, ack, players, bullets) {
 function decodeRoomState(buffer) {
   if (buffer.byteLength < 12) return null;
   const v = new DataView(buffer);
-  if (v.getUint8(0) !== ROOM_STATE || v.getUint8(1) !== MEADOW_PROTOCOL) return null;
+  if (v.getUint8(0) !== ROOM_STATE || v.getUint8(1) % WIDE_WORLD !== MEADOW_PROTOCOL) return null;
+  const steps = v.getUint8(1) > WIDE_WORLD ? 32 : 100; // The friend duel server still counts in centimetres.
   const players = [], bullets = [], count = v.getUint8(10), shots = v.getUint8(11);
   if (count > ROOM_CAP || shots > 120 || buffer.byteLength !== 12 + count * PLAYER_BYTES + shots * GLOB_BYTES) return null;
   let o = 12;
   for (let i = 0; i < count; i++) {
     const flag = v.getUint8(o + 19), social = v.getUint8(o + 30);
     players.push({
-      id: v.getUint16(o), x: v.getInt16(o + 2) / 100, z: v.getInt16(o + 4) / 100, r: v.getInt16(o + 6) / 10000,
+      id: v.getUint16(o), x: v.getInt16(o + 2) / steps, z: v.getInt16(o + 4) / steps, r: v.getInt16(o + 6) / 10000,
       vx: v.getInt16(o + 8) / 300, vz: v.getInt16(o + 10) / 300,
       kx: v.getInt16(o + 12) / 300, kz: v.getInt16(o + 14) / 300, hp: v.getUint16(o + 16) / 10, en: v.getUint8(o + 18),
       attack: meleeName[flag & 3], combo: (flag >> 2) & 3, countering: !!(flag & 16), knockedOut: !!(flag & 32),
@@ -545,7 +550,7 @@ function decodeRoomState(buffer) {
   }
   for (let i = 0; i < shots; i++) {
     bullets.push({
-      id: v.getUint32(o), owner: v.getUint16(o + 4), x: v.getInt16(o + 6) / 100, z: v.getInt16(o + 8) / 100,
+      id: v.getUint32(o), owner: v.getUint16(o + 4), x: v.getInt16(o + 6) / steps, z: v.getInt16(o + 8) / steps,
       vx: v.getInt16(o + 10) / 300, vz: v.getInt16(o + 12) / 300, color: v.getUint8(o + 14) % 4,
       fire: Math.min(3, v.getUint8(o + 15)), frost: Math.min(3, v.getUint8(o + 16)), seeker: Math.min(3, v.getUint8(o + 17)),
       y:v.getInt16(o+22)/100,vy:v.getInt16(o+24)/100, charged: !!(v.getUint8(o+21)&1), rock: !!(v.getUint8(o+21)&2), scale: v.getUint8(o+21)&1 ? 1.45 : 1,
@@ -1205,27 +1210,8 @@ meadowFloor.rotation.x = -Math.PI / 2;
 meadowFloor.receiveShadow = true;
 meadowFloor.renderOrder = 40; // After everything that stands on it: covered ground is never painted.
 
-const hillGeo = new T.IcosahedronGeometry(1, 3);
-const hillTops = [];
-for (let i = 0; i < 33; i++) {
-  const angle = i * TAU / 33, outer = i % 3 === 0;
-  const x = Math.cos(angle) * (MEADOW_X + (outer ? 72 : 42)), z = Math.sin(angle) * (MEADOW_Z + (outer ? 72 : 42));
-  const colors = outer ? [0x769f99, 0x80a6a3, 0x76969b, 0x6d9a94] : [0x719559, 0x8ba768, 0x7ba163, 0x66916d];
-  hillTops.push([x, outer ? -.8 : -2.7, z, angle, 15 + meadowRand() * 17, 4 + meadowRand() * (outer ? 15 : 8), 10 + meadowRand() * 16, ({ lake: [0xe4eef6, 0xcbdbe8], ruins: [0xc47a54, 0xb0684a], obsidian: [0x9c6248, 0x86584a], crystals: [0x9584b0, 0x8a78ac] })[WORLD.landAt(x, z).id]?.[i % 2] ?? colors[i % colors.length]]);
-}
-groveBatch(hillGeo, standard(0xffffff), hillTops.filter(q => !WORLD.castle.near(q[0], q[2], 30))).renderOrder = 30;
-const ridgeGeometry = new T.IcosahedronGeometry(1, 1);
-const rockColors = [0x879584, 0xa5ae95, 0x74877b, 0xadb29b, 0x829480, 0x929c89];
-const cliffPieces = [];
-for (let i = 0; i < 29; i++) {
-  const a = i * TAU / 29;
-  if (i % 4 === 2) continue;
-  const x = Math.cos(a) * (MEADOW_X+12), z = Math.sin(a) * (MEADOW_Z+12);
-  cliffPieces.push([x, -1 + meadowRand() * 3, z, a, 3.2 + meadowRand() * 8, 5 + meadowRand() * 13, 2.4 + meadowRand() * 6,
-    { lake: [0xdfeaf4, 0xb4c6d8], ruins: [0xb5623c, 0xd0825a], obsidian: [0x9c5638, 0x6f5a52], crystals: [0x8a76a8, 0x9f90c0] }[WORLD.landAt(x, z).id]?.[i % 2] ?? rockColors[i % rockColors.length], (meadowRand() - .5) * .4]);
-}
-groveBatch(ridgeGeometry, standard(0xffffff, { flatShading: true }), cliffPieces.filter(q => !WORLD.castle.near(q[0], q[2], 10)));
-
+const ridgeGeometry = new T.IcosahedronGeometry(1, 1), rockColors = [0x879584, 0xa5ae95, 0x74877b, 0xadb29b, 0x829480, 0x929c89];
+// Where the land ends and the sea begins is in slimo-hills.js; the sea itself, rocks in it and all islands are in slimo-sea.js.
 // Trees and bushes are in slimo-trees.js.
 const openGround = (x, z) => WORLD.grid.at(x, z) === WORLD.grid.kinds.FREE;
 const meadowStones = [], mossPieces = [];
@@ -2491,9 +2477,10 @@ function contain(p) {
 }
 function drivePlayer(p, input, dt, air = p.air > 0 || p.vy > 0) {
   if(p.suplex||p.suplexTime>0)return;
+  if(p.boat&&mode==='public'){const sea=WORLD.sea.atSea(p.x,p.z);SlimoIsles.sail(p,dt,SlimoHills.slope(p.x,p.z),sea,sea?SlimoIsles.windAt(p.x,p.z,globalThis.SlimoSeaUI?.target()):null);}
   const baseSpeed = p.stun > 0 ? 1.15 : p.airLand > 0 ? 3.4 : p.air>0 ? 7.35 : p.attack ? (p.attack === 'nova' ? .5 : 3.9) : p.dashTime > 0 ? .54 : 7.35;
   const speed = baseSpeed * (p.chill > 0 ? 1 - p.chillAmount : 1) * (p.rush > 0 ? 1.32 : 1) * (p.pace || 1);
-  const traction = state.run && stageIndex() === 2 ? .61 : globalThis.SlimoHooks?.traction?.() || 1;
+  const traction = state.run && stageIndex() === 2 ? .61 : globalThis.SlimoHooks?.traction?.() || p.grip || 1;
   const len = Math.max(1, Math.hypot(input.x, input.z));
   const control = 1;
   const turn = damp((p.dashTime > 0 ? 28 : 19) * traction, dt);
@@ -2501,7 +2488,7 @@ function drivePlayer(p, input, dt, air = p.air > 0 || p.vy > 0) {
   p.vz = lerp(p.vz, input.z / len * speed * control, turn);
   p.x += (p.vx + p.kx) * dt;
   p.z += (p.vz + p.kz) * dt;
-  const drag = Math.exp(-dt * (p.dashTime > 0 ? 2.4 : air ? 4.1 : 12.5) * traction);
+  const drag = Math.exp(-dt * (p.dashTime > 0 ? 2.4 : air ? 4.1 : 12.5) * (p.grip < 1 ? 1 : traction));
   p.kx *= drag;
   p.kz *= drag;
   contain(p);
@@ -3514,7 +3501,7 @@ function cameraLimit(anchorX, anchorY, anchorZ, point) {
   if (inMeadow()) { const q = { x: point.x, z: point.z }; if (WORLD.castle.hold(q, .5)) { point.x = q.x; point.z = q.z; return; } } // Between the walls of the castle.
   const bounds = arenaSize();
   const limit = Math.hypot(point.x / (bounds.x + .70), point.z / (bounds.z + .62));
-  if (limit > 1) {
+  if (limit > 1 && !inMeadow()) {
     point.x /= limit;
     point.z /= limit;
   }
@@ -6022,7 +6009,7 @@ async function openPublicConnection() {
     } else if (packet.t === 'fx' && Array.isArray(packet.events)) {
       for (const q of packet.events.slice(0, 90)) {
         if (!q || !Number.isFinite(q.x) || !Number.isFinite(q.z) || !Number.isInteger(q.id) ||
-            typeof q.type !== 'string' || Math.abs(q.x) > MEADOW_X+12 || Math.abs(q.z) > MEADOW_Z+12) continue;
+            typeof q.type !== 'string' || Math.abs(q.x) > 1000 || Math.abs(q.z) > 1000) continue;
         if ((q.type === 'skill' || q.type === 'wave' || q.type === 'waveCue') &&
             (!Object.hasOwn(skills, q.skill) || ![1, 2, 3].includes(q.rank))) continue;
         room.events.push(q);
@@ -6077,7 +6064,7 @@ function receiveRoomState(packet) {
   const near = previous && Math.hypot(previous.x - current.x, previous.z - current.z) < 2.2 &&
     current.hp > 0 && !current.stun && previous.hp > 0;
   while (room.history[0]?.sequence <= packet.ack) room.history.shift();
-  const simulated = { ...authoritative, predictedDash: 0, dashInput: previous?.dashInput ?? inputCounts.dash };
+  const simulated = { ...authoritative, ...moveKind, predictedDash: 0, dashInput: previous?.dashInput ?? inputCounts.dash };
   if (near) {
     if (previous.predictedDash > now && current.dashTime <= 0) {
       simulated.dashTime = previous.dashTime;
@@ -7185,6 +7172,7 @@ function frame(now) {
   globalThis.SlimoLand?.frame(Math.min(dt, .068));
   globalThis.SlimoBubbles?.frame(dt);
   SlimoTrees.frame(foliageTime.value);
+  globalThis.SlimoSea?.frame(Math.min(vdt, .068));
   globalThis.SlimoNature?.frame(vdt);
   globalThis.SlimoSoundscape?.frame(dt);
   globalThis.SlimoTalk?.frame(dt);

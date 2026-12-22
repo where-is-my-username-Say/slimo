@@ -1,7 +1,7 @@
 // "Save your chicken!": the rules of the story.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import './slimo-bakery.js'; import './slimo-world.js'; import './slimo-network.js'; import './slimo-air-combat.js'; import './slimo-combat-core.js'; import './slimo-gear.js'; import './slimo-legend.js'; import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-boss.js';import './slimo-ascend.js'; import './slimo-beasts.js'; import './slimo-realm.js';
+import './slimo-bakery.js'; import './slimo-isles.js'; import './slimo-world.js'; import './slimo-network.js'; import './slimo-air-combat.js'; import './slimo-combat-core.js'; import './slimo-isle-sets.js'; import './slimo-gear.js'; import './slimo-legend.js'; import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-seas.js'; import './slimo-boss.js';import './slimo-ascend.js'; import './slimo-beasts.js'; import './slimo-realm.js';
 const W = globalThis.SlimoWorld, R = globalThis.SlimoRealm, S = globalThis.SlimoStory, C = W.castle, far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), all = Object.fromEntries(S.minds.map(m => [m.id, 1]));
 const seeded = (s = 7) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 function world(save = {}) {
@@ -15,7 +15,7 @@ test('the story goes from mind to mind, to the workbench, the mix, the castle an
   assert.equal(S.next({ level: 1, bosses: {} }).ready, false); assert.equal(S.next({ level: 4, bosses: {} }).ready, true);
 });
 test('a save cannot skip ahead, and junk is dropped', () => {
-  assert.deepEqual(S.clean({ seen: ['a', 'a', '<b>', 5], tool: 1, final: 1, end: 'x' }), { seen: ['a'], tool: true, final: true, house: false, end: '' }); assert.equal(S.clean({ final: true }).final, false); assert.equal(S.mask({ bosses: {}, story: { tool: true, final: true } }), 0); assert.equal(S.spits(S.mask({ bosses: all, story: { tool: true, final: true } })), 'final');
+  assert.deepEqual(S.clean({ seen: ['a', 'a', '<b>', 5], tool: 1, final: 1, end: 'x' }), { boat: false, seen: ['a'], tool: true, final: true, house: false, end: '' }); assert.equal(S.clean({ final: true }).final, false); assert.equal(S.mask({ bosses: {}, story: { tool: true, final: true } }), 0); assert.equal(S.spits(S.mask({ bosses: all, story: { tool: true, final: true } })), 'final');
   assert.equal(S.spits(S.mask({ bosses: { abomination: 1 } })), 'fire'); assert.equal(S.spits(S.mask({ bosses: { abomination: 1, necromancer: 1 } })), 'turns'); assert.equal(S.spits(S.mask({ bosses: { necromancer: 1 } })), 'ice');
 });
 test('the castle can be walked from the mountains to the throne, and nothing else out there can', () => {

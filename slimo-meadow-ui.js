@@ -15,7 +15,7 @@ function prepareMeadowMapControls() {
   $('ringCompass').onclick=()=>{SlimoGuide.set(null);};
   $('meadowMapCanvas').onclick=event=>{
     const canvas=$('meadowMapCanvas'),box=canvas.getBoundingClientRect(),to=mapPlace(canvas),x=(event.clientX-box.left)/box.width*canvas.width,z=(event.clientY-box.top)/box.height*canvas.height;
-    if(globalThis.SlimoCityMap?.open)return SlimoCityMap.tap(canvas,x,z);
+    if(globalThis.SlimoCityMap?.open)return SlimoCityMap.tap(canvas,x,z);if(globalThis.SlimoSeaUI?.chart)return SlimoSeaUI.tapChart(canvas,x,z);
     const spots=[WORLD.town,...WORLD.zones,...(globalThis.SlimoLand?.canTravel('castle')?[castleSpot]:[])],best=spots.reduce((a,b)=>Math.hypot(to.x(b.x)-x,to.z(b.z)-z)<Math.hypot(to.x(a.x)-x,to.z(a.z)-z)?b:a);
     mapPick=best;meadowMapAt=-Infinity;playSound('ui');
   };
@@ -29,7 +29,8 @@ function showBossDrops(id){
   for(const b of list){const f=document.createElement('figure'),i=document.createElement('img'),t=document.createElement('figcaption');i.alt=G.bases[b].name;i.src=SlimoArmory.photo({b,r:4,l:1,u:0,a:[]});t.textContent=Math.round(G.SPECIAL[G.bases[b].slot]*100)+'%';f.append(i,t);f.title=G.bases[b].name;row.append(f);}
   say.textContent='Within '+G.SURE+' wins you always get one.';box.append(name,row,say);
 }
-const mapTarget=()=>{if(globalThis.SlimoCityMap?.open)return WORLD.town;if(mapPick)return mapPick;const p=state.p[0];if(!WORLD.inTown(p.x,p.z))return WORLD.town;if(globalThis.SlimoLand?.canTravel('castle')&&!globalThis.SlimoSave.get().world.story?.end)return castleSpot;return WORLD.zones.filter(z=>z.level<=(globalThis.SlimoSave?.get().world.level||1)).pop();};
+globalThis.SlimoMainMap=canvas=>paintMap({width:canvas.width,height:Math.round(canvas.width*WORLD.z/WORLD.x)});
+const mapTarget=()=>{if(globalThis.SlimoCityMap?.open)return WORLD.town;if(globalThis.SlimoSeaUI?.chart)return SlimoSeaUI.chartTarget();if(mapPick)return mapPick;const p=state.p[0];if(!WORLD.inTown(p.x,p.z))return WORLD.town;if(globalThis.SlimoLand?.canTravel('castle')&&!globalThis.SlimoSave.get().world.story?.end)return castleSpot;return WORLD.zones.filter(z=>z.level<=(globalThis.SlimoSave?.get().world.level||1)).pop();};
 // Ground, zones, roads, water and buildings never change, so they are painted once.
 function paintMap(canvas) {
   const base=document.createElement('canvas');base.width=canvas.width;base.height=canvas.height;const c=base.getContext('2d'),to=mapPlace(canvas),w=canvas.width,h=canvas.height,k=w*.47/WORLD.x,U=w/512,TOWN=WORLD.town.half;
@@ -44,6 +45,10 @@ function paintMap(canvas) {
     for(let j=0;j<small.height;j++)for(let i=0;i<n;i++){const x=to.back.x((i+.5)/n*w),z=to.back.z((j+.5)/small.height*h),[gx,gz]=SlimoHills.slope(x,z),lit=Math.max(-1,Math.min(1,(gx+gz)*1.25)),o=(j*n+i)*4,a=SlimoHills.at(x,z)/5,line=a>.2&&Math.floor(a)!==Math.floor(SlimoHills.at(x+step,z+step)/5);
       const up=lit>0;img.data[o]=up?255:40;img.data[o+1]=up?250:28;img.data[o+2]=up?215:60;img.data[o+3]=line?95:Math.abs(lit)*(up?120:135);if(line)img.data[o]=img.data[o+1]=img.data[o+2]=45;}
     g.putImageData(img,0,0);c.drawImage(small,0,0,w,h); }
+  // The land ends in a beach, and round it lies the sea. The castle has its own cape.
+  { const cape=WORLD.castle.at(352),kz=h*.47/WORLD.z,land=document.createElement('canvas');land.width=w;land.height=h;const g=land.getContext('2d');
+    const shape=grow=>{g.beginPath();g.ellipse(to.x(0),to.z(0),(WORLD.x+grow)*k,(WORLD.z+grow)*kz,0,0,TAU);g.fill();g.beginPath();g.arc(to.x(cape.x),to.z(cape.z),(70+grow)*k,0,TAU);g.fill();};
+    shape(0);g.globalCompositeOperation='source-in';g.drawImage(base,0,0);g.globalCompositeOperation='destination-over';g.fillStyle='#f0dfae';shape(9);g.fillStyle='#6fb9c4';shape(17);g.fillStyle='#2f7f93';g.fillRect(0,0,w,h);c.drawImage(land,0,0); }
   const X=o=>to.x(o.x),Z=o=>to.z(o.z),path=(pts,width,color)=>{c.strokeStyle=color;c.lineWidth=width*U;c.lineCap=c.lineJoin='round';c.beginPath();for(const p of pts)c.lineTo(X(p),Z(p));c.stroke();},spot=(x,y,r,fill,ry=r)=>{c.fillStyle=fill;c.beginPath();c.ellipse(x,y,r*U,ry*U,0,0,TAU);c.fill();},poly=(x,y,pts,fill)=>{c.fillStyle=fill;c.beginPath();pts.forEach(([a,b])=>c.lineTo(x+a*U,y+b*U));c.closePath();c.fill();};
   path(WORLD.stream,6.5,'#2f7f9f');path(WORLD.stream,4.2,'#62c4dc');for(const rim of [1,0])for(const p of WORLD.ponds){const q=Math.max(2.2,p.r*k/U),bog=p.zone==='hollow';spot(X(p),Z(p),q+rim,rim?(bog?'#3f5a34':'#2f7f9f'):bog?'#5f8a4a':'#62c4dc');}
   // What makes each land its own: ice, rivers of lava, glowing cracks, and boardwalks over the swamp.
@@ -55,7 +60,6 @@ function paintMap(canvas) {
   { const free=(x,z)=>Math.max(Math.abs(x),Math.abs(z))>TOWN+5&&WORLD.zones.every(q=>Math.hypot(x-q.base.x,z-q.base.z)>24&&Math.hypot(x-q.arena.x,z-q.arena.z)>22&&q.areas.every(a=>Math.hypot(x-a.x,z-a.z)>7)),list=[];
     WORLD.trees.forEach((t,i)=>{if(!t.city&&i%3===0&&free(t.x,t.z))list.push([{snowpine:'pine',pine:t.land==='lake'?'pine':'fir',willow:'willow',mangrove:'willow',bogoak:'willow',blossom:'blossom',maple:'maple',scrub:'scrub',violet:'violet',charred:'charred'}[t.look]||'tree',t.x,t.z,.8+rnd()*.3]);});
     for(const o of WORLD.structures)if(['mountain','mesa','bigcrystal','crystal','basalt','watchtower','obelisk','islet'].includes(o.kind)&&free(o.x,o.z)&&(o.kind!=='basalt'||o.x*7%3<1))list.push([o.kind==='mesa'&&o.zone==='obsidian'?'basalt':o.kind==='islet'?'bigcrystal':o.kind==='mesa'&&o.zone==='crystals'?'crystal':o.kind,o.x,o.z,o.kind==='mountain'?1.5:o.kind==='mesa'?1.15:1]);
-    for(let i=0;i<150;i++){const x=(rnd()*2-1)*WORLD.x*1.06,z=(rnd()*2-1)*WORLD.z*1.06;if(Math.hypot(x/WORLD.x,z/WORLD.z)<1)continue;const id=WORLD.landAt(x,z).id;list.push([{meadow:'tree',hollow:'willow',lake:'mountain',ruins:'mesa',crystals:'crystal',obsidian:'basalt'}[id],x,z,1+rnd()*.6]);}
     for(const [kind,wx,wz,s] of list.sort((a,b)=>a[2]-b[2])){const x=to.x(wx),y=to.z(wz),m=p=>p.map(([a,b])=>[a*s,b*s]);spot(x+1*U,y+1*U,4.5*s,'#1d2a1a33',1.8*s);
       if(['tree','blossom','maple','scrub','violet','charred'].includes(kind)){const [dark,light]={tree:['#3f7a38','#62a24c'],blossom:['#d57fae','#ffc2da'],maple:['#c04a24','#f08a3c'],scrub:['#a8742c','#e0aa4a'],violet:['#7a3fd0','#b98cff'],charred:['#3a2a2c','#ff7a3c']}[kind];poly(x,y,m([[-.8,0],[.8,0],[.6,-4],[-.6,-4]]),'#6a4a30');spot(x,y-6.5*s*U,4.1*s,dark);spot(x-1*s*U,y-7.6*s*U,2.7*s,light);}
       else if(kind==='fir'){poly(x,y,m([[-3.2,-1],[3.2,-1],[0,-7]]),'#2f6a44');poly(x,y,m([[-2.4,-4.5],[2.4,-4.5],[0,-10]]),'#4a8a56');}
@@ -96,7 +100,7 @@ function drawMeadowMapHud() {
   }
   if(!meadowMapOpen||now-meadowMapAt<100)return;meadowMapAt=now;
   const canvas=$('meadowMapCanvas'),c=canvas.getContext('2d');if(!c)return;const to=mapPlace(canvas);
-  c.clearRect(0,0,canvas.width,canvas.height);if(globalThis.SlimoCityMap?.open){SlimoCityMap.draw(canvas,c,now);$('mapGo').disabled=!globalThis.SlimoLand?.canTravel('town')||WORLD.inTown(self.x,self.z);setText($('mapGo'),'Travel to Slimo City');return;}c.drawImage(meadowMapBase||=paintMap(canvas),0,0);
+  c.clearRect(0,0,canvas.width,canvas.height);if(globalThis.SlimoSeaUI?.chart)return SlimoSeaUI.drawChart(canvas);if(globalThis.SlimoCityMap?.open){SlimoCityMap.draw(canvas,c,now);$('mapGo').disabled=!globalThis.SlimoLand?.canTravel('town')||WORLD.inTown(self.x,self.z);setText($('mapGo'),'Travel to Slimo City');return;}c.drawImage(meadowMapBase||=paintMap(canvas),0,0);
   for(const p of room.frames.at(-1)?.poses.values()||[]){if(p.id===room.id)continue;c.fillStyle='#8fd8ff';c.beginPath();c.arc(to.x(p.x),to.z(p.z),canvas.width/73,0,TAU);c.fill();}
   globalThis.SlimoLegendUI?.map(c,to,canvas.width/512);
   const x=to.x(self.x),z=to.z(self.z);c.save();c.translate(x,z);c.rotate(Math.PI-view.yaw);{const u=canvas.width/512,beat=1+Math.sin(now/260)*.12;c.fillStyle='#58ddba55';c.beginPath();c.arc(0,0,20*u*beat,0,TAU);c.fill();c.scale(u,u);}c.fillStyle='#fff';c.strokeStyle='#0f1a13';c.lineWidth=3;c.beginPath();c.moveTo(0,-15);c.lineTo(11,11);c.lineTo(0,5);c.lineTo(-11,11);c.closePath();c.fill();c.stroke();c.restore();

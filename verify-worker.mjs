@@ -1,4 +1,4 @@
-import './slimo-world.js';
+import './slimo-isles.js'; import './slimo-world.js';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 

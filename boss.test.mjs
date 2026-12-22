@@ -1,10 +1,10 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import './slimo-world.js';import './slimo-meadow-combat.js';import './slimo-gear.js';import './slimo-bakery.js';import './slimo-legend.js';import './slimo-secrets.js';import './slimo-plays.js';import './slimo-fights.js';import './slimo-story.js';import './slimo-boss.js';import './slimo-ascend.js';import './slimo-beasts.js';import './slimo-realm.js';
+import './slimo-isles.js'; import './slimo-world.js';import './slimo-meadow-combat.js';import './slimo-isle-sets.js'; import './slimo-gear.js';import './slimo-bakery.js';import './slimo-legend.js';import './slimo-secrets.js';import './slimo-plays.js';import './slimo-fights.js';import './slimo-story.js';import './slimo-seas.js'; import './slimo-boss.js';import './slimo-ascend.js';import './slimo-beasts.js';import './slimo-realm.js';
 const W=globalThis.SlimoWorld,B=globalThis.SlimoBoss,R=globalThis.SlimoRealm;
 const dice=s=>()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296);
 function arena(land='meadow',level=20,seed=7){
   const players=new Map(),r=new R.Realm(players,dice(seed)),p={id:1,joined:false,ready:true,name:'T',color:0,ranks:{},vx:0,vz:0,kx:0,kz:0,vy:0,air:0,hp:100,en:0,actions:{},attack:'',attackTime:0,duration:0,contactTime:0,dashTime:0,dash:0,stun:0,emote:0,emoteAge:0,aim:0,x:0,z:0,r:0};
-  p.hero=R.cleanHero({level});r.prepare(p);p.joined=true;players.set(1,p);const a=W.zones.find(z=>z.id===land).arena,m=r.monsters.find(m=>m.rank==='boss'&&m.node.zone===land);Object.assign(p,W.nearestWalkable(a.x+6,a.z,1));p.inputAt=Date.now()+1e9;
+  p.hero=R.cleanHero({level});r.prepare(p);p.joined=true;players.set(1,p);const a=W.land(land).arena,m=r.monsters.find(m=>m.rank==='boss'&&m.node.zone===land);Object.assign(p,W.nearestWalkable(a.x+6,a.z,1));p.inputAt=Date.now()+1e9;
   return{r,p,m,go(s,each){for(let t=0;t<s;t+=.05){p.inputAt=Date.now();each?.();r.tick(.05,Date.now());}}};
 }
 test('every boss of the lands and the castle has a rhythm, a counter and attacks that exist',()=>{
@@ -25,10 +25,10 @@ test('beaten at a boss you wake at its checkpoint, elsewhere in the city',()=>{
   const{r,p,m,go}=arena(),c=W.checkpoints.find(c=>c.zone==='meadow');Object.assign(p,{x:c.x+1,z:c.z});go(.4);assert.equal(p.check,c.id);const a=W.zones[0].arena;Object.assign(p,{x:a.x,z:a.z,hp:1,inv:0});r.wound(p,1e6,m);assert.equal(p.hp,0);go(4);assert.ok(p.hp>0);assert.ok(Math.hypot(p.x-c.x,p.z-c.z)<4,'at the stone');
   Object.assign(p,{x:-200,z:104,hp:1,inv:0});r.wound(p,1e6,m);go(4);assert.ok(W.inTown(p.x,p.z),'another land: the city');
 });
-test('checkpoints stand free, close to the arena, outside of it',()=>{assert.equal(W.checkpoints.length,10);for(const c of W.checkpoints){assert.ok(W.isPositionWalkable(c.x+Math.sin(c.yaw)*1.9,c.z+Math.cos(c.yaw)*1.9,.9),c.name);if(c.castle)continue;const a=W.zones.find(z=>z.id===c.zone).arena,d=Math.hypot(c.x-a.x,c.z-a.z);assert.ok(d>a.r+1.5&&d<a.r+20,c.name+' '+d);}});
+test('checkpoints stand free, close to the arena, outside of it',()=>{assert.equal(W.checkpoints.length,11);for(const c of W.checkpoints){assert.ok(W.isPositionWalkable(c.x+Math.sin(c.yaw)*1.9,c.z+Math.cos(c.yaw)*1.9,.9),c.name);if(c.castle)continue;const a=W.land(c.zone).arena,d=Math.hypot(c.x-a.x,c.z-a.z);assert.ok(d>a.r+1.5&&d<a.r+20,c.name+' '+d);}});
 test('jumping clears a wave, standing does not',()=>{for(const air of [0,1.2]){const{r,p,m,go}=arena();p.hp=p.maxHp;m.state='idle';r.act=()=>{};Object.assign(p,{x:m.x+6,z:m.z});r.swell(m,m.x,m.z,14);go(1.2,()=>{p.air=air;p.vy=0;p.x=m.x+6;p.z=m.z;});assert.equal(p.hp<p.maxHp,air===0);}});
 test('two minutes with every boss: all its attacks happen, nothing breaks, it always finds back',()=>{
-  for(const land of Object.keys(R.roster))for(const share of [1,.5,.2]){const{r,p,m,go}=arena(land,30,share*100);let won=0;const seen=new Set(),say=r.say.bind(r);r.say=(t,...a)=>{seen.add(t);say(t,...a);};const a=W.zones.find(z=>z.id===land).arena;let t=0;
+  for(const land of Object.keys(R.roster))for(const share of [1,.5,.2]){const{r,p,m,go}=arena(land,30,share*100);let won=0;const seen=new Set(),say=r.say.bind(r);r.say=(t,...a)=>{seen.add(t);say(t,...a);};const a=W.land(land).arena;let t=0;
     go(60,()=>{t+=.05;p.hp=p.maxHp;if(!p.trial){p.x=a.x+Math.sin(t*.5)*6;p.z=a.z+Math.cos(t*.5)*6;}m.hp=m.maxHp*share*.99;if(p.trial&&r.time>p.trial.end-3)r.receive(p,{t:'counter',n:p.trial.n,ok:(won++,true)});assert.ok(Number.isFinite(m.x)&&Number.isFinite(m.z)&&Number.isFinite(p.x));r.takeFx();r.takeMail();});
     assert.ok(won>=3,land+' counters '+won);assert.ok(seen.has('btired'),land);assert.ok(r.swells.length<9&&r.lasers.length<3&&r.snares.length<30);}
 });

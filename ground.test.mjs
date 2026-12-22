@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 const read = f => readFileSync(new URL('./' + f, import.meta.url), 'utf8'), code = read('slimo-ground.js');
 const c = vm.createContext({ console, setTimeout, performance }); vm.runInContext(read('three-r128.min.js') + ';var T=THREE;', c);
-vm.runInContext(read('slimo-world.js') + '\n;globalThis.W=typeof WORLD!=="undefined"?WORLD:SlimoWorld;', c); vm.runInContext(code + ';globalThis.SG=SlimoGround;', c);
+vm.runInContext(read('slimo-isles.js') + read('slimo-world.js') + '\n;globalThis.W=typeof WORLD!=="undefined"?WORLD:SlimoWorld;', c); vm.runInContext(code + ';globalThis.SG=SlimoGround;', c);
 vm.runInContext(`
   globalThis.made = 0; const renderer = { domElement: {}, capabilities: { getMaxAnisotropy: () => 4 }, shadowMap: { autoUpdate: true }, getRenderTarget: () => null, setRenderTarget() {}, render() { made++; } };
   const root = new T.Group(), picture = new T.Texture(), floor = new T.Mesh(new T.PlaneGeometry(10, 10), new T.MeshStandardMaterial()), sun = new T.DirectionalLight(); sun.position.set(-17, 25, -22);

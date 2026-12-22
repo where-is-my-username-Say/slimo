@@ -1,3 +1,15 @@
+# 8.2: The sea, a boat and the Sunken Desert
+
+- **The old land is an island now**, with beaches, cliffs and rocks in the water. The sea has rolling waves, foam at the shore, clear shallows and sun on it.
+- **A boat.** The Ironclad Warlord leaves a second key. It opens the boat house on the west shore. Take the boat out anywhere (button, or V). It rides the waves, slides down hills, and Dodge gives it a push. Whoever has beaten the warlord already has the key.
+- **Sea wind:** big arrows of air out at sea lead to the next island and push you along.
+- **7 Sunken Desert, level 25+.** Dunes, red mountains, an oasis, a giant skeleton, a jar market and a pyramid. Quicksand (jump to get out; one pit leads somewhere), sandstorms (hide behind something solid) and a race with three medals. Three small bosses, and the **Sand Worm** with its own Triple Counter and a checkpoint.
+- **Eight new monsters**, each with its own body and attack: Skitter, Jarling, Glass Golem, Dune Shark, Carpet Rascal, Prickle Pal, Sun Acolyte and Dune Strider.
+- **Sets of six.** Each of them carries its own set, a new piece every few wins and nothing twice until the set is whole. The sixth piece turns on something special. The Sand Worm has the best one.
+- **Boots**, the sixth thing to wear: nine plain pairs, and boots and a charm for the sets of all seven older bosses.
+- **Index** (button, or N): every monster, what it carries and what you still miss. Those you have not beaten are black with a ؟.
+- **Sea chart** on the map, two new tunes, and the map shows the coast.
+
 # 8.1.1: One world
 
 - The online Open Meadow is gone from the game. There is one world: your own, and your friends join it with a code.

@@ -26,7 +26,7 @@ globalThis.SlimoFights = (() => {
       lead(t, s) { const v = Math.hypot(t.vx || 0, t.vz || 0), w = t.veer || 0; if (v < 1 || Math.abs(w) < .12) return super.lead(t, s); const a = Math.atan2(t.vx, t.vz), b = a + w * s; return { x: t.x + v / w * (Math.cos(a) - Math.cos(b)), z: t.z + v / w * (Math.sin(b) - Math.sin(a)) }; }
       tickHero(p, dt) { super.tickHero(p, dt); if (Math.hypot(p.vx, p.vz) > 1.5) { const a = Math.atan2(p.vx, p.vz), w = p.heading === undefined ? 0 : Math.max(-2, Math.min(2, wrap(a - p.heading) / dt)); p.veer = (p.veer || 0) + (w - (p.veer || 0)) * Math.min(1, dt * 4); p.heading = a; } else { p.heading = undefined; p.veer = 0; } if (p.glide > this.time) { if (this.inCombat(p)) p.glide = 0; else { const k = Math.exp(dt * 2.2); p.kx *= k; p.kz *= k; p.vy = Math.max(p.vy, -1.2); } } }
       // ---- bosses
-      ring(m) { if (m.rank !== 'boss' || m.raid || m.kind === 'raid') return null; if (m.node.king) return { x: m.node.x, z: m.node.z, r: 15 }; const a = W.zones.find(z => z.id === m.node.zone)?.arena; return a ? { x: a.x, z: a.z, r: a.r } : null; }
+      ring(m) { if (m.rank !== 'boss' || m.raid || m.kind === 'raid') return null; if (m.node.king) return { x: m.node.x, z: m.node.z, r: 15 }; const a = [...W.zones, ...W.isles].find(z => z.id === m.node.zone)?.arena; return a ? { x: a.x, z: a.z, r: a.r } : null; }
       settle(m) { super.settle(m); if (m.state !== 'chase') return; const a = this.ring(m); if (!a) return; const d = far(m, a), most = a.r - 1; if (d > most && d < most + 5) { m.x = a.x + (m.x - a.x) / d * most; m.z = a.z + (m.z - a.z) / d * most; } }
       boss(m, t, dt) {
         const a = this.ring(m); if (a && t.joined) this.hold(m, a, dt); const d = far(t, m);

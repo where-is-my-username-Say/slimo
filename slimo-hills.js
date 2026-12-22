@@ -5,7 +5,7 @@
 // trees, monsters, effects and shadows always agree. Heights are measured from where you stand, so nothing else has to know about them.
 // Loads right after the world map and before anything is drawn.
 globalThis.SlimoHills = (() => {
-  const W = globalThis.SlimoWorld, CELL = 3, NX = Math.round((W.x * 2 + 110) / CELL) + 1, NZ = Math.round((W.z * 2 + 110) / CELL) + 1, WIDE = (NX - 1) * CELL, DEEP = (NZ - 1) * CELL, H = new Float32Array(NX * NZ);
+  const W = globalThis.SlimoWorld, ISLES = globalThis.SlimoIsles, SEA = ISLES.SEA, CELL = 3; let NX = Math.round((W.x * 2 + 110) / CELL) + 1, NZ = Math.round((W.z * 2 + 110) / CELL) + 1, WIDE = (NX - 1) * CELL, DEEP = (NZ - 1) * CELL, H = new Float32Array(NX * NZ);
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v, smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, mix = (a, b, k) => a + (b - a) * k;
   // ------------------------------------------------------------ noise that is the same on every device
   const hash = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
@@ -32,8 +32,9 @@ globalThis.SlimoHills = (() => {
     each((k, x, z) => {
       const wob = (noise(x, z, 38, 20) - .5) * 26; let least = 1e9, sum = 0, h = 0; W.zones.forEach((q, n) => { near[n] = Math.hypot(q.x - x - wob, q.z - z + wob); if (near[n] < least) least = near[n]; }); W.zones.forEach((q, n) => { const f = Math.exp((least - near[n]) / 13); if (f < .01) return; sum += f; h += f * LAND[q.id](x, z); }); h /= sum;
       const out = Math.max(Math.abs(x), Math.abs(z)); h *= smooth(town + 5, town + 44, out); road[k] = out < town + 60 ? 99 : Math.min(99, W.roadDistance(x, z));
-      // Mountains all round the world, where nobody can walk.
-      const edge = Math.max(Math.abs(x) / W.x, Math.abs(z) / W.z); h += smooth(.955, 1.13, edge) * (15 + 24 * noise(x, z, 42, 21)); H[k] = Math.max(0, h);
+      // The coast. Where the land is high it ends in cliffs, where it is low in a beach. The castle has its own cape.
+      h = Math.max(0, h); const e = W.sea.ring(x, z) + (noise(x, z, 30, 21) - .5) * .05; h *= mix(1, smooth(1.02, .87, W.sea.ring(x, z)), smooth(.62, .46, noise(x, z, 95, 23)) * smooth(30, 60, W.sea.cape(x, z)));
+      const cape = W.sea.cape(x, z), off = smooth(.985, 1.05, e) * smooth(6, 26, cape); H[k] = mix(cape < 26 ? Math.max(h, 9 * (1 - smooth(4, 26, cape))) : h, SEA - 7, off);
     });
     const at0 = (x, z) => H[clamp(Math.round((z + DEEP / 2) / CELL), 0, NZ - 1) * NX + clamp(Math.round((x + WIDE / 2) / CELL), 0, NX - 1)], level = [];
     for (const q of W.zones) { level.push({ x: q.base.x, z: q.base.z, r: q.base.r + 6, to: at0(q.base.x, q.base.z) + BASE[q.id], fade: 20 }, { x: q.arena.x, z: q.arena.z, r: q.arena.r + 5, to: at0(q.arena.x, q.arena.z) + ARENA[q.id], fade: 20 }); for (const a of q.areas || []) if (PLACES[a.name] !== undefined) level.push({ x: a.x, z: a.z, r: a.r * .75, to: Math.max(0, at0(a.x, a.z) + PLACES[a.name]), fade: 17, soft: true }); }
@@ -42,19 +43,29 @@ globalThis.SlimoHills = (() => {
     for (const q of W.ice) level.push({ x: q.x, z: q.z, r: q.r + 3, to: Math.max(0, at0(q.x, q.z) - 2), fade: 15 });
     const flatten = (list, hard) => { for (const p of list) { const n = Math.ceil((p.r + p.fade) / CELL), ci = Math.round((p.x + WIDE / 2) / CELL), cj = Math.round((p.z + DEEP / 2) / CELL); if (hard) { let low = 1e9; for (let j = cj - n; j <= cj + n; j++) for (let i = ci - n; i <= ci + n; i++) if (Math.hypot(X(i) - p.x, Z(j) - p.z) <= p.r) low = Math.min(low, H[j * NX + i]); p.to = low; } for (let j = Math.max(0, cj - n); j <= Math.min(NZ - 1, cj + n); j++) for (let i = Math.max(0, ci - n); i <= Math.min(NX - 1, ci + n); i++) { const d = Math.hypot(X(i) - p.x, Z(j) - p.z), k = 1 - smooth(p.r, p.r + p.fade, d); if (k > 0) H[j * NX + i] = mix(H[j * NX + i], p.to, hard ? d <= p.r ? 1 : 0 : k); } } };
     flatten(level);
-    const water = () => each(k => { if (stream[k] < 40) H[k] *= smooth(3, 24, stream[k]); if (ponds[k] < 18) H[k] *= smooth(.2, 5, ponds[k]); });
-    each(k => { if (lava[k] < 12) H[k] = Math.max(0, H[k] - 1.5 * (1 - smooth(1, 8, lava[k]))); }); water();
+    const water = () => each(k => { if (H[k] < 0) return; if (stream[k] < 40) H[k] *= smooth(3, 24, stream[k]); if (ponds[k] < 18) H[k] *= smooth(.2, 5, ponds[k]); });
+    each(k => { if (lava[k] < 12) H[k] = Math.max(Math.min(0, H[k]), H[k] - 1.5 * (1 - smooth(1, 8, lava[k]))); }); water();
     // Roads are calmer than the land beside them.
     const blur = (from, r, times) => { let a = from.slice(), b = new Float32Array(a.length); const run = (n, m, at) => { for (let j = 0; j < m; j++) { let s = 0; for (let i = -r; i <= r; i++) s += a[at(clamp(i, 0, n - 1), j)]; for (let i = 0; i < n; i++) { b[at(i, j)] = s / (r * 2 + 1); s += a[at(Math.min(n - 1, i + r + 1), j)] - a[at(Math.max(0, i - r), j)]; } } [a, b] = [b, a]; }; for (let t = 0; t < times; t++) { run(NX, NZ, (i, j) => j * NX + i); run(NZ, NX, (j, i) => j * NX + i); } return a; };
     const calm = blur(H, 2, 3), soft = blur(H, 1, 1); each(k => { H[k] = mix(soft[k], calm[k], 1 - smooth(2.4, 12, road[k])); });
     flatten(level.filter(p => !p.soft)); flatten(W.structures.filter(o => LEVEL.has(o.kind)).concat(W.shrines, W.totems, W.secrets || []).map(o => ({ x: o.x, z: o.z, r: Math.max(1.6, o.r || 1) + 1.4, to: at0(o.x, o.z), fade: 5 })).concat(W.structures.filter(o => o.main && o.cx !== undefined).map(o => ({ x: o.cx, z: o.cz, r: Math.hypot(o.x - o.cx, o.z - o.cz) + (o.r || 1) + 1.5, to: at0(o.cx, o.cz), fade: 8 }))) /* both feet of an arch on one level, and the road between them */); water();
     // Nothing you can walk on is steeper than you would believe of a slime. Terraces may be steeper, the mountains as steep as they like.
-    const most = new Float32Array(NX * NZ); each((k, x, z) => { const edge = Math.max(Math.abs(x) / W.x, Math.abs(z) / W.z); most[k] = CELL * (edge > .97 ? 1.5 : road[k] < 5 ? .34 : W.landAt(x, z)?.id === 'ruins' ? .92 : .62); });
+    const most = new Float32Array(NX * NZ); each((k, x, z) => { const edge = W.sea.ring(x, z); most[k] = CELL * (edge > .985 || W.sea.cape(x, z) < 30 ? 1.7 : road[k] < 5 ? .34 : W.landAt(x, z)?.id === 'ruins' ? .92 : .62); });
     const ease = () => { const D = Math.SQRT2; for (const [a, b, s] of [[0, NX * NZ, 1], [NX * NZ - 1, -1, -1]]) for (let k = a; k !== b; k += s) { const i = k % NX, j = k / NX | 0; for (const [x, y, l] of [[-s, 0, 1], [0, -s, 1], [-s, -s, D], [s, -s, D]]) { const u = i + x, v = j + y; if (u < 0 || v < 0 || u >= NX || v >= NZ) continue; const top = H[v * NX + u] + most[k] * l; if (H[k] > top) H[k] = top; } } };
     const pads = level.filter(p => !p.soft); for (let n = 0; n < 4; n++) { ease(); ease(); flatten(pads, true); }
     water(); each((k, x, z) => { if (z > 90 && road[k] < 9) H[k] *= 1 - (1 - smooth(4, 10, road[k])) * smooth(90, 108, z) * (1 - smooth(78, 100, Math.hypot(x, z - 190))); /* boardwalks lie level */ const o = Math.max(Math.abs(x), Math.abs(z)); if (o <= town + 4) H[k] = 0; }); for (let n = 0; n < 3; n++) { ease(); flatten(pads, true); }
   }
   build();
+  // Now the whole sea with everything in it. HOME is the piece made above. Under water the map holds the level of the sea, so what floats
+  // stands on it, and bed says how much deeper the ground really is: the ground mesh gets that baked in.
+  const HOME = { NX, NZ, WIDE, DEEP, bed: new Float32Array(NX * NZ) }, FAR = 960, PX = Math.ceil((FAR - WIDE / 2) / CELL), PZ = Math.ceil((FAR - DEEP / 2) / CELL), deepMap = new Map(); {
+    const small = H, big = new Float32Array((NX + 2 * PX) * (NZ + 2 * PZ)).fill(SEA), BX = NX + 2 * PX; for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const h = small[j * NX + i]; HOME.bed[j * NX + i] = Math.min(0, h - SEA); big[(j + PZ) * BX + i + PX] = Math.max(h, SEA); }
+    H = big; NX = BX; NZ += 2 * PZ; WIDE = (NX - 1) * CELL; DEEP = (NZ - 1) * CELL;
+    // Each island: its own piece, made by slimo-isle-shape.js, on the same grid.
+    for (const q of ISLES.list) { const shape = globalThis.SlimoIsleShape?.[q.id]; if (!shape) continue; const n = Math.ceil(q.r * 1.32 / CELL), ci = Math.round((q.x + WIDE / 2) / CELL), cj = Math.round((q.z + DEEP / 2) / CELL), S = n * 2 + 1, h = shape(q, S, CELL, (ci - n) * CELL - WIDE / 2, (cj - n) * CELL - DEEP / 2, { noise, ridge, smooth, mix, clamp, hash, SEA }), bed = new Float32Array(S * S); for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const v = h[j * S + i]; bed[j * S + i] = Math.min(0, v - SEA); H[(cj - n + j) * NX + ci - n + i] = Math.max(v, SEA); } deepMap.set(q.id, { S, bed, rock: h.rock, x0: (ci - n) * CELL - WIDE / 2, z0: (cj - n) * CELL - DEEP / 2, i0: ci - n, j0: cj - n }); }
+  }
+  // How high the ground is above the sea, under water too. For the colour of the water and its foam.
+  function rise(x, z) { const h = at(x, z); if (h > SEA + .001) return h - SEA; const look = (bed, S, T2, x0, z0) => { const i = Math.round((x - x0) / CELL), j = Math.round((z - z0) / CELL); return i < 0 || j < 0 || i >= S || j >= T2 ? -7 : bed[j * S + i]; }; for (const q of ISLES.list) { const d = deepMap.get(q.id); if (d && Math.abs(x - q.x) < q.r * 1.32 && Math.abs(z - q.z) < q.r * 1.32) return look(d.bed, d.S, d.S, d.x0, d.z0); } return Math.abs(x) < HOME.WIDE / 2 && Math.abs(z) < HOME.DEEP / 2 ? look(HOME.bed, HOME.NX, HOME.NZ, -HOME.WIDE / 2, -HOME.DEEP / 2) : -7; }
   // Across a boardwalk the ground is level: every corner near one takes the height of the way at the nearest plank.
   { const was = H.slice(), read = (x, z) => { const u = (x + WIDE / 2) / CELL, v = (z + DEEP / 2) / CELL, i = Math.floor(u), j = Math.floor(v), k = j * NX + i; return mix(mix(was[k], was[k + 1], u - i), mix(was[k + NX], was[k + NX + 1], u - i), v - j); }, near = new Map(); for (const b of W.boards || []) { const y = read(b.x, b.z), ci = Math.round((b.x + WIDE / 2) / CELL), cj = Math.round((b.z + DEEP / 2) / CELL); for (let j = cj - 2; j <= cj + 2; j++) for (let i = ci - 2; i <= ci + 2; i++) { const d = Math.hypot(i * CELL - WIDE / 2 - b.x, j * CELL - DEEP / 2 - b.z), k = j * NX + i; if (d < 5 && d < (near.get(k)?.d ?? 9)) near.set(k, { d, y }); } } for (const [k, q] of near) H[k] = q.y; }
   // The same two triangles per square as the ground mesh, so a foot never sinks in or floats.
@@ -110,25 +121,25 @@ globalThis.SlimoHills = (() => {
     };
     // What is culled is culled where it is drawn.
     const sees = T.Frustum.prototype.intersectsSphere, ball = new T.Sphere();
-    T.Frustum.prototype.intersectsSphere = function (s) { if (!frame[0]) return sees.call(this, s); ball.copy(s); ball.center.y += at(s.center.x, s.center.z) - frame[2]; if (Math.max(Math.abs(s.center.x), Math.abs(s.center.z)) + s.radius > W.town.half + 4) ball.radius += Math.min(12, .8 + s.radius * .38); return sees.call(this, ball); };
+    T.Frustum.prototype.intersectsSphere = function (s) { if (!frame[0]) return sees.call(this, s); ball.copy(s); ball.center.y += at(s.center.x, s.center.z) - frame[2]; if (Math.max(Math.abs(s.center.x), Math.abs(s.center.z)) + s.radius > W.town.half + 4) ball.radius += Math.min(12, .8 + s.radius * .38); return sees.call(this, ball); }; T.Frustum.prototype.intersectsSphere.plain = sees;
   }
   // ------------------------------------------------------------ every frame
-  const lift = (x, z) => frame[0] ? at(x, z) - frame[2] : 0; let fresh = true;
+  const S = {}, lift = (x, z) => frame[0] ? at(x, z) - frame[2] + (S.swell ? S.swell(x, z) : 0) : 0; let fresh = true;
   // Follows the height under you, a little softly, so small steps do not shake the picture.
   function follow(on, x, z, dt) { on = can && on; if (!on) { frame[0] = 0; fresh = true; return; } const to = at(x, z); frame[2] = fresh || Math.abs(to - frame[2]) > 5 ? to : frame[2] + (to - frame[2]) * (1 - Math.exp(-14 * dt)); frame[0] = 1; fresh = false; }
   // Keeps the camera out of the hills, also the ones between you and it, and looks a little up when the way goes up.
   let raise = 0;
   function camera(spot, target, x, z, dt = .016) {
     if (!frame[0]) { raise = 0; return; } let need = 0; for (let i = 2; i <= 6; i++) { const k = i / 6, px = x + (spot.x - x) * k, pz = z + (spot.z - z) * k, y = 1.1 + (spot.y - 1.1) * k; need = Math.max(need, (lift(px, pz) + (k > .7 ? 1.15 : .7) - y) / k); }
-    raise += (need - raise) * (1 - Math.exp(-(need > raise ? 16 : 5) * dt)); spot.y += raise; const ahead = (lift(x + (target.x - x) * .5, z + (target.z - z) * .5) + lift(target.x, target.z)) * .5; target.y += clamp(ahead * .62, -5, 7) + raise * .3;
+    raise += (need - raise) * (1 - Math.exp(-(need > raise ? 16 : 5) * dt)); spot.y += raise; const ahead = (lift(x + (target.x - x) * .5, z + (target.z - z) * .5) + lift(target.x, target.z)) * .5; target.y += clamp(ahead * .62, -5, 3.4) + raise * .3;
   }
   // Living things stay whole on a slope. Their materials are marked with solid(), so the shader leaves them alone, and the game lifts
   // them itself: stand() puts a slime on the hill, leaning with it, and gives back a way to undo that after drawing.
   const solid = m => { for (const q of Array.isArray(m) ? m : [m]) if (q && !q.isShaderMaterial && q.defines?.HILL_NONE === undefined) { q.defines = { ...(q.defines || {}), HILL_NONE: '' }; q.needsUpdate = true; } return m; }, solidAll = o => { o.traverse(c => { if (c.material) solid(c.material); }); return o; };
-  const shade = can ? solid(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking })) : undefined, UP = T && new T.Vector3(0, 1, 0), N = T && new T.Vector3(), Q = T && new T.Quaternion(), A = T && new T.Matrix4(), B = T && new T.Matrix4(), none = () => {};
+  const shade = can ? solid(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking })) : undefined, UP = T && new T.Vector3(0, 1, 0), N = T && new T.Vector3(), Q = T && new T.Quaternion(), B1 = T && new T.Quaternion(), E = T && new T.Euler(), A = T && new T.Matrix4(), B = T && new T.Matrix4(), none = () => {};
   function stand(m, dt = .016) {
     if (!frame[0] || !m?.root) return none; const r = m.root, x = r.position.x, z = r.position.z, g = slope(x, z), k = 1 - Math.exp(-12 * dt), l = m.lean ||= { x: 0, z: 0 }, hold = Math.max(0, 1 - r.position.y * 1.4) * .72; l.x += (g[0] * hold - l.x) * k; l.z += (g[1] * hold - l.z) * k;
-    const y = r.position.y, turn = r.quaternion.clone(), cloth = m.cloth, was = cloth && cloth.matrix.clone(), up = lift(x, z); Q.setFromUnitVectors(UP, N.set(-l.x, 1, -l.z).normalize()); r.position.y += up; r.quaternion.premultiply(Q); r.updateMatrixWorld();
+    const y = r.position.y, turn = r.quaternion.clone(), cloth = m.cloth, was = cloth && cloth.matrix.clone(), sit = m.perch, up = sit ? at(x, z) - frame[2] + sit.y : lift(x, z); if (sit) Q.setFromEuler(E.set(sit.pitch, sit.yaw, sit.roll, 'YXZ')).multiply(B1.setFromAxisAngle(UP, -sit.yaw)); else Q.setFromUnitVectors(UP, N.set(-l.x, 1, -l.z).normalize()); r.position.y += up; r.quaternion.premultiply(Q); r.updateMatrixWorld();
     if (cloth) { A.makeTranslation(x, y + up, z).multiply(B.makeRotationFromQuaternion(Q)).multiply(B.makeTranslation(-x, -y, -z)); cloth.matrix.premultiply(A); cloth.matrixWorldNeedsUpdate = true; }
     return () => { r.position.y = y; r.quaternion.copy(turn); if (cloth) { cloth.matrix.copy(was); cloth.matrixWorldNeedsUpdate = true; } };
   }
@@ -169,13 +180,13 @@ globalThis.SlimoHills = (() => {
   // Runs something with the hills switched off, such as a photo of a hat.
   function off(run) { const was = frame[0]; frame[0] = 0; try { return run(); } finally { frame[0] = was; } }
   // The ground itself: one corner for each number in the map.
-  function ground() { const g = new T.PlaneGeometry(WIDE, DEEP, NX - 1, NZ - 1), p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / (W.x * 2 + 110) + .5, p.getY(i) / (W.z * 2 + 110) + .5); return g; }
+  function ground() { const g = new T.PlaneGeometry(HOME.WIDE, HOME.DEEP, HOME.NX - 1, HOME.NZ - 1), p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) p.setZ(i, HOME.bed[i]), uv.setXY(i, p.getX(i) / (W.x * 2 + 110) + .5, p.getY(i) / (W.z * 2 + 110) + .5); return g; }
   // Cuts the ground into tiles that share its corners, so only what is in sight is drawn. Tiles in the mountains need no more either.
   function tile(floor, n = 5) { // Each tile is one draw call; small ones cost more calls than the triangles they save.
-    const g = floor.geometry, idx = g.index.array, wide = NX - 1, deep = NZ - 1, p = g.attributes.position, all = []; for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) {
-      const i0 = Math.floor(a * wide / n), i1 = Math.floor((a + 1) * wide / n), j0 = Math.floor(b * deep / n), j1 = Math.floor((b + 1) * deep / n), list = []; let low = 1e9, high = -1e9; for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) { const o = (j * wide + i) * 6; for (let e = 0; e < 6; e++) list.push(idx[o + e]); const h = H[j * NX + i]; low = Math.min(low, h); high = Math.max(high, h); }
+    const { NX, NZ } = HOME, home = (i, j) => (j + PZ) * (NX + 2 * PX) + i + PX, g = floor.geometry, idx = g.index.array, wide = NX - 1, deep = NZ - 1, p = g.attributes.position, all = []; for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) {
+      const i0 = Math.floor(a * wide / n), i1 = Math.floor((a + 1) * wide / n), j0 = Math.floor(b * deep / n), j1 = Math.floor((b + 1) * deep / n), list = []; let low = 1e9, high = -1e9; for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) { const o = (j * wide + i) * 6; for (let e = 0; e < 6; e++) list.push(idx[o + e]); const h = H[home(i, j)] + HOME.bed[j * NX + i]; low = Math.min(low, h); high = Math.max(high, h); }
       const q = new T.BufferGeometry(); for (const k of Object.keys(g.attributes)) q.setAttribute(k, g.attributes[k]); q.setIndex(list); const x = p.getX(j0 * NX + i0), y = p.getY(j0 * NX + i0), x1 = p.getX(j1 * NX + i1), y1 = p.getY(j1 * NX + i1), c = new T.Vector3((x + x1) / 2, (y + y1) / 2, 0); q.boundingSphere = new T.Sphere(c, Math.hypot(x1 - x, y1 - y) / 2 + (high - low) * .5); all.push(q);
     } floor.geometry = all.shift(); floor.frustumCulled = true; for (const q of all) { const m = new T.Mesh(q, floor.material); m.receiveShadow = floor.receiveShadow; m.renderOrder = floor.renderOrder; floor.add(m); }
   }
-  return { tile, H, NX, NZ, CELL, WIDE, DEEP, at, lift, slope, frame, follow, camera, solid, solidAll, stand, hold, settle, straighten, drape, sea, shade, off, ground, PARS, can, map, shadowAt(x, z) { frame[3] = at(x, z); } };
+  return Object.assign(S, { tile, H, NX, NZ, CELL, WIDE, DEEP, SEA, HOME, deepMap, rise, noise, ridge, at, lift, slope, frame, follow, camera, solid, solidAll, stand, hold, settle, straighten, drape, sea, shade, off, ground, PARS, can, map, shadowAt(x, z) { frame[3] = at(x, z); } });
 })();

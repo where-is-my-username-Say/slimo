@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import './slimo-world.js'; import './slimo-townlife.js';
+import './slimo-isles.js'; import './slimo-world.js'; import './slimo-townlife.js';
 const L = globalThis.SlimoTownLife, W = globalThis.SlimoWorld, seeded = (s = 9) => () => (s = s * 16807 % 2147483647) / 2147483647;
 function town(count, seconds, env = {}, each) { const roll = seeded(), list = Array.from({ length: count }, (_, i) => L.settle({ i, side: (i % 7 - 3) * .2, speed: 1 + i % 10 * .08 }, roll)); for (const s of list) s.busy = () => list.filter(q => q.goal.market).length; const e = { night: false, rain: false, roll, ...env }; for (let n = 0; n < seconds * 20; n++) { L.meet(list, e, .05); for (const s of list) L.step(s, .05, e, !!s.talk); each?.(list, n / 20); } return list; }
 test('there is plenty to do, all over the city, and never inside the fight ring', () => {

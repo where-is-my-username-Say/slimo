@@ -173,7 +173,7 @@ const SlimoArmory = (() => {
     for (const list of bins.values()) { if (list.length < 2) continue; const pos = [], nor = [], index = []; for (const o of list) { m.multiplyMatrices(root, o.matrixWorld); n.getNormalMatrix(m); const flip = m.determinant() < 0, a = o.geometry.attributes, at = o.geometry.index, first = pos.length / 3, count = at ? at.count : a.position.count; for (let j = 0; j < a.position.count; j++) { v.fromBufferAttribute(a.position, j).applyMatrix4(m); pos.push(v.x, v.y, v.z); v.fromBufferAttribute(a.normal, j).applyMatrix3(n).normalize(); nor.push(v.x, v.y, v.z); } for (let i = 0; i < count; i += 3) for (const q of flip ? [0, 2, 1] : [0, 1, 2]) index.push(first + (at ? at.getX(i + q) : i + q)); if (o.geometry.userData.own) o.geometry.dispose(); o.parent.remove(o); }
       const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); geo.setIndex(index); put(g, geo, list[0].material, 0, 0, 0, 1); }
   }
-  function make(item) { const g = new T.Group(); makers[GEAR.bases[item.b].slot][item.b](g, item.r); weld(g); if (item.r > 2 && !g.userData.flame) g.userData.flame = GEAR.rarities[item.r].color; return g; }
+  function make(item) { const g = new T.Group(); if (GEAR.bases[item.b].slot === 'boots') { for (const e of [-1, 1]) { const q = new T.Group(); makers.boots[item.b](q, item.r); weld(q); q.position.set(e * .3, 0, 0); q.rotation.y = e * .22; q.scale.x = e; q.userData.side = e; g.add(q); } g.userData.boots = true; return g; } makers[GEAR.bases[item.b].slot][item.b](g, item.r); weld(g); if (item.r > 2 && !g.userData.flame) g.userData.flame = GEAR.rarities[item.r].color; return g; }
 
   // ------------------------------------------------------------ wearing it
   // host is the slime's body, so everything squashes and leans with it.
@@ -182,6 +182,7 @@ const SlimoArmory = (() => {
     for (const slot of GEAR.slotIds) {
       const item = set?.[slot], key = item ? item.b + item.r : ''; if ((on[slot]?.key || '') === key) continue; if (on[slot]) strip(on[slot].g); delete on[slot]; if (!item) continue;
       const g = make(item); on[slot] = { key, g, item }; host.add(g); if (slot === 'weapon') g.scale.setScalar(1.24);
+      if (slot === 'boots') { g.scale.setScalar(1.5); g.position.set(0, -.03, wide(.14) - .2); }
       if (slot === 'charm') { const z = wide(.62) + (set.armor && set.armor.b !== 'vest' && set.armor.b !== 'chain' ? .31 : .16); g.position.set(0, .56, z); g.scale.setScalar(1.15); const cord = hoop(g, mat(0x4a2f22), .78, .03, .016, -1.2, 2.4); cord.position.set(0, (low(.74) - .56) / 1.15, -z / 1.15); cord.scale.setScalar(1 / 1.15); }
     }
     if (!on.weapon) { if (m.swoosh) m.swoosh.visible = false; }
@@ -209,6 +210,7 @@ const SlimoArmory = (() => {
       if (g.userData.flame && !still && dt && rollFx() < dt * (9 + busy * 40)) { D.set(0, .4 + rollFx() * 1.2, 0).applyMatrix4(g.matrixWorld); if (camera.layers.test(scene.layers)) particles(D.x, D.y, D.z, 1, g.userData.flame, .3, 1.3, .55, 'drop'); }
     }
     if (s) { const up = p.hit > 0 || p.stun > 0 || performance.now() - (m.blocked || -999) < 300 ? 1 : 0, x = -RIGHT * (1.27 - up * .6), z = .5 + up * .62 - run * .12; s.g.position.set(x, .62 + up * .18 - sway, z); s.g.rotation.set(-.08, -RIGHT * (.62 - up * .5), 0); s.g.scale.setScalar(.92); hand(-RIGHT, x * .93, .6 + up * .18 - sway, z - .16, 1); }
+    if (on.boots) for (const q of on.boots.g.children) { const air = p.air > .1 ? 1 : 0, w = still ? 0 : Math.sin(time * 11 + (q.userData.side > 0 ? Math.PI : 0)) * run; q.position.z = w * .16 - air * .12; q.position.y = Math.max(0, w) * .12 + air * .06; q.rotation.x = -w * .35 + air * .5; }
     if (on.charm) { on.charm.g.rotation.z = still ? 0 : Math.sin(time * 3.1) * .08 + (m.wobble || 0) * .3; on.charm.g.rotation.x = -.22 - run * .2; }
   }
   const run0 = p => clamp(Math.hypot(p.vx || 0, p.vz || 0) / 7.5, 0, 1);
@@ -222,14 +224,14 @@ const SlimoArmory = (() => {
 
   // ------------------------------------------------------------ item pictures
   const shots = new Map(), SIZE = 176; let studio = null;
-  const VIEW = { weapon: [0, .62, 0, 1.28, [0, 0, -.72]], shield: [0, 0, 0, .86, [.1, -.5, .06]], helm: [0, 1.5, 0, 1.15, [.16, .5, 0]], armor: [0, .56, 0, 1.3, [.22, .5, 0]], charm: [0, 0, 0, .25, [.1, .4, .1]] }, TALL = { colossus: 1.5, rapier: 1.36, katana: 1.36, starblade: 1.36, sunguard: 1.05, aegis: .98, gladiator: 1.3, dragonhelm: 1.32, knighthelm: 1.25, crystalhelm: 1.1 };
+  const VIEW = { weapon: [0, .62, 0, 1.28, [0, 0, -.72]], shield: [0, 0, 0, .86, [.1, -.5, .06]], helm: [0, 1.5, 0, 1.15, [.16, .5, 0]], armor: [0, .56, 0, 1.3, [.22, .5, 0]], charm: [0, 0, 0, .25, [.1, .4, .1]], boots: [0, .26, .05, .56, [.32, -.62, 0]] }, TALL = { colossus: 1.5, rapier: 1.36, katana: 1.36, starblade: 1.36, sunguard: 1.05, aegis: .98, gladiator: 1.3, dragonhelm: 1.32, knighthelm: 1.25, crystalhelm: 1.1 };
   function photo(item) {
     const key = item.b + item.r; if (shots.has(key)) return shots.get(key); const slot = GEAR.bases[item.b].slot;
     if (!studio) { const s = new T.Scene(), c = new T.PerspectiveCamera(26, 1, .05, 30), turn = new T.Group(), l = new T.DirectionalLight(0xfff0d8, 1.25), k = new T.DirectionalLight(0x9fc4ff, .75); l.position.set(3, 5, 5); k.position.set(-5, 1, -3); s.add(new T.HemisphereLight(0xffffff, 0x54607a, .7), l, k, turn); s.environment = scene.environment; studio = { s, c, turn, target: new T.WebGLRenderTarget(SIZE, SIZE, { encoding: T.sRGBEncoding }), pixels: new Uint8Array(SIZE * SIZE * 4) }; }
     const { s, c, turn, target, pixels } = studio, [x, y, z, r, rot] = VIEW[slot], g = make(item), size = TALL[item.b] || r; g.position.set(-x, -y, -z); turn.add(g); turn.rotation.set(...rot); c.position.set(0, 0, size / Math.tan(13 * Math.PI / 180) * 1.02); c.lookAt(0, 0, 0); s.updateMatrixWorld(true);
     const url = capture(s, c, target, pixels, SIZE); strip(g); shots.set(key, url); return url;
   }
-  return { make, wear, drop, pose, photo, taken: item => shots.get(item.b + item.r), get ids() { return Object.fromEntries(Object.entries(makers).map(([k, v]) => [k, Object.keys(v)])); },
+  return { capture, make, wear, drop, pose, photo, taken: item => shots.get(item.b + item.r), get ids() { return Object.fromEntries(Object.entries(makers).map(([k, v]) => [k, Object.keys(v)])); },
     // For slimo-arsenal.js, which adds more models with the same tools.
     forge: { GEAR, TALL, makers, put, mat, hot, gold, metal, silver, dark, leather, wood, glass, glowOf, blade, taper, hilt, vein, plate, kite, bowl, wide, low, shell, wrap, hoop, around, helmet, hood, onHead, pads, cape, tassets, suit, cloth, gloss, moon, disc, ring, star5, FRONT, OPEN, TOP, ball, facet, tube, cube, horn, dome: SlimoWardrobe.kit.dome, starGeo, TAU } };
 })();

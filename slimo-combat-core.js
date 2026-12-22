@@ -299,7 +299,7 @@ class MeadowCombat {
           q.vx-=2*dot*nx;q.vz-=2*dot*nz;q.x+=nx*.08;q.z+=nz*.08;q.life=.8;
         }
       }else{q.x=nx;q.z=nz;q.y=ny;}
-      if(Math.hypot(q.x/W.x,q.z/W.z)>1.08&&!W.castle.near(q.x,q.z))q.life=0;
+      if(Math.hypot(q.x/W.x,q.z/W.z)>1.08&&!W.castle.near(q.x,q.z)&&!globalThis.SlimoIsles.isleAt(q.x,q.z,8))q.life=0;
       if(q.armed&&!W.insideRing(q.x,q.z))q.armed=false; // A shot that leaves the gold ring can never hurt a player again.
     }
     this.bullets=this.bullets.filter(q=>q.life>0);
@@ -325,7 +325,7 @@ class MeadowCombat {
       if(p.suplex)continue;
       const active=this.active(p),ix=active?p.ix||0:0,iz=active?p.iz||0:0,len=Math.max(1,Math.hypot(ix,iz));
       const air=p.air>0||p.vy>0,base=p.stun>0?1.15:p.airLand>0?3.4:p.air>0?7.35:p.attack?(p.attack==='nova'?.5:3.9):p.dashTime>0?.54:7.35;
-      const speed=base*(p.chill>0?1-p.chillAmount:1)*(p.pace||1),factor=1-Math.exp(-(p.dashTime>0?28:19)*dt);
+      const speed=base*(p.chill>0?1-p.chillAmount:1)*(p.pace||1),factor=1-Math.exp(-(p.dashTime>0?28:19)*(p.grip??1)*dt);
       p.vx+=(ix/len*speed-p.vx)*factor;p.vz+=(iz/len*speed-p.vz)*factor;
       p.x+=(p.vx+p.kx)*dt;p.z+=(p.vz+p.kz)*dt;
       const drag=Math.exp(-dt*(p.dashTime>0?2.4:air?4.1:12.5));p.kx*=drag;p.kz*=drag;

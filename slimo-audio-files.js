@@ -25,5 +25,7 @@ const AUDIO_FILES = {
   "music-obsidian": "./music-obsidian.mp3",
   "music-boss": "./music-boss.mp3",
   "music-castle": "./music-castle.mp3",
+  "music-desert": "./music-desert.mp3",
+  "music-sea": "./music-sea.mp3",
   "atomic-fx": "./atomic-fx.mp3"
 };

@@ -7,7 +7,7 @@ globalThis.SlimoLand = (() => {
   const G = { kind: '', code: '', cool: {}, place: '', keeper: null, shop: null, tree: null, spin: 0, shopWeight: 0, flow: 0, flowUntil: 0, fought: -99, held: false, target: 0, shown: { coins: -1 } };
   const inWorld = () => mode === 'public', hosted = () => inWorld() && !!G.kind, say = m => { if (publicRoom.ws?.readyState === 1) publicRoom.ws.send(JSON.stringify(m)); };
   const BAKE = globalThis.SlimoBakery, eating = (kind = 'meal') => { const m = hero()[kind]; return m && BAKE.is(kind, m.id) && m.until > Date.now() ? m : null; }, plate = () => ({ meal: eating()?.id, drink: eating('drink')?.id });
-  const sheet = () => ({ level: hero().level, ...plate(), cakes: hero().cakes || 0, skills: hero().skills, relics: hero().relics, look: save().look, gear: hero().gear, luck: hero().luck || {}, muts: hero().muts, ...(hero().soul ? { soul: hero().soul } : {}), ...(hero().pet ? { pet: hero().pet } : {}), st: globalThis.SlimoStory?.mask(hero()) || 0 }), tellHero = () => say({ t: 'hero', hero: sheet() });
+  const sheet = () => ({ level: hero().level, ...plate(), cakes: hero().cakes || 0, skills: hero().skills, relics: hero().relics, look: save().look, gear: hero().gear, luck: hero().luck || {}, muts: hero().muts, ...(hero().soul ? { soul: hero().soul } : {}), ...(hero().pet ? { pet: hero().pet } : {}), st: globalThis.SlimoStory?.mask(hero()) || 0, isles: hero().isles || [], pieces: hero().pieces || {} }), tellHero = () => say({ t: 'hero', hero: sheet() });
 
   // ------------------------------------------------------------ coming and going
   function enterWorld(code = '') { const id = code.toUpperCase().replace(/[^A-Z0-9]/g, ''); G.kind = id ? 'friend' : 'own'; G.code = id; void requestEnter('public', 'world'); }
@@ -43,7 +43,7 @@ globalThis.SlimoLand = (() => {
 
   // ------------------------------------------------------------ messages from the world
   function receive(q) {
-    if (q.t === 'realm') { VIEW.update(q); return true; } if (LEG()?.receive(q) || globalThis.SlimoBossUI?.receive(q)) return true;
+    if (q.t === 'realm') { VIEW.update(q); return true; } if (globalThis.SlimoSeaUI?.receive(q) || LEG()?.receive(q) || globalThis.SlimoBossUI?.receive(q)) return true;
     if (q.t === 'realmFx') { for (const e of q.events.slice(0, 160)) { if (e.type === 'mhit' && e.i === publicRoom.id) { G.flow = performance.now() < G.flowUntil ? Math.min(6, G.flow + (e.heavy || Math.random() < .5 ? 1 : 0)) : 1; G.flowUntil = performance.now() + R.COMBO_WINDOW * 1000; G.fought = performance.now(); } VIEW.event(e, publicRoom.id); } return true; }
     if (q.t === 'gain') { gain(q); return true; }
     if (q.t === 'loot') { save().coins += Math.max(0, Math.min(5000, q.coins | 0)); G.coinPop = performance.now(); store(); playSound('ping'); word({ x: state.p[0].x, z: state.p[0].z, height: .5, id: 3 }, '+' + q.coins, '#ffd23c', true); return true; }
@@ -218,7 +218,7 @@ globalThis.SlimoLand = (() => {
   async function makeCode() { const b = $('inviteMake'); b.disabled = true; setText(b, 'Opening…'); try { await NET.invite(); } catch (e) { toast(e.message); } b.disabled = false; setText(b, 'Open to friends'); $('landInvite').hidden = true; showInvite(); }
 
   // ------------------------------------------------------------ every frame
-  function frame(dt) { globalThis.SlimoStoryUI?.frame(dt);
+  function frame(dt) { globalThis.SlimoStoryUI?.frame(dt); globalThis.SlimoSeaUI?.frame(dt);
     skinClock.value = settings.reduced ? 1 : clock % 300; BAG()?.frame(dt); LEG()?.frame(dt); if (!inWorld() || !publicRoom.id) return; const p = state.p[0], now = performance.now(); if ($('landHud').hidden) joined();
     if (performance.now() - mealAt > 5000) drawMeal();
     const town = WORLD.inTown(p.x, p.z), zone = town ? WORLD.town : WORLD.zoneAt(p.x, p.z), name = zone?.name || ''; if (name && name !== G.place) { const first = G.place; G.place = name; const banner = $('landZone'); banner.hidden = false; setText($('zoneName'), name); setText($('zoneNote'), town ? 'Safe zone' : 'Level ' + zone.level + '+' + (hero().level < zone.level - 1 ? ' · Dangerous for you' : '')); banner.style.animation = 'none'; void banner.offsetWidth; banner.style.animation = ''; if (first) playSound('ui'); if (zone && !town && !hero().seen.includes('z' + zone.id)) { hero().seen.push('z' + zone.id); store(); if (zone.id !== 'meadow') setTimeout(() => toast('You can now travel to ' + name + ' from the map.'), 1500); } } document.body.classList.toggle('in-town', town);

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const read = f => readFileSync(new URL('./' + f, import.meta.url), 'utf8');
 function harness() {
-  const c = vm.createContext({ console, Math, performance, clamp: (v, a, b) => Math.max(a, Math.min(b, v)), audio: null }); c.globalThis = c; for (const f of ['slimo-world.js', 'slimo-audio-synth.js', 'slimo-soundscape.js']) vm.runInContext(read(f), c); return c;
+  const c = vm.createContext({ console, Math, performance, clamp: (v, a, b) => Math.max(a, Math.min(b, v)), audio: null }); c.globalThis = c; for (const f of ['slimo-isles.js', 'slimo-world.js', 'slimo-audio-synth.js', 'slimo-soundscape.js']) vm.runInContext(read(f), c); return c;
 }
 test('every loop is audible, never clips and repeats without a click', () => {
   const c = harness(), ids = vm.runInContext('Object.keys(SlimoSoundscape.loops)', c); assert.deepEqual([...ids], ['wind', 'leaves', 'water', 'rain', 'chatter', 'crickets', 'frogs']);

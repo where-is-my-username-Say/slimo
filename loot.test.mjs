@@ -3,18 +3,18 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import './slimo-bakery.js'; import './slimo-meadow-combat.js';
 import './slimo-network.js';
-import './slimo-gear.js';
+import './slimo-isle-sets.js'; import './slimo-gear.js';
 import './slimo-legend.js';
-import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-boss.js';import './slimo-ascend.js';
+import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-seas.js'; import './slimo-boss.js';import './slimo-ascend.js';
 import './slimo-beasts.js';
 import './slimo-realm.js';
 import './slimo-solo.js';
 const G = globalThis.SlimoGear, R = globalThis.SlimoRealm, S = globalThis.SlimoSolo, read = f => readFileSync(new URL(f, import.meta.url), 'utf8');
-const BOSSES = [...Object.values(R.roster).map(l => l.at(-1)), 'raid'];
+const BOSSES = [...Object.entries(R.roster).filter(q => q[0] !== 'desert').map(q => q[1].at(-1)), 'raid'];
 function seeded(a) { return () => { a = a * 1664525 + 1013904223 >>> 0; return a / 2 ** 32; }; }
-test('every boss has four things of its own, one for each place, and they make a set', () => {
+test('every boss has six things of its own, one for each place, and they make a set', () => {
   assert.deepEqual(Object.keys(G.bossItems).sort(), [...BOSSES].sort());
-  for (const b of BOSSES) { const list = G.bossItems[b].map(id => G.bases[id]); assert.deepEqual(list.map(i => i.slot).sort(), ['armor', 'helm', 'shield', 'weapon'], b); assert.equal(new Set(list.map(i => i.set)).size, 1); assert.ok(G.sets[list[0].set].fx); assert.ok(list.every(i => i.least === 3)); }
+  for (const b of BOSSES) { const list = G.bossItems[b].map(id => G.bases[id]); assert.deepEqual(list.map(i => i.slot).sort(), ['armor', 'boots', 'charm', 'helm', 'shield', 'weapon'], b); assert.equal(new Set(list.map(i => i.set)).size, 1); assert.ok(G.sets[list[0].set].fx); assert.ok(list.every(i => i.least === 3)); }
 });
 test('nothing but the boss itself gives them: not monsters, chests, shops or other bosses', () => {
   const random = seeded(7); for (let i = 0; i < 6000; i++) { const q = G.roll(random, 5, 36, ['normal', 'elite', 'boss', 'shop'][i % 4]); assert.ok(!G.bases[q.b].boss); }

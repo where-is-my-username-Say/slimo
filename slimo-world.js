@@ -2,7 +2,7 @@
 
 // Shared world/ability contract used by the browser and the authoritative Worker.
 globalThis.SlimoWorld = (() => {
-  const x = 300, z = 288, ring = Object.freeze({ x: 0, z: 0, radius: 8.8 });
+  const ISLES = globalThis.SlimoIsles, isles = ISLES.list, x = 300, z = 288, ring = Object.freeze({ x: 0, z: 0, radius: 8.8 });
   // ------------------------------------------------------------ occupancy grid
   // One cell per square metre. Everything solid is stamped here before it exists anywhere else, and
   // place() refuses a spot that is taken, so two objects can never share ground.
@@ -38,7 +38,7 @@ globalThis.SlimoWorld = (() => {
   const local = o => (lx, lz) => ({ x: o.x + lx * Math.cos(o.yaw) + lz * Math.sin(o.yaw), z: o.z - lx * Math.sin(o.yaw) + lz * Math.cos(o.yaw) });
   for (const q of zones) { Object.assign(q.base, { w: q.base.r * 1.7, d: q.base.r * 1.7, zone: q.id }); q.base.world = local(q.base); q.arena.zone = q.id; q.arena.world = local(q.arena); q.areas = q.areas.map(([look, name, ax, az, r]) => ({ look, name, x: ax, z: az, r, zone: q.id })); }
   // Which land a point belongs to. Only for looks: ground, grass, trees.
-  const landAt = (px, pz) => zones.reduce((a, b) => Math.hypot(b.x - px, b.z - pz) < Math.hypot(a.x - px, a.z - pz) ? b : a);
+  const landAt = (px, pz) => ISLES.isleAt(px, pz, 30) || zones.reduce((a, b) => Math.hypot(b.x - px, b.z - pz) < Math.hypot(a.x - px, a.z - pz) ? b : a);
   const landmarks = [{ id: 'ring', name: 'Duel Ring', x: 0, z: 0, color: 0xffd28a }, ...zones.map(({ id, name, x, z, color }) => ({ id, name, x, z, color }))];
   const ROAD_HALF = 2.4, cover = [], structures = [], rocks = [], trees = [], ponds = [], props = [], walls = [];
   // Roads: corner points, rounded twice, then one point every 1.5 m.
@@ -248,7 +248,7 @@ globalThis.SlimoWorld = (() => {
     strew('obsidian', 'basalt', 16, () => 1.8 + random() * 1.2, r => 2 + r * 1.8, 20, 88, () => ({ row: Math.floor(random() * 3), len: 3 })); strew('obsidian', 'mesa', 12, () => 3.6 + random() * 3.2, r => 4 + r * 1.2, 52, 92); strew('obsidian', 'firevent', 9, 1.1, 1.4, 14, 78, () => ({ n: 1 })); strew('obsidian', 'slag', 9, () => 1.6 + random() * 1.1, r => r * .9, 12, 72); strew('obsidian', 'cart', 4, 1.2, 1.4, 14, 66); }
 
   // ------------------------------------------------------------ rocks and trees: try spots until one is free
-  const within = (px, pz, edge = .9) => Math.hypot(px / x, pz / z) < edge, zoneAt = (px, pz, f = 1) => zones.find(q => Math.hypot(px - q.x, pz - q.z) < q.r * f) || null;
+  const within = (px, pz, edge = .9) => Math.hypot(px / x, pz / z) < edge, zoneAt = (px, pz, f = 1) => ISLES.isleAt(px, pz) || zones.find(q => Math.hypot(px - q.x, pz - q.z) < q.r * f) || null;
   for (let tries = 0; rocks.length < 90 && tries < 2400; tries++) {
     const a = random() * Math.PI * 2, d = Math.sqrt(random()) * .93, r = .9 + random() * .85, o = { kind: 'rock', x: Math.cos(a) * d * x, z: Math.sin(a) * d * z, r, height: 1.3 + r * .55 };
     if (Math.max(Math.abs(o.x), Math.abs(o.z)) < H + 5 || ['crystals', 'hollow'].includes(landAt(o.x, o.z)?.id)) continue; place(rocks, o, r + .5);
@@ -272,7 +272,7 @@ globalThis.SlimoWorld = (() => {
   function coverNear(px, pz, reach = 8) { const found = new Set(); for (let a = Math.floor((px - reach) / 8); a <= Math.floor((px + reach) / 8); a++) for (let b = Math.floor((pz - reach) / 8); b <= Math.floor((pz + reach) / 8); b++) for (const c of coverCells.get(key(a, b)) || []) found.add(c); return [...found]; }
   // The dark castle stands in the far north-west corner, behind the mountains: four round yards in a row with a gate before
   // each. s runs along the row, away from the middle of the world; t to its right.
-  const castle = (() => {
+  let sea = null; const castle = (() => {
     const D = Math.SQRT1_2, at = (s, t = 0) => ({ x: -D * (s - t), z: -D * (s + t) }), along = (px, pz) => ({ s: -(px + pz) * D, t: (px - pz) * D }), stage = (id, name, s, r) => ({ id, name, s, r, ...at(s) });
     const stages = [stage('door', 'The Castle Door', 300, 13), stage('yard', 'The Inner City', 334, 14), stage('hall', 'The Great Hall', 368, 14), stage('throne', 'The Throne Room', 401, 13)], gates = [281, 316.5, 351, 385], half = 4.4;
     function inside(px, pz, c = 0) { const q = along(px, pz); if (q.s < 276 || q.s > 416) return false; return stages.some(y => Math.hypot(q.s - y.s, q.t) < y.r - c) || q.s < 401 && Math.abs(q.t) < half - c; }
@@ -282,10 +282,11 @@ globalThis.SlimoWorld = (() => {
       for (const y of stages) { const d = Math.hypot(q.s - y.s, q.t) || 1, off = d - (y.r - c); if (off < least) { least = off; s = y.s + (q.s - y.s) / d * (y.r - c); t = q.t / d * (y.r - c); } }
       if (q.s < 400) { const off = Math.abs(q.t) - (half - c); if (off < least) { least = off; s = q.s; t = Math.sign(q.t) * (half - c); } } const o = at(s, t); p.x = o.x; p.z = o.z; p.kx *= .6; p.kz *= .6; return true;
     }
-    return { name: 'The Dark Castle', stages, gates, half, at, along, inside, hold, yaw: Math.PI * 1.25, door: at(276), near: (px, pz, pad = 0) => { const q = along(px, pz); return q.s > 262 - pad && Math.abs(q.t) < 26 + pad; } };
+    return { name: 'The Dark Castle', stages, gates, half, at, along, inside, hold: (p, c) => (sea ||= ISLES.join({ x, z, castle })).hold(p, c) || hold(p, c), yaw: Math.PI * 1.25, door: at(276), near: (px, pz, pad = 0) => { const q = along(px, pz); return q.s > 262 - pad && Math.abs(q.t) < 26 + pad; } };
   })();
   function isPositionWalkable(px, pz, clearance = .9) {
     if (castle.inside(px, pz, clearance)) return true;
+    { const q = ISLES.isleAt(px, pz); if (q) return ISLES.depth(q, px, pz) > clearance + 1.5 && coverNear(px, pz, clearance + 1).every(c => Math.hypot(c.x - px, c.z - pz) >= c.r + clearance); }
     if (!Number.isFinite(px) || !Number.isFinite(pz) || Math.hypot(px / (x - clearance), pz / (z - clearance)) > 1) return false;
     return coverNear(px, pz, clearance + 1).every(c => Math.hypot(c.x - px, c.z - pz) >= c.r + clearance);
   }
@@ -413,7 +414,16 @@ globalThis.SlimoWorld = (() => {
   }
   // Props placed later may stand on a monster's home; move the home to free ground.
   for (const n of nodes) if (!isPositionWalkable(n.x, n.z, 1.45)) Object.assign(n, nearestWalkable(n.x, n.z, 1.5));
-  return Object.freeze({ x, z, castle, ring, rocks, trees, cover, structures, landmarks, town, zones, zoneAt, landAt, roads, spurs, roadDistance, buildings, buildingAt, stands, houses, towers, gates, blocks, bridges, stream, lava, boards, fissures, ice, banks, npcs, props, lamps, ponds, walls, nodes, chests, totems, shrines, secrets, dens, checkpoints, plaza, inTown, coverNear, isPositionWalkable, nearestWalkable, grid: { width: GW, height: GH, at, kinds: { FREE, SOLID, WATER, ROAD, PLAZA, KEEP } }, spells, passives, stat, buildKeys, cleanBuild, insideRing, wallSegments,
+  for (const q of isles) if (Array.isArray(q.areas[0])) q.areas = q.areas.map(([look, name, ax, az, r]) => ({ look, name, x: ax, z: az, r, zone: q.id }));
+  // ------------------------------------------------------------ the sea: rocks in the water round the old land, and everything on the new islands
+  let boathouse = null; const stacks = []; {
+    const add = o => { cover.push(o); for (let a = Math.floor((o.x - o.r) / 8); a <= Math.floor((o.x + o.r) / 8); a++) for (let b = Math.floor((o.z - o.r) / 8); b <= Math.floor((o.z + o.r) / 8); b++) { const k = key(a, b); if (!coverCells.has(k)) coverCells.set(k, []); coverCells.get(k).push(o); } };
+    const list = { push: add, some: run => cover.some(run) }, seeded = n => () => { n = (Math.imul(n, 1664525) + 1013904223) >>> 0; return n / 4294967296; }, rnd = seeded(5150);
+    for (let i = 0; i < 64; i++) { const a = i / 64 * Math.PI * 2 + rnd() * .08, d = 1.075 + rnd() * .12, o = { kind: 'seastack', x: Math.sin(a) * x * d, z: Math.cos(a) * z * d, r: 1.6 + rnd() ** 2 * 5, yaw: rnd() * 6.28, height: 99, land: landAt(Math.sin(a) * x * .9, Math.cos(a) * z * .9).id }; o.tall = o.r * (1.2 + rnd() * 1.3); if (rnd() < .3 || castle.along(o.x, o.z).s > 240 && Math.abs(castle.along(o.x, o.z).t) < 60 || Math.abs(a - 4.6) < .22) continue; stacks.push(o); add(o); }
+    let best = null; for (let i = 0; i < 90; i++) { const a = 4.6 + (i % 2 ? 1 : -1) * i * .009, hx = Math.sin(a) * x * .962, hz = Math.cos(a) * z * .962; if (isPositionWalkable(hx, hz, 6.5) && roadDistance(hx, hz) > 7 && !nodes.some(n => Math.hypot(n.x - hx, n.z - hz) < 9)) { best = { x: hx, z: hz, yaw: Math.atan2(-hx, -hz) }; break; } } must(best, 'boat house'); best.r = 3.6; best.door = { x: best.x + Math.sin(best.yaw) * 5.6, z: best.z + Math.cos(best.yaw) * 5.6 }; boathouse = best; for (const [lx, lz, r] of [[0, 0, 3], [-2, -2, 1.6], [2, -2, 1.6], [-2, 2.2, 1.3], [2, 2.2, 1.3]]) add({ kind: 'boathouse', x: best.x + lx * Math.cos(best.yaw) + lz * Math.sin(best.yaw), z: best.z + lz * Math.cos(best.yaw) - lx * Math.sin(best.yaw), r, height: 6 });
+    for (const q of isles) { const got = ISLES.furnish(q, { cover: list, seeded, walk: nearestWalkable }); q.things = got.things; for (const n of got.nodes) nodes.push({ id: nodes.length + 1, zone: q.id, tier: q.tier, ...n }); for (const c of got.chests) chests.push({ id: chests.length + 1, zone: q.id, tier: q.tier, ...c }); checkpoints.push({ id: checkpoints.length + 1, kind: 'checkpoint', name: q.arena.name, r: .9, height: 2.4, isle: true, ...got.check }); }
+  }
+  return Object.freeze({ x, z, isles, stacks, boathouse, land: id => zones.find(q => q.id === id) || isles.find(q => q.id === id), sea: (sea ||= ISLES.join({ x, z, castle })), castle, ring, rocks, trees, cover, structures, landmarks, town, zones, zoneAt, landAt, roads, spurs, roadDistance, buildings, buildingAt, stands, houses, towers, gates, blocks, bridges, stream, lava, boards, fissures, ice, banks, npcs, props, lamps, ponds, walls, nodes, chests, totems, shrines, secrets, dens, checkpoints, plaza, inTown, coverNear, isPositionWalkable, nearestWalkable, grid: { width: GW, height: GH, at, kinds: { FREE, SOLID, WATER, ROAD, PLAZA, KEEP } }, spells, passives, stat, buildKeys, cleanBuild, insideRing, wallSegments,
     starterBuild: Object.freeze({power:2,swift:2,colossus:1,guard:1,fire:1,frost:1}),
     spawn: Object.freeze({x: 0, z: 18.5}), protocol: 10, duelProtocol: 8, playerBytes: 40, buildPoints: 18 });
 })();

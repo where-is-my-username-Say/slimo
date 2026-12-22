@@ -30,6 +30,6 @@ test('reduced motion: no flips, no rolls, no idling, small hops', () => {
 });
 test('postcards: one for every place, kept by the save, and the page loads both files in the right order', async () => {
   const html = read('index.html'), photo = read('slimo-photo.js'); assert.ok(html.indexOf('slimo-acting.js') < html.indexOf('slimo-game.js') && html.indexOf('slimo-photo.js') > html.indexOf('slimo-pc.js'));
-  await import('./slimo-world.js'); await import('./slimo-solo.js'); const S = globalThis.SlimoSolo, save = S.freshSave(); for (const z of globalThis.SlimoWorld.zones) save.totals['card' + z.id[0].toUpperCase() + z.id.slice(1)] = 1; save.totals.cardCastle = save.totals.cardAll = 1; const back = S.readSave(JSON.parse(JSON.stringify(save))); assert.deepEqual(back.totals, save.totals);
+  await import('./slimo-isles.js'); await import('./slimo-world.js'); await import('./slimo-solo.js'); const S = globalThis.SlimoSolo, save = S.freshSave(); for (const z of globalThis.SlimoWorld.zones) save.totals['card' + z.id[0].toUpperCase() + z.id.slice(1)] = 1; save.totals.cardCastle = save.totals.cardAll = 1; const back = S.readSave(JSON.parse(JSON.stringify(save))); assert.deepEqual(back.totals, save.totals);
   assert.match(photo, /if \(!s\.totals\[q\.key\]\)/, 'coins only the first time'); assert.match(photo, /owned\(\) === PLACES\.length && !s\.totals\.cardAll/);
 });

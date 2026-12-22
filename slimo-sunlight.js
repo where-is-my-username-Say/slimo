@@ -90,9 +90,9 @@ globalThis.SlimoSunlight=(()=>{
   // Rays are pale gold at noon, amber in the evening and morning, and faint silver under the moon.
   function tint(out,T){tones||=[new T.Color(1,.9,.62),new T.Color(1,.56,.24),new T.Color(.42,.56,.9)];const power=Math.max(out.r,out.g,out.b);return out.copy(tones[0]).lerp(tones[1],now.warm).lerp(tones[2],now.night).multiplyScalar(power*(1+now.warm*.35-now.night*.35));}
   // How the light and the air change in each land: sun, sky, fog.
-  const LAND={meadow:[[1.02,1,.94],[1,1,1],0xa4bd98],hollow:[[.90,1,.82],[.84,1,.80],0x86a582],lake:[[.97,1.01,1.08],[.95,1,1.08],0xc2dcee],ruins:[[1.10,.96,.82],[1.04,.96,.88],0xdcb08c],crystals:[[1.02,.92,1.10],[.98,.90,1.14],0xb6a2dc],obsidian:[[1.10,.86,.72],[1.02,.88,.82],0xb08478]},air={sun:[1,1,1],sky:[1,1,1],fog:null,on:0};
+  const LAND={meadow:[[1.02,1,.94],[1,1,1],0xa4bd98],hollow:[[.90,1,.82],[.84,1,.80],0x86a582],lake:[[.97,1.01,1.08],[.95,1,1.08],0xc2dcee],ruins:[[1.10,.96,.82],[1.04,.96,.88],0xdcb08c],crystals:[[1.02,.92,1.10],[.98,.90,1.14],0xb6a2dc],obsidian:[[1.10,.86,.72],[1.02,.88,.82],0xb08478],desert:[[1.12,1.0,.84],[1.04,.98,.92],0xe8cfa0],sea:[[1.02,1.01,1],[1,1.02,1.06],0xa8cfe0]},air={sun:[1,1,1],sky:[1,1,1],fog:null,on:0};
   function breathe(place,sun,sky,fog,dome,night,cloud,T){
-    const id=place?.id||'meadow',L=LAND[id],k=.1;air.fog||=new T.Color(LAND.meadow[2]);air.on+=((place?.deep||0)-air.on)*k;for(let i=0;i<3;i++){air.sun[i]+=(L[0][i]-air.sun[i])*k;air.sky[i]+=(L[1][i]-air.sky[i])*k;}air.fog.lerp(new T.Color(L[2]),k);
+    const id=place?.id||'meadow',L=LAND[id]||LAND.meadow,k=.1;air.fog||=new T.Color(LAND.meadow[2]);air.on+=((place?.deep||0)-air.on)*k;for(let i=0;i<3;i++){air.sun[i]+=(L[0][i]-air.sun[i])*k;air.sky[i]+=(L[1][i]-air.sky[i])*k;}air.fog.lerp(new T.Color(L[2]),k);
     const m=(c,v)=>{c.r*=1+(v[0]-1)*air.on;c.g*=1+(v[1]-1)*air.on;c.b*=1+(v[2]-1)*air.on;};m(sun,air.sun);m(sky,air.sky);fog.lerp(air.fog,air.on*.4*(1-night*.8));
     const gloom=globalThis.SlimoCinema?.on?0:globalThis.SlimoStoryUI?.gloom||0;if(gloom>.01){const ink=new T.Color(0x6f5aa0);sun.lerp(ink,gloom*.26);sky.lerp(ink,gloom*.2);fog.lerp(ink,gloom*.34*(1-night*.8));} // Nobody has freed this land yet.
     if(cloud>0){const gray=new T.Color(0x93a3ad).multiplyScalar(1-night*.75);sun.lerp(new T.Color(0xcfdcea),cloud*.7*(1-night*.6));sky.lerp(new T.Color(0xb4c4d6),cloud*.5*(1-night));fog.lerp(gray,cloud*.62);}
@@ -103,7 +103,7 @@ globalThis.SlimoSunlight=(()=>{
     const {night,warm}=live?globalThis.SlimoCinema?.light||daylight(ms):{night:0,warm:0},mix=(out,day,w,n)=>out.copy(day).lerp(w,warm*.75).lerp(n,night);now.night=night;now.warm=warm;
     mix(sun.color,base.sun,base.warmSun,base.nightSun);mix(hemisphere.color,base.sky,base.warmSky,base.nightSky);mix(hemisphere.groundColor,base.ground,base.ground,base.nightGround);mix(fog.color,base.fog,base.warmFog,base.nightFog);
     // The day values are the ones slimo-graphics.js sets for the meadow.
-    breathe(live?place:null,sun.color,hemisphere.color,fog.color,sky,night,cloud,T);sun.baseFog||=fog.density;fog.density=sun.baseFog*(1+cloud*.5);
+    breathe(live?place:null,sun.color,hemisphere.color,fog.color,sky,night,cloud,T);sun.baseFog||=fog.density;{const q=globalThis.SlimoSea?.storm.value||0;fog.density=sun.baseFog*(1+cloud*.5+q*4.2);if(q>.01)fog.color.lerp(air.dust||=new T.Color(0xd9a868),q*.8*(1-night*.7));}
     sun.intensity=1.4336*(1-night*.45)*(1-cloud*.52);hemisphere.intensity=.7052*(1+cloud*.16);rim.intensity=.231;renderer.toneMappingExposure=.73-.04*warm-.35*night;
     sky.uniforms.night.value=night;sky.uniforms.warm.value=warm;
   }

@@ -93,17 +93,20 @@ const SlimoGround = (() => {
     // ------------------------------------------------------------ ground
     // One light code for all: the surface's height darkens the hollows, and a second look toward the sun gives it relief.
     const look = { gfxSheet: { value: sheet.texture }, gfxSplat: { value: splatMap }, gfxSunTo: sunTo, gfxPaving: { value: paving.texture } };
+    // Outside the old edge the land goes down to the sea: bare rock on the steep, sand on the beach, dark and wet where waves reach.
+    const COAST = `{float rim=smoothstep(.93,.985,length(vAt/vec2(${world.x.toFixed(1)},${world.z.toFixed(1)}))),low=1.-smoothstep(1.4,3.4,vShore+(wide-.5)*2.2),flat01=1.-vSteep;vec3 sand=vec3(.86,.70,.45)*mix(.88,1.12,wide)*mix(.93,1.07,h),rock=vec3(.40,.37,.35)*mix(.55,1.4,h)*mix(.8,1.25,wide)*(1.+lit)*mix(1.12,.86,fract(vShore*.34+wide*.6));sand*=mix(.56,1.,smoothstep(-.1,.75,vShore));sand=mix(sand,vec3(.16,.38,.40)*mix(.8,1.2,wide),smoothstep(-.4,-3.6,vShore));
+          diffuseColor.rgb=mix(diffuseColor.rgb,rock,rim*vSteep*smoothstep(-6.,.5,vShore));diffuseColor.rgb=mix(diffuseColor.rgb,sand,rim*low*max(flat01,smoothstep(.2,-.8,vShore)));}`;
     function surface(mat, kind) {
       return patch(mat, 'ground ' + kind, shader => {
         Object.assign(shader.uniforms, look);
-        shader.vertexShader = 'varying vec2 vAt;varying float vSteep,vFlat,vHigh;\n' + shader.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\nvAt=(modelMatrix*vec4(transformed,1.)).xz;')
+        shader.vertexShader = 'varying vec2 vAt;varying float vSteep,vFlat,vHigh,vShore;\n' + shader.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\nvAt=(modelMatrix*vec4(transformed,1.)).xz;')
           .replace('#include <defaultnormal_vertex>', `#include <defaultnormal_vertex>
-            vSteep=0.;vFlat=1.;vHigh=0.;
+            vSteep=0.;vFlat=1.;vHigh=0.;vShore=9.;
             #ifdef HILLS
-              vec3 hillUp=hillNormal((modelMatrix*vec4(position,1.)).xz);vSteep=smoothstep(.90,.74,hillUp.y);vFlat=smoothstep(.978,.9975,hillUp.y);vHigh=hillLift((modelMatrix*vec4(position,1.)).xz);transformedNormal=normalize((viewMatrix*vec4(normalize(vec3(hillUp.x*1.7,hillUp.y,hillUp.z*1.7)),0.)).xyz); // A little steeper for the light than it is, so the shape reads.
+              vec3 hillUp=hillNormal((modelMatrix*vec4(position,1.)).xz);vSteep=smoothstep(.90,.74,hillUp.y);vFlat=smoothstep(.978,.9975,hillUp.y);vHigh=hillLift((modelMatrix*vec4(position,1.)).xz);${kind === 'land' ? 'vShore=hillRaw((modelMatrix*vec4(position,1.)).xz)+position.z+1.3;' : ''}transformedNormal=normalize((viewMatrix*vec4(normalize(vec3(hillUp.x*1.7,hillUp.y,hillUp.z*1.7)),0.)).xyz); // A little steeper for the light than it is, so the shape reads.
             #endif`);
         const blend = kind === 'land' ? `vec4 w=texture2D(gfxSplat,vAt/vec2(${W.toFixed(1)},${D.toFixed(1)})+.5)*1.275;w=mix(w,vec4(0.,.5,1.1,w.w*.35),vSteep*.85);vec4 k=w+(mix(a,b,.3)-.45)*.75*smoothstep(.0,.12,w);float top=max(max(k.x,k.y),max(k.z,k.w));k=max(k-(top-.16),0.);k/=dot(k,vec4(1.));` : kind === 'road' ? `vec4 k=vec4(0.,1.,0.,0.),wet4=texture2D(gfxSplat,vAt/vec2(${W.toFixed(1)},${D.toFixed(1)})+.5)*1.275;` : 'vec4 k=vec4(0.,.55,.45,0.);';
-        shader.fragmentShader = 'varying vec2 vAt;varying float vSteep;uniform sampler2D gfxSheet,gfxSplat,gfxPaving;uniform vec2 gfxSunTo;\n' + shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        shader.fragmentShader = 'varying vec2 vAt;varying float vSteep,vShore;uniform sampler2D gfxSheet,gfxSplat,gfxPaving;uniform vec2 gfxSunTo;\n' + shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
           {vec2 q=vAt*${kind === 'town' ? '.46' : '.30'};
           // Real depth: looks along your eye into the hollows, so stones stand out and hide what is behind them.
           vec3 toEye=gfxEyeAt-vec3(vAt.x,vHigh,vAt.y);float away=length(toEye),near01=smoothstep(30.,10.,away);
@@ -117,7 +120,7 @@ const SlimoGround = (() => {
           float h=dot(a,k),wide=dot(b,k),lit=clamp(dot(a-c,k)*${kind === 'town' ? '1.0' : '1.75'},-.50,.62)-clamp((dot(far4,k)-h-.06)*1.5,0.,.42);`}
           ${kind === 'land' ? `diffuseColor.rgb=texelColor.rgb;float green=clamp((texelColor.g-max(texelColor.r,texelColor.b))*9.,0.,1.),tone=dot(texelColor.rgb,vec3(.3,.6,.1));
           diffuseColor.rgb=mix(diffuseColor.rgb*mix(vec3(1.),mix(vec3(.80,1.10,.58),vec3(1.30,1.42,.74),h),green*k.x),tone*vec3(1.50,1.02,.60),k.y*green*.85);
-          diffuseColor.rgb*=mix(mix(.50,1.62,h),mix(.86,1.16,h),k.w)*mix(.82,1.20,wide)*(1.+lit*(1.-k.w*.5))*(1.+.28*k.x);/*pool*/` : kind === 'road' ? `diffuseColor.rgb*=mix(.50,1.55,h)*mix(.80,1.22,wide)*(1.+lit*1.2);diffuseColor.a=smoothstep(.30,.62,diffuseColor.a+(h-.45)*.55);/*pool*/` : `
+          diffuseColor.rgb*=mix(mix(.50,1.62,h),mix(.86,1.16,h),k.w)*mix(.82,1.20,wide)*(1.+lit*(1.-k.w*.5))*(1.+.28*k.x);${COAST}/*pool*/` : kind === 'road' ? `diffuseColor.rgb*=mix(.50,1.55,h)*mix(.80,1.22,wide)*(1.+lit*1.2);diffuseColor.a=smoothstep(.30,.62,diffuseColor.a+(h-.45)*.55);/*pool*/` : `
           // The painted map only says where stone lies and how it is tinted. Stone is grey there, earth is brown.
           ${renderer.capabilities.isWebGL2 ? 'float market=' : 'float stone=smoothstep(.55,.70,texelColor.b/max(texelColor.r,.02)),market='}smoothstep(.25,-.25,max(abs(vAt.x)-25.6,abs(vAt.y)-25.2))*smoothstep(12.1,12.4,length(vAt));
           vec2 u1=vAt*${(1 / PAVE).toFixed(5)},toward=gfxSunTo*.0042;u1-=toEye.xz/max(toEye.y,away*.35)*.0016*near01;

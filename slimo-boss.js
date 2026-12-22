@@ -20,7 +20,7 @@ globalThis.SlimoBoss = (() => {
     elf: { share: .3, name: 'Thorn Waltz', beats: [[1.7, 2.35, 3], [1.8, 2.9, 3.5]], fake: [[], [2.4]] },
     champion: { share: .4, name: 'None Have Won', beats: [[1.9, 2.7, 4.1], [2.3, 3.6, 4.2]], fake: [[3.4], [1.7, 3]] },
     ratking: { share: .4, name: 'The Shadow Hand', beats: [[2.1, 3.5, 4.3], [1.9, 2.8, 4.7]], fake: [[2.9], [3.8]] },
-    raid: { share: .2, name: 'Colossal Slaps', beats: [[2.1, 3.5, 4.9]] }
+    raid: { share: .2, name: 'Colossal Slaps', beats: [[2.1, 3.5, 4.9]] }, ...globalThis.SlimoSeas.trials
   };
   // How far off a slap may be, in seconds. Hard bosses are strict.
   const windowOf = share => share < .25 ? .21 : share < .35 ? .18 : .155;
@@ -38,10 +38,10 @@ globalThis.SlimoBoss = (() => {
     elf: { gap: 1.5, list: [['rain', 'trial', 'dashes', 'rest', 'twin', 'rest'], ['shine', 'knives', 'trial', 'rain', 'rest', 'dashes', 'rest'], ['shine', 'twin', 'trial', 'dashes', 'rain', 'shine', 'rest']] },
     champion: { gap: 1.8, list: [['charge', 'trial', 'anvil', 'rest', 'cross', 'rest'], ['whirl', 'anvil', 'trial', 'charge', 'rest', 'volley', 'rest'], ['whirl', 'cross', 'trial', 'anvil', 'charge', 'anvil', 'rest']] },
     ratking: { gap: 1.9, list: [['rain', 'trial', 'tide', 'rest', 'lanes', 'rest'], ['shine', 'lanes', 'trial', 'twin', 'rest', 'tide', 'rest'], ['shine', 'rain', 'trial', 'tide', 'twin', 'lanes', 'rest']] },
-    raid: { gap: 2.4, list: [['puddles', 'trial', 'tide', 'rest', 'twin'], ['gulp', 'puddles', 'trial', 'twin', 'rest', 'tide'], ['gulp', 'tide', 'trial', 'rain', 'rest', 'twin', 'puddles']] }
+    raid: { gap: 2.4, list: [['puddles', 'trial', 'tide', 'rest', 'twin'], ['gulp', 'puddles', 'trial', 'twin', 'rest', 'tide'], ['gulp', 'tide', 'trial', 'rain', 'rest', 'twin', 'puddles']] }, ...globalThis.SlimoSeas.scripts
   };
   // How long an attack takes before the next one may start.
-  const LONG = { dashes: 3.2, traps: .9, vanish: 2.7, gulp: 2.3, tide: 2.2, scythe: 1.5, ghosts: 2.1, ranks: 2.8, firewall: 3, blink: 2.6, laser: 4.4, anvil: 1.9, whirl: 3.3, cross: 2.2, shine: 2, knives: 1.3, volley: 1.9, twin: 1.6, rain: 1.8, raise: 1, puddles: 1.8, lanes: 1.2, ring: 1, charge: 1.2 };
+  const LONG = { dashes: 3.2, traps: .9, vanish: 2.7, gulp: 2.3, tide: 2.2, scythe: 1.5, ghosts: 2.1, ranks: 2.8, firewall: 3, blink: 2.6, laser: 4.4, anvil: 1.9, whirl: 3.3, cross: 2.2, shine: 2, knives: 1.3, volley: 1.9, twin: 1.6, rain: 1.8, raise: 1, puddles: 1.8, lanes: 1.2, ring: 1, charge: 1.2, ...globalThis.SlimoSeas.LONG };
 
   // ------------------------------------------------------------ checkpoints: one before every boss
   const checks = W.checkpoints, TOUCH = 4;

@@ -4,7 +4,7 @@ Read this before every phase. Tick a phase when it is live. Do not change the pl
 
 - [x] **Phase 1, 8.0:** boss fights (Triple Counter, new attacks, a rhythm for each boss), checkpoints
 - [x] **Phase 2, 8.1:** level cap 60, 5 upgrades for each skill, trees Titan, Tempest and Legend
-- [ ] **Phase 3, 8.2:** ocean, boat, sea wind, Index, 7 Sunken Desert
+- [x] **Phase 3, 8.2:** ocean, boat, sea wind, Index, 7 Sunken Desert
 - [ ] **Phase 4, 8.3:** 8 Coral Deep, 9 Candy Canyon
 - [ ] **Phase 5, 8.4:** 10 Haunted Carnival, 11 Clockwork City
 - [ ] **Phase 6, 8.5:** 12 Skylands
@@ -56,3 +56,13 @@ Read this before every phase. Tick a phase when it is live. Do not change the pl
 - 5 upgrades for each skill instead of 3.
 - Blade + Heart open **Titan**. Storm + Slime open **Tempest**. Titan + Tempest open the last tree, **Legend**.
 - Every new skill has its own effects and its own player animation.
+
+## Working notes for phases 3 to 7 (how the bigger world is built)
+- One coordinate space. The old map is the main island (ellipse 300 x 288, castle on a cape in the north-west). The new islands lie in a ring about 640 to 760 m from the middle: 7 desert (-640, 60), 8 coral (-430, 560), 9 candy (60, 690), 10 carnival (560, 480), 11 clockwork (700, -60), 12 sky (440, -600), 13 castle (-60, -760). The world is 1800 m wide.
+- `slimo-isles.js` holds the islands as data and the rules of the sea (who may be where, boat, wind). `W.zones` stays the six lands; `W.isles` are the new ones; `W.land(id)` finds either.
+- Heights: `hillMap` covers the whole world. Outside land it holds the level of the sea, so everything at sea floats; the sea bed is baked into the ground mesh instead.
+- Positions on the wire are in steps of 1/32 m, so 1000 m from the middle is the limit.
+- Tier 6 and up are the new islands. Roster, sets and bosses of an island come from its own files.
+- How to add an island: data in `slimo-isles.js` (`list` and a `furnish` recipe), its ground in `slimo-isle-shape.js`, things in `slimo-isle-things.js`, colours in `skin` of `slimo-sea.js`, monsters, boss, `trials` and `scripts` in `slimo-seas.js`, bodies and effects in `slimo-seas-view.js`, sets in `slimo-isle-sets.js` with shapes in `slimo-isle-armory.js`, `TONE` and `blow()` in `slimo-boss-ui.js`, a tune in `slimo-music.js`, air in `slimo-sunlight.js`.
+- Story bits: 13 is the boat, 14 and up the island bosses in the order of the list.
+- The castle bosses (knight, elf, strongest knight, dark lord) still have no sets of their own. They get them in phase 7.

@@ -5,9 +5,9 @@ import {DatabaseSync} from 'node:sqlite';
 import vm from 'node:vm';
 import './slimo-bakery.js'; import './slimo-meadow-combat.js';
 import './slimo-network.js';
-import './slimo-gear.js';
+import './slimo-isle-sets.js'; import './slimo-gear.js';
 import './slimo-legend.js';
-import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-boss.js';import './slimo-ascend.js';
+import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-seas.js'; import './slimo-boss.js';import './slimo-ascend.js';
 import './slimo-beasts.js';
 import './slimo-realm.js';
 import './slimo-solo.js';
@@ -80,7 +80,7 @@ test('boss souls: knives, fire when hurt, bone helpers, sparks', () => {
 test('twelve totems stand on free ground, two in every land, always in the same places', () => {
   assert.equal(W.totems.length, 12); for (const z of W.zones) assert.equal(W.totems.filter(t => t.zone === z.id).length, 2);
   for (const t of W.totems) { assert.equal(W.landAt(t.x, t.z).id, t.zone); assert.ok(!W.inTown(t.x, t.z, 18)); const q = W.nearestWalkable(t.x, t.z, 1); assert.ok(Math.hypot(q.x - t.x, q.z - t.z) < 3); }
-  const c = vm.createContext({ Math, console }); vm.runInContext(read('./slimo-world.js'), c); assert.equal(JSON.stringify(vm.runInContext('SlimoWorld.totems', c)), JSON.stringify(W.totems));
+  const c = vm.createContext({ Math, console }); vm.runInContext(read('./slimo-isles.js') + read('./slimo-world.js'), c); assert.equal(JSON.stringify(vm.runInContext('SlimoWorld.totems', c)), JSON.stringify(W.totems));
 });
 test('a cursed totem locks the ring, sends elites with affixes and pays three times over', () => {
   const w = world({ level: 8 }), t = W.totems[0], s = W.nearestWalkable(t.x, t.z + 2.5, .8); w.p.x = s.x; w.p.z = s.z; w.realm.monsters = []; w.realm.touch(w.p, t.id); w.run(3, () => { w.p.hp = w.p.maxHp; });
