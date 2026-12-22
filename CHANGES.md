@@ -1,3 +1,7 @@
+# 8.3.1
+
+- Fixed: the boat house on the west shore was half buried in the hill. It stands on a terrace now, its door is free, and the pier follows the ground.
+
 # 8.3: Coral Deep and Candy Canyon
 
 - **8 Coral Deep, level 30+.** A ring of beach, and inside it you walk down under the sea. You hold your breath: ten bubbles, and streams of bubbles on the ground fill them again. Water carries you along, you jump high and sink slowly. A wreck, a kelp forest, a whale skeleton, a drowned temple and a dark trench. Eight clams open and shut, each with a pearl. Whoever has all eight should look for the king.
