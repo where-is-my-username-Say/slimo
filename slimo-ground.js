@@ -107,15 +107,19 @@ const SlimoGround = (() => {
           {vec2 q=vAt*${kind === 'town' ? '.46' : '.30'};
           // Real depth: looks along your eye into the hollows, so stones stand out and hide what is behind them.
           vec3 toEye=gfxEyeAt-vec3(vAt.x,vHigh,vAt.y);float away=length(toEye),near01=smoothstep(30.,10.,away);
+          ${kind === 'town' && renderer.capabilities.isWebGL2 ? `// Where there is nothing but stone, the earth under it is not looked up at all.
+          float stone=smoothstep(.55,.70,texelColor.b/max(texelColor.r,.02));vec4 b=texture2D(gfxSheet,mat2(.80,.60,-.60,.80)*vAt*.077+.31),k=vec4(0.,.55,.45,0.);float h=0.,wide=dot(b,k),lit=0.;vec2 gx=dFdx(q),gy=dFdy(q);
+          if(stone<1.){if(near01>.01){vec2 slide=toEye.xz/max(toEye.y,away*.30)*.030*near01,q0=q;float deep=.5;for(int i=0;i<${coarse ? 2 : 4};i++){deep=mix(deep,1.-dot(texture2DGradEXT(gfxSheet,q0-slide*deep,gx,gy),k),.65);}q=q0-slide*deep;}
+            vec4 far4=texture2DGradEXT(gfxSheet,q+gfxSunTo*.018,gx,gy),a=texture2DGradEXT(gfxSheet,q,gx,gy),c=texture2DGradEXT(gfxSheet,q+gfxSunTo*.0065,gx,gy);h=dot(a,k);lit=clamp(dot(a-c,k),-.50,.62)-clamp((dot(far4,k)-h-.06)*1.5,0.,.42);}` : `
           if(near01>.01){vec4 guess=${kind === 'land' ? `texture2D(gfxSplat,vAt/vec2(${W.toFixed(1)},${D.toFixed(1)})+.5)` : kind === 'road' ? 'vec4(0.,1.,0.,0.)' : 'vec4(0.,.55,.45,0.)'};guess/=max(.01,dot(guess,vec4(1.)));vec2 slide=toEye.xz/max(toEye.y,away*.30)*${kind === 'town' ? '.030' : '.042'}*near01,q0=q;float deep=.5;for(int i=0;i<${coarse ? 2 : 4};i++){deep=mix(deep,1.-dot(texture2D(gfxSheet,q0-slide*deep),guess),.65);}q=q0-slide*deep;}
           vec4 far4=texture2D(gfxSheet,q+gfxSunTo*.018),a=texture2D(gfxSheet,q),b=texture2D(gfxSheet,mat2(.80,.60,-.60,.80)*vAt*.077+.31),c=texture2D(gfxSheet,q+gfxSunTo*.0065);
           ${blend}
-          float h=dot(a,k),wide=dot(b,k),lit=clamp(dot(a-c,k)*${kind === 'town' ? '1.0' : '1.75'},-.50,.62)-clamp((dot(far4,k)-h-.06)*1.5,0.,.42);
+          float h=dot(a,k),wide=dot(b,k),lit=clamp(dot(a-c,k)*${kind === 'town' ? '1.0' : '1.75'},-.50,.62)-clamp((dot(far4,k)-h-.06)*1.5,0.,.42);`}
           ${kind === 'land' ? `diffuseColor.rgb=texelColor.rgb;float green=clamp((texelColor.g-max(texelColor.r,texelColor.b))*9.,0.,1.),tone=dot(texelColor.rgb,vec3(.3,.6,.1));
           diffuseColor.rgb=mix(diffuseColor.rgb*mix(vec3(1.),mix(vec3(.80,1.10,.58),vec3(1.30,1.42,.74),h),green*k.x),tone*vec3(1.50,1.02,.60),k.y*green*.85);
           diffuseColor.rgb*=mix(mix(.50,1.62,h),mix(.86,1.16,h),k.w)*mix(.82,1.20,wide)*(1.+lit*(1.-k.w*.5))*(1.+.28*k.x);/*pool*/` : kind === 'road' ? `diffuseColor.rgb*=mix(.50,1.55,h)*mix(.80,1.22,wide)*(1.+lit*1.2);diffuseColor.a=smoothstep(.30,.62,diffuseColor.a+(h-.45)*.55);/*pool*/` : `
           // The painted map only says where stone lies and how it is tinted. Stone is grey there, earth is brown.
-          float stone=smoothstep(.55,.70,texelColor.b/max(texelColor.r,.02)),market=smoothstep(.25,-.25,max(abs(vAt.x)-25.6,abs(vAt.y)-25.2))*smoothstep(12.1,12.4,length(vAt));
+          ${renderer.capabilities.isWebGL2 ? 'float market=' : 'float stone=smoothstep(.55,.70,texelColor.b/max(texelColor.r,.02)),market='}smoothstep(.25,-.25,max(abs(vAt.x)-25.6,abs(vAt.y)-25.2))*smoothstep(12.1,12.4,length(vAt));
           vec2 u1=vAt*${(1 / PAVE).toFixed(5)},toward=gfxSunTo*.0042;u1-=toEye.xz/max(toEye.y,away*.35)*.0016*near01;
           vec4 s0=texture2D(gfxPaving,u1),s1=texture2D(gfxPaving,u1+toward),s2=texture2D(gfxPaving,u1+toward*3.);
           float hs=mix(s0.r,s0.b,market),id=mix(s0.g,s0.a,market),relief=clamp((hs-mix(s1.r,s1.b,market))*1.1,-.34,.40),shade01=clamp((mix(s2.r,s2.b,market)-hs-.05)*.7,0.,.30);

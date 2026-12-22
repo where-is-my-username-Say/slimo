@@ -1,3 +1,10 @@
+# 7.5.2: Smoother, with the same picture
+
+- Materials are made ready while you play, a few each frame, so the first monster or spell of a kind no longer stops the game for a moment.
+- While you walk, the shadows of buildings and trees are drawn again in six small parts on a second sheet instead of all in one frame.
+- Hidden parts of the world are no longer worked out every frame, and the town does not look up earth that lies under solid stone.
+- New file: slimo-smooth.js.
+
 # 7.5.1
 
 - Entering a world works at once with the phone upright. It no longer waits for the full screen or for the phone to be turned, in any mode.

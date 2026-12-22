@@ -50,6 +50,7 @@ globalThis.SlimoSunlight=(()=>{
         focus.set(Math.round(player.x/4)*4,0,Math.round(player.z/4)*4);const lens=sun.shadow.camera,wide=lens.right-lens.left,tall=lens.top-lens.bottom;
         look.copy(sunOffset).normalize();side.set(look.z,0,-look.x).normalize();rise.crossVectors(look,side);
         const stepX=wide/sun.shadow.mapSize.x,stepY=tall/sun.shadow.mapSize.y,u=focus.dot(side),v=focus.dot(rise);focus.addScaledVector(side,Math.round(u/stepX)*stepX-u).addScaledVector(rise,Math.round(v/stepY)*stepY-v);
+        if(typeof SlimoShadows==='object'){const at=SlimoShadows.step(focus,sunOffset);if(at!==focus)focus.copy(at);}
         if(!sun.target.position.equals(focus))renderer.shadowMap.needsUpdate=true;
         sun.target.position.copy(focus);sun.position.copy(sunOffset).add(focus);sun.target.updateMatrixWorld();
       }else if(wasMeadow){sun.target.position.set(0,0,0);sun.target.updateMatrixWorld();renderer.shadowMap.needsUpdate=true;}

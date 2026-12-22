@@ -209,7 +209,7 @@ const SlimoMeadowMap = (() => {
     // A ball around every instance of every batch in a group, with a little room for roofs that lift and slimes that bounce.
     function bounds(group) { const all = new T.Box3(), one = new T.Box3(), m = new T.Matrix4(); group.updateWorldMatrix(true, true); group.traverse(o => { if (!o.isMesh) return; o.geometry.computeBoundingBox(); for (let i = 0, n = o.isInstancedMesh ? o.count : 1; i < n; i++) { if (o.isInstancedMesh) { o.getMatrixAt(i, m); m.premultiply(o.matrixWorld); } else m.copy(o.matrixWorld); all.union(one.copy(o.geometry.boundingBox).applyMatrix4(m)); } }); const s = all.getBoundingSphere(new T.Sphere()); s.radius += 1.5; return s; }
     // For slimo-shadows.js: shows everything near a point and returns a way back. roofs tells it when a roof has moved.
-    root.showNear = (at, reach) => { const was = places.map(p => p.group.visible); for (const p of places) p.group.visible = Math.hypot(p.x - at.x, p.z - at.z) - (p.ball ||= bounds(p.group)).radius < reach; return () => places.forEach((p, i) => { p.group.visible = was[i]; }); };
+    root.showNear = (at, reach) => { const was = places.map(p => p.group.visible); for (const p of places) p.group.visible = Math.hypot(p.x - at.x, p.z - at.z) - (p.ball ||= bounds(p.group)).radius < reach; places.forEach((p, i) => { if (p.group.visible && !was[i]) p.group.updateMatrixWorld(); }); return () => places.forEach((p, i) => { p.group.visible = was[i]; }); };
     root.roofs = () => shops.map(s => s.open < .01 ? 0 : s.open > .99 ? 1 : s.open.toFixed(2)).join();
     // Pools of lamplight on the ground. One mesh for all of them, drawn only after sunset.
     const pools = haloMap && (() => {

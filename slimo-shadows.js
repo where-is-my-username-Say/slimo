@@ -8,7 +8,23 @@ const SlimoShadows = (() => {
   let still = null, live = null, stills = null, roofs = '', stale = true; const at = new T.Vector3(1e9, 0, 0);
   // Things inside the meadow that cast a shadow and never move. They only cast while the still picture is drawn.
   function collect() { stills = []; const visit = (o, moves) => { moves = moves || !!o.userData.moves; if (o.isMesh && o.castShadow && !moves && !o.userData.low) { o.layers.enable(LAYER); o.castShadow = false; stills.push(o); } for (const c of o.children) visit(c, moves); }; visit(groveRoot, false); }
-  function forget() { for (const t of [still, live]) t?.dispose(); if (sun.shadow.map && (sun.shadow.map === live || sun.shadow.map === still)) sun.shadow.map = null; still = live = null; stale = true; }
+  function forget() { for (const t of [still, live, next]) t?.dispose(); if (sun.shadow.map && (sun.shadow.map === live || sun.shadow.map === still)) sun.shadow.map = null; still = live = next = job = null; stale = true; }
+  // After a few steps the still picture has to be drawn again from a new place. Doing that in one frame is a small jolt, so it is drawn
+  // in parts on a second sheet while the first one is still used, and then the two change places.
+  const PARTS = 6, passed = new T.Vector3(1e9, 0, 0); let next = null, job = null;
+  function paint(sheet, list, wipe) {
+    const lens = sun.shadow.camera, aim = sun.target.position, back = meadowExpansion.showNear(aim, 85), clear = renderer.clear, live0 = sun.shadow.map; if (wipe) SlimoTrees.castFrom(aim.x, aim.z, Math.max(lens.right, lens.top) + 24); globalThis.SlimoHills?.shadowAt(aim.x, aim.z);
+    sun.shadow.map = sheet === 'still' ? still : next; if (!wipe) renderer.clear = () => {}; for (const o of stills) o.castShadow = false; for (const o of list) o.castShadow = true;
+    try { plain.call(map, [sun], scene, stillEye); } finally { renderer.clear = clear; for (const o of list) o.castShadow = false; } if (sheet === 'still') still = sun.shadow.map; else { next = sun.shadow.map; sun.shadow.map = live0; } back(); map.needsUpdate = true;
+  }
+  // Asked before the sun moves along with you: may it stand there already? Far jumps are answered at once.
+  function step(focus, from) {
+    // Both sheets change places here, before the sun moves, so the picture and the sun always belong together.
+    if (job?.done) { [still, next] = [next, still]; at.copy(job.position); passed.copy(job.aim); job = null; stats.still++; globalThis.SlimoHills?.shadowAt(passed.x, passed.z); return passed; }
+    if (!can || !groveRoot.visible || !still || !live || stale || !map.enabled || passed.equals(focus) || meadowExpansion.roofs() !== roofs) { passed.copy(focus); return focus; }
+    if (Math.hypot(passed.x - focus.x, passed.z - focus.z) > 14) { job = null; passed.copy(focus); return focus; }
+    if (!job) job = { part: 0, aim: focus.clone(), position: focus.clone().add(from) }; return passed;
+  }
   const buffer = t => renderer.properties.get(t).__webglFramebuffer;
   // Goes where the shadow map would be wiped: puts the still picture there instead, colour and depth.
   function copy() { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, buffer(still)); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, buffer(live)); gl.blitFramebuffer(0, 0, still.width, still.height, 0, 0, live.width, live.height, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, buffer(live)); }
@@ -16,12 +32,14 @@ const SlimoShadows = (() => {
     if (!map.enabled || !lights.length || !map.autoUpdate && !map.needsUpdate) return;
     if (!groveRoot.visible) { if (still) forget(); plain.call(map, lights, where, eye); return; }
     if (!stills) collect(); const size = sun.shadow.mapSize; if (still && still.width !== size.x) forget(); if (sun.shadow.map && sun.shadow.map !== live) { sun.shadow.map.dispose(); sun.shadow.map = null; }
-    const open = meadowExpansion.roofs(); if (stale || !still || !at.equals(sun.position) || open !== roofs) {
-      const lens = sun.shadow.camera, back = meadowExpansion.showNear(sun.target.position, 85); SlimoTrees.castFrom(sun.target.position.x, sun.target.position.z, Math.max(lens.right, lens.top) + 24);
-      globalThis.SlimoHills?.shadowAt(sun.target.position.x, sun.target.position.z); sun.shadow.map = still; for (const o of stills) o.castShadow = true; plain.call(map, lights, where, stillEye); for (const o of stills) o.castShadow = false; still = sun.shadow.map; back(); at.copy(sun.position); roofs = open; stale = false; stats.still++; map.needsUpdate = true;
+    const open = meadowExpansion.roofs(); if (stale || !still || !at.equals(sun.position) || open !== roofs) { job = null; paint('still', stills, true); at.copy(sun.position); roofs = open; stale = false; stats.still++; map.needsUpdate = true; }
+    else if (job && !job.done) {
+      const position = sun.position.clone(), aim = sun.target.position.clone(), level = globalThis.SlimoHills?.frame[3]; sun.position.copy(job.position); sun.target.position.copy(job.aim); sun.target.updateMatrixWorld(); sun.updateMatrixWorld();
+      paint('next', stills.filter((o, i) => i % PARTS === job.part), job.part === 0); job.done = ++job.part >= PARTS;
+      sun.position.copy(position); sun.target.position.copy(aim); sun.target.updateMatrixWorld(); sun.updateMatrixWorld(); if (globalThis.SlimoHills) globalThis.SlimoHills.frame[3] = level;
     }
     if (!live) { live = new T.WebGLRenderTarget(still.width, still.height, { minFilter: T.NearestFilter, magFilter: T.NearestFilter, format: T.RGBAFormat }); live.texture.name = 'sun.shadowMap'; }
     sun.shadow.map = live; const clear = renderer.clear; renderer.clear = copy; try { plain.call(map, lights, where, eye); } finally { renderer.clear = clear; } stats.moving++;
   };
-  return { stats, refresh() { stale = true; }, supported: can };
+  return { stats, step, refresh() { stale = true; }, supported: can };
 })();

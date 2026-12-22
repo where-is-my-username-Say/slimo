@@ -7232,6 +7232,7 @@ function frame(now) {
   drawAtomic(now);
   if(inMeadow())groveSky.position.copy(camera.position);
   if (meadowExpansion?.visible) meadowExpansion.lod?.(camera); // far shapes, chosen with this frame's camera
+  globalThis.SlimoSmooth?.frame();
   globalThis.SlimoRunView?.fit(camera, renderer.domElement.height); // parts out of view are skipped, tiny ones get simpler balls
   (typeof SlimoGraphics === 'object' ? SlimoGraphics : sunLighting).render({meadow:inMeadow(),player:globalThis.SlimoCinema?.spot||state.p[localSlot],sunOffset:meadowSun,quality:settings.quality,reduced:settings.reduced});
   globalThis.SlimoPhoto?.develop(); // The picture is only there until this frame ends.
