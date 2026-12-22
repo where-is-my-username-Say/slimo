@@ -1,3 +1,14 @@
+# 8.4: Haunted Carnival and Clockwork City
+
+- **10 Haunted Carnival, level 40+.** It is always evening here, and the lamps matter: every 80 seconds the lights go out. Stand under a lamp, or something takes hold of you. Two ghost trains run round the island. A slow big wheel, a carousel, a hall of mirrors with a chest at the end, a clown you can walk into, and a small graveyard with balloons on it.
+- **Three games with medals:** slap the moles, pop the balloons, and the high striker. Each pays once per medal. Gold in all three pays most.
+- **The Ringmaster:** a whip that cracks across the ring, burning hoops to jump through, and a spotlight you had better stand in when the knives fall. His triple counter is a lion.
+- **11 Clockwork City, level 46+.** Belts that carry you, beams to jump over, steam that throws you up, and a deep pit with turning plates. Four levers and four lamps on the tower: the right order opens the cage.
+- **The Clock Titan:** two hands as long as a street, a moment when time stops and gears hang in the air, and a pendulum.
+- **16 new monsters,** each with its own body and attack: a jack in a box, a mime who builds walls of glass, a clown on balloons, a bear with a barbell, wind-up soldiers, a cuckoo with a clock under your feet, a magnet head and more. Six small bosses.
+- **18 new sets, 108 pieces,** each set with its own effect. The Ringmaster's lets a lion jump through fire, the Titan's stops time.
+- Two new songs. The name of an island is no longer covered by the travel note.
+
 # 8.3.2
 
 - **The water is smooth.** On phones it was cut into squares, and so were the ground and the chocolate of Candy Canyon. The pattern behind them is now computed with whole numbers, the same on every chip. The sea is also softer and a little greener, with small sparkles instead of white blobs.

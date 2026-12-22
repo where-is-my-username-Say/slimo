@@ -2,7 +2,7 @@
 // Which tune plays where: one for every land, one for Slimo City and one for a boss. A file is only fetched once you get
 // there. The mixing and fading are in slimo-game.js. The tunes were made for this game. Loads after slimo-plays-ui.js.
 globalThis.SlimoMusic = (() => {
-  const LAND = { meadow: 'meadow-music', hollow: 'music-hollow', lake: 'music-lake', ruins: 'music-ruins', crystals: 'music-crystals', obsidian: 'music-obsidian', desert: 'music-desert', coral: 'music-coral', candy: 'music-candy' }, S = { now: '', next: '', since: 0 };
+  const LAND = { meadow: 'meadow-music', hollow: 'music-hollow', lake: 'music-lake', ruins: 'music-ruins', crystals: 'music-crystals', obsidian: 'music-obsidian', desert: 'music-desert', coral: 'music-coral', candy: 'music-candy', carnival: 'music-carnival', clock: 'music-clock' }, S = { now: '', next: '', since: 0 };
   // Where you are decides. Crossing a border back and forth does not: a new land has to last a moment.
   const want = (p, boss) => boss ? 'music-boss' : globalThis.SlimoWorld.sea.atSea(p.x, p.z) ? 'music-sea' : globalThis.SlimoWorld.castle.near(p.x, p.z) ? 'music-castle' : globalThis.SlimoWorld.inTown(p.x, p.z) ? 'music-town' : LAND[globalThis.SlimoWorld.landAt(p.x, p.z)?.id] || 'meadow-music';
   function pick(now = performance.now()) {

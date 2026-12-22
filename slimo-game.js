@@ -2478,6 +2478,7 @@ function contain(p) {
 function drivePlayer(p, input, dt, air = p.air > 0 || p.vy > 0) {
   if(p.suplex||p.suplexTime>0)return;
   if(p.boat&&mode==='public'){const sea=WORLD.sea.atSea(p.x,p.z);SlimoIsles.sail(p,dt,SlimoHills.slope(p.x,p.z),sea,sea?(p.swept?SlimoIsles.currentAt:SlimoIsles.windAt)(p.x,p.z,globalThis.SlimoSeaUI?.target()):null,p.swept);}
+  else if(mode==='public')SlimoIsles.carry(p,dt,globalThis.SlimoSeaUI?.now()||0);
   const baseSpeed = p.stun > 0 ? 1.15 : p.airLand > 0 ? 3.4 : p.air>0 ? 7.35 : p.attack ? (p.attack === 'nova' ? .5 : 3.9) : p.dashTime > 0 ? .54 : 7.35;
   const speed = baseSpeed * (p.chill > 0 ? 1 - p.chillAmount : 1) * (p.rush > 0 ? 1.32 : 1) * (p.pace || 1);
   const traction = state.run && stageIndex() === 2 ? .61 : globalThis.SlimoHooks?.traction?.() || p.grip || 1;

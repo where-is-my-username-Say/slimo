@@ -6,7 +6,7 @@ Read this before every phase. Tick a phase when it is live. Do not change the pl
 - [x] **Phase 2, 8.1:** level cap 60, 5 upgrades for each skill, trees Titan, Tempest and Legend
 - [x] **Phase 3, 8.2:** ocean, boat, sea wind, Index, 7 Sunken Desert
 - [x] **Phase 4, 8.3:** 8 Coral Deep, 9 Candy Canyon
-- [ ] **Phase 5, 8.4:** 10 Haunted Carnival, 11 Clockwork City
+- [x] **Phase 5, 8.4:** 10 Haunted Carnival, 11 Clockwork City
 - [ ] **Phase 6, 8.5:** 12 Skylands
 - [ ] **Phase 7, 8.6:** 13 the castle, all story films, improve the city and the Old Mine
 
@@ -71,3 +71,4 @@ Read this before every phase. Tick a phase when it is live. Do not change the pl
 - Owner, 22 December 2026: the rat gets his own last island (phase 7, as planned), so the castle leaves the old land then.
 - Story bits: 13 is the boat, 14 and up the island bosses in the order of the list.
 - The castle bosses (knight, elf, strongest knight, dark lord) still have no sets of their own. They get them in phase 7.
+- Since 8.4: `hero.fair` keeps the medals of the carnival (bits 0 to 5), 128 all gold, 256 the cage in Clockwork City. The page moves you on belts and plates with `SlimoIsles.carry`. A boss move must never have the name of a skill: both are methods of the same class (tested).

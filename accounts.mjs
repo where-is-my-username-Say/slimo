@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 import './slimo-bakery.js'; import './slimo-isles.js'; import './slimo-world.js';
 import './slimo-isle-sets.js'; import './slimo-gear.js';
 import './slimo-legend.js';
-import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-seas.js'; import './slimo-boss.js';import './slimo-ascend.js';
+import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-carnival.js'; import './slimo-clock.js'; import './slimo-seas.js'; import './slimo-boss.js';import './slimo-ascend.js';
 import './slimo-solo.js';
 import { AuthError, hash, opaque, verifyGoogleIdToken } from './google-token.mjs';
 

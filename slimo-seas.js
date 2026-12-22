@@ -5,7 +5,7 @@
 globalThis.SlimoSeas = (() => {
   const W = globalThis.SlimoWorld, I = globalThis.SlimoIsles, GEAR = globalThis.SlimoGear, TAU = Math.PI * 2, far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
   // Bits of the story number (slimo-story.js) that belong to the sea: the boat is yours, then one for the boss of every island.
-  const BOAT = 13, bossBit = id => 14 + I.list.findIndex(q => q.id === id), LANDS = [globalThis.SlimoCoral, globalThis.SlimoCandy].filter(Boolean), all = key => Object.assign({}, ...LANDS.map(q => q[key])), bosses = { desert: 'sandworm', ...Object.fromEntries(LANDS.map(q => [q.id, q.boss])) };
+  const BOAT = 13, bossBit = id => 14 + I.list.findIndex(q => q.id === id), LANDS = [globalThis.SlimoCoral, globalThis.SlimoCandy, globalThis.SlimoCarnival, globalThis.SlimoClock].filter(Boolean), all = key => Object.assign({}, ...LANDS.map(q => q[key])), bosses = { desert: 'sandworm', ...Object.fromEntries(LANDS.map(q => [q.id, q.boss])) };
   const K = (name, size, hp, atk, speed, move, range, every, color, extra = {}) => ({ name, size, hp, atk, speed, move, range, every, color, ...extra });
   const kinds = {
     skitter: K('Skitter', .9, 1.05, 1, 5.6, 'sting', 5.4, 2.6, 0xd9803a), jarling: K('Jarling', .86, 1.1, .95, 4.2, 'jars', 12, 3.3, 0xc8743c), glassman: K('Glass Golem', 1.06, 1.45, 1.1, 3.1, 'sunray', 11, 3.8, 0x9fe8e0, { shield: true }),

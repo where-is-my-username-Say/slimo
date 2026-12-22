@@ -6,7 +6,7 @@ import './slimo-bakery.js'; import './slimo-meadow-combat.js';
 import './slimo-network.js';
 import './slimo-isle-sets.js'; import './slimo-gear.js';
 import './slimo-legend.js';
-import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-seas.js'; import './slimo-boss.js';import './slimo-ascend.js';
+import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-carnival.js'; import './slimo-clock.js'; import './slimo-seas.js'; import './slimo-boss.js';import './slimo-ascend.js';
 import './slimo-beasts.js';
 import './slimo-realm.js';
 const W = globalThis.SlimoWorld, R = globalThis.SlimoRealm, read = f => readFileSync(new URL(f, import.meta.url), 'utf8');
@@ -68,7 +68,7 @@ test('the goo shield takes the blow, then bursts; draining heals', () => {
 });
 test('chests open once, pay everyone close by, and come back later', () => {
   const { realm, p, run } = world({ level: 4 }), c = realm.chests[0]; realm.monsters.length = 0; p.x = c.x; p.z = c.z; realm.tick(.05); assert.ok(c.back > 200); assert.ok(realm.drops.some(d => d.coins > 0)); assert.ok(realm.takeMail().some(q => q.msg.t === 'chest')); assert.equal(realm.view(p).b.includes(c.id), false); c.back = 0; p.x += 10; realm.tick(.05); assert.equal(realm.view(p).b.includes(c.id), true); void run;
-  assert.equal(W.chests.length, 59); for (const q of W.chests) assert.ok(W.isPositionWalkable(q.x, q.z, 1) && !W.inTown(q.x, q.z));
+  assert.equal(W.chests.length, 73); for (const q of W.chests) assert.ok(W.isPositionWalkable(q.x, q.z, 1) && !W.inTown(q.x, q.z));
 });
 test('golden slimes run and pay, swarms end, and neither starts in the city', () => {
   const { realm, p, run } = world({ level: 8 }), z = W.zones[0]; realm.nextEvent = 0; p.x = 0; p.z = 18; run(1); assert.equal(realm.monsters.some(m => m.summoned < 0), false);
@@ -79,7 +79,7 @@ test('travel takes you to the edge of a zone or home, but not out of a fight', (
   const { realm, p } = world({ level: 8 }); for (const z of W.zones) { p.lastHit = -99; realm.receive(p, { t: 'travel', to: z.id }); const d = Math.hypot(p.x - z.x, p.z - z.z); assert.ok(d < z.r * 1.15 && W.isPositionWalkable(p.x, p.z, .9), z.id + d); } p.lastHit = realm.time; realm.receive(p, { t: 'travel', to: 'town' }); assert.ok(!W.inTown(p.x, p.z)); p.lastHit = -99; realm.receive(p, { t: 'travel', to: 'town' }); assert.ok(W.inTown(p.x, p.z));
 });
 test('every monster has a body to draw, a home and an attack that can hurt', () => {
-  const view = read('./slimo-land-view.js') + read('./slimo-beasts-view.js') + read('./slimo-seas-view.js') + read('./slimo-coral-view.js') + read('./slimo-candy-view.js'); for (const id of R.kindIds) if (R.kinds[id].move !== 'boss') assert.match(view, new RegExp('\\n    ' + id + '\\('), id); assert.equal(new Set(Object.values(R.roster).flat()).size, 99);
+  const view = read('./slimo-land-view.js') + read('./slimo-beasts-view.js') + read('./slimo-seas-view.js') + read('./slimo-coral-view.js') + read('./slimo-candy-view.js') + read('./slimo-carnival-view.js') + read('./slimo-clock-view.js'); for (const id of R.kindIds) if (R.kinds[id].move !== 'boss') assert.match(view, new RegExp('\\n    ' + id + '\\('), id); assert.equal(new Set(Object.values(R.roster).flat()).size, 117);
   for (const id of Object.values(R.roster).flatMap(l => l.slice(0, R.KINDS))) { const { realm, p, run, meet } = world({ level: 20 }), m = realm.monsters.find(m => m.kind === id); realm.monsters = [m]; meet(m, 3); let hurt = 0; p.hp = p.maxHp; run(14, () => { hurt += p.maxHp - p.hp; p.hp = p.maxHp; m.hp = m.maxHp; m.state = m.state === 'return' ? 'chase' : m.state; meet(m, Math.hypot(p.x - m.x, p.z - m.z) > 7 ? 4 : Math.hypot(p.x - m.x, p.z - m.z)); }); assert.ok(hurt > 0, id + ' never hit'); }
 });
 test('a monster you drag too far walks home and heals to full', () => {
@@ -127,7 +127,7 @@ test('the catalogue holds the promised items, all with a 3D builder, and drops j
 // ------------------------------------------------------------ swords and armour
 const G = globalThis.SlimoGear;
 test('every piece of gear has numbers, a 3D model and a place in the bag, and nothing else has', () => {
-  const art = read('./slimo-armory.js') + read('./slimo-arsenal.js') + read('./slimo-bossgear.js') + read('./slimo-isle-armory.js') + read('./slimo-coral-armory.js') + read('./slimo-candy-armory.js'); assert.ok(G.baseIds.length >= 36); for (const slot of G.slotIds) assert.ok(G.baseIds.filter(id => G.bases[id].slot === slot).length >= 6, slot);
+  const art = read('./slimo-armory.js') + read('./slimo-arsenal.js') + read('./slimo-bossgear.js') + read('./slimo-isle-armory.js') + read('./slimo-coral-armory.js') + read('./slimo-candy-armory.js') + read('./slimo-carnival-armory.js') + read('./slimo-clock-armory.js'); assert.ok(G.baseIds.length >= 36); for (const slot of G.slotIds) assert.ok(G.baseIds.filter(id => G.bases[id].slot === slot).length >= 6, slot);
   for (const id of G.baseIds) { assert.match(id, /^[a-z]{2,16}$/); assert.match(art, new RegExp('\\n    ' + id + '\\('), id); const i = G.clean({ b: id, r: 4, l: 20 }), s = G.stats(i); assert.ok(Object.values(s).some(v => v > 0), id); assert.ok(G.score(i) > 0 && G.value(i) > 0 && G.price(i) > G.value(i) * 2); }
 });
 test('better rarity, higher level and every upgrade always improve an item', () => {

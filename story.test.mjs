@@ -1,7 +1,7 @@
 // "Save your chicken!": the rules of the story.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import './slimo-bakery.js'; import './slimo-isles.js'; import './slimo-world.js'; import './slimo-network.js'; import './slimo-air-combat.js'; import './slimo-combat-core.js'; import './slimo-isle-sets.js'; import './slimo-gear.js'; import './slimo-legend.js'; import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-seas.js'; import './slimo-boss.js';import './slimo-ascend.js'; import './slimo-beasts.js'; import './slimo-realm.js';
+import './slimo-bakery.js'; import './slimo-isles.js'; import './slimo-world.js'; import './slimo-network.js'; import './slimo-air-combat.js'; import './slimo-combat-core.js'; import './slimo-isle-sets.js'; import './slimo-gear.js'; import './slimo-legend.js'; import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-carnival.js'; import './slimo-clock.js'; import './slimo-seas.js'; import './slimo-boss.js';import './slimo-ascend.js'; import './slimo-beasts.js'; import './slimo-realm.js';
 const W = globalThis.SlimoWorld, R = globalThis.SlimoRealm, S = globalThis.SlimoStory, C = W.castle, far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), all = Object.fromEntries(S.minds.map(m => [m.id, 1]));
 const seeded = (s = 7) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 function world(save = {}) {

@@ -28,6 +28,8 @@ const AUDIO_FILES = {
   "music-desert": "./music-desert.mp3",
   "music-coral": "./music-coral.mp3",
   "music-candy": "./music-candy.mp3",
+  "music-carnival": "./music-carnival.mp3",
+  "music-clock": "./music-clock.mp3",
   "music-sea": "./music-sea.mp3",
   "atomic-fx": "./atomic-fx.mp3"
 };

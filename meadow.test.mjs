@@ -128,7 +128,7 @@ test('world state is bounded and serializable without internal hit sets', () => 
 test('server movement agrees with actual browser prediction for walking, attacks, dash and air', () => {
   const source=readFileSync(new URL('./slimo-game.js',import.meta.url),'utf8');
   const drive=source.slice(source.indexOf('function drivePlayer('),source.indexOf('function advancePlayer('));
-  const context=vm.createContext({state:{run:false},stageIndex:()=>0,damp:(rate,dt)=>1-Math.exp(-rate*dt),lerp:(a,b,t)=>a+(b-a)*t,contain:()=>{}});
+  const context=vm.createContext({mode:'public',SlimoIsles:globalThis.SlimoIsles,state:{run:false},stageIndex:()=>0,damp:(rate,dt)=>1-Math.exp(-rate*dt),lerp:(a,b,t)=>a+(b-a)*t,contain:()=>{}});
   vm.runInContext(drive,context);
   for(const extra of [{},{attack:'slap',attackTime:.3,duration:.352,contactTime:.15,attackDone:true},{dashTime:.2},{stun:.3},{air:1,vy:2}]) {
     const {engine,p}=setup({x:40,z:80},{x:80,z:-20});

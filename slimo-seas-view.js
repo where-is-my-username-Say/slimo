@@ -50,7 +50,7 @@ globalThis.SlimoSeasView = (() => {
   const E = { jars: [], bombs: [], tails: [], rays: [], suns: [], ridges: [], bites: [], stabs: [], pots: [] }, near = (q, r = 40) => Math.hypot(q.x - state.p[0].x, q.z - state.p[0].z) < r, SAND = 0xe8c07c, where = i => i === publicRoom.id ? fighters[0] : publicRoom.models.get(i);
   const spray = (q, n, v = 5, c = SAND) => { particles(q.x, .3, q.z, n, c, v, v * 1.1, .8, 'dust'); particles(q.x, .3, q.z, n >> 1, 0xc99a58, v * .8, v * 1.3, .7, 'drop'); };
   function event(q, me) {
-    if (globalThis.SlimoCoralView?.event(q, me) || globalThis.SlimoCandyView?.event(q, me)) return true; const mine = q.i === me, sound = (n, o = q) => { if (near(o)) playSound(n, o.x, o.z); };
+    if (globalThis.SlimoCoralView?.event(q, me) || globalThis.SlimoCandyView?.event(q, me) || globalThis.SlimoCarnivalView?.event(q, me) || globalThis.SlimoClockView?.event(q, me)) return true; const mine = q.i === me, sound = (n, o = q) => { if (near(o)) playSound(n, o.x, o.z); };
     switch (q.type) {
       case 'jarfly': E.jars.push({ ...q, t0: 0, turn: rollFx() * 6 }); return true;
       case 'jarcrack': particles(q.x, 1, q.z, 24, 0xc8743c, 5, 5, .7, 'drop'); shockRing(q.x, .8, q.z, .3, 2, 0xffc08a, .3, .9, true); sound('smash'); return true;
@@ -88,7 +88,7 @@ globalThis.SlimoSeasView = (() => {
   const step = (list, dt, long, run) => { for (let i = list.length - 1; i >= 0; i--) { const q = list[i]; q.t0 += dt; if (q.t0 > (typeof long === 'function' ? long(q) : long)) { list.splice(i, 1); continue; } if (q.t0 >= 0) run(q); } };
   const raise = (x, z) => SlimoHills.lift(x, z);
   function draw(dt, t, time) {
-    globalThis.SlimoCoralView?.draw(dt, t, time); globalThis.SlimoCandyView?.draw(dt, t, time);
+    globalThis.SlimoCoralView?.draw(dt, t, time); globalThis.SlimoCandyView?.draw(dt, t, time); globalThis.SlimoCarnivalView?.draw(dt, t, time); globalThis.SlimoClockView?.draw(dt, t, time);
     if (E.flash > 0) { E.flash = Math.max(0, E.flash - dt * 4.5); glare.hidden = !E.flash || settings.reduced; glare.style.opacity = (E.flash * E.flash * .34).toFixed(2); } const { at, ball, hot, aura, cube, spike, dark, film, rod, gem } = t;
     step(E.jars, dt, q => q.t, q => { const u = q.t0 / q.t, m = VIEW.find(q.m), x0 = m?.x ?? q.x, z0 = m?.z ?? q.z, x = x0 + (q.x2 - x0) * u, z = z0 + (q.z2 - z0) * u, y = 1.6 + S(u * Math.PI) * 3.4 - u * 1.2, a = q.turn + q.t0 * 9; at(x, y, z, .36, .34, .36, a, a); ball.put(deep(0xc8743c)); at(x + S(a) * .2, y + .22, z + C(a) * .2, .2, .12, .2, a, a); ball.put(deep(0x2f8fae)); });
     step(E.bombs, dt, q => q.time, q => { const u = q.t0 / q.time, y = .3 + q.h * (1 - u * u); at(q.x, y, q.z, .28); ball.put(0x2a2a30); at(q.x, y + .34, q.z, .05, .18, .05); rod.put(0xd9b080); at(q.x, y + .46, q.z, .1 + S(time * 40) * .04); hot.put(0xffc04a); });

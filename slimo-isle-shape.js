@@ -36,6 +36,21 @@ globalThis.SlimoIsleShape = (() => {
       const flats = [{ ...q.landing, r: 12, fade: 14, to: .6 }, { x: q.arena.x, z: q.arena.z, r: q.arena.r + 4, fade: 15, to: 3.4 }, { x: q.base.x, z: q.base.z, r: q.base.r + 5, fade: 16, to: 6.4 }, { ...p('village'), r: 14, fade: 10, to: 3 }, { ...p('falls'), r: 9, fade: 9, to: 1.6 }, { ...p('terraces'), r: 11, fade: 11, to: 7 }, { ...p('mine'), r: 10, fade: 11 }, { x: q.jar.x, z: q.jar.z, r: 8, fade: 8, to: 7 }, ...q.chiefs.map(c => ({ x: c.x, z: c.z, r: 9, fade: 9 })), ...q.syrup.map(([x, z, r]) => ({ x, z, r: r + 1.2, fade: 6, dip: .5 })), ...q.pads.map(([x, z]) => ({ x, z, r: 2.6, fade: 5 }))];
       return finish(q, S, CELL, x0, z0, t, h, { flats, beach: 14, cliffs: (x, z) => smooth(.5, .62, noise(x, z, 55, 63)) * smooth(22, 46, Math.hypot(x - q.landing.x, z - q.landing.z)) });
     },
+    // Round hills like the backs of sleeping things, and a quiet way for the train between them.
+    carnival(q, S, CELL, x0, z0, t) {
+      const { noise, smooth, mix } = t, seg = (x, z, [ax, az], [bx, bz]) => { const dx = bx - ax, dz = bz - az, u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(ax + dx * u - x, az + dz * u - z); }, near = (list, x, z) => { let d = 1e9; for (let i = 1; i < list.length; i++) d = Math.min(d, seg(x, z, list[i - 1], list[i])); return d; }, soft = (x, z) => 2.3 + 1.5 * noise(x, z, 70, 71);
+      const h = (x, z) => mix(soft(x, z), 1.2 + 9.5 * noise(x, z, 34, 72) ** 1.9 + 3 * noise(x, z, 80, 73) + .5 * noise(x, z, 10, 74), smooth(4, 20, near(q.rail, x, z)));
+      const p = id => { const a = q.areas.find(o => (o.look || o[0]) === id); return Array.isArray(a) ? { x: a[2], z: a[3] } : { x: a.x, z: a.z }; };
+      const flats = [{ ...q.landing, r: 12, fade: 14, to: .7 }, { x: q.arena.x, z: q.arena.z, r: q.arena.r + 5, fade: 15, to: 3.6 }, { x: q.base.x, z: q.base.z, r: q.base.r + 5, fade: 16, to: 4.6 }, { ...p('midway'), r: 17, fade: 8, to: 2.4 }, { x: q.games.balloons[0], z: q.games.balloons[1], r: 9, fade: 8, to: 2.4 }, { ...p('maze'), r: 18, fade: 8, to: 3 }, { ...p('wheel'), r: 11, fade: 10, to: 2.6 }, { ...p('carousel'), r: 10, fade: 9, to: 2.8 }, { ...p('graves'), r: 8, fade: 10, up: 1.5 }, ...q.chiefs.map(c => ({ x: c.x, z: c.z, r: 9, fade: 9 }))];
+      return finish(q, S, CELL, x0, z0, t, h, { flats, beach: 15, cliffs: (x, z) => smooth(.48, .6, noise(x, z, 50, 75)) * smooth(22, 46, Math.hypot(x - q.landing.x, z - q.landing.z)) });
+    },
+    // A city on plates: every plate is level and lies a step above the next one.
+    clock(q, S, CELL, x0, z0, t) {
+      const { noise, smooth } = t, h = (x, z) => { const v = noise(x, z, 64, 81) * 4.4 + .3, n = Math.floor(v), f = v - n; return 1.4 + (n + smooth(.62, .82, f)) * 2.5 + .12 * noise(x, z, 8, 82); };
+      const p = id => { const a = q.areas.find(o => (o.look || o[0]) === id); return Array.isArray(a) ? { x: a[2], z: a[3] } : { x: a.x, z: a.z }; };
+      const flats = [{ ...q.landing, r: 12, fade: 14, to: .7 }, { x: q.arena.x, z: q.arena.z, r: q.arena.r + 5, fade: 14, to: 6.2 }, { x: q.base.x, z: q.base.z, r: q.base.r + 5, fade: 15, to: 5 }, { ...p('square'), r: 18, fade: 10, to: 3.8 }, { ...p('yard'), r: 17, fade: 10, to: 4.4 }, { x: q.pit.x, z: q.pit.z, r: 18.5, fade: 10, to: 4 }, { ...p('belts'), r: 17, fade: 9, to: 3 }, { ...p('scrap'), r: 9, fade: 9 }, ...q.chiefs.map(c => ({ x: c.x, z: c.z, r: 9, fade: 9 })), ...q.steam.map(([x, z]) => ({ x, z, r: 2.4, fade: 4 }))];
+      return finish(q, S, CELL, x0, z0, t, h, { flats, beach: 11, cliffs: (x, z) => smooth(.42, .54, noise(x, z, 60, 83)) * smooth(22, 44, Math.hypot(x - q.landing.x, z - q.landing.z)) });
+    },
     // A ring of sand, then down: a hollow as deep as a house is high, with hills of coral rock and a trench for the boss.
     coral(q, S, CELL, x0, z0, t) {
       const { noise, smooth, mix } = t, I = globalThis.SlimoIsles, floor = (x, z) => -12.6 + 4.6 * noise(x, z, 44, 51) ** 1.4 + 2.2 * noise(x, z, 17, 52) - .4, rim = (x, z) => .7 + 1.5 * noise(x, z, 40, 53), h = (x, z) => mix(rim(x, z), floor(x, z), smooth(25, 62, I.depth(q, x, z) + (noise(x, z, 26, 54) - .5) * 8));
