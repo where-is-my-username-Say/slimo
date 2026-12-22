@@ -102,16 +102,14 @@ globalThis.SlimoRealm = (() => {
     power: { name: 'Titan Tooth', text: '+6% damage', cost: 140, icon: 'burst' }, vigor: { name: 'Heart Jelly', text: '+20 health', cost: 120, icon: 'cross' }, shell: { name: 'Pebble Skin', text: '5% less damage taken', cost: 140, icon: 'shield' },
     luck: { name: 'Four-leaf Goo', text: '+4% chance of a critical hit', cost: 160, icon: 'star' }, haste: { name: 'Clockwork Core', text: 'Skills recharge 5% faster', cost: 180, icon: 'beat' }, greed: { name: 'Golden Magnet', text: '+10% coins', cost: 200, icon: 'spark' }
   };
-  const treats = { // One at a time, for ten minutes. Bought at the bakery.
-    bun: { name: 'Honey Bun', text: '+25% health', life: .25 }, pie: { name: 'Spicy Pie', text: '+15% damage', might: .15 }, cookie: { name: 'Lucky Cookie', text: '+30% coins', coins: .3 }
-  }, TREAT_TIME = 600, treatCost = level => Math.round((30 + level * 14) / 10) * 10;
+  const BAKERY = globalThis.SlimoBakery, treats = BAKERY.food, taste = BAKERY.taste, TREAT_TIME = BAKERY.TIME, treatCost = level => BAKERY.cost('bun', level); // Food and drink: slimo-bakery.js.
   const RELIC_MAX = 5, relicCost = (id, owned) => Math.round(relics[id].cost * (owned + 1) ** 1.55 / 10) * 10, xpFor = level => Math.round(52 * level ** 1.42);
   function cleanHero(raw) {
     const level = Math.round(clamp(raw?.level, 1, LEVELS)), hero = { level, skills: {}, relics: {}, look: {}, gear: GEAR.cleanSet(raw?.gear, level) }; let left = level;
     // Points are spent row by row, so a made-up build keeps only what the tree allows.
     for (const id of [...treeIds].sort((a, b) => tree[a].row - tree[b].row)) { const want = Math.floor(clamp(raw?.skills?.[id], 0, MAX_RANK)); for (let i = 0; i < want && left > 0 && !blocked(hero, id); i++) { hero.skills[id] = (hero.skills[id] || 0) + 1; left--; } }
     for (const id of Object.keys(relics)) { const r = Math.floor(clamp(raw?.relics?.[id], 0, RELIC_MAX)); if (r) hero.relics[id] = r; }
-    if (Object.hasOwn(treats, String(raw?.meal))) hero.meal = String(raw.meal); hero.muts = LEGEND.cleanMuts(raw?.muts, level); if (Object.hasOwn(LEGEND.souls, String(raw?.soul))) hero.soul = String(raw.soul); if (Object.hasOwn(LEGEND.pets, String(raw?.pet))) hero.pet = String(raw.pet);
+    if (BAKERY.is('meal', raw?.meal)) hero.meal = raw.meal; if (BAKERY.is('drink', raw?.drink)) hero.drink = raw.drink; { const n = Math.floor(clamp(raw?.cakes, 0, BAKERY.CAKES)); if (n) hero.cakes = n; } hero.muts = LEGEND.cleanMuts(raw?.muts, level); if (Object.hasOwn(LEGEND.souls, String(raw?.soul))) hero.soul = String(raw.soul); if (Object.hasOwn(LEGEND.pets, String(raw?.pet))) hero.pet = String(raw.pet);
     for (const [slot, id] of Object.entries(raw?.look || {}).slice(0, 10)) if (/^[a-z]{2,8}$/.test(slot) && (/^[a-z0-9]{1,16}$/.test(id) || Number.isInteger(id) && id >= 0 && id < 12)) hero.look[slot] = id;
     hero.luck = GEAR.cleanLuck(raw?.luck); if (raw?.st) hero.st = Math.floor(clamp(raw.st, 0, 8191));
     return hero;
@@ -144,11 +142,11 @@ globalThis.SlimoRealm = (() => {
       m.hp = m.maxHp; return m;
     }
     prepare(p) { super.prepare(p); p.hero ||= cleanHero(null); p.cool = {}; p.flow = { n: 0, until: 0, last: '', at: -9 }; p.leap = p.beam = p.waiting = p.queued = null; p.finishers = new Map(); p.grace = 0; p.mega = p.gasp = p.ward = p.wardUntil = p.storm = 0; p.blades = null; this.fit(p); p.hp = p.maxHp; return p; }
-    fit(p) { const full = p.maxHp ? p.hp / p.maxHp : 1; p.maxHp = Math.round((1 + (treats[p.hero.meal]?.life || 0)) * (100 + (globalThis.SlimoWorld.stat(p, 'colossus', 'hp') || 0) + (p.hero.level - 1) * 9 + [0, 30, 60, 100][p.hero.skills.bigheart || 0] + gift(p.hero, 'life') + (p.hero.relics.vigor || 0) * 20 + (p.gear = GEAR.total(p.hero.gear)).life)); p.hp = Math.min(p.maxHp, p.maxHp * full); }
+    fit(p) { const full = p.maxHp ? p.hp / p.maxHp : 1; p.maxHp = Math.round((1 + taste(p.hero, 'life')) * (100 + (globalThis.SlimoWorld.stat(p, 'colossus', 'hp') || 0) + (p.hero.level - 1) * 9 + [0, 30, 60, 100][p.hero.skills.bigheart || 0] + gift(p.hero, 'life') + (p.hero.relics.vigor || 0) * 20 + (p.gear = GEAR.total(p.hero.gear)).life)); p.hp = Math.min(p.maxHp, p.maxHp * full); }
     setHero(p, raw) { const up = raw?.level > p.hero.level; p.hero = cleanHero(raw); this.fit(p); if (up) { p.hp = p.maxHp; this.say('levelup', p.x, p.z, { i: p.id, level: p.hero.level }); } this.rosterDirty = true; }
     say(type, x, z, data = {}) { this.fx.push({ id: ++this.serial, type, x: +x.toFixed(2), z: +z.toFixed(2), ...data }); if (this.fx.length > 260) this.fx.shift(); }
     tell(p, msg) { this.mail.push({ to: p.id, msg }); }
-    might(p) { return (1 + (treats[p.hero.meal]?.might || 0)) * ((1 + .11 * (p.hero.level - 1) + p.gear.attack * .011) * (1 + p.gear.might + gift(p.hero, 'might') + .08 * this.has(p, 'edge')) + .06 * (p.hero.relics.power || 0)); }
+    might(p) { return (1 + taste(p.hero, 'might')) * ((1 + .11 * (p.hero.level - 1) + p.gear.attack * .011) * (1 + p.gear.might + gift(p.hero, 'might') + .08 * this.has(p, 'edge')) + .06 * (p.hero.relics.power || 0)); }
     alives() { return this.monsters.filter(m => m.hp > 0); }
     near(x, z, r) { return this.monsters.filter(m => m.hp > 0 && m.state !== 'return' && Math.hypot(m.x - x, m.z - z) < r + m.size * .8); }
     regen(p, dt) { if (this.time - (p.lastHit ?? -10) > 5 || this.safe(p)) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * (this.safe(p) ? .2 : .07) * dt); }
@@ -159,7 +157,7 @@ globalThis.SlimoRealm = (() => {
     // -------------------------------------------------------- hurting monsters
     strike(p, m, power, o = {}) {
       if (m.hp <= 0 || m.state === 'return' || !this.alive(p) || W.inTown(p.x, p.z)) return 0;
-      const flow = p.flow, chain = this.time < flow.until ? flow.n : 0, crit = this.random() < .05 + .04 * (p.hero.relics.luck || 0) + .05 * this.has(p, 'eye') + p.gear.crit, held = m.slow > 0 || m.frozen > 0 || m.stun > 0;
+      const flow = p.flow, chain = this.time < flow.until ? flow.n : 0, crit = this.random() < .05 + .04 * (p.hero.relics.luck || 0) + .05 * this.has(p, 'eye') + p.gear.crit + taste(p.hero, 'crit'), held = m.slow > 0 || m.frozen > 0 || m.stun > 0;
       const g = this.has(p, 'sticky'); if (o.basic) { if (g && o.slap) o = { ...o, slow: 1.2 }; if (p.mega > this.time) power *= skills.mega.levels[(this.has(p, 'mega') || 1) - 1].mult; }
       else power *= 1 + .1 * this.has(p, 'focus'); if (held) power *= 1 + .08 * g; if (o.pal) power *= 1 + .25 * this.has(p, 'spirit'); if (m.hp < m.maxHp * .4) power *= 1 + .2 * this.has(p, 'doom') + p.gear.reap;
       let n = finalDamage(power * this.might(p) * (crit ? 1.6 : 1) * (m.frozen > 0 ? 1.2 : 1), 1 + chain * .06, m.def, this.random());
@@ -183,9 +181,9 @@ globalThis.SlimoRealm = (() => {
       for (const [id, n] of m.hitBy) {
         const p = this.players.get(id); if (!p?.joined || n < m.maxHp * .04 || far(p, m) > 60) continue; // Everyone who helped gets full credit and their own coins.
         const eat = this.has(p, 'helping'); if (eat && this.alive(p)) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * .04 * eat * (m.rank === 'normal' ? 1 : 2));
-        const greed = 1 + .1 * (p.hero.relics.greed || 0) + p.gear.greed + (treats[p.hero.meal]?.coins || 0), bonus = this.time < (p.bonusUntil || 0) ? 1.5 : 1;
+        const greed = 1 + .1 * (p.hero.relics.greed || 0) + p.gear.greed + taste(p.hero, 'coins'), bonus = this.time < (p.bonusUntil || 0) ? 1.5 : 1;
         if (m.kind === 'golden') { for (let i = 0; i < 5; i++) this.drop(p, m.x, m.z, Math.round(t.coins[1] * 5), 'elite'); this.giveGear(p, m, m.tier, 'elite', 2); }
-        this.tell(p, { t: 'gain', xp: Math.round(t.xp * r.xp), kind: m.kind, rank: m.rank, zone: m.node.zone }); this.drop(p, m.x, m.z, Math.round((t.coins[0] + this.random() * (t.coins[1] - t.coins[0])) * r.coins * greed * bonus * (m.swarm ? SWARM.each : 1)), m.swarm ? 'elite' : m.rank); this.dropGear(p, m);
+        this.tell(p, { t: 'gain', xp: Math.round(t.xp * r.xp * (1 + taste(p.hero, 'xp'))), kind: m.kind, rank: m.rank, zone: m.node.zone }); this.drop(p, m.x, m.z, Math.round((t.coins[0] + this.random() * (t.coins[1] - t.coins[0])) * r.coins * greed * bonus * (m.swarm ? SWARM.each : 1)), m.swarm ? 'elite' : m.rank); this.dropGear(p, m);
       }
       if (m.swarm) this.swarmLeft(m); m.hitBy.clear(); if (m.summoned) this.monsters = this.monsters.filter(o => o !== m); if (m.rank === 'boss') for (const o of this.monsters) if (o.summoned === m.id) o.hp = Math.min(o.hp, 1);
     }
@@ -227,11 +225,12 @@ globalThis.SlimoRealm = (() => {
       if (p.inv > 0 || p.leap) { if (p.dashTime > 0 && .268 - p.dashTime < .154 && p.counterUntil <= this.time) { p.counterUntil = this.time + 1.65; this.emit('perfect', p.x, p.z, { i: p.id, color: p.color }); } return false; }
       if (p.gear.block && this.random() < p.gear.block) { p.inv = .25; this.say('block', p.x, p.z, { i: p.id }); return false; }
       const iron = p.ward > 0 && p.wardUntil > this.time, tough = (1 - .06 * this.has(p, 'skin')) * (p.mega > this.time ? .7 : 1) * (p.beam?.kind === 'roll' ? .5 : 1);
-      const n = Math.max(1, Math.round(amount * (.92 + this.random() * .16) * (1 - .05 * (p.hero.relics.shell || 0)) * tough * (1 - GEAR.soak(p.gear.defence, p.hero.level)) * (1 - p.gear.guard))), dx = p.x - from.x, dz = p.z - from.z, d = Math.hypot(dx, dz) || 1, push = iron ? 0 : o.push ?? 4;
+      const n = Math.max(1, Math.round(amount * (.92 + this.random() * .16) * (1 - .05 * (p.hero.relics.shell || 0)) * tough * (1 - GEAR.soak(p.gear.defence, p.hero.level)) * (1 - p.gear.guard) * (1 - taste(p.hero, 'guard')))), dx = p.x - from.x, dz = p.z - from.z, d = Math.hypot(dx, dz) || 1, push = iron ? 0 : o.push ?? 4;
       let left = n; if (iron) { const soak = Math.min(p.ward, n); p.ward -= soak; left = n - soak; this.say('ward', p.x, p.z, { i: p.id, n: Math.round(soak) }); if (p.ward <= 0) this.popWard(p); }
       p.hp = Math.max(0, p.hp - left); p.hit = .27; p.stun = Math.max(p.stun, iron ? 0 : o.stun ?? .08); p.kx += dx / d * push; p.kz += dz / d * push; p.lastHit = this.time; p.grace = this.time + GRACE; if (o.launch && !iron) { p.vy = o.launch; p.air = Math.max(.04, p.air); } p.en = clamp(p.en + 5, 0, 100);
       this.emit('hit', p.x, p.z, { i: p.id, j: 0, color: p.color, nx: dx / d, nz: dz / d, damage: n, source: 'mob', chain: 0, heavy: !!o.launch, height: p.air || 0 });
       const last = tree.gasp.levels[this.has(p, 'gasp') - 1]; if (p.hp <= 0 && last && p.gasp <= this.time) { p.gasp = this.time + last.wait; p.hp = p.maxHp * last.life; p.inv = 1.4; this.blast(p, p.x, p.z, 4.5, 20, { push: 14, stun: .6, heavy: true }); this.say('gasp', p.x, p.z, { i: p.id }); }
+      if (p.hp <= 0 && p.hero.cakes > 0) { p.hero.cakes--; p.hp = p.maxHp * .6; p.inv = 2; p.stun = 0; this.blast(p, p.x, p.z, 4, 12, { push: 12, stun: .6, heavy: true }); this.say('gasp', p.x, p.z, { i: p.id }); this.tell(p, { t: 'cake' }); } // The cupcake in your pocket.
       if (p.hp <= 0) { p.respawnAt = this.time + 3.6; p.attack = ''; p.attackTime = 0; p.beam = null; this.emit('ko', p.x, p.z, { i: p.id, j: 0, color: p.color, nx: dx / d, nz: dz / d, source: 'nova', height: p.air || 0 }); }
       return true;
     }
@@ -303,7 +302,7 @@ globalThis.SlimoRealm = (() => {
       if ((p.cool[key] || 0) > this.time) return { ok: false, why: '' };
       const L = it.levels[rank - 1], aim = p.aim || 0, reach = it.range || 0; let tx = Number.isFinite(to?.x) ? to.x : p.x + Math.sin(aim) * reach * .7, tz = Number.isFinite(to?.z) ? to.z : p.z + Math.cos(aim) * reach * .7, d = Math.hypot(tx - p.x, tz - p.z);
       if (d > reach && reach) { tx = p.x + (tx - p.x) / d * reach; tz = p.z + (tz - p.z) / d * reach; d = reach; } const face = d > .6 ? Math.atan2(tx - p.x, tz - p.z) : aim;
-      const wait = it.cooldown * (1 - .05 * (p.hero.relics.haste || 0)) * (1 - .06 * this.has(p, 'quick')) * (1 - p.gear.haste); p.cool[key] = this.time + wait; p.attack = ''; p.attackTime = 0; p.r = p.aim = face;
+      const wait = it.cooldown * (1 - .05 * (p.hero.relics.haste || 0)) * (1 - .06 * this.has(p, 'quick')) * (1 - p.gear.haste) * (1 - taste(p.hero, 'haste')); p.cool[key] = this.time + wait; p.attack = ''; p.attackTime = 0; p.r = p.aim = face;
       const f = p.flow, pair = this.time - f.at <= COMBO_WINDOW + .3 ? combos[f.last + '>' + key] : null; this.link(p); f.last = key; f.at = this.time; if (pair) this.arm(p, key, pair, face);
       this.say('cast', p.x, p.z, { i: p.id, key, rank, aim: +face.toFixed(3), tx: +tx.toFixed(2), tz: +tz.toFixed(2), r: L.r || 0 }); this[key](p, L, { x: tx, z: tz, aim: face }); this.tell(p, { t: 'cool', key, wait: +(p.cool[key] - this.time).toFixed(2) }); return { ok: true };
     }
@@ -364,6 +363,7 @@ globalThis.SlimoRealm = (() => {
     }
     tickHero(p, dt) {
       if (!this.alive(p)) { p.leap = p.beam = null; return; }
+      if (p.hero.drink && !W.inTown(p.x, p.z)) { const heal = taste(p.hero, 'regen'), zap = taste(p.hero, 'zap'); if (heal && p.hp < p.maxHp) this.mend(p, heal * dt, true); if (zap) p.en = clamp(p.en + zap * dt, 0, 100); }
       const L = p.leap;
       if (L) { L.t += dt; const t = Math.min(1, L.t / L.time); p.x = L.x0 + (L.x1 - L.x0) * t; p.z = L.z0 + (L.z1 - L.z0) * t; p.air = L.high ? Math.sin(t * Math.PI) * L.high : 0; p.vy = p.vx = p.vz = p.kx = p.kz = 0; L.pass?.(); if (t >= 1) { p.leap = null; p.air = 0; L.done?.(); } }
       const b = p.beam;
@@ -410,7 +410,7 @@ globalThis.SlimoRealm = (() => {
     tickDrops(dt) {
       this.drops = this.drops.filter(d => {
         const p = this.players.get(d.to); if (!p || d.until < this.time) return false; if (!this.alive(p) || this.time - d.born < .45) return true; const gap = far(p, d);
-        const reach = p.hero.pet ? 13 : 5; if (gap < reach) { const pull = (9 + (reach - gap) * 3) * dt; d.x += (p.x - d.x) / (gap || 1) * Math.min(pull, gap); d.z += (p.z - d.z) / (gap || 1) * Math.min(pull, gap); } if (far(p, d) < 1) { this.tell(p, d.gear ? { t: 'gear', item: d.gear } : { t: 'loot', coins: d.coins }); return false; } return true;
+        const reach = (p.hero.pet ? 13 : 5) + taste(p.hero, 'reach'); if (gap < reach) { const pull = (9 + (reach - gap) * 3) * dt; d.x += (p.x - d.x) / (gap || 1) * Math.min(pull, gap); d.z += (p.z - d.z) / (gap || 1) * Math.min(pull, gap); } if (far(p, d) < 1) { this.tell(p, d.gear ? { t: 'gear', item: d.gear } : { t: 'loot', coins: d.coins }); return false; } return true;
       });
     }
 

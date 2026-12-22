@@ -3932,7 +3932,7 @@ function healthCards() {
   right.style.setProperty('--color', paletteCss[other.color]);
   const hpLabel = p => Math.ceil(p.hp) + '/' + p.maxHp;
   const run = state.format === 'rogue' || mode === 'bot' || mode === 'public';
-  setText($('myName'), self.name + (run ? ' · ' + hpLabel(self) : ' · You'));
+  setText($('myName'), inMeadow() ? hpLabel(self) : self.name + (run ? ' · ' + hpLabel(self) : ' · You'));
   setText($('theirName'), other.active ? other.name + (run ? ' · ' + hpLabel(other) : '') :
     mode === 'public' ? 'No rival nearby' : 'Waiting for rival');
   fillBar('myHp', self.hp / self.maxHp * 100);

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import './slimo-gear.js';
+import './slimo-bakery.js'; import './slimo-gear.js';
 const read = f => readFileSync(new URL(f, import.meta.url), 'utf8'), G = globalThis.SlimoGear;
 // The layout file runs in the page; here only its plain rules are taken out and tried on many screens.
 function pads(w, h, store = null) {
@@ -28,6 +28,7 @@ test('selling pays much less than buying costs, and monsters carry less', () => 
 test('walking leaves no clouds: grass makes no dust and trails stay where they were put', () => {
   assert.doesNotMatch(read('./slimo-nature.js').split('\n').find(l => l.includes('rustle')), /particles\(m\.x/); const t = read('./slimo-trails.js'); assert.doesNotMatch(t, /particles\(/); for (const id of ['bubbles', 'petals', 'sparks', 'embers', 'stars', 'rainbow', 'firesteps', 'starlight']) { const art = t.match(new RegExp(id + ": '([^']+)'"))[1].split('|'); assert.equal(art.length, 7); assert.ok(art.every(l => l.length === 7), id); }
 });
-test('the pixel pictures of the buttons are square and only use their two colours', () => {
-  const p = read('./slimo-pixel.js'); for (const id of ['slap', 'spit', 'dash', 'jump', 'nova']) { const r = p.match(new RegExp(id + ": '([.kw|]+)'"))[1].split('|'); assert.equal(r.length, 14, id); assert.ok(r.every(l => l.length === 14), id); }
+test('the pictures of the fight buttons are closed shapes on one board, and the skin is all vector', () => {
+  const p = read('./slimo-pixel.js'); for (const id of ['slap', 'spit', 'dash', 'jump', 'nova']) { const d = p.match(new RegExp(id + ": '(M[^']+Z)'"))[1]; for (const n of d.match(/[\d.]+/g)) assert.ok(+n >= 0 && +n <= 32, id + ' ' + n); }
+  assert.doesNotMatch(read('./slimo-pixel.css'), /image\/png/); assert.doesNotMatch(read('./slimo-pixel.css'), /image-rendering:pixelated/);
 });

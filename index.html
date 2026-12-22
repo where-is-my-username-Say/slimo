@@ -525,7 +525,7 @@ body.float-stick #stick:not(.on) { opacity: .33; }
 .ability b:empty { display: none; }
 #aSlap { width: 75px; height: 75px; right: 65px; bottom: 10px; color: #ffdfad; background: #6e3f32ec; }
 #aSlap svg, #aSpit svg { width: 28px; height: 28px; }
-#aSpit { width: 64px; height: 64px; right: 1px; bottom: 57px; color: #c4ffea; background: #2f3b64ec; }
+#aSpit { width: 64px; height: 64px; right: 1px; bottom: 57px; color: #c4ffea; background: #30646bec; }
 #aDash { right: 0; bottom: 0; }
 #aNova { right: 80px; bottom: 96px; }
 #aNova.ready { background: #8b5728; color: #ffedbb; border-color: #ffcc75; box-shadow: 0 0 20px #ffb76480; }
@@ -691,21 +691,21 @@ body.drafting #hud, body.drafting #touchControls { visibility: hidden; }
 }
 @media (orientation: portrait) { #draftPanel { display: none; } }
 
-body.meadow #grade { background: radial-gradient(ellipse at 55% 54%, transparent 47%, #19273767 111%); }
+body.meadow #grade { background: radial-gradient(ellipse at 55% 54%, transparent 47%, #1a373b67 111%); }
 body.meadow #lobby {
-  background: linear-gradient(90deg,#14292cf2 1%,#162c30ec 23%,#27304cb0 39%,#2c355342 58%,transparent 77%);
+  background: linear-gradient(90deg,#14292cf2 1%,#162c30ec 23%,#284c52b0 39%,#2e535942 58%,transparent 77%);
 }
 body.meadow #lobby .brand { color: #f4e3b7; }
 body.meadow #lobby h1 em { color: #f7c782; }
 body.meadow #lobby .primary { background: #f4c080; border-color: #ffdda0; }
 body.meadow #lobby .primary:hover { background: #ffdaa7; }
-body.meadow .lobby-links button { color: #cfd6ec; }
+body.meadow .lobby-links button { color: #cee9ed; }
 .meadow-entry { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; margin: 8px 0; }
 .meadow-entry #openMeadow {
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
-  border-color: #b7d6a778; background: #2e354fef; color: #ebf2c9; white-space: nowrap;
+  border-color: #b7d6a778; background: #305055ef; color: #ebf2c9; white-space: nowrap;
 }
-.meadow-entry #openMeadow:hover { background: #4d5982; }
+.meadow-entry #openMeadow:hover { background: #50838b; }
 #publicCount, #fieldCount { font-variant-numeric: tabular-nums; color: #f5d297; white-space: nowrap; }
 #publicCount { font-size: 11px; }
 #practiceSetup { font-size: 12px; }
@@ -740,18 +740,18 @@ select {
 .build-ranks button { min-height: 27px; padding: 3px 5px; font-size: 11px; }
 .build-ranks button[aria-pressed="true"] { background: #a8624b; color: #fff3d4; border-color: #f1b67d; }
 #playerLabels { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
-.rival-tag { position: absolute; color: #f2ffe4; background: #22293fde; border: 1px solid #d9f4ae51; border-radius: 4px;
+.rival-tag { position: absolute; color: #f2ffe4; background: #233f44de; border: 1px solid #d9f4ae51; border-radius: 4px;
   font-size: 10px; font-weight: 800; padding: 2px 5px; white-space: nowrap; }
 .rival-tag.target { color: #ffe1a0; border-color: #ffd08f9c; }
 #publicHud { position: absolute; top: max(83px,calc(env(safe-area-inset-top) + 72px)); left: 50%; transform: translateX(-50%);
   width: max-content; max-width: 85vw; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: center;
-  background: #262d42dd; border: 1px solid #b4cf946d; border-radius: 5px; padding: 6px 10px; color: #eaf8d4; font-size: 11px;
+  background: #284347dd; border: 1px solid #b4cf946d; border-radius: 5px; padding: 6px 10px; color: #eaf8d4; font-size: 11px;
 }
 #fieldMic { touch-action:none; user-select:none; -webkit-user-select:none; }
-#fieldMic.talking { background:#3f5086 !important; color:white !important; box-shadow:0 0 0 2px #a5e8bd,0 0 15px #60b78c; }
+#fieldMic.talking { background:#418590 !important; color:white !important; box-shadow:0 0 0 2px #a5e8bd,0 0 15px #60b78c; }
 #fieldMic:disabled { opacity:.55; }
 #publicHud > div { display: flex; gap: 8px; align-items: center; }
-#fieldStatus { color: #b2bde0; }
+#fieldStatus { color: #b1dbe1; }
 #fieldStatus:empty { display: none; }
 #fieldRespawn { color: #ffe5a3; }
 body.public-play .round, body.public-play #connection, body.public-play #stageRule { visibility: hidden; }
@@ -771,7 +771,7 @@ body.public-play .round, body.public-play #connection, body.public-play #stageRu
   .build-actions button { min-height: 30px; padding: 5px 8px; font-size: 11px; }
 }
 @media (orientation: portrait) {
-  body.meadow #lobby { background: linear-gradient(0deg,#14292cfe 10%,#14292cf3 37%,#2b34529d 64%,#2b345213 100%); }
+  body.meadow #lobby { background: linear-gradient(0deg,#14292cfe 10%,#14292cf3 37%,#2d52589d 64%,#2d525813 100%); }
   .build-body { grid-template-columns: 1fr; }
   #buildGrid { max-height: 36vh; }
   #buildArt { display: none; }
@@ -786,52 +786,52 @@ body.public-play .round, body.public-play #connection, body.public-play #stageRu
 .speech-bubble {
   --slime: #a2c985;
   position: absolute; top: 0; left: 0; width: max-content; max-width: min(250px, 45vw);
-  padding: 7px 11px; border: 1.5px solid #384b89; border-inline-start: 4px solid var(--slime);
-  border-radius: 13px 13px 13px 6px; color: #2e3752; background: #fff5da;
+  padding: 7px 11px; border: 1.5px solid #398793; border-inline-start: 4px solid var(--slime);
+  border-radius: 13px 13px 13px 6px; color: #305358; background: #fff5da;
   font: 400 13px/1.48 Roboto, "Noto Sans Arabic", Tahoma, sans-serif;
   text-align: start; unicode-bidi: plaintext; white-space: normal; overflow-wrap: anywhere;
-  box-shadow: 0 3px 0 #29314d66, 0 8px 22px #1a213544; will-change: transform;
+  box-shadow: 0 3px 0 #2b4d5366, 0 8px 22px #1b353944; will-change: transform;
 }
 .speech-bubble::after {
   position: absolute; left: calc(50% - 5px); bottom: -5px; width: 9px; height: 9px; content: "";
-  border-right: 1.5px solid #384b89; border-bottom: 1.5px solid #384b89;
+  border-right: 1.5px solid #398793; border-bottom: 1.5px solid #398793;
   background: #fff5da; transform: rotate(45deg);
 }
 .speech-bubble.self { left: 50%; top: auto; bottom: max(90px, 17vh); transform: translateX(-50%); }
 #fieldZone { padding-inline-start: 8px; border-inline-start: 1px solid #b0cd9473; color: #d3efb7; }
 #fieldZone[data-fighting="true"] { color: #ffe4ad; }
 #fieldZone:empty { display: none; }
-body.public-play #duelMenu button { background: #2d344ce8; border-color: #9aa8d675; color: #f1f2d8; }
-body.public-play #duelMenu button:hover { background: #4a567e; }
+body.public-play #duelMenu button { background: #2f4d51e8; border-color: #98cfd875; color: #f1f2d8; }
+body.public-play #duelMenu button:hover { background: #4d7f87; }
 body.public-play #pcHint { color: #f4f4d8; }
 body.hangout #aNova { opacity: .42; }
-body.hangout #aSlap { background: #384b89e8; color: #eff4cf; border-color: #d2e2ac8c; }
+body.hangout #aSlap { background: #398793e8; color: #eff4cf; border-color: #d2e2ac8c; }
 body.hangout .hp, body.hangout .energy { opacity: .53; }
 body.public-play #myName, body.public-play #theirName, .rival-tag { font-family: Roboto, "Noto Sans Arabic", Tahoma, sans-serif; }
-.meadow-modal { background: linear-gradient(155deg,#363f5c,#293149 76%); border-color: #9aa8d68a; border-top-color: #e5c481; }
+.meadow-modal { background: linear-gradient(155deg,#385d63,#2b4a4e 76%); border-color: #98cfd88a; border-top-color: #e5c481; }
 .social-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
 .social-head h2 { margin: 0; }
-.social-head button, .emote-grid button { min-height: 40px; border-color: #c7d8ac5a; background: #303852; color: #f3efce; }
-.social-head button:hover, .emote-grid button:hover { background: #4d5a83; }
+.social-head button, .emote-grid button { min-height: 40px; border-color: #c7d8ac5a; background: #325358; color: #f3efce; }
+.social-head button:hover, .emote-grid button:hover { background: #50848c; }
 .chat-modal { width: min(490px, 100%); }
 .chat-log {
   height: clamp(80px, 37dvh, 265px); padding: 6px 9px; overflow: auto; overscroll-behavior: contain;
-  background: #1e263e; border: 1px solid #9dabd752; border-radius: 7px; color: #e9edd4;
+  background: #1f3e43; border: 1px solid #9cd0d852; border-radius: 7px; color: #e9edd4;
   font: 400 13px/1.5 Roboto, "Noto Sans Arabic", Tahoma, sans-serif;
 }
 .chat-line { display: grid; grid-template-columns: minmax(70px, .38fr) minmax(0, 1fr); gap: 9px; align-items: baseline; padding: 5px 1px; }
-.chat-line + .chat-line { border-top: 1px solid #a0add823; }
+.chat-line + .chat-line { border-top: 1px solid #9fd2d923; }
 .chat-line bdi { color: var(--slime, #dcdbac); font-weight: 700; overflow-wrap: anywhere; }
 .chat-line span { min-width: 0; text-align: start; unicode-bidi: plaintext; overflow-wrap: anywhere; }
 .chat-form { display: flex; gap: 7px; margin-top: 9px; }
 #roomChatInput {
-  min-width: 0; flex: 1; color: #fff5d7; background: #2c344f;
+  min-width: 0; flex: 1; color: #fff5d7; background: #2e5055;
   font: 400 16px/1.48 Roboto, "Noto Sans Arabic", Tahoma, sans-serif;
 }
 #roomChatStatus { min-height: 1.25em; margin: 6px 0 0; color: #e3d8aa; font-size: 11px; }
 .emote-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
 .emote-grid button { padding-inline: 6px; }
-.emote-grid button[aria-pressed="true"] { border-color: #f0cc84; background: #4d5a84; color: #ffe5a7; }
+.emote-grid button[aria-pressed="true"] { border-color: #f0cc84; background: #50858d; color: #ffe5a7; }
 @media (max-height: 500px) and (orientation: landscape) {
   .speech-bubble { max-width: min(190px, 46vw); font-size: 11px; padding: 4px 7px; }
   #fieldZone { padding-inline-start: 5px; }
@@ -842,11 +842,11 @@ body.public-play #myName, body.public-play #theirName, .rival-tag { font-family:
 }
 
 #publicHint { position: absolute; bottom: max(10px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
-  color: #f4f4d8; font-size: 11px; white-space: nowrap; text-shadow: 0 1px 6px #21283e,0 0 9px #21283e; }
+  color: #f4f4d8; font-size: 11px; white-space: nowrap; text-shadow: 0 1px 6px #223e42,0 0 9px #223e42; }
 body.public-play #pcHint, body.touch #publicHint { display: none; }
 /* Quick chat is independent from the room-chat history modal. */
 .quick-chat-bar:not([hidden]) { position:fixed; left:50%; bottom:max(72px,env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:80; display:flex; align-items:center; gap:7px; width:min(540px,calc(100vw - 24px)); padding:8px; background:rgba(19,34,35,.95); border:1px solid rgba(205,236,211,.4); border-radius:15px; box-shadow:0 12px 36px #0008; backdrop-filter:blur(12px); }
-.quick-chat-bar input { flex:1; min-width:0; border-radius:9px; padding:11px 12px; color:#fff; background:#28314e; border:1px solid #3c5092; font-size:16px; }
+.quick-chat-bar input { flex:1; min-width:0; border-radius:9px; padding:11px 12px; color:#fff; background:#294e54; border:1px solid #3d909d; font-size:16px; }
 .quick-chat-bar button { flex:none; min-width:43px; min-height:40px; border-radius:9px; }
 @media(max-height:480px) { .quick-chat-bar:not([hidden]) { bottom:max(8px,env(safe-area-inset-bottom)); width:min(440px,calc(100vw - 20px)); } }
 #accountGate{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 25% 14%,#312448,#0e0b17 66%);color:#fff4eb}
@@ -901,6 +901,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
 <link rel="stylesheet" href="./slimo-ui-motion.css">
 <link rel="stylesheet" href="./slimo-pixel.css">
 <link rel="stylesheet" href="./slimo-photo.css">
+<link rel="stylesheet" href="./slimo-hud.css">
 </head>
 <body>
 <div id="stage" aria-label="Three-dimensional Roman arena"></div>
@@ -1025,9 +1026,9 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
   </div>
   <div id="buildStrip" class="power-strip" hidden aria-label="Your powers"></div>
   <div id="stageRule" hidden><strong id="stageName"></strong><span id="stageNote"></span></div>
-  <div id="landHud" hidden><span><b id="landLevel">Lv 1</b><span class="bar"><i id="landXp"></i></span></span><span><i class="coin-dot"></i><b id="landCoins">0</b><span class="sr-only">coins</span></span><span id="landMeal" hidden><i class="treat-dot"></i><b id="mealLeft"></b><span class="sr-only">left of your treat</span></span><span id="landBless" hidden><i></i><b id="blessText"></b></span></div>
+  <div id="landHud" hidden><span class="level"><b id="landLevel">1</b></span><span><i class="coin-dot"></i><b id="landCoins">0</b><span class="sr-only">coins</span></span><span id="landMeal" hidden><img alt=""><b id="mealLeft"></b><span class="sr-only">left of your food</span></span><span id="landDrink" hidden><img alt=""><b id="drinkLeft"></b><span class="sr-only">left of your drink</span></span><span id="landCake" hidden><img alt=""><b id="cakeLeft"></b><span class="sr-only">emergency cupcakes</span></span><span id="landBless" hidden><i></i><b id="blessText"></b></span></div>
   <div id="landTop"><button id="landBag" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l1 11H4zM8.500 9V7a3.500 3.500 0 0 1 7 0v2M4.500 14h15M12 13v3"/></svg><span>Bag</span><b id="bagNew" hidden></b></button><button id="landSkills" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20v-5M12 15l-6-4V8M12 15l6-4V8M12 15V7"/><circle cx="6" cy="6" r="2.200"/><circle cx="12" cy="5" r="2.200"/><circle cx="18" cy="6" r="2.200"/></svg><span>Skills</span><b id="landPoints" hidden></b></button><button id="landMap" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/></svg><span>Map</span></button><button id="landMenu" type="button" aria-expanded="false" aria-controls="duelMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg><span>Menu</span></button></div>
-  <div id="landNet" role="status" aria-live="polite" hidden></div><button id="landGoal" type="button" hidden><span><b id="goalText"></b><i id="goalCount"></i></span><span class="bar"><i id="goalBar"></i></span></button>
+  <div id="landNet" role="status" aria-live="polite" hidden></div><div id="landQuests" hidden><button id="questFold" type="button" aria-expanded="true" aria-label="Hide quests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div id="questRows"><button id="landGoal" type="button"><span><b id="goalText"></b><i id="goalCount"></i></span><span class="bar"><i id="goalBar"></i></span></button><button id="landSide" type="button" hidden><span><b id="sideText"></b><i id="sideCount"></i></span></button><button id="questSwap" type="button" title="Get another quest" aria-label="Get another quest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9a7.500 7.500 0 0 1 13-2l2 2M20 4v5h-5M19 15a7.500 7.500 0 0 1-13 2l-2-2M4 20v-5h5"/></svg></button></div></div>
   <button id="lootCard" type="button" hidden aria-live="polite"></button>
   <div id="landInvite" hidden><p id="inviteText"></p><b id="inviteCode"></b><button id="inviteMake" class="primary" type="button">Open to friends</button><button id="inviteCopy" class="primary" type="button" hidden>Copy code</button><button id="inviteClose" type="button">Close</button></div>
   <div id="landTarget" hidden><div><b id="targetName"></b><span id="targetHp"></span></div><span class="bar"><i id="targetBar"></i></span></div>
@@ -1263,6 +1264,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
 <script src="./slimo-air-combat.js"></script>
 <script src="./slimo-combat-core.js"></script>
 <script src="./slimo-gear.js"></script>
+<script src="./slimo-bakery.js"></script>
 <script src="./slimo-legend.js"></script>
 <script src="./slimo-secrets.js"></script>
 <script src="./slimo-plays.js"></script>
@@ -1282,6 +1284,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
 <script src="./slimo-rogue-spells.js"></script>
 <script src="./slimo-sunlight.js"></script>
 <script src="./slimo-network.js"></script>
+
 <script src="./slimo-solo.js"></script>
 <script src="./slimo-powers.js"></script>
 <script src="./slimo-game.js"></script>

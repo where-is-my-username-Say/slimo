@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import './slimo-powers.js';
+import './slimo-bakery.js'; import './slimo-powers.js';
 import './slimo-solo.js';
 const P = globalThis.SlimoPowers, S = globalThis.SlimoSolo;
 const read = name => readFileSync(new URL('./' + name, import.meta.url), 'utf8');

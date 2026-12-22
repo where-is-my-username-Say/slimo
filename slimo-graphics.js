@@ -72,8 +72,8 @@ const SlimoGraphics = (() => {
         else{gfxUv=vGfxWorld.xy;gfxT=vec3(1,0,0);gfxB=vec3(0,1,0);}
         vec4 gfxS=texture2D(gfxDetail,gfxUv*${scale.toFixed(3)}),gfxL=texture2D(gfxDetail,gfxUv*${(scale * .21).toFixed(3)}+.37);
         vec2 gfxD=(gfxS.rg-.5)*1.3+(gfxL.rg-.5)*.9;
-        gfxN=normalize(gfxN+(gfxT*gfxD.x+gfxB*gfxD.y)*${(relief * .3).toFixed(3)});normal=normalize((viewMatrix*vec4(gfxN,0.)).xyz);
-        diffuseColor.rgb*=mix(.80,1.06,gfxS.b)*mix(.90,1.10,smoothstep(.42,.58,gfxL.a));
+        gfxN=normalize(gfxN+(gfxT*gfxD.x+gfxB*gfxD.y)*${(relief * .62).toFixed(3)});normal=normalize((viewMatrix*vec4(gfxN,0.)).xyz);
+        diffuseColor.rgb*=mix(.62,1.12,gfxS.b)*mix(.80,1.08,gfxL.b)*mix(.90,1.10,smoothstep(.42,.58,gfxL.a)); // Grooves are dark, tops are light.
         roughnessFactor=clamp(roughnessFactor*mix(1.1,.82,gfxS.a),.04,1.);`);
     });
   }
@@ -192,6 +192,7 @@ const SlimoGraphics = (() => {
   {
     const seen = new Set();
     groveRoot.traverse(o => { if (!o.isMesh || !o.material?.isMeshStandardMaterial || seen.has(o.material)) return; const m = o.material; seen.add(m);
+      if (m.userData.wall) { rough(m, .62, .62, .3, soil); return; } // Painted walls and beams: trowel marks and grain instead of one flat colour.
       if (m.userData.plain) { m.envMapIntensity = .3; return; }
       if (m === grassMat) { m.envMapIntensity = .15; patch(m, 'no ink', shader => { shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a = 0.;'); }); } // Small blades of grass get no ink line.
       else if (m.transparent || m.emissiveIntensity > .5 && m.emissive.getHex()) m.envMapIntensity = .9;
@@ -352,7 +353,7 @@ const SlimoGraphics = (() => {
     const W = globalThis.SlimoWeather; if (!W?.view) return; const s = W.shared, wet = W.now.wet > .03 && on;
     if (!wet) { if (puddle.held) { puddle.held = false; mirrorTarget.t?.dispose(); mirrorTarget.t = null; mirrorMap.value = null; } s.gfxWet.value[2] = 0; s.gfxSeen.value = s.gfxMirror.value = W.view.blank; return; }
     if (high) {
-      if (!puddle.held || ++puddle.turn % 2) { s.gfxMirror.value = W.view.blank; s.gfxWet.value[2] = 0; const auto = renderer.shadowMap.autoUpdate, far = camera.far; renderer.shadowMap.autoUpdate = false; camera.far = 95; camera.updateProjectionMatrix(); drawMirror(true, 2.6, [patch.field.group, meadowFloor, globalThis.SlimoFlora?.group, W.view.streaks, W.view.rings]); camera.far = far; camera.updateProjectionMatrix(); renderer.shadowMap.autoUpdate = auto; mirrorOn.value = 0; puddle.held = true; }
+      if (!puddle.held || ++puddle.turn % 2) { s.gfxMirror.value = W.view.blank; s.gfxWet.value[2] = 0; const auto = renderer.shadowMap.autoUpdate, far = camera.far; renderer.shadowMap.autoUpdate = false; camera.far = 95; camera.updateProjectionMatrix(); drawMirror(true, 2.6, [patch.field.group, meadowFloor, globalThis.SlimoFlora?.group, W.view.streaks, W.view.rings, W.view.splash, W.view.veil]); camera.far = far; camera.updateProjectionMatrix(); renderer.shadowMap.autoUpdate = auto; mirrorOn.value = 0; puddle.held = true; }
       s.gfxMirror.value = mirrorTarget.t.texture; s.gfxMirrorMatrix.value.copy(mirrorMatrix.value); s.gfxWet.value[2] = 2;
     } else { camera.updateMatrixWorld(); s.gfxSeenBy.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); s.gfxSeen.value = targets.out.texture; s.gfxWet.value[2] = 1; }
   }

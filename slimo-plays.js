@@ -29,7 +29,7 @@ globalThis.SlimoPlays = (() => {
     fishing: { land: 'hollow', name: 'Swamp Fishing', at: water, go: 'Cast a line', text: 'Wait for the splash, then pull at once.', short: 'Catch 3 things', water: water.aim },
     race: { land: 'lake', name: 'Ice Dash', at: track[0], go: 'Start the Ice Dash', text: 'Slide through all twelve gates as fast as you can.', short: 'Bronze: under 50 seconds', track, medals: [50, 38, 30] },
     range: { land: 'ruins', name: 'Target Practice', at: roomy(siege.x, siege.z, 1.5), go: 'Start Target Practice', text: 'Targets pop up around you. Spit at them or slap them.', short: 'Hit 12 in 45 seconds', need: 12, time: 45 },
-    stars: { land: 'crystals', name: 'Star Hop', at: { ...roomy(moon.x, moon.z, 1) }, go: 'Start Star Hop', text: 'Step on the pads to bounce up and grab the stars.', short: 'Grab 10 in 60 seconds', need: 10, time: 60, pads: round(moon, 5, 6.4, .6) },
+    stars: { land: 'crystals', name: 'Star Hop', at: { ...roomy(moon.x, moon.z, 1) }, go: 'Start Star Hop', text: 'Step on the glowing pad, bounce up and touch the star above it.', short: 'Grab 10 in 60 seconds', need: 10, time: 60, pads: round(moon, 5, 6.4, .6) },
     cart: { land: 'obsidian', name: 'The Last Cart', at: beside(rails[0], 1.8, 1.2), go: 'Push the cart', text: 'Stay next to the cart. It only rolls while you are close and no monster is.', short: 'Bring it home', rails, length: railLength }
   }, playIds = Object.keys(plays);
   const playPay = (id, level, first) => ({ coins: Math.round((first ? 120 : 30) + level * (first ? 22 : 7)), cores: first ? 3 : 0 });
@@ -118,9 +118,9 @@ globalThis.SlimoPlays = (() => {
       // ---- activities. One of each kind at a time.
       begin(p, id) {
         const q = plays[id]; if (!q || far(p, q.at) > 9 || !this.alive(p)) return; if (id === 'fishing') { if (!p.line) { p.line = { at: this.time + 1.8 + this.random() * 4, until: 0 }; this.say('cast1', p.x, p.z, { i: p.id }); this.tell(p, { t: 'fish', s: 'wait' }); } return; }
-        if (this.runs.has(id)) return this.tell(p, { t: 'nope', why: 'Someone is playing that right now.' }); if (this.time - (p.lastHit ?? -10) < 2.5) return this.tell(p, { t: 'nope', why: 'Not while you are fighting.' });
+        if (this.runs.has(id)) return this.tell(p, { t: 'nope', why: 'Someone is playing that right now.' }); if (this.monsters.some(m => m.rank === 'boss' && m.hp > 0 && m.state === 'chase' && far(m, p) < 40)) return this.tell(p, { t: 'nope', why: 'Not while a boss is after you.' });
         const r = { id, owner: p.id, start: this.time + (id === 'lanterns' || id === 'cart' ? 1 : 3), n: 0, miss: 0 }; if (id === 'lanterns') { r.round = 0; this.song(r); } if (id === 'stars') { r.stars = []; r.until = r.start + q.time; } if (id === 'range') { r.until = r.start + q.time; r.next = r.start; } if (id === 'race') r.until = r.start + 90; if (id === 'cart') { r.d = 0; r.wave = 0; r.idle = 0; r.until = this.time + 300; }
-        if (id !== 'cart') this.monsters = this.monsters.filter(m => { if (m.summoned || m.camp || m.rank === 'boss' || far(m, q.at) > 26 || m.state === 'chase') return true; if (m.hp > 0) this.say('poof', m.x, m.z, {}); m.hp = 0; m.deadAt = this.time + 60; m.state = 'dead'; return true; });
+        if (id !== 'cart') this.monsters = this.monsters.filter(m => { if (m.rank === 'boss' || m.run || far(m, q.at) > 30 && m.target !== p.id) return true; if (m.hp > 0) this.say('poof', m.x, m.z, {}); if (m.summoned > 0 || m.camp || m.call || m.swarm || m.totem) return false; m.hp = 0; m.deadAt = this.time + 60; m.state = 'dead'; return true; });
         this.runs.set(id, r); this.tell(p, { t: 'play', id, s: 'start', wait: +(r.start - this.time).toFixed(1) });
       }
       finish(r, won, score = 0) { this.runs.delete(r.id); this.monsters = this.monsters.filter(m => m.run !== r.id); const p = this.players.get(r.owner); if (p) { p.slide = false; this.tell(p, { t: 'play', id: r.id, s: won ? 'won' : 'lost', score: +score.toFixed(1) }); this.say(won ? 'playwon' : 'playlost', p.x, p.z, { i: p.id }); } }
@@ -131,6 +131,8 @@ globalThis.SlimoPlays = (() => {
         if (r.seq[r.n] !== k[1]) { r.miss++; this.say('lanternbad', q.x, q.z, { n: k[1] }); if (r.miss >= 4) return this.finish(r, false); this.tell(p, { t: 'play', id: r.id, s: 'again' }); r.open = 1e9; return this.after(.7, () => { if (this.runs.get(r.id) === r) this.sing(r); }); }
         this.say('lantern', q.x, q.z, { n: k[1], i: p.id }); r.n++; if (r.n < r.seq.length) return; if (r.round >= 3) return this.finish(r, true, r.miss ? 1 : 2); r.open = 1e9; this.after(.8, () => { if (this.runs.get(r.id) === r) this.song(r); });
       }
+      // Nothing can hurt you in the middle of a game. The cart is a fight, so there it can.
+      wound(p, amount, from, o) { for (const r of this.runs.values()) if (r.owner === p.id && r.id !== 'cart') return false; return super.wound(p, amount, from, o); }
       tickRuns(dt) {
         for (const r of [...this.runs.values()]) {
           const p = this.players.get(r.owner), q = plays[r.id]; if (!p?.joined || !this.alive(p) || W.inTown(p.x, p.z)) { this.finish(r, false); continue; } if (far(p, r.id === 'cart' ? onRails(r.d) : q.at) > (r.id === 'cart' ? 45 : r.id === 'race' ? 60 : 24) || r.until && this.time > r.until) { this.finish(r, false, r.n); continue; } if (this.time < r.start) continue;
@@ -138,7 +140,7 @@ globalThis.SlimoPlays = (() => {
           if (r.id === 'range') { if (this.time >= r.next && this.monsters.filter(m => m.run === 'range').length < 3) { r.next = this.time + .75; const a = this.random() * 6.283, d = 5.5 + this.random() * 8, at = W.nearestWalkable(q.at.x + Math.sin(a) * d, q.at.z + Math.cos(a) * d, .9), m = this.add('target', at.x, at.z, 1, 'normal', 'ruins', { run: 'range' }); m.maxHp = m.hp = 1; m.def = 0; m.r = Math.atan2(p.x - m.x, p.z - m.z); this.say('mborn', m.x, m.z, { m: m.id }); } if (r.n >= q.need) this.finish(r, true, this.time - r.start); }
           if (r.id === 'stars') {
             while (r.stars.length < 3) { const k = Math.floor(this.random() * 5), b = q.pads[k], a = this.random() * 6.283; r.stars.push({ id: ++this.uid, x: b.x + Math.sin(a) * 1.7, z: b.z + Math.cos(a) * 1.7, y: 2.6 + this.random() * 2.2 }); }
-            r.stars = r.stars.filter(s => { if (Math.hypot(p.x - s.x, p.z - s.z) > 1.9 || Math.abs((p.air || 0) + .8 - s.y) > 1.7) return true; r.n++; this.say('stargot', s.x, s.z, { i: p.id, y: +s.y.toFixed(1), n: r.n }); return false; }); if (r.n >= q.need) this.finish(r, true, this.time - r.start);
+            r.stars = r.stars.filter(s => { if (Math.hypot(p.x - s.x, p.z - s.z) > 2.3 || Math.abs((p.air || 0) + .8 - s.y) > 1.9) return true; r.n++; this.say('stargot', s.x, s.z, { i: p.id, y: +s.y.toFixed(1), n: r.n }); return false; }); if (r.n >= q.need) this.finish(r, true, this.time - r.start);
           }
           if (r.id === 'cart') {
             const c = onRails(r.d), foes = this.monsters.some(m => m.run === 'cart' && m.hp > 0 && far(m, c) < 11), close = far(p, c) < 6.5; r.go = close && !foes; if (r.go) { r.d += 2.5 * dt; r.idle = 0; } else if (!close) r.idle += dt; const part = r.d / railLength;
@@ -165,14 +167,17 @@ globalThis.SlimoPlays = (() => {
       // ---- slapping things that are not monsters
       resolve(p) {
         const type = p.attack, due = type && !p.struck && p.duration - p.attackTime + 1e-6 >= p.contactTime; super.resolve(p); if (!due || type === 'spit' || !this.alive(p)) return; this.slapLantern(p);
-        for (const s of lost) { const dx = s.x - p.x, dz = s.z - p.z, d = Math.hypot(dx, dz); if (d < 3.4) this.tell(p, { t: 'lost', id: s.id }); }
+        this.pop(p, p, 3.6);
       }
+      // A bubble pops at the first touch of anything you do.
+      pop(p, at, r) { for (const s of lost) if (Math.abs(s.x - at.x) < r && Math.abs(s.z - at.z) < r && far(s, at) < r && (p.popAt?.[s.id] ?? -9) < this.time - 1) { (p.popAt ||= {})[s.id] = this.time; this.tell(p, { t: 'lost', id: s.id }); } }
       tickHero(p, dt) { super.tickHero(p, dt); if (!this.alive(p)) return; if (p.slide) p.pace = (p.pace || 1) * 1.42; const q = !W.inTown(p.x, p.z) && W.landAt(p.x, p.z), run = this.runs.get('stars');
         if (q?.id === 'crystals' && p.air > 0 && p.vy < 3 && !p.leap && !p.stun && !p.attack) p.vy += 7.5 * dt; // The moon holds on to you a little.
-        if (run && run.owner === p.id && !(p.air > 0) && p.stun <= 0 && this.time > p.padAt) for (const b of plays.stars.pads) if (far(b, p) < 1.5) { p.padAt = this.time + .4; p.vy = 12; p.air = .05; this.say('pad', b.x, b.z, { i: p.id }); break; }
+        if (run && run.owner === p.id && !(p.air > 0) && p.stun <= 0 && this.time > p.padAt) for (const b of plays.stars.pads) if (far(b, p) < 2.1) { p.padAt = this.time + .4; p.vy = 12; p.air = .05; this.say('pad', b.x, b.z, { i: p.id }); break; }
+        if (this.out(p) && (p.airMove || p.dashTime > 0 || p.leap || p.beam)) this.pop(p, p, p.dashTime > 0 ? 1.9 : 3);
         this.tickLine(p); if (this.out(p)) this.tickLand(p); }
-      tick(dt, now) { super.tick(dt, now); if (!(dt > 0)) return; const people = [...this.players.values()].filter(p => p.joined); this.tickCamps(people.filter(p => this.out(p))); this.tickGifts(people); this.tickRuns(dt); }
-      receive(p, m) { if (m.t !== 'play') return super.receive(p, m); if (m.do === 'play') this.begin(p, String(m.id)); else if (m.do === 'pull') this.pull(p); else if (m.do === 'stop') { const r = [...this.runs.values()].find(r => r.owner === p.id); if (r) this.finish(r, false); } return true; }
+      tick(dt, now) { super.tick(dt, now); if (!(dt > 0)) return; const people = [...this.players.values()].filter(p => p.joined); this.tickCamps(people.filter(p => this.out(p))); this.tickGifts(people); this.tickRuns(dt); for (const q of this.bullets) { const p = this.players.get(q.owner); if (p?.joined) this.pop(p, q, 1.7); } }
+      receive(p, m) { if (m.t !== 'play') return super.receive(p, m); if (m.do === 'play') this.begin(p, String(m.id)); else if (m.do === 'pull') this.pull(p); else if (m.do === 'free') this.pop(p, p, 4.5); else if (m.do === 'stop') { const r = [...this.runs.values()].find(r => r.owner === p.id); if (r) this.finish(r, false); } return true; }
       view(p) {
         const v = super.view(p), f = n => Math.round(n * 100) / 100, near = o => Math.abs(o.x - p.x) < 64 && Math.abs(o.z - p.z) < 64, r = [...this.runs.values()].find(r => r.owner === p.id) || [...this.runs.values()].find(r => near(plays[r.id].at));
         v.cp = this.camps.filter(near).map(c => [c.id, c.back > this.time ? 0 : 1]); v.gf = this.gifts.filter(near).map(g => [g.id, g.kind, f(g.x), f(g.z)]); if (this.call && near(this.call)) v.ca = [f(this.call.x), f(this.call.z), this.call.left];

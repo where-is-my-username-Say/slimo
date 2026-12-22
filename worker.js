@@ -6,6 +6,7 @@ import './slimo-network.js';
 import { serveLiveClient } from './slimo-live-client.generated.js';
 import './slimo-meadow-combat.js';
 import './slimo-gear.js';
+import './slimo-bakery.js';
 import './slimo-legend.js';
 import './slimo-secrets.js';
 import './slimo-plays.js';

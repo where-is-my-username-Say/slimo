@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 import vm from 'node:vm';
-import './slimo-meadow-combat.js';
+import './slimo-bakery.js'; import './slimo-meadow-combat.js';
 import './slimo-network.js';
 import './slimo-gear.js';
 import './slimo-legend.js';

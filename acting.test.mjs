@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import './slimo-acting.js';
+import './slimo-bakery.js'; import './slimo-acting.js';
 const A = globalThis.SlimoActing, TAU = Math.PI * 2, read = f => readFileSync(new URL('./' + f, import.meta.url), 'utf8');
 const stand = (o = {}) => ({ vx: 0, vz: 0, vy: 0, air: 0, dashTime: 0, stun: 0, attack: '', ...o });
 const play = (fps, seconds, at, m = { yaw: 0 }, calm = false) => { const log = []; for (let n = 0; n < seconds * fps; n++) log.push(A.body(m, at(n / fps), 1 / fps, n / fps, 0, calm)); return log; };

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import './slimo-world.js';
+import './slimo-bakery.js'; import './slimo-world.js';
 import './slimo-hills.js';
 const W = globalThis.SlimoWorld, S = globalThis.SlimoHills, read = f => readFileSync(new URL(f, import.meta.url), 'utf8');
 const inside = (o, r, run) => { for (let i = 0; i < 260; i++) { const a = i * 2.399, d = r * Math.sqrt(i / 260); run(S.at(o.x + Math.sin(a) * d, o.z + Math.cos(a) * d)); } }, range = (o, r) => { let low = 1e9, high = -1e9; inside(o, r, h => { low = Math.min(low, h); high = Math.max(high, h); }); return high - low; };

@@ -143,7 +143,7 @@ globalThis.SlimoLegend = (() => {
       }
       tickHero(p, dt) {
         super.tickHero(p, dt); if (!this.alive(p)) { if (p.streak) this.cool(p); p.pace = 1; return; } const out = !W.inTown(p.x, p.z);
-        if (p.streak && this.time - p.streakAt > STREAK_WAIT) this.cool(p); p.pace = out ? STREAK[p.tier].pace + (p.gear.pace || 0) : 1;
+        if (p.streak && this.time - p.streakAt > STREAK_WAIT) this.cool(p); p.pace = out ? STREAK[p.tier].pace + (p.gear.pace || 0) + globalThis.SlimoBakery.taste(p.hero, 'pace') : 1;
         if (p.trailUntil > this.time && this.time >= p.trailAt) { p.trailAt = this.time + .08; this.fields.push({ id: ++this.uid, owner: p.id, kind: 'volt', x: p.x, z: p.z, r: 1.7, time: 2.6, age: 0, beat: .1, every: .45, power: 11, el: 'Storm' }); }
         if (p.dashTime > 0 && out && this.mut(p, 'spring')) for (const m of this.near(p.x, p.z, 2)) if (!p.dashSeen?.has(m.id)) { p.dashSeen?.add(m.id); this.strike(p, m, 14, { push: 11, lift: 4, stun: .35 }); } if (out) this.tickPet(p);
       }

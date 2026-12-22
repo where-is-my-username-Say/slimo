@@ -1,3 +1,29 @@
+# 7.3: The jelly look
+
+**A new look that fits the world**
+
+- Every button, window and picture is soft, glossy jelly with an ink edge, like the slimes and the houses. A round font replaces the pixel font.
+- Far less on the screen: a thin health bar, a round level badge with your XP as its ring, four small round buttons. Empty skill slots are gone, and buttons that do nothing in the city hide there.
+- A small arrow folds the quests away. The story and your side quest are both shown, and a swap button gives you another side quest.
+
+**Quests that work**
+
+- Winning an activity, freeing a slime and clearing a camp never counted for the quest that asked for it. Now they do.
+- Those quests were also thrown away whenever the game was opened again. They stay now.
+- Freeing any lost slime counts, wherever it was. If a land has none left, the quest is done.
+- A bubble pops at a slap, a jump slap, a spit or a dodge, and there is a button for it.
+- Star Hop shows which pad and which star, the pads and stars are bigger, monsters leave, and nothing hurts you while you play an activity (except the cart, which is a fight).
+- The swarm quest is no longer given, because a swarm only comes by luck. Whoever still has it can clear a camp instead.
+
+**The bakery**
+
+- Eight kinds of food and four drinks, one of each at a time, and they add up. An Emergency Cupcake waits in your pocket and picks you up when you fall. One free bun every day.
+
+**Deeper world**
+
+- Stones, soil and cracks have real depth and small shadows. Painted walls have a surface.
+- Rain falls in layers, drops splash, and far rain hangs in veils. Puddles mirror more, ripple more and have an edge, and wet ground shines.
+
 # 7.2: Alive
 
 **Every slime moves in a new way**

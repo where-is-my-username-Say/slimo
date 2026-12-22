@@ -42,7 +42,7 @@ globalThis.SlimoPad = (() => {
     g.onkeydown = e => { const k = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, -6], ArrowDown: [0, 6] }[e.key]; if (!k) return; e.preventDefault(); const r = g.getBoundingClientRect(); move(id, r.left + r.width / 2 + k[0], r.top + r.height / 2 + k[1]); }; return g;
   }
   // The places of the three boxes while editing; the real ones are drawn by the world itself.
-  function boxRect(id) { const u = upright(), s = where(id)[2]; const [w, h, x, y] = id === 'health' ? [u ? 190 : 236, 92, 12, 10] : id === 'goal' ? [200, 46, 12, 104] : [u ? 196 : 232, 50, innerWidth - 12 - (u ? 196 : 232), u ? 46 : 10]; return { w: w * s, h: h * s, x, y, full: w, tall: h }; }
+  function boxRect(id) { const u = upright(), s = where(id)[2]; const [w, h, x, y] = id === 'health' ? [u ? 150 : 180, 50, 12, 10] : id === 'goal' ? [u ? 200 : 230, 58, 12, 68] : [u ? 170 : 190, 44, innerWidth - 12 - (u ? 170 : 190), 10]; return { w: w * s, h: h * s, x, y, full: w, tall: h }; }
   function move(id, cx, cy) {
     const set = draft[side()], now = where(id).slice(); if (id in BOX) { const q = boxRect(id), left = clampTo(cx - q.w / 2, 0, innerWidth - q.w), top = clampTo(cy - q.h / 2, 0, innerHeight - q.h), homeX = id === 'top' ? q.x + q.full - q.w : q.x; now[0] = (left - homeX) / innerWidth; now[1] = (top - q.y) / innerHeight; }
     else { const d = width(id) / 2; now[0] = clampTo(cx, d, innerWidth - d) / innerWidth; now[1] = clampTo(cy, d, innerHeight - d) / innerHeight; } set[id] = now; draw();

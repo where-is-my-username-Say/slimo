@@ -60,6 +60,7 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-realm-net.js` hosts a world: it steps on its own 50 ms timer, apart from drawing, and seats up to 8 players. `worker.js` uses the same `Realm` class.
 - `slimo-world.js` places everything; `slimo-places.js`, `slimo-lands.js`, `slimo-trees.js` and `slimo-flora.js` draw it. `slimo-weather.js` makes clouds, rain, puddles and wet stone from the clock.
 - `slimo-acting.js` is how slimes, monsters and citizens move: pure functions of time, tested by `acting.test.mjs`. `slimo-photo.js` and `slimo-photo.css` are photo mode and the postcards, which are kept as `card…` numbers in `save.totals`.
+- `slimo-bakery.js` is all food, drinks and the cupcake. `slimo-hud.css` is what is on the screen in the world. `quests.test.mjs` tests both and every quest.
 - `slimo-land.js` is the player's side: levels, skill bar, shops, keepers and friend codes. `slimo-land-view.js` draws monsters and effects.
 - `slimo-legend.js` holds the rules of 4.0: hit streak, mutations, boss souls, pets, cursed totems, the raid, bounties, errands, and what a cloud save or a score may contain. Its `extend()` adds them on top of the world class in `slimo-realm.js`. `slimo-legend-ui.js` and `slimo-legend.css` draw all of it. `legend.test.mjs` tests it. Saves and scores are stored by `accounts.mjs` (`/api/slimo/save`, `/api/slimo/score`, `/api/slimo/boards`).
 - `slimo-secrets.js` holds the rules of shrines, cracked walls and runaway chests, `slimo-secrets-ui.js` draws them. `slimo-nature.js` is wind, insects, dust and birds. `slimo-soundscape.js` makes the sound of the world and bends the pitch. `slimo-talk.js` draws speech bubbles. `slimo-sunlight.js` makes the sun rays and the time of day. `check-sunlight-gl.py` tests the older ray shaders only.
@@ -87,7 +88,7 @@ All game assets, libraries, build commands and tests now live in this one folder
 
 ## Validation limits
 
-318 automated tests pass. Both sunlight shader programs compiled and linked with Mesa OpenGL ES. A rendered depth/shadow test produced scattering for visible light, none for blocked light, and less scattering when foreground depth shortened the ray. Optional reproduction on Linux with Mesa/EGL:
+323 automated tests pass. Both sunlight shader programs compiled and linked with Mesa OpenGL ES. A rendered depth/shadow test produced scattering for visible light, none for blocked light, and less scattering when foreground depth shortened the ray. Optional reproduction on Linux with Mesa/EGL:
 
 ```sh
 node export-sunlight-shaders.mjs /tmp/slimo-shaders.json
