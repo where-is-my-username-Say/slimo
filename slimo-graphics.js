@@ -280,6 +280,13 @@ const SlimoGraphics = (() => {
       if(hi-lo<max(.045,hi*.11)){gl_FragColor=vec4(clamp(m+(m-n*.25)*.22,0.,1.),1.);return;}
       vec2 g=vec2(-((a+b)-(c+d)),(a+c)-(b+d));float k=1./(min(abs(g.x),abs(g.y))+max((a+b+c+d)*.03125,.0078));g=clamp(g*k,-8.,8.)*px;
       vec3 p=.5*(texture2D(src,vUv-g/6.).rgb+texture2D(src,vUv+g/6.).rgb),q=p*.5+.25*(texture2D(src,vUv-g*.5).rgb+texture2D(src,vUv+g*.5).rgb);float z=L(q);gl_FragColor=vec4(z<lo||z>hi?p:q,1.);}`);
+  // The lens of the films: sharp at one distance, softer in front of it and behind. Only used while a film plays.
+  const lensPass = pass({ src: { value: null }, depth: { value: null }, lens: { value: new T.Vector2(1, 1) }, at: { value: new T.Vector2(6, 0) }, px: { value: new T.Vector2() } }, `uniform sampler2D src;uniform highp sampler2D depth;uniform vec2 lens,at,px;
+    float soft(vec2 u){float n=lens.x-texture2D(depth,u).x*lens.y;return clamp((abs(n*at.x-1.)-.10)*1.25,0.,1.)*at.y*(n*at.x>1.?1.1:1.);}
+    void main(){float c=soft(vUv);vec3 sum=texture2D(src,vUv).rgb;float w=1.,turn=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))*6.2832;
+      if(at.y>.5)for(int i=0;i<${coarse ? 20 : 32};i++){float k=sqrt((float(i)+.5)/${coarse ? '20' : '32'}.)*at.y,a=turn*.12+float(i)*2.39996;vec2 u=vUv+vec2(cos(a),sin(a))*k*px;float s=soft(u),m=smoothstep(k-1.5,k+.5,max(min(s,c),s*step(c+1.,s)));vec3 q=texture2D(src,u).rgb;m*=1.+2.*smoothstep(.75,1.,dot(q,vec3(.333)));sum+=q*m;w+=m;}
+      gl_FragColor=vec4(sum/w,1.);}`);
+  let filmTarget = null;
   let targets = null;
   function resize() {
     renderer.getDrawingBufferSize(size); if (targets && size.equals(old)) return; old.copy(size);
@@ -314,7 +321,7 @@ const SlimoGraphics = (() => {
   const join = m => { m.root.traverse(o => o.layers.enable(MIRROR_LAYER)); SlimoHills.solidAll(m.root); }; for (const m of fighters) join(m);
   function flash(x, y, z, color, power) { if (settings.reduced || settings.quality === 0 || power < sparkPower) return; sparkPower = power; sparkLight.color.setHex(color); sparkLight.position.set(x, y, z); }
   // Your own slime stands on the hill only while the picture is drawn. Everything else keeps counting from flat ground.
-  function render(options) { const down = options.meadow ? [...new Set([fighters[0], ...fighters, ...publicRoom.models.values(), ...(globalThis.SlimoFriends?.models() || [])])].filter(m => m?.root && !m.full && (m.root.visible || m.cloth?.visible)).map(m => SlimoHills.stand(m)) : []; try { draw(options); } finally { for (const d of down) d(); } }
+  function render(options) { const down = options.meadow ? [...new Set([fighters[0], ...fighters, ...publicRoom.models.values(), ...(globalThis.SlimoFriends?.models() || []), ...(globalThis.SlimoCinema?.cast || [])])].filter(m => m?.root && !m.full && (m.root.visible || m.cloth?.visible)).map(m => SlimoHills.stand(m)) : []; try { draw(options); } finally { for (const d of down) d(); } }
   function draw(options) {
     const time = performance.now() / 1000 % 3600; glsl.time.value = settings.reduced ? 3 : time;
     sparkPower *= .86; sparkLight.intensity = sparkPower < .02 ? 0 : sparkPower;
@@ -343,7 +350,9 @@ const SlimoGraphics = (() => {
     u.use.value.set(useAo ? .62 : 0, rays ? grade[5] * (1 - (options.meadow ? globalThis.SlimoWeather?.now.cloud || 0 : 0) * .72) : 0, grade[4] * .42); u.shadow.value.setRGB(...grade[0]); u.light.value.setRGB(...grade[1]); u.sat.value = grade[2]; u.contrast.value = grade[3]; u.lift.value = grade[6];
     u.haze.value = name === 'volcano' && !options.meadow && !settings.reduced ? .0042 : 0; u.split.value = settings.reduced ? 0 : clamp(view.shake * .03, 0, .012);
     u.frame.value = { ink: 1, negative: 2, invert: 3 }[document.body.dataset.impactFrame] || 0; u.px.value.set(1 / size.x, 1 / size.y);
-    run(finish, targets.out); edges.uniforms.src.value = targets.out.texture; edges.uniforms.px.value.set(1 / size.x, 1 / size.y); run(edges, null);
+    run(finish, targets.out); let picture = targets.out; const film = globalThis.SlimoCinema?.lens;
+    if (film && film[1] > 0 && cutback < 2 && !u.frame.value) { if (!filmTarget || filmTarget.width !== size.x || filmTarget.height !== size.y) { filmTarget?.dispose(); filmTarget = target(size.x, size.y); } const q = lensPass.uniforms; q.src.value = targets.out.texture; q.depth.value = depth; q.lens.value.set(u.lens.value.x, u.lens.value.y); q.at.value.set(film[0], film[1] * size.y * .0125); q.px.value.copy(u.px.value); run(lensPass, filmTarget); picture = filmTarget; } else if (!film && filmTarget) { filmTarget.dispose(); filmTarget = null; }
+    edges.uniforms.src.value = picture.texture; edges.uniforms.px.value.set(1 / size.x, 1 / size.y); run(edges, null);
     renderer.autoClear = clear;
   }
   // Puddles: a real mirror on High, the last picture on Medium, the colours of the sky on Low. The mirror is small, drawn every

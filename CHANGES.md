@@ -1,3 +1,9 @@
+# 7.5: Real cutscenes, and the old walk
+
+- **The first film is new from beginning to end.** The happy city, its leader, and the smallest slime in it, who gives him a flower. What was brewed under the streets, the night it broke loose, why he stayed, and what became of the flower.
+- All films are shot through a lens: sharp on who matters, soft behind and in front. The leader and the little one have the same body, face and arms as your own slime.
+- **Walking is the way it always was:** the small quick bounce, for you, for other players, for the people of the city and for monsters. Jumps, dodges and slaps keep their new motion.
+
 # 7.4: Calmer, closer, softer
 
 **Zoom**

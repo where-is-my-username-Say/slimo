@@ -18,7 +18,7 @@ test('every idle act and photo pose is finite, and acts start and end at rest', 
   for (const name of Object.keys(A.POSES)) for (const t of [0, 1.3, 99]) for (const v of Object.values(A.hold(name, t))) assert.ok(Number.isFinite(v)); assert.equal(A.hold('__proto__', 1).y, 0);
 });
 test('walking hops, stopping settles, and it looks the same at 20 and at 144 frames a second', () => {
-  for (const fps of [20, 60, 144]) { const log = play(fps, 4, t => stand(t < 2 ? { vz: 7.5 } : {})); assert.ok(Math.max(...log.slice(0, fps * 2).map(q => q.y)) > .35, 'hops at ' + fps); const end = log.at(-1); assert.ok(end.y < .02, 'stands at ' + fps); for (const q of log) for (const v of Object.values(q)) if (typeof v === 'number') assert.ok(Number.isFinite(v)); }
+  for (const fps of [20, 60, 144]) { const log = play(fps, 4, t => stand(t < 2 ? { vz: 7.5 } : {})); assert.ok(Math.max(...log.slice(0, fps * 2).map(q => q.y)) > .11, 'hops at ' + fps); const end = log.at(-1); assert.ok(end.y < .02, 'stands at ' + fps); for (const q of log) for (const v of Object.values(q)) if (typeof v === 'number') assert.ok(Number.isFinite(v)); }
 });
 test('only a running jump turns over, and breaking it off never snaps', () => {
   const jump = run => t => { const vy = A.JUMP - 17 * t; return stand({ vz: run ? 7.5 : 0, vy, air: Math.max(0, A.JUMP * t - 8.5 * t * t) }); };

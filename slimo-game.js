@@ -1919,7 +1919,6 @@ function animateFighter(m, p, i, dt, time) {
     // Hops, leans, somersaults, rolls and idling: slimo-acting.js.
     const act = SlimoActing.body(m, p, knock ? 0 : dt, time, i, settings.reduced, i === 0 ? globalThis.SlimoPhoto?.pose : '');
     m.bob = act.y;
-    if (act.landed && !settings.reduced && i === 0) particles(m.x, .06, m.z, 2, inMeadow() && !WORLD.inTown(m.x, m.z) ? 0xc9b48a : 0xe8dcc4, 1.5, .8, .3, 'dust');
     m.wobbleSpeed += (-125 * m.wobble - 14 * m.wobbleSpeed) * dt;
     m.wobble += m.wobbleSpeed * dt;
     const breath = SlimoActing.breath(time, i);
@@ -1963,8 +1962,7 @@ function animateFighter(m, p, i, dt, time) {
     m.jelly.scale.set((1 + puff * .25) / Math.sqrt(stretch), stretch, (1 + puff * .17) / Math.sqrt(stretch));
     m.jelly.scale.multiplyScalar(physicalSize);
     m.jelly.rotation.set((knock ? 0 : act.pitch) - puff * .20 + recoil * (age < at + .09 ? .20 : -.16) + (isSlap ? pose * (heavy ? .30 : .17) : 0), pose * side * -.80 + (knock ? 0 : act.yaw), pose * side * -.23 + (knock ? 0 : act.roll));
-    if (!knock) m.jelly.position.z += act.along;
-    m.fill.userData.shape.value.set(knock ? 0 : clamp(act.spread + breath * 1.6 + puff * .34 - recoil * .22 + (isSlap ? anticipation * (1 - snap) * .14 + snap * (1 - settle) * (heavy ? .22 : .10) : 0) + flex * .2, -.4, .7), knock ? .55 : act.ball, knock ? 0 : act.dragX + pose * side * .20, knock ? 0 : act.dragZ - pose * .15 - recoil * -.12);
+    m.fill.userData.shape.value.set(knock ? 0 : clamp(act.spread + breath * 1.6 + puff * .34 - recoil * .22 + (isSlap ? anticipation * (1 - snap) * .14 + snap * (1 - settle) * (heavy ? .22 : .10) : 0) + flex * .2, -.4, .7), knock ? .55 : act.ball, knock ? 0 : pose * side * .20, knock ? 0 : -pose * .15 - recoil * -.12);
     if (!knock && (act.rollAngle || act.sideAngle)) { // Rolls turn round the middle of the body, not round the feet.
       const [up, along] = SlimoActing.pivot(act.rollAngle || act.sideAngle, .8 * stretch * physicalSize); m.jelly.position.y += up;
       if (act.rollAngle) { m.jelly.rotation.x += act.rollAngle; m.jelly.position.z += along; } else { m.jelly.rotation.z += act.sideAngle; m.jelly.position.x -= along; }
