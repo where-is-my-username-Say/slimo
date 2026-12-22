@@ -127,9 +127,9 @@ function overlayInert(open) {
   $('hud').inert = open || (!$('draftPanel').hidden);
 }
 
-let upright = false; // Solo players may choose to play in portrait.
+let upright = true; // Every mode can be played upright too, so nobody ever has to turn the phone first.
 let wideView = innerWidth >= innerHeight; for (const e of ['resize', 'orientationchange']) addEventListener(e, () => { wideView = innerWidth >= innerHeight; }, { passive: true }); // read many times a frame
-function isLandscape() { return wideView || upright && (mode === 'bot' || pending?.type === 'bot' || globalThis.SlimoLand?.starting); }
+function isLandscape() { return wideView || upright; }
 function setStatus(message) { $('status').textContent = message; }
 function toast(message) {
   const el = $('toast');
@@ -6927,8 +6927,9 @@ async function requestEnter(type, code = '', format = lobbyFormat) {
   const request = ++entryNonce;
   pending = { type, code, format, ready: false };
   updateOrientation();
+  // Some phones answer the question for the full screen only after they are turned, or never. The world does not wait for that.
   const openScreen=fullscreen();
-  await openScreen;
+  await Promise.race([openScreen, new Promise(done => setTimeout(done, 700))]);
   if (request !== entryNonce || !pending) return;
   pending.ready = true;
   updateOrientation();

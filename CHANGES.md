@@ -1,3 +1,8 @@
+# 7.5.1
+
+- Entering a world works at once with the phone upright. It no longer waits for the full screen or for the phone to be turned, in any mode.
+- The coconut ending is shorter, heavier and has the last word cut off.
+
 # 7.5: Real cutscenes, and the old walk
 
 - **The first film is new from beginning to end.** The happy city, its leader, and the smallest slime in it, who gives him a flower. What was brewed under the streets, the night it broke loose, why he stayed, and what became of the flower.

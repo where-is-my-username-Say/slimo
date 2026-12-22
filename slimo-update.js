@@ -2,7 +2,7 @@
 // The version of this game, and the Update button. app-version.json on the website names the newest one. In the Android app the
 // button opens the new app file, on the web it loads the page again. No internet: nothing is shown. Loads before slimo-layout.js.
 globalThis.SlimoUpdate = (() => {
-  const VERSION = { name: '7.5', code: 28 }, SITE = 'https://slimo-ten.vercel.app/', app = globalThis.SlimoNative, S = { next: null, at: 0 };
+  const VERSION = { name: '7.5.1', code: 28 }, SITE = 'https://slimo-ten.vercel.app/', app = globalThis.SlimoNative, S = { next: null, at: 0 };
   const b = document.createElement('button'); b.id = 'updateBtn'; b.className = 'primary'; b.type = 'button'; b.hidden = true; b.onclick = () => get(); $('lobby').append(b); const tag = document.createElement('span'); tag.id = 'versionTag'; tag.textContent = 'Slimo ' + VERSION.name; $('lobby').append(tag);
   const clean = q => q && Number.isInteger(q.code) && q.code > 0 && typeof q.name === 'string' && /^[\d.]{1,12}$/.test(q.name) ? { code: q.code, name: q.name, note: typeof q.note === 'string' ? q.note.slice(0, 120) : '' } : null;
   const newer = q => !!q && q.code > VERSION.code;
