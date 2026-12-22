@@ -21,6 +21,24 @@ const SlimoGround = (() => {
       float v=(.36+.46*fb(u))*mix(.34,1.,smoothstep(.0,.075,b-a));return max(v,stones(u,17.,.16)*.85);}
     float snow(vec2 u){float r=sin((u.y*5.+vn(u,4.)*1.3)*6.2832)*.5+.5;return .42+.18*fb(u)+.13*r+.22*step(.988,h1(floor(u*200.)));}
     void main(){gl_FragColor=vec4(turf(vUv),soil(vUv),cracked(vUv),snow(vUv));}`;
+  // Cut stone for the city, on a picture of its own so every joint is sharp. One tile is six metres.
+  // Red: height of the small street setts. Green: which sett, for its colour. Blue and alpha: the same for the big flagstones of the market.
+  const PAVE = 6, PAVING = `varying vec2 vUv;precision highp float;` + small + `
+    // A worn stone with round corners: distance to its edge, a soft crown, and a chipped, slightly tilted face.
+    float block(vec2 d,vec2 s,float r,float id){vec2 q=abs(d)-s+r;float e=length(max(q,0.))+min(max(q.x,q.y),0.)-r;float face=smoothstep(.012,-.050,e);return face*(.70+.22*smoothstep(0.,-.16,e)+dot(d/s,vec2(h1(vec2(id,3.))-.5,h1(vec2(id,8.))-.5))*.16);}
+    vec2 setts(vec2 u){float rows=16.;float y=u.y*rows,j=floor(y),n=11.;float best=0.,tone=0.;
+      for(int k=-1;k<=1;k++){float jj=mod(j+float(k)+rows,rows),x=u.x*n+h1(vec2(jj,5.))*.9+.5*mod(jj,2.),i=floor(x);
+        for(int o=-1;o<=1;o++){float a=mod(i+float(o)+n,n),id=a+jj*31.,l=(h1(vec2(a,jj+40.))-.5)*.26,r=(h1(vec2(mod(a+1.,n),jj+40.))-.5)*.26;
+          vec2 c=vec2(i+float(o)+.5+(l+r)*.5,j+float(k)+.5+(h1(vec2(id,2.))-.5)*.06),size=vec2(.5+(r-l)*.5,.5)*vec2(${(PAVE / 11).toFixed(4)},${(PAVE / 16).toFixed(4)})-.014-.010*h1(vec2(id,6.));
+          vec2 d=(vec2(x,y)-c)*vec2(${(PAVE / 11).toFixed(4)},${(PAVE / 16).toFixed(4)});d+=(vec2(vn(u,31.),vn(u+.4,31.))-.5)*.020;float h=block(d,size,.055,id);if(h>best){best=h;tone=h1(vec2(id,17.));}}}
+      return vec2(best,tone);}
+    // Flagstones of three sizes: a square of two by two is one big stone, two halves, or four small ones.
+    vec2 flags(vec2 u){float n=4.;vec2 p=u*n,c=floor(p),f=fract(p);float kind=h1(c+60.),id=c.x+c.y*n;vec2 cut=vec2(1.),at=f;
+      if(kind<.36){float s=.42+.16*h1(c+7.);if(f.x<s){at.x=f.x/s;cut.x=s;id+=100.;}else{at.x=(f.x-s)/(1.-s);cut.x=1.-s;id+=200.;}if(h1(c+9.)<.45){float t=.5;if(f.y<t){at.y=f.y/t;id+=400.;}else{at.y=(f.y-t)/(1.-t);id+=800.;}cut.y=t;}}
+      else if(kind<.72){float s=.40+.2*h1(c+8.);if(f.y<s){at.y=f.y/s;cut.y=s;id+=100.;}else{at.y=(f.y-s)/(1.-s);cut.y=1.-s;id+=200.;}}
+      vec2 size=cut*${(PAVE / 8).toFixed(4)};vec2 d=(at-.5)*2.*size;d+=(vec2(vn(u,23.),vn(u+.4,23.))-.5)*.022;return vec2(block(d,size-.018,.05,id),h1(vec2(id,21.)));}
+    void main(){vec2 a=setts(vUv),b=flags(vUv);float rough=(fb(vUv)-.5)*.26+(vn(vUv,120.)-.5)*.10,pit=smoothstep(.80,.95,vn(vUv,64.))*.12;
+      gl_FragColor=vec4(clamp(a.x+(rough-pit)*step(.2,a.x),0.,1.),a.y,clamp(b.x+(rough*.8-pit)*step(.2,b.x),0.,1.),b.y);}`;
   // How much turf, soil, cracked earth and snow each land has.
   const MIX = { meadow: [1, .28, 0, 0], hollow: [.8, .52, 0, 0], lake: [0, .05, .1, 1], ruins: [0, .62, .58, 0], crystals: [0, .5, .42, .42], obsidian: [0, .34, .86, 0] };
   const SPARSE = { lake: .34, ruins: .5, crystals: .46, obsidian: .42 }; // Thin, dry tufts in the lands that have no meadow.
@@ -31,7 +49,10 @@ const SlimoGround = (() => {
     // ------------------------------------------------------------ the four surfaces
     const sheet = new T.WebGLRenderTarget(coarse ? 512 : 1024, coarse ? 512 : 1024, { wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, depthBuffer: false, stencilBuffer: false, generateMipmaps: true });
     sheet.texture.anisotropy = Math.min(coarse ? 4 : 8, renderer.capabilities.getMaxAnisotropy());
-    function bake() {
+    const paving = new T.WebGLRenderTarget(1024, 1024, { wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, depthBuffer: false, stencilBuffer: false, generateMipmaps: true });
+    paving.texture.anisotropy = Math.min(coarse ? 6 : 12, renderer.capabilities.getMaxAnisotropy());
+    function bake() { draw(sheet, SURFACES); draw(paving, PAVING); }
+    function draw(sheet, SURFACES) {
       const m = new T.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: SURFACES }), q = new T.Mesh(new T.PlaneGeometry(2, 2), m), s = new T.Scene(), old = renderer.getRenderTarget(), shadows = renderer.shadowMap.autoUpdate;
       q.frustumCulled = false; s.add(q); renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(sheet); renderer.render(s, new T.Camera()); renderer.setRenderTarget(old); renderer.shadowMap.autoUpdate = shadows; m.dispose(); q.geometry.dispose();
     }
@@ -71,7 +92,7 @@ const SlimoGround = (() => {
 
     // ------------------------------------------------------------ ground
     // One light code for all: the surface's height darkens the hollows, and a second look toward the sun gives it relief.
-    const look = { gfxSheet: { value: sheet.texture }, gfxSplat: { value: splatMap }, gfxSunTo: sunTo };
+    const look = { gfxSheet: { value: sheet.texture }, gfxSplat: { value: splatMap }, gfxSunTo: sunTo, gfxPaving: { value: paving.texture } };
     function surface(mat, kind) {
       return patch(mat, 'ground ' + kind, shader => {
         Object.assign(shader.uniforms, look);
@@ -82,7 +103,7 @@ const SlimoGround = (() => {
               vec3 hillUp=hillNormal((modelMatrix*vec4(position,1.)).xz);vSteep=smoothstep(.90,.74,hillUp.y);vFlat=smoothstep(.978,.9975,hillUp.y);vHigh=hillLift((modelMatrix*vec4(position,1.)).xz);transformedNormal=normalize((viewMatrix*vec4(normalize(vec3(hillUp.x*1.7,hillUp.y,hillUp.z*1.7)),0.)).xyz); // A little steeper for the light than it is, so the shape reads.
             #endif`);
         const blend = kind === 'land' ? `vec4 w=texture2D(gfxSplat,vAt/vec2(${W.toFixed(1)},${D.toFixed(1)})+.5)*1.275;w=mix(w,vec4(0.,.5,1.1,w.w*.35),vSteep*.85);vec4 k=w+(mix(a,b,.3)-.45)*.75*smoothstep(.0,.12,w);float top=max(max(k.x,k.y),max(k.z,k.w));k=max(k-(top-.16),0.);k/=dot(k,vec4(1.));` : kind === 'road' ? `vec4 k=vec4(0.,1.,0.,0.),wet4=texture2D(gfxSplat,vAt/vec2(${W.toFixed(1)},${D.toFixed(1)})+.5)*1.275;` : 'vec4 k=vec4(0.,.55,.45,0.);';
-        shader.fragmentShader = 'varying vec2 vAt;varying float vSteep;uniform sampler2D gfxSheet,gfxSplat;uniform vec2 gfxSunTo;\n' + shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        shader.fragmentShader = 'varying vec2 vAt;varying float vSteep;uniform sampler2D gfxSheet,gfxSplat,gfxPaving;uniform vec2 gfxSunTo;\n' + shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
           {vec2 q=vAt*${kind === 'town' ? '.46' : '.30'};
           // Real depth: looks along your eye into the hollows, so stones stand out and hide what is behind them.
           vec3 toEye=gfxEyeAt-vec3(vAt.x,vHigh,vAt.y);float away=length(toEye),near01=smoothstep(30.,10.,away);
@@ -93,8 +114,16 @@ const SlimoGround = (() => {
           ${kind === 'land' ? `diffuseColor.rgb=texelColor.rgb;float green=clamp((texelColor.g-max(texelColor.r,texelColor.b))*9.,0.,1.),tone=dot(texelColor.rgb,vec3(.3,.6,.1));
           diffuseColor.rgb=mix(diffuseColor.rgb*mix(vec3(1.),mix(vec3(.80,1.10,.58),vec3(1.30,1.42,.74),h),green*k.x),tone*vec3(1.50,1.02,.60),k.y*green*.85);
           diffuseColor.rgb*=mix(mix(.50,1.62,h),mix(.86,1.16,h),k.w)*mix(.82,1.20,wide)*(1.+lit*(1.-k.w*.5))*(1.+.28*k.x);/*pool*/` : kind === 'road' ? `diffuseColor.rgb*=mix(.50,1.55,h)*mix(.80,1.22,wide)*(1.+lit*1.2);diffuseColor.a=smoothstep(.30,.62,diffuseColor.a+(h-.45)*.55);/*pool*/` : `
-          vec2 px=gfxSunTo*.0011;float edge=dot(texture2D(map,vUv).rgb-texture2D(map,vUv+vec2(px.x,-px.y)).rgb,vec3(2.3))+dot(texture2D(map,vUv).rgb-texture2D(map,vUv+vec2(px.x,-px.y)*2.2).rgb,vec3(.9));
-          diffuseColor.rgb*=mix(.80,1.18,h)*mix(.86,1.14,wide)*(1.+lit+clamp(edge,-.46,.42));/*pool*/`}}`);
+          // The painted map only says where stone lies and how it is tinted. Stone is grey there, earth is brown.
+          float stone=smoothstep(.55,.70,texelColor.b/max(texelColor.r,.02)),market=smoothstep(.25,-.25,max(abs(vAt.x)-25.6,abs(vAt.y)-25.2))*smoothstep(12.1,12.4,length(vAt));
+          vec2 u1=vAt*${(1 / PAVE).toFixed(5)},toward=gfxSunTo*.0042;u1-=toEye.xz/max(toEye.y,away*.35)*.0016*near01;
+          vec4 s0=texture2D(gfxPaving,u1),s1=texture2D(gfxPaving,u1+toward),s2=texture2D(gfxPaving,u1+toward*3.);
+          float hs=mix(s0.r,s0.b,market),id=mix(s0.g,s0.a,market),relief=clamp((hs-mix(s1.r,s1.b,market))*1.1,-.34,.40),shade01=clamp((mix(s2.r,s2.b,market)-hs-.05)*.7,0.,.30);
+          float joint=smoothstep(.16,.52,hs),moss=smoothstep(.50,.74,texture2D(gfxSheet,vAt*.031+.2).g)*(1.-market*.7);
+          vec3 rock=texelColor.rgb*mix(vec3(.74,.76,.82),vec3(1.10,1.05,.95),id)*mix(.88,1.10,hs)*mix(.90,1.10,wide)*(1.+relief-shade01);
+          vec3 gap=mix(texelColor.rgb*vec3(.50,.45,.38),vec3(.11,.16,.055),moss*.7);
+          vec3 earth=diffuseColor.rgb*mix(.74,1.24,h)*mix(.86,1.14,wide)*(1.+lit);
+          diffuseColor.rgb=mix(earth,mix(gap,rock,joint),stone);h=mix(h,hs,stone);/*pool*/`}}`);
         globalThis.SlimoWeather?.puddles(shader, { land: 'clamp(1.-k.x*1.3-k.w*2.-vSteep*4.,0.,1.)', road: `mix(smoothstep(.55,.95,diffuseColor.a),1.,clamp(1.-wet4.x*1.3,0.,1.))*smoothstep(.85,.5,wet4.w)`, town: '1.' }[kind]);
       });
     }
@@ -114,10 +143,10 @@ const SlimoGround = (() => {
       g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(count * per * 3).map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setAttribute('seed', new T.BufferAttribute(seed, 4)); g.setAttribute('more', new T.BufferAttribute(more, 2)); g.setIndex(index);
       const tiles = new T.InstancedBufferAttribute(new Float32Array(600 * 3), 3); tiles.setUsage(T.DynamicDrawUsage); g.setAttribute('tile', tiles); g.instanceCount = 0; g.userData = { each: index.length / count, count, tiles }; return g;
     }
-    const ringOn = { value: 0 }, eye = { value: new T.Vector3() }, push = { value: [0, 1, 2, 3].map(() => new T.Vector4(0, 0, 1, 0)) }, size = `vec2(${G.width.toFixed(1)},${G.height.toFixed(1)})`;
+    const ringOn = { value: 0 }, trim = { value: new T.Vector4(0, 0, 1, 0) }, eye = { value: new T.Vector3() }, push = { value: [0, 1, 2, 3].map(() => new T.Vector4(0, 0, 1, 0)) }, size = `vec2(${G.width.toFixed(1)},${G.height.toFixed(1)})`;
     const mat = patch(new T.MeshLambertMaterial({ color: 0xffffff, side: T.DoubleSide }), 'blades', shader => {
-      Object.assign(shader.uniforms, { gfxTime: time, gfxPush: push, gfxGround: { value: painted }, gfxMask: { value: mask }, gfxRing: ringOn, windVector: wind, gfxNear: R1, gfxFar: R2, gfxDens: dens, gfxSunDir: sunDir, gfxEye: eye }); // The engine gives this material no camera position.
-      shader.vertexShader = `attribute vec4 seed;attribute vec2 more;attribute vec3 tile;uniform float gfxTime,gfxRing,gfxNear,gfxFar,gfxDens;uniform vec4 gfxPush[4];uniform vec2 windVector;uniform vec3 gfxSunDir,gfxEye;uniform sampler2D gfxMask,gfxGround;varying vec3 vCol;varying vec3 vBlade;\n` + shader.vertexShader.replace('#include <begin_vertex>', `
+      Object.assign(shader.uniforms, { gfxTime: time, gfxPush: push, gfxGround: { value: painted }, gfxMask: { value: mask }, gfxRing: ringOn, gfxTrim: trim, windVector: wind, gfxNear: R1, gfxFar: R2, gfxDens: dens, gfxSunDir: sunDir, gfxEye: eye }); // The engine gives this material no camera position.
+      shader.vertexShader = `attribute vec4 seed;attribute vec2 more;attribute vec3 tile;uniform float gfxTime,gfxRing,gfxNear,gfxFar,gfxDens;uniform vec4 gfxPush[4],gfxTrim;uniform vec2 windVector;uniform vec3 gfxSunDir,gfxEye;uniform sampler2D gfxMask,gfxGround;varying vec3 vCol;varying vec3 vBlade;\n` + shader.vertexShader.replace('#include <begin_vertex>', `
         // The same tile is turned four ways, so it never looks repeated.
         vec2 at=seed.xy-.5;float spin=seed.w+tile.z*1.5708;if(tile.z>2.5)at=vec2(at.y,-at.x);else if(tile.z>1.5)at=-at;else if(tile.z>.5)at=vec2(-at.y,at.x);at=tile.xy+at*${TILE.toFixed(1)};
         float far=distance(at,gfxEye.xz),rank=position.z;
@@ -125,6 +154,7 @@ const SlimoGround = (() => {
         vec4 land=texture2D(gfxMask,at/${size}+.5);
         float tall=(.30+land.g*.46)*more.x*smoothstep(keep,keep*.72,rank)*(1.-smoothstep(gfxFar*.74,gfxFar,far))*smoothstep(.04,.75,land.r)*step(seed.z*.5,land.r);
         tall*=mix(1.,smoothstep(${ring.radius.toFixed(1)}-.2,${ring.radius.toFixed(1)}+1.2,length(at-vec2(${ring.x.toFixed(1)},${ring.z.toFixed(1)}))),gfxRing);
+        tall*=mix(1.,mix(.20,1.,smoothstep(gfxTrim.z*.55,gfxTrim.z,distance(at,gfxTrim.xy))),gfxTrim.w); // Short grass where a film is played.
         // Two long waves run with the wind, one slow and wide, one quick and narrow. Each blade adds its own small shiver.
         float run=dot(at,windVector),cross=dot(at,vec2(-windVector.y,windVector.x));float swell=sin(run*.30-gfxTime*1.7+sin(cross*.17+gfxTime*.2)*1.1),ripple=sin(run*.85-gfxTime*3.1+cross*.22);
         vec2 lean=vec2(cos(spin),sin(spin)),side=vec2(-lean.y,lean.x);
@@ -165,7 +195,7 @@ const SlimoGround = (() => {
       stats.tiles = stats.blades = 0;
       rings.forEach((m, k) => { const list = found[k].sort((a, b) => a[0] - b[0]), g = m.geometry, { tiles, each, count } = g.userData, n = Math.min(list.length, 600); for (let i = 0; i < n; i++) tiles.array.set([list[i][1], list[i][2], list[i][3]], i * 3); tiles.updateRange.count = n * 3; tiles.needsUpdate = n > 0; g.instanceCount = n; m.visible = n > 0; const shown = Math.round(count * share); g.setDrawRange(0, shown * each); stats.tiles += n; stats.blades += n * shown; });
     }
-    return { update, push, stats, rings, group };
+    return { update, push, trim, stats, rings, group };
   }
   return { create, MIX, SURFACES };
 })();

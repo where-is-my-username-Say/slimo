@@ -19,7 +19,7 @@ const look = (...a) => vm.runInContext(`look(${a.join(',')})`, c);
 
 test('there is one solid ground: the painted lands move onto the floor and the second layer is gone', () => {
   assert.equal(vm.runInContext("root.children.find(o => o.name === 'land').visible", c), false); assert.equal(vm.runInContext('floor.material.isMeshLambertMaterial && !floor.material.transparent && !!floor.material.map', c), true);
-  assert.deepEqual([...vm.runInContext("patched.map(p => p.key)", c)].sort(), ['blades', 'ground land', 'ground road', 'ground town']); assert.equal(vm.runInContext('made', c), 1, 'the surfaces are drawn once');
+  assert.deepEqual([...vm.runInContext("patched.map(p => p.key)", c)].sort(), ['blades', 'ground land', 'ground road', 'ground town']); assert.equal(vm.runInContext('made', c), 2, 'the surfaces and the paving are drawn once each');
 });
 test('every land has a surface, and the patches land in the shader of this Three.js', () => {
   assert.deepEqual(Object.keys(vm.runInContext('SG.MIX', c)).sort(), [...vm.runInContext('W.zones.map(z => z.id)', c)].sort());

@@ -144,7 +144,7 @@ globalThis.SlimoPlaysUI = (() => {
   function map(c, to, unit) {
     const h = mine(), dot = (x, z, r, fill, edge = '#1a1408') => { c.fillStyle = fill; c.strokeStyle = edge; c.lineWidth = unit * 1.6; c.beginPath(); c.arc(to.x(x), to.z(z), r * unit, 0, 7); c.fill(); c.stroke(); }, tick = (x, z) => { c.strokeStyle = '#1a3a20'; c.lineWidth = unit * 2; c.beginPath(); c.moveTo(to.x(x) - 3 * unit, to.z(z)); c.lineTo(to.x(x) - unit, to.z(z) + 2.6 * unit); c.lineTo(to.x(x) + 3.4 * unit, to.z(z) - 2.8 * unit); c.stroke(); };
     c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; for (const q of X.camps) { const done = h.cleared.includes(q.id), x = to.x(q.x), y = to.z(q.z); c.fillStyle = done ? '#7fe08a' : '#ff8a3c'; c.strokeStyle = '#1a1408'; c.lineWidth = unit * 1.6; c.beginPath(); c.moveTo(x, y - 6 * unit); c.lineTo(x + 6 * unit, y + 4.5 * unit); c.lineTo(x - 6 * unit, y + 4.5 * unit); c.closePath(); c.fill(); c.stroke(); }
-    for (const id of X.playIds) { const q = X.plays[id], done = h.best[id]; dot(q.at.x, q.at.z, 6.5, done ? '#7fe08a' : '#ffe27a'); if (done) tick(q.at.x, q.at.z); else { c.fillStyle = '#1a1408'; c.font = `800 ${10 * unit}px "Slimo Round",Roboto,sans-serif`; c.fillText('!', to.x(q.at.x), to.z(q.at.z) + .5 * unit); } } c.restore();
+    for (const id of X.playIds) { const q = X.plays[id], done = h.best[id]; dot(q.at.x, q.at.z, 6.5, done ? '#7fe08a' : '#ffe27a'); if (done) tick(q.at.x, q.at.z); else { c.fillStyle = '#1a1408'; c.font = `800 ${10 * unit}px "Slimo Sans",Roboto,sans-serif`; c.fillText('!', to.x(q.at.x), to.z(q.at.z) + .5 * unit); } } c.restore();
   }
 
   // ------------------------------------------------------------ the Adventure log

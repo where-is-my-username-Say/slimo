@@ -7,7 +7,7 @@ const stand = (o = {}) => ({ vx: 0, vz: 0, vy: 0, air: 0, dashTime: 0, stun: 0, 
 const play = (fps, seconds, at, m = { yaw: 0 }, calm = false) => { const log = []; for (let n = 0; n < seconds * fps; n++) log.push(A.body(m, at(n / fps), 1 / fps, n / fps, 0, calm)); return log; };
 test('a hop is one smooth loop: flat on landing, off the ground in the middle, never below it', () => {
   let last = A.gait(0, 1); for (let u = 0; u <= 2; u += .005) { const g = A.gait(u, 1); assert.ok(g.y >= 0); assert.ok(Math.abs(g.y - last.y) < .04 && Math.abs(g.stretch - last.stretch) < .05, 'no jump at ' + u); last = g; }
-  assert.ok(A.gait(.1, 1).stretch < .8 && A.gait(.1, 1).y === 0); assert.ok(A.gait(.6, 1).y > .4); assert.deepEqual(A.gait(.6, 0), { y: 0, stretch: 1, pitch: 0, ground: false });
+  assert.ok(A.gait(.1, 1).stretch < .8 && A.gait(.1, 1).y === 0); assert.ok(A.gait(.6, 1).y > .4); assert.deepEqual(A.gait(.6, 0), { y: 0, stretch: 1, pitch: 0, spread: 0, along: 0, ground: false });
 });
 test('somersaults and rolls begin and end upright', () => {
   assert.equal(A.somersault(A.JUMP), 0); assert.ok(Math.abs(A.somersault(-A.JUMP) - TAU) < 1e-9); assert.equal(A.roll(A.DASH).angle, 0); assert.ok(Math.abs(A.roll(0).angle - TAU) < 1e-9);

@@ -55,7 +55,7 @@ const config = [
     ['hold', 'Hold to repeat attacks'], ['autoLock', 'Start with lock-on']
   ]],
   ['Camera', [
-    ['fov', 'Field of view', 45, 85, 1], ['dist', 'Camera distance', 5, 11, .25], ['shake', 'Screen shake', 0, 1.5, .1],
+    ['fov', 'Field of view', 45, 85, 1], ['dist', 'Camera distance', 3, 18, .25], ['shake', 'Screen shake', 0, 1.5, .1],
     ['cinema', 'Cinematic knockouts'], ['frames', 'Impact frames (black-and-white flashes)'], ['jiggle', 'Jelly wobble'], ['reduced', 'Reduce motion']
   ]],
   ['Audio & vibration', [['vol', 'Master volume', 0, 1, .05], ['music', 'Background music', 0, 1, .05], ['sfx', 'Combat sounds', 0, 1, .05], ['amb', 'Nature and town', 0, 1, .05], ['alerts', 'Charge, Nova and low-health sound cues'], ['haptic', 'Mobile vibration']]],
@@ -1580,6 +1580,7 @@ const skinGeometry = new T.LatheGeometry([
 const bellyGeometry = new T.CircleGeometry(.49, 44);
 bellyGeometry.rotateX(Math.PI / 2);
 bellyGeometry.translate(0, .042, 0);
+for (const g of [skinGeometry, bellyGeometry]) g.setAttribute('soft', new T.BufferAttribute(new Float32Array(g.attributes.position.count).fill(1), 1));
 const ink = new T.MeshBasicMaterial({ color: 0x6a4a30, side: T.BackSide, toneMapped: false });
 const gelInk = new T.MeshBasicMaterial({ color: 0x2c5a50, side: T.BackSide, toneMapped: false });
 const gelDetail = texture(256, 256, (ctx, width, height) => {
@@ -1644,15 +1645,21 @@ function addGelScattering(shader) {
   // Surface ripple from one point (xyz, in body space) at w seconds. slimo-bubbles.js drives it and has the same formula.
   const held = this?.userData || {};
   shader.uniforms.skinRipple = held.ripple ||= { value: { x: 0, y: 0, z: 0, w: 0 } };
+  // How the foot of the body moves apart from the rest: x wider, y rounder, z and w to the side and to the front. Only the body and its belly have the 'soft' mark.
+  shader.uniforms.skinShape = held.shape ||= { value: { x: 0, y: 0, z: 0, w: 0 } };
   shader.uniforms.skinRippleSize = held.rippleSize ||= { value: 0 };
   shader.uniforms.skinFinish = held.finish ||= { value: 0 }; shader.uniforms.skinClock = skinClock; // Galaxy 1, lava 2, jelly 3, gold 4, ghost 5.
-  shader.vertexShader = `uniform vec4 skinRipple;uniform float skinRippleSize, skinClock;
+  shader.vertexShader = `attribute float soft;uniform vec4 skinShape;
+    vec3 softBody(vec3 p){float low=1.-smoothstep(0.,1.02,p.y);p.xz*=1.+skinShape.x*low*low;p.xz+=skinShape.zw*low*low;vec3 d=p-vec3(0.,.82,0.);return mix(p,vec3(0.,.82,0.)+normalize(d)*vec3(1.,.93,1.),skinShape.y);}
+    uniform vec4 skinRipple;uniform float skinRippleSize, skinClock;
     float skinWave(float d){float t=skinRipple.w;float k=smoothstep(0.,1.,(t*4.2-d)*4.+.5);return(-.36*exp(-d*d*4.-t*6.)+sin(d*8.-t*23.)*exp(-d*.7-t*3.1)*.16*k)*skinRippleSize;}
   ` + shader.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
     if(skinRipple.w>0.){vec3 away=position-skinRipple.xyz;float d=max(length(away),.001);objectNormal=normalize(objectNormal-away/d*(skinWave(d+.03)-skinWave(d-.03))/.06);}
     vec3 gooAt=position*vec3(3.1,3.7,3.4)+vec3(skinClock*2.1,-skinClock*1.7,skinClock*1.9),gooTilt=cos(gooAt)*vec3(3.1,3.7,3.4)*.013;
     objectNormal=normalize(objectNormal-(gooTilt-objectNormal*dot(gooTilt,objectNormal)));
+    if(soft>.5)objectNormal=normalize(mix(objectNormal,normalize(position-vec3(0.,.82,0.)),skinShape.y)+vec3(0.,-skinShape.x*.45*(1.-smoothstep(0.,1.02,position.y))*step(.12,position.y),0.));
   `).replace('#include <begin_vertex>', `#include <begin_vertex>
+    if(soft>.5)transformed=softBody(transformed);
     transformed+=normal*(sin(gooAt.x)+sin(gooAt.y)+sin(gooAt.z))*.013;
     if(skinRipple.w>0.)transformed+=normal*skinWave(distance(position,skinRipple.xyz));
   `);
@@ -1762,7 +1769,7 @@ function makeFighter(index) {
     clearcoat: 1, clearcoatRoughness: .07, envMapIntensity: .42,
     emissive: 0x102945, emissiveIntensity: .1
   });
-  fill.userData.ripple = { value: new T.Vector4() }; fill.userData.rippleSize = { value: 0 };
+  fill.userData.ripple = { value: new T.Vector4() }; fill.userData.shape = { value: new T.Vector4() }; fill.userData.rippleSize = { value: 0 };
   fill.onBeforeCompile = addGelScattering;
   const gelInk = skinInk(), softInk = gelInk;
   const body = addMesh(skinGeometry, fill, jelly);
@@ -1901,7 +1908,8 @@ function animateFighter(m, p, i, dt, time) {
     const anticipation = smooth(0, Math.max(.08, at - .047), age);
     const snap = smooth(at - .052, at + .043, age);
     const settle = smooth(at + .05, Math.max(at + .10, p.duration), age);
-    const pose = isSlap ? (snap - anticipation * .53) * (1 - settle) : 0;
+    // Winds up, strikes, and swings back a little past the middle before it rests.
+    const pose = isSlap ? (snap - anticipation * .62) * (1 - settle) - (settings.reduced ? 0 : .20 * Math.sin(settle * Math.PI) * settle) : 0;
     const puff = isSpit ? anticipation * (1 - snap) : 0;
     const recoil = isSpit ? snap * (1 - settle) : 0;
     const flex = isNova ? Math.sin(clamp(age / p.duration, 0, 1) * Math.PI) : 0;
@@ -1951,10 +1959,12 @@ function animateFighter(m, p, i, dt, time) {
     }
     m.tilt.rotation.set(hurt && !knock ? m.hitZ * m.wobble * .67 : 0, m.yaw, hurt && !knock ? -m.hitX * m.wobble * .67 : 0, 'YXZ');
     const leap = isSlap && heavy ? Math.sin(clamp(age / Math.max(.1, at + .04), 0, 1) * Math.PI) * .42 * (settings.reduced ? 0 : 1) : 0; // The third slap comes from above.
-    m.jelly.position.set(0, knock ? 0 : m.bob + cheer * .15 + leap, isSlap && !knock ? pose * (heavy ? .34 : .2) : recoil * .14);
+    m.jelly.position.set(0, knock ? 0 : m.bob + cheer * .15 + leap, (isSlap && !knock ? pose * (heavy ? .46 : .32) : recoil * -.16));
     m.jelly.scale.set((1 + puff * .25) / Math.sqrt(stretch), stretch, (1 + puff * .17) / Math.sqrt(stretch));
     m.jelly.scale.multiplyScalar(physicalSize);
-    m.jelly.rotation.set((knock ? 0 : act.pitch) - puff * .20 + recoil * (age < at + .09 ? .20 : -.16) + (isSlap ? pose * (heavy ? .24 : .10) : 0), pose * side * -.52 + (knock ? 0 : act.yaw), pose * side * -.23 + (knock ? 0 : act.roll));
+    m.jelly.rotation.set((knock ? 0 : act.pitch) - puff * .20 + recoil * (age < at + .09 ? .20 : -.16) + (isSlap ? pose * (heavy ? .30 : .17) : 0), pose * side * -.80 + (knock ? 0 : act.yaw), pose * side * -.23 + (knock ? 0 : act.roll));
+    if (!knock) m.jelly.position.z += act.along;
+    m.fill.userData.shape.value.set(knock ? 0 : clamp(act.spread + breath * 1.6 + puff * .34 - recoil * .22 + (isSlap ? anticipation * (1 - snap) * .14 + snap * (1 - settle) * (heavy ? .22 : .10) : 0) + flex * .2, -.4, .7), knock ? .55 : act.ball, knock ? 0 : act.dragX + pose * side * .20, knock ? 0 : act.dragZ - pose * .15 - recoil * -.12);
     if (!knock && (act.rollAngle || act.sideAngle)) { // Rolls turn round the middle of the body, not round the feet.
       const [up, along] = SlimoActing.pivot(act.rollAngle || act.sideAngle, .8 * stretch * physicalSize); m.jelly.position.y += up;
       if (act.rollAngle) { m.jelly.rotation.x += act.rollAngle; m.jelly.position.z += along; } else { m.jelly.rotation.z += act.sideAngle; m.jelly.position.x -= along; }
@@ -3473,6 +3483,22 @@ function updateLook(dt) {
   view.yaw += angleDiff(view.yaw, view.targetYaw) * damp(view.lock ? 14 : 52 - settings.smooth * 47, dt);
   view.pitch = lerp(view.pitch, view.targetPitch, damp(20 - settings.smooth * 14, dt));
 }
+// The houses of the city as boxes: the walls, and above them the wider roof. Tells how far the camera gets from your slime before it hits one.
+let cityBoxes = null;
+function houseLimit(ax, ay, az, point) {
+  if (!inMeadow() || !WORLD.houses || Math.max(Math.abs(ax), Math.abs(az)) > WORLD.town.half + 4) return 1;
+  cityBoxes ||= [...WORLD.buildings.map(b => ({ b, x: b.x, z: b.z, w: b.w / 2, d: b.d / 2, c: Math.cos(b.yaw), s: Math.sin(b.yaw), top: 4.2, roof: 7.6 })), ...WORLD.houses.map(h => ({ x: h.x, z: h.z, w: h.w / 2, d: h.d / 2, c: Math.cos(h.yaw || 0), s: Math.sin(h.yaw || 0), top: .45 + 2.9 * h.floors, roof: 3 + 2.9 * h.floors })),
+    ...WORLD.houses.concat(WORLD.buildings).filter(h => h.wing).map(h => ({ x: h.wing.x, z: h.wing.z, w: h.wing.w / 2, d: h.wing.d / 2, c: 1, s: 0, top: 3.6, roof: 5.6 }))];
+  let first = 1; const dx = point.x - ax, dy = point.y - ay, dz = point.z - az;
+  for (const q of cityBoxes) {
+    if (Math.abs(q.x - ax) > 34 || Math.abs(q.z - az) > 34 || q.b?.inside(ax, az, 0)) continue; const ox = ax - q.x, oz = az - q.z, x = ox * q.c - oz * q.s, z = ox * q.s + oz * q.c, vx = dx * q.c - dz * q.s, vz = dx * q.s + dz * q.c;
+    for (const [grow, low, high] of [[.3, -1, q.top], [1.15, q.top - .7, q.roof]]) {
+      let a = 0, b = 1; for (const [o, v, l, h] of [[x, vx, -q.w - grow, q.w + grow], [ay, dy, low, high], [z, vz, -q.d - grow, q.d + grow]]) { if (Math.abs(v) < 1e-6) { if (o < l || o > h) a = 2; continue; } const m = (l - o) / v, n = (h - o) / v; a = Math.max(a, Math.min(m, n)); b = Math.min(b, Math.max(m, n)); }
+      if (a < b && a > 0 && a < first) first = a;
+    }
+  }
+  return first;
+}
 let cameraPinch = 0; // 0 free, 1 with a wall right behind you.
 function cameraLimit(anchorX, anchorY, anchorZ, point) {
   let first = 1; cameraPinch = 0;
@@ -3481,10 +3507,11 @@ function cameraLimit(anchorX, anchorY, anchorZ, point) {
     const fraction = segmentCircle(anchorX, anchorZ, point.x, point.z, p.x, p.z, p.r + .40);
     if (fraction < first && lerp(anchorY, point.y, fraction) < p.height + .30) first = fraction;
   }
+  first = Math.min(first, houseLimit(anchorX, anchorY, anchorZ, point));
   if (first < 1) {
     const f = Math.max(inMeadow() ? .05 : .24, first - .081);
     point.set(lerp(anchorX, point.x, f), lerp(anchorY, point.y, f) + .12, lerp(anchorZ, point.z, f));
-    if (inMeadow() && f < .75) { cameraPinch = (.75 - f) / .7; point.y += cameraPinch * 4.6; } // A wall right behind you: look down over your slime instead of into its back.
+    if (inMeadow() && f < .75) { cameraPinch = (.75 - f) / .7; point.y += cameraPinch * 4.6; const k = houseLimit(anchorX, anchorY, anchorZ, point); if (k < 1) point.set(lerp(anchorX, point.x, k * .92), lerp(anchorY, point.y, k * .92), lerp(anchorZ, point.z, k * .92)); } // A wall right behind you: look down over your slime instead of into its back.
   }
   if (inMeadow()) { const q = { x: point.x, z: point.z }; if (WORLD.castle.hold(q, .5)) { point.x = q.x; point.z = q.z; return; } } // Between the walls of the castle.
   const bounds = arenaSize();
@@ -3521,13 +3548,16 @@ function aimCamera(dt, realDt) {
     const racing = own.dashTime > 0 ? 1 : 0;
     const range = Math.hypot(rival.x - own.x, rival.z - own.z);
     const close = view.lock && rival.active ? 1 - smooth(2.1, 6.8, range) : 0;
-    const back = settings.dist + (camera.aspect < 1 ? 2.6 : 0) + racing * .62 - close * .52 + (own.size - 1) * 3.1 + ((globalThis.SlimoHooks?.zoom?.() || 0) + (globalThis.SlimoLand?.zoom || 0));
+    // Zoom glides to where you turned the wheel or pinched. Further out the camera also climbs, closer in it comes down to eye height.
+    view.dist = lerp(view.dist || settings.dist, settings.dist, damp(9, dt));
+    const zoomOut = Math.max(0, view.dist - 7.25), zoomIn = Math.max(0, 7.25 - view.dist);
+    const back = view.dist + (camera.aspect < 1 ? 2.6 : 0) + racing * .62 - close * .52 + (own.size - 1) * 3.1 + ((globalThis.SlimoHooks?.zoom?.() || 0) + (globalThis.SlimoLand?.zoom || 0));
     const fx = Math.sin(view.yaw), fz = Math.cos(view.yaw);
     const rx = -fz, rz = fx;
     view.anchorX = lerp(view.anchorX, selfModel.x, damp(21, dt));
     view.anchorZ = lerp(view.anchorZ, selfModel.z, damp(21, dt));
-    const shoulder = view.lock ? 1.48 + close * 2.85 : .98;
-    normalSpot.set(view.anchorX - fx * back + rx * shoulder, 2.68 + close * .58 + clamp(view.pitch, -.15, .49) * 3.8 + own.air * .40 + (own.size - 1) * 1.8 + ((globalThis.SlimoHooks?.zoom?.() || 0) + (globalThis.SlimoLand?.zoom || 0)) * .38,
+    const shoulder = view.lock ? 1.48 + close * 2.85 : .98 - zoomIn * .1;
+    normalSpot.set(view.anchorX - fx * back + rx * shoulder, 2.68 + zoomOut * .46 - zoomIn * .15 + close * .58 + clamp(view.pitch, -.15, .49) * 3.8 + own.air * .40 + (own.size - 1) * 1.8 + ((globalThis.SlimoHooks?.zoom?.() || 0) + (globalThis.SlimoLand?.zoom || 0)) * .38,
       view.anchorZ - fz * back + rz * shoulder);
     if (view.lock && rival.active) {
       const lead = clamp(range * .67 + .16, 1.48, 8);
@@ -3761,7 +3791,7 @@ canvas.addEventListener('pointerdown', event => {
   else if(event.pointerType==='mouse' && renderedPose(localSlot).air>.1){setSlapHeld(true);trigger('slap');drag.airAttack=true;}
 });
 canvas.addEventListener('pointermove', event => {
-  if (drag?.id !== event.pointerId) return;
+  if (drag?.id !== event.pointerId || globalThis.SlimoZoom?.pinching) return;
   const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
   const now = performance.now();
   const speed = Math.hypot(dx, dy) / Math.max(6, now - drag.at);

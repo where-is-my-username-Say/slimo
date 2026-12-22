@@ -1,3 +1,31 @@
+# 7.4: Calmer, closer, softer
+
+**Zoom**
+
+- Mouse wheel, touchpad pinch, + and - (0 goes back), or two fingers on a touch screen. From right behind your slime to high above the street, in every mode, and it is remembered. Walking with one thumb and looking with the other never zooms.
+- The camera no longer sits inside roofs and house walls.
+
+**A quieter look**
+
+- No more gloss, thick outlines, petals or plants on the buttons. Flat dark panels with one thin line, white line icons, one green accent, gold only for money and energy, and a new typeface (Alegreya Sans).
+
+**The city floor**
+
+- Real paving, cut by the graphics chip: small setts in the streets, large flagstones on the market, moss in shady joints. It stays sharp up close and shines when it rains.
+
+**Motion**
+
+- Hops follow one smooth curve instead of a row of poses. The foot of a slime spreads when it lands, trails when it runs and slides on when it stops. In the air and in a dodge the whole slime pulls into a round drop.
+- Slaps wind up, strike with the whole body and swing back.
+
+**Cutscenes**
+
+- The theft, the rat, the reunion and both endings are new films with real shots, faces and acting (`slimo-films.js`). The first film has a new last shot. New titles, captions and light; no more speed lines and floating icons.
+
+**Repaired**
+
+- Hot Cocoa and Turbo Coffee have their pictures. The shelves in the shops stand in a real cupboard. Boardwalks no longer sink into the mud. People no longer walk in front of the lens while you shop. The name of a place and a message no longer cover each other.
+
 # 7.3: The jelly look
 
 **A new look that fits the world**
