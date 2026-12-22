@@ -76,16 +76,19 @@ globalThis.SlimoSeasView = (() => {
       case 'swallow': spray(q, 34, 4); shockRing(q.x, .1, q.z, 3, .3, 0xc99a58, .5, 1); sound('hole'); return true; case 'spitout': spray(q, 26, 7); sound('pop'); return true;
       case 'sting': particles(q.x, 1, q.z, 6, SAND, 6, 2, .3, 'line'); return true;
       case 'boat': particles(q.x, .5, q.z, 24, q.on ? 0xffe2a0 : 0xffffff, 5, 5, .6, 'drop'); shockRing(q.x, .3, q.z, .4, 3.4, 0xffe2a0, .4, .9); sound(q.on ? 'charged' : 'pop'); return true;
+      case 'seabolt': { globalThis.SlimoSea.strike(q.x, q.z); event2({ ...q, type: 'sky', big: 1 }, me); if (near(q, 60)) { globalThis.SlimoFlash?.(q.x, 9, q.z, 0xcfe4ff, 13); E.flash = 1; playSound('boom', q.x, q.z); if (near(q, 18)) kickCamera(.22, .01); } return true; }
       case 'gust': for (let i = 0; i < 12; i++) particles(q.x - S(q.a) * (1 + rollFx() * 2), .6 + rollFx() * 2, q.z - C(q.a) * (1 + rollFx() * 2), 1, 0xffffff, 3, 1.5, .5, 'line', q.a); sound('whoosh'); return true;
       case 'racego': case 'racegate': shockRing(q.x, 1.4, q.z, .5, 4, 0x7dff9a, .4, 1, true); particles(q.x, 1.2, q.z, 16, 0x7dff9a, 5, 5, .6, 'drop'); if (mine) playSound(q.type === 'racego' ? 'charged' : 'ping'); return true;
       case 'racewin': particles(q.x, 1.4, q.z, 70, [0xffffff, 0xd98a50, 0xdfe8f0, 0xffc63c][q.medal], 8, 9, 1.1, 'drop'); shockRing(q.x, 1, q.z, .5, 7, 0xffe27a, .7, 1, true); if (mine) playSound('victory'); return true;
     }
     return false;
   }
+  const event2 = (q, me) => globalThis.SlimoSkillFx?.event(q, me, globalThis.SlimoRunView.sound);
+  const glare = document.createElement('div'); glare.className = 'sea-flash'; glare.hidden = true; document.body.append(glare);
   const step = (list, dt, long, run) => { for (let i = list.length - 1; i >= 0; i--) { const q = list[i]; q.t0 += dt; if (q.t0 > (typeof long === 'function' ? long(q) : long)) { list.splice(i, 1); continue; } if (q.t0 >= 0) run(q); } };
   const raise = (x, z) => SlimoHills.lift(x, z);
   function draw(dt, t, time) {
-    const { at, ball, hot, aura, cube, spike, dark, film, rod, gem } = t;
+    if (E.flash > 0) { E.flash = Math.max(0, E.flash - dt * 4.5); glare.hidden = !E.flash || settings.reduced; glare.style.opacity = (E.flash * E.flash * .34).toFixed(2); } const { at, ball, hot, aura, cube, spike, dark, film, rod, gem } = t;
     step(E.jars, dt, q => q.t, q => { const u = q.t0 / q.t, m = VIEW.find(q.m), x0 = m?.x ?? q.x, z0 = m?.z ?? q.z, x = x0 + (q.x2 - x0) * u, z = z0 + (q.z2 - z0) * u, y = 1.6 + S(u * Math.PI) * 3.4 - u * 1.2, a = q.turn + q.t0 * 9; at(x, y, z, .36, .34, .36, a, a); ball.put(deep(0xc8743c)); at(x + S(a) * .2, y + .22, z + C(a) * .2, .2, .12, .2, a, a); ball.put(deep(0x2f8fae)); });
     step(E.bombs, dt, q => q.time, q => { const u = q.t0 / q.time, y = .3 + q.h * (1 - u * u); at(q.x, y, q.z, .28); ball.put(0x2a2a30); at(q.x, y + .34, q.z, .05, .18, .05); rod.put(0xd9b080); at(q.x, y + .46, q.z, .1 + S(time * 40) * .04); hot.put(0xffc04a); });
     step(E.stabs, dt, .5, q => { const u = q.t0 / .5, k = q.t0 < .1 ? q.t0 / .1 : 1 - ease((u - .5) * 2), s = q.s; for (let i = 0; i < 6; i++) { const f = i / 6, a = f * 1.5; at(q.x - S(a) * 1.5 * s * f, (.5 + f * 2.3) * s * k + (1 - k) * 3, q.z - f * 1.1 * s, (.2 + f * .1) * s, .26 * s, (.2 + f * .1) * s); ball.put(deep(i % 2 ? 0xeb9a52 : 0xd9803a)); } at(q.x, .5 * s * k, q.z, .17 * s, 1 * s, .17 * s, 0, Math.PI); spike.put(0x4a2412); at(q.x, .16, q.z, .9 * s * (1 + u), .1, .9 * s * (1 + u)); aura.put(new T.Color(q.c).multiplyScalar(.5 * (1 - u)).getHex()); });

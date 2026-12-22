@@ -475,7 +475,7 @@ function decodeRoomInput(buffer) {
 }
 globalThis.SlimoSeaState = () => state;
 // How you move right now: how fast, in a boat or not, how much grip. The world says it; every guess of where you are uses it.
-const moveKind = { pace: 1, boat: false, grip: 1 }; globalThis.SlimoMoveKind = moveKind; globalThis.SlimoSeaView = () => view;
+const moveKind = { pace: 1, boat: false, grip: 1, swept: false }; globalThis.SlimoMoveKind = moveKind; globalThis.SlimoSeaView = () => view;
 const WIDE_WORLD = 100; // Added to the protocol number when places are in steps of 1/32 m, for a world 2 km wide.
 function encodeRoomState(tick, ack, players, bullets) {
   const v = new DataView(new ArrayBuffer(12 + players.length * PLAYER_BYTES + bullets.length * GLOB_BYTES));
@@ -2477,7 +2477,7 @@ function contain(p) {
 }
 function drivePlayer(p, input, dt, air = p.air > 0 || p.vy > 0) {
   if(p.suplex||p.suplexTime>0)return;
-  if(p.boat&&mode==='public'){const sea=WORLD.sea.atSea(p.x,p.z);SlimoIsles.sail(p,dt,SlimoHills.slope(p.x,p.z),sea,sea?SlimoIsles.windAt(p.x,p.z,globalThis.SlimoSeaUI?.target()):null);}
+  if(p.boat&&mode==='public'){const sea=WORLD.sea.atSea(p.x,p.z);SlimoIsles.sail(p,dt,SlimoHills.slope(p.x,p.z),sea,sea?(p.swept?SlimoIsles.currentAt:SlimoIsles.windAt)(p.x,p.z,globalThis.SlimoSeaUI?.target()):null,p.swept);}
   const baseSpeed = p.stun > 0 ? 1.15 : p.airLand > 0 ? 3.4 : p.air>0 ? 7.35 : p.attack ? (p.attack === 'nova' ? .5 : 3.9) : p.dashTime > 0 ? .54 : 7.35;
   const speed = baseSpeed * (p.chill > 0 ? 1 - p.chillAmount : 1) * (p.rush > 0 ? 1.32 : 1) * (p.pace || 1);
   const traction = state.run && stageIndex() === 2 ? .61 : globalThis.SlimoHooks?.traction?.() || p.grip || 1;
@@ -3498,7 +3498,7 @@ function cameraLimit(anchorX, anchorY, anchorZ, point) {
     point.set(lerp(anchorX, point.x, f), lerp(anchorY, point.y, f) + .12, lerp(anchorZ, point.z, f));
     if (inMeadow() && f < .75) { cameraPinch = (.75 - f) / .7; point.y += cameraPinch * 4.6; const k = houseLimit(anchorX, anchorY, anchorZ, point); if (k < 1) point.set(lerp(anchorX, point.x, k * .92), lerp(anchorY, point.y, k * .92), lerp(anchorZ, point.z, k * .92)); } // A wall right behind you: look down over your slime instead of into its back.
   }
-  if (inMeadow()) { const q = { x: point.x, z: point.z }; if (WORLD.castle.hold(q, .5)) { point.x = q.x; point.z = q.z; return; } } // Between the walls of the castle.
+  if (inMeadow()) { const q = { x: point.x, z: point.z, boat: !!state.p[localSlot].boat }; if (WORLD.castle.hold(q, .5)) { point.x = q.x; point.z = q.z; return; } } // Between the walls of the castle.
   const bounds = arenaSize();
   const limit = Math.hypot(point.x / (bounds.x + .70), point.z / (bounds.z + .62));
   if (limit > 1 && !inMeadow()) {
@@ -3593,7 +3593,7 @@ function aimCamera(dt, realDt) {
     }
   }
   // The land under you is the zero of every height, see slimo-hills.js. The inventory and the arenas are level.
-  const stand = globalThis.SlimoCinema?.spot || fighters[localSlot]; SlimoHills.follow(inMeadow() && !globalThis.SlimoBag?.open, stand.x, stand.z, realDt); SlimoHills.camera(cameraSpot, cameraTarget, stand.x, stand.z, realDt);
+  const stand = globalThis.SlimoCinema?.spot || fighters[localSlot]; SlimoHills.follow(inMeadow() && !globalThis.SlimoBag?.open, stand.x, stand.z, realDt); const wild = inMeadow() && !globalThis.SlimoCinema?.on && globalThis.SlimoSea?.lens(cameraSpot, cameraTarget, realDt); SlimoHills.camera(cameraSpot, cameraTarget, stand.x, stand.z, realDt); if (wild) SlimoSea.dry(cameraSpot);
   document.body.classList.toggle('cinema', mix > .29 && !state.paused);
   if (view.fresh) {
     camera.position.copy(cameraSpot);

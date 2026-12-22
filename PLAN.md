@@ -29,7 +29,7 @@ Read this before every phase. Tick a phase when it is live. Do not change the pl
 ## World
 - The six lands of today are ONE big island with beaches, cliffs and an ocean round it. The water looks beautiful through cheap tricks, like the trees: rolling waves, foam on the shore, clear shallows, sun sparkle. Simple but believable physics: the boat rides the waves.
 - **Boat:** the boss of land 6 also drops a key. It opens a house with the boat inside. The boat can be equipped anywhere, any time. From a cliff you slide down with it.
-- **Wind:** the small arrows of air stay as they are on land. At sea they are stronger and more, and lead you to the next island.
+- **Wind:** the small arrows of air stay as they are on land. At sea there are more of them, plain strokes of air without arrow heads, and they blow to the next island. **Storm (done in 8.2.1):** lost, or on the way to an island whose turn has not come: high waves, lightning, and the sea carries you to the right island against your will.
 - **Each new land is its own big island** with rocky mountains, cliffs, one main boss and a few smaller bosses, ocean between them all. Every land has its own danger, quests, secrets and loot, and is harder than the one before.
   - 7 Sunken Desert, level 25: quicksand, sandstorms, a buried pyramid, races on sand. Boss: Sand Worm.
   - 8 Coral Deep, level 30: under water between air bubbles, pearls, sunken ships. Boss: Lantern Fish.

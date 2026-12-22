@@ -30,13 +30,27 @@ globalThis.SlimoIsles = (() => {
   // ------------------------------------------------------------ the boat. The page and the world both call this right before a step, so they agree.
   // On water it is fast and drifts, on land it is slow and slides downhill. slope: how the ground climbs along x and z, if anybody knows.
   const BOAT = { sea: 2.15, land: .74, drift: .13, slide: 150, wind: .22 };
-  function sail(p, dt, slope, sea, wind) {
-    if (!p.boat) { p.grip = 1; return 1; } if (sea) { p.grip = BOAT.drift; if (wind) { p.kx += wind.x * 12.5 * 7.35 * BOAT.wind * dt; p.kz += wind.z * 12.5 * 7.35 * BOAT.wind * dt; } return BOAT.sea; }
+  function sail(p, dt, slope, sea, wind, swept) {
+    if (!p.boat) { p.grip = 1; return 1; } if (sea && swept) { p.grip = BOAT.drift; const v = wind.fast * 12.5 * dt; p.kx += wind.x * v; p.kz += wind.z * v; return .22; } if (sea) { p.grip = BOAT.drift; if (wind) { p.kx += wind.x * 12.5 * 7.35 * BOAT.wind * dt; p.kz += wind.z * 12.5 * 7.35 * BOAT.wind * dt; } return BOAT.sea; }
     p.grip = .3; if (slope) { const steep = Math.hypot(slope[0], slope[1]); if (steep > .1) { p.kx -= slope[0] * BOAT.slide * dt; p.kz -= slope[1] * BOAT.slide * dt; } } return BOAT.land;
   }
   // The sea wind blows to the next island whose boss still stands. beaten: a function that knows.
   function next(beaten, boss) { return list.find(q => !beaten(boss(q.id))) || list.at(-1); }
   function windAt(x, z, to) { if (!to) return { x: 0, z: 0 }; const g = to.landing || to, dx = g.x - x, dz = g.z - z, d = Math.hypot(dx, dz) || 1, k = smooth(6, 60, d); return { x: dx / d * k, z: dz / d * k }; }
+  // Where the sea is calm: along the old shore, round every island that is open to you, and on the way between them. Anywhere else you are
+  // lost, or on your way to an island whose turn has not come. open: islands you have beaten, and the next one.
+  const CALM = 105, WAY = 125;
+  function calm(x, z, W, open) {
+    if (Math.hypot(x, z) < Math.hypot(W.x * x, W.z * z) / (Math.hypot(x, z) || 1) + CALM || W.castle.near(x, z, 40)) return true; let from = { x: 0, z: 0 };
+    for (const q of open) { if (Math.hypot(x - q.x, z - q.z) < q.r + CALM) return true; const dx = q.x - from.x, dz = q.z - from.z, u = clamp(((x - from.x) * dx + (z - from.z) * dz) / (dx * dx + dz * dz), 0, 1); if (Math.hypot(from.x + dx * u - x, from.z + dz * u - z) < WAY) return true; from = q; } return false;
+  }
+  // The current of the storm: straight to the landing of the island, or round the old land when that is in the way.
+  const ROUND = 515;
+  function currentAt(x, z, to) {
+    const g = to.landing || to, dx = g.x - x, dz = g.z - z, d = Math.hypot(dx, dz) || 1, u = clamp(-(x * dx + z * dz) / (d * d), 0, 1), r = Math.hypot(x, z) || 1; let vx = dx / d, vz = dz / d;
+    if (Math.hypot(x + dx * u, z + dz * u) < ROUND - 14 && d > 60) { const side = x * dz - z * dx > 0 ? 1 : -1, push = clamp((ROUND + 12 - r) / 60, -1, 1); vx = -z / r * side + x / r * push; vz = x / r * side + z / r * push; const l = Math.hypot(vx, vz) || 1; vx /= l; vz /= l; }
+    return { x: vx, z: vz, fast: 9 + 29 * smooth(8, 120, d) };
+  }
   // Waves, the same sums as in the shader of slimo-sea.js. Low near a shore.
   const WAVES = [[.9, .45, .052, .30, .9], [-.35, .94, .083, .19, 1.25], [.72, -.69, .131, .10, 1.7], [-.97, -.26, .21, .05, 2.3]];
   const wave = (x, z, t) => WAVES.reduce((h, [a, b, k, m, v]) => h + m * Math.sin((x * a + z * b) * k * TAU * .5 + t * v), 0);
@@ -71,5 +85,7 @@ globalThis.SlimoIsles = (() => {
     return { things, nodes, chests, check };
   }
   const ground = { slope: null }; // The page puts in how steep the land is; without it boats do not slide.
-  return Object.freeze({ furnish, ground, SEA, EDGE, BOAT, WAVES, list, shore, depth, isleAt, join, sail, next, windAt, wave });
+  // The long, high waves of a storm. They come on top of the others.
+  const GALE = [[.62, .78, .028, 2.3, 1.7], [-.88, .47, .044, 1.25, 2.2]], gale = (x, z, t) => GALE.reduce((h, [a, b, k, m, v]) => h + m * Math.sin((x * a + z * b) * k * TAU * .5 + t * v), 0);
+  return Object.freeze({ GALE, gale, furnish, ground, SEA, EDGE, BOAT, WAVES, list, shore, depth, isleAt, join, sail, next, windAt, calm, currentAt, wave });
 })();

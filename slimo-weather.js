@@ -16,7 +16,7 @@ globalThis.SlimoWeather = (() => {
   const now = { cloud: 0, rain: 0, wet: 0, name: 'clear', fall: 0 }; let first = true;
   // weather setting: 0 changes by itself, 1 always clear, 2 always rain. A change of setting moves there in a few seconds.
   function step(ms, dt, setting = 0, frozen = 0) {
-    const want = setting === 1 ? FIXED.clear : setting === 2 ? FIXED.rain : at(ms); for (const k of ['cloud', 'rain', 'wet']) { const d = want[k] - now[k], most = dt * (k === 'wet' ? .12 : .3); now[k] = first || Math.abs(d) <= most ? want[k] : now[k] + Math.sign(d) * most; }
+    let want = setting === 1 ? FIXED.clear : setting === 2 ? FIXED.rain : at(ms), S = globalThis.SlimoSea, wild = S && S.state.sea ? Math.max(S.big.value, S.state.gloom || 0) : 0; if (wild > .02) want = { cloud: Math.max(want.cloud, Math.min(1, wild * 3)), rain: Math.max(want.rain, wild), wet: want.wet, name: wild > .4 ? 'rain' : want.name }; for (const k of ['cloud', 'rain', 'wet']) { const d = want[k] - now[k], most = dt * (k === 'wet' ? .12 : wild > .02 ? .55 : .3); now[k] = first || Math.abs(d) <= most ? want[k] : now[k] + Math.sign(d) * most; }
     first = false; now.name = want.name; now.fall = now.rain * (1 - frozen); shared.gfxWet.value[0] = now.wet; shared.gfxWet.value[1] = now.fall; return now;
   }
   // Snow land: there it stays dry, the flakes of slimo-nature.js fall instead.
@@ -87,14 +87,14 @@ globalThis.SlimoWeather = (() => {
       void main(){float a=rain(vQ,260.,1.5,2.2)*.34+rain(vQ,420.,1.2,3.)*.22;float drift=.75+.25*sin(vQ.x*18.+uTime*.5);gl_FragColor=vec4(vec3(.80,.88,.95)*uLight,(a+.10*smoothstep(.62,.30,vQ.y))*drift*uFall*smoothstep(1.,.75,vQ.y)*smoothstep(.0,.22,vQ.y));}` }));
     for (const m of [streaks, rings, splash, veil]) { m.frustumCulled = false; m.visible = false; m.renderOrder = 40; scene.add(m); }
     // The same painted sky, with a lid of storm clouds in front and a little colour of the land at the horizon.
-    const u = sky.uniforms; u.storm = { value: 0 }; u.land = { value: new T.Color(0x9fb7aa) }; u.landOn = { value: 0 };
-    sky.fragmentShader = sky.fragmentShader.replace('uniform float night,warm;', 'uniform float night,warm,storm,landOn;uniform vec3 land;').replace(' color=mix(color,color*vec3(1.08,.74,.66)', ` if(storm>.001){vec2 q=vec2((atan(v.z,v.x)/6.2831853+.5)*22.,h*7.+2.);float a=fb(q),b=fb(q+vec2(-.3,.5));vec3 lid=mix(vec3(.60,.67,.72),vec3(.40,.47,.56),smoothstep(0.,.6,h));lid*=mix(.86,1.12,smoothstep(.40,.46,a))*mix(.94,1.06,smoothstep(.50,.54,b));color=mix(color,lid,storm*.94);}
+    const u = sky.uniforms; u.storm = { value: 0 }; u.land = { value: new T.Color(0x9fb7aa) }; u.landOn = { value: 0 }; u.gale = { value: 0 }; u.flash = { value: 0 };
+    sky.fragmentShader = sky.fragmentShader.replace('uniform float night,warm;', 'uniform float night,warm,storm,landOn,gale,flash;uniform vec3 land;').replace(' color=mix(color,color*vec3(1.08,.74,.66)', ` if(storm>.001){vec2 q=vec2((atan(v.z,v.x)/6.2831853+.5)*22.,h*7.+2.);float a=fb(q),b=fb(q+vec2(-.3,.5));vec3 lid=mix(vec3(.60,.67,.72),vec3(.40,.47,.56),smoothstep(0.,.6,h));lid*=mix(.86,1.12,smoothstep(.40,.46,a))*mix(.94,1.06,smoothstep(.50,.54,b));lid=mix(lid,lid*vec3(.40,.45,.52)*mix(.72,1.15,smoothstep(.36,.62,a*.6+b*.4)),gale);lid+=flash*vec3(.34,.40,.52)*smoothstep(.62,.30,b)*(1.-h*.6);color=mix(color,lid,storm*.94);}
  color=mix(color,land,landOn*.5*(1.-smoothstep(0.,.22,h)));\n color=mix(color,color*vec3(1.08,.74,.66)`); sky.fragmentShader = sky.fragmentShader.replace('color=mix(color,dark,night);', 'dark=mix(dark,mix(vec3(.10,.13,.22),vec3(.05,.07,.13),smoothstep(0.,.6,h))*(.8+l*.5),storm*.92);color=mix(color,dark,night);'); sky.needsUpdate = true;
     return V = { T, streaks, rings, splash, veil, time, eye, fall, light, sky, blank, MOST, RINGS };
   }
   // Every frame in the open world. show is false in the arenas and in the inventory.
   function frame({ camera, dt = .016, ms = Date.now(), setting = 0, quality = 2, reduced = false, show = true, night = 0 }) {
-    if (!V) return now; const e = camera.position; step(ms, dt, setting, frozenAt(e.x, e.z)); V.eye.value.copy(e); V.time.value = performance.now() / 1000 % 1800; shared.gfxWet.value[3] = V.time.value; V.light.value = 1 - night * .5; V.sky.uniforms.storm.value = now.cloud;
+    if (!V) return now; const e = camera.position; step(ms, dt, setting, frozenAt(e.x, e.z)); V.eye.value.copy(e); V.time.value = performance.now() / 1000 % 1800; shared.gfxWet.value[3] = V.time.value; V.light.value = 1 - night * .5; V.sky.uniforms.storm.value = now.cloud; { const S = globalThis.SlimoSea, u = V.sky.uniforms; u.gale.value = S ? Math.min(.96, S.big.value * 1.5) : 0; u.flash.value = S && show ? S.flash.value * (reduced ? .3 : 1) : 0; }
     const dim = (1 - now.cloud * .34) * (1 - night * .72), c = now.cloud, low = [.74, .85, .87], high = [.34, .60, .80], gray = [.66, .72, .76]; for (let i = 0; i < 3; i++) { shared.gfxSkyLow.value[i] = (low[i] * (1 - c) + gray[i] * c) * dim; shared.gfxSkyHigh.value[i] = (high[i] * (1 - c) + gray[i] * .8 * c) * dim; }
     const on = show && now.fall > .01; V.fall.value = now.fall; V.streaks.visible = on; V.rings.visible = V.splash.visible = on && quality > 0 && !reduced; V.veil.visible = on && quality > 0; V.streaks.geometry.instanceCount = Math.round(V.MOST * [.35, .7, 1][quality] * (reduced ? .5 : 1)); return now;
   }

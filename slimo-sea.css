@@ -19,3 +19,4 @@
 @media (orientation: portrait) { .index-panel { grid-template: auto auto minmax(0, 1fr) minmax(0, 46%) / 1fr; } .index-grid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); } .sea-boat { top: calc(max(10px, env(safe-area-inset-top)) + 96px); } .sea-race { top: calc(max(10px, env(safe-area-inset-top)) + 178px); } }
 @media (max-height: 460px) { .index-panel { gap: 6px 12px; padding-top: 8px; padding-bottom: 8px; } .index-panel h2 { font-size: 18px; } .index-close { width: 34px; height: 34px; } .index-tabs button { min-height: 30px; padding: 0 10px; } .index-grid { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); } }
 body:not(.touch) .sea-boat::after { content: 'V'; padding: 2px 6px; border-radius: 6px; background: #ffffff1f; font-size: 11px; }
+.sea-flash { position: fixed; inset: 0; z-index: 2; pointer-events: none; background: #dbe8ff; } .sea-flash[hidden] { display: none; }

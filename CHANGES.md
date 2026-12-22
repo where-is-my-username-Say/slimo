@@ -1,3 +1,10 @@
+# 8.2.1: Storms at sea
+
+- **The sea wind is plain air again**, the same soft strokes as on land, only more of them. It blows to your next island.
+- **Storm.** Sail off the way, wander about for too long, or head for an island whose turn has not come, and the sky turns black. You have a few seconds to turn back. After that the waves grow as high as houses, lightning strikes all round you, and the sea carries your boat to the next island, whatever you do. It goes round the old land, never through it.
+- Your pet stays with the boat, the boat points where it really goes, and it leaves its trail of foam in wind and current too.
+- Fixed: the camera jumped onto the island when you came close to a beach by boat, and an invisible road ran through the sea behind the castle.
+
 # 8.2: The sea, a boat and the Sunken Desert
 
 - **The old land is an island now**, with beaches, cliffs and rocks in the water. The sea has rolling waves, foam at the shore, clear shallows and sun on it.

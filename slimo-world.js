@@ -282,7 +282,7 @@ globalThis.SlimoWorld = (() => {
       for (const y of stages) { const d = Math.hypot(q.s - y.s, q.t) || 1, off = d - (y.r - c); if (off < least) { least = off; s = y.s + (q.s - y.s) / d * (y.r - c); t = q.t / d * (y.r - c); } }
       if (q.s < 400) { const off = Math.abs(q.t) - (half - c); if (off < least) { least = off; s = q.s; t = Math.sign(q.t) * (half - c); } } const o = at(s, t); p.x = o.x; p.z = o.z; p.kx *= .6; p.kz *= .6; return true;
     }
-    return { name: 'The Dark Castle', stages, gates, half, at, along, inside, hold: (p, c) => (sea ||= ISLES.join({ x, z, castle })).hold(p, c) || hold(p, c), yaw: Math.PI * 1.25, door: at(276), near: (px, pz, pad = 0) => { const q = along(px, pz); return q.s > 262 - pad && Math.abs(q.t) < 26 + pad; } };
+    return { name: 'The Dark Castle', stages, gates, half, at, along, inside, hold: (p, c) => (sea ||= ISLES.join({ x, z, castle })).hold(p, c) || hold(p, c), yaw: Math.PI * 1.25, door: at(276), near: (px, pz, pad = 0) => { const q = along(px, pz); return q.s > 262 - pad && q.s < 442 + pad && Math.abs(q.t) < 26 + pad; } };
   })();
   function isPositionWalkable(px, pz, clearance = .9) {
     if (castle.inside(px, pz, clearance)) return true;

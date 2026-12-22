@@ -103,8 +103,8 @@ globalThis.SlimoSunlight=(()=>{
     const {night,warm}=live?globalThis.SlimoCinema?.light||daylight(ms):{night:0,warm:0},mix=(out,day,w,n)=>out.copy(day).lerp(w,warm*.75).lerp(n,night);now.night=night;now.warm=warm;
     mix(sun.color,base.sun,base.warmSun,base.nightSun);mix(hemisphere.color,base.sky,base.warmSky,base.nightSky);mix(hemisphere.groundColor,base.ground,base.ground,base.nightGround);mix(fog.color,base.fog,base.warmFog,base.nightFog);
     // The day values are the ones slimo-graphics.js sets for the meadow.
-    breathe(live?place:null,sun.color,hemisphere.color,fog.color,sky,night,cloud,T);sun.baseFog||=fog.density;{const q=globalThis.SlimoSea?.storm.value||0;fog.density=sun.baseFog*(1+cloud*.5+q*4.2);if(q>.01)fog.color.lerp(air.dust||=new T.Color(0xd9a868),q*.8*(1-night*.7));}
-    sun.intensity=1.4336*(1-night*.45)*(1-cloud*.52);hemisphere.intensity=.7052*(1+cloud*.16);rim.intensity=.231;renderer.toneMappingExposure=.73-.04*warm-.35*night;
+    breathe(live?place:null,sun.color,hemisphere.color,fog.color,sky,night,cloud,T);sun.baseFog||=fog.density;{const q=globalThis.SlimoSea?.storm.value||0;const w=globalThis.SlimoSea?.big.value||0;fog.density=sun.baseFog*(1+cloud*.5+q*4.2+w*.9);if(w>.01)fog.color.lerp(air.gale||=new T.Color(0x46525f),Math.min(.94,w*1.4)*(1-night*.7));if(q>.01)fog.color.lerp(air.dust||=new T.Color(0xd9a868),q*.8*(1-night*.7));}
+    sun.intensity=1.4336*(1-night*.45)*(1-cloud*.52);hemisphere.intensity=.7052*(1+cloud*.16)*(1-(globalThis.SlimoSea?.big.value||0)*.38)*(1+(globalThis.SlimoSea?.flash.value||0)*1.1);rim.intensity=.231;renderer.toneMappingExposure=.73-.04*warm-.35*night;
     sky.uniforms.night.value=night;sky.uniforms.warm.value=warm;
   }
   return Object.freeze({create,daylight,paint,tint,facing,now,DAY});

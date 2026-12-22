@@ -6,7 +6,7 @@ globalThis.SlimoNature = (() => {
   const W = globalThis.SlimoWorld, linear = hex => new T.Color(hex).convertSRGBToLinear(), N = { birds: 0, flights: 0 }, mesh = (g, m, order = 5) => { const q = new T.Mesh(g, m); q.frustumCulled = false; q.renderOrder = order; root.add(q); return q; };
 
   // ------------------------------------------------------------ wind lines: white strokes that run along the wind, curl once and fade
-  const LINES = 9, SEGS = 44, strip = new T.InstancedBufferGeometry(); {
+  const LINES = 30, SEGS = 44, strip = new T.InstancedBufferGeometry(); {
     const pos = [], idx = []; for (let i = 0; i <= SEGS; i++) for (const e of [-1, 1]) pos.push(i / SEGS, e, 0); for (let i = 0; i < SEGS; i++) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 2, k + 1, k + 3); } strip.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); strip.setIndex(idx);
   }
   const lineAt = new T.InstancedBufferAttribute(new Float32Array(LINES * 4).fill(-99), 4), lineHow = new T.InstancedBufferAttribute(new Float32Array(LINES * 4), 4); for (const a of [lineAt, lineHow]) a.setUsage(T.DynamicDrawUsage); strip.setAttribute('aAt', lineAt); strip.setAttribute('aHow', lineHow); strip.instanceCount = LINES;
@@ -20,8 +20,8 @@ globalThis.SlimoNature = (() => {
     fragmentShader: 'varying float vA,vE;uniform vec3 uTone;void main(){float a=vA*(1.-vE*vE*vE*vE)*.75;if(a<.01)discard;gl_FragColor=vec4(uTone,a);}' }));
   let lineNext = 0, lineSlot = 0;
   function blow(now) {
-    if (now < lineNext) return; lineNext = now + .5 + rollFx() * .75; const i = lineSlot++ % LINES, a = view.yaw + (rollFx() - .5) * 1.5, d = 6 + rollFx() * 13, w = Math.hypot(wind.value.x, wind.value.y) || 1, l = 9 + rollFx() * 7;
-    lineAt.setXYZW(i, camera.position.x + Math.sin(a) * d - wind.value.x / w * l * .5, .7 + rollFx() * 3.4, camera.position.z + Math.cos(a) * d - wind.value.y / w * l * .5, now); lineHow.setXYZW(i, l, (rollFx() < .72 ? .34 + rollFx() * .42 : .001) * (rollFx() < .5 ? -1 : 1), rollFx() * 6, 2.3 + rollFx() * 1.1); lineAt.needsUpdate = lineHow.needsUpdate = true;
+    if (now < lineNext) return; const sea = globalThis.SlimoSea?.state, far0 = sea?.sea && sea.to, wild = far0 ? globalThis.SlimoSea.big.value : 0; lineNext = now + (far0 ? .09 + rollFx() * .07 - wild * .03 : .5 + rollFx() * .75); const i = lineSlot++ % LINES, a = view.yaw + (rollFx() - .5) * (far0 ? 1.9 : 1.5), d = far0 ? 6 + rollFx() * 20 : 6 + rollFx() * 13, w = Math.hypot(wind.value.x, wind.value.y) || 1, l = (9 + rollFx() * 7) * (far0 ? 1.8 : 1);
+    lineAt.setXYZW(i, camera.position.x + Math.sin(a) * d - wind.value.x / w * l * .5, .7 + rollFx() * 3.4, camera.position.z + Math.cos(a) * d - wind.value.y / w * l * .5, now); lineHow.setXYZW(i, l, (rollFx() < (far0 ? .3 : .72) ? .34 + rollFx() * .42 : .001) * (rollFx() < .5 ? -1 : 1), rollFx() * 6, (2.3 + rollFx() * 1.1) * (far0 ? .72 - wild * .25 : 1)); lineAt.needsUpdate = lineHow.needsUpdate = true;
   }
 
   // ------------------------------------------------------------ motes: one cloud of soft dots round the camera that is dust, fireflies, pollen, sparks or snow
@@ -38,7 +38,7 @@ globalThis.SlimoNature = (() => {
   const MOODS = { dust: [0xffe9a8, 0xffffff, [.35, .05, .25], [.11, .25, .8, 1]], fireflies: [0xd8ff5a, 0x9dff7a, [.1, .04, .08], [.34, 1, 1.3, 0]], pollen: [0xd79aff, 0x8ff0ff, [.16, .34, .1], [.26, .45, 1.1, 0]], sparks: [0xff8a3c, 0xffd05a, [.5, .9, .2], [.13, .6, 1.2, 0]], snow: [0xffffff, 0xdff2ff, [.9, -1.1, .5], [.15, 0, .8, 0]], none: [0xffe9a8, 0xffffff, [.3, .05, .2], [.05, .2, 0, 1]] };
   const tmp = new T.Color(), tmpV = new T.Vector3(), tmpL = new T.Vector4(), moodNow = { id: '' };
   // Which dots belong to this land at this hour.
-  function moodOf(zone, night, town) { if (zone === 'crystals' && !town) return 'pollen'; if (zone === 'obsidian' && !town) return 'sparks'; if (zone === 'lake' && !town) return 'snow'; if (night > .35) return zone === 'hollow' || zone === 'meadow' && !town ? 'fireflies' : 'none'; return 'dust'; }
+  function moodOf(zone, night, town) { if (globalThis.SlimoSea?.state.sea) return 'none'; if (zone === 'crystals' && !town) return 'pollen'; if (zone === 'obsidian' && !town) return 'sparks'; if (zone === 'lake' && !town) return 'snow'; if (night > .35) return zone === 'hollow' || zone === 'meadow' && !town ? 'fireflies' : 'none'; return 'dust'; }
   function setMood(id, dt) {
     const m = MOODS[id], u = mood, quick = moodNow.id ? Math.min(1, dt * 1.2) : 1; if (moodNow.id !== id && moodNow.id) { // Fade out, change, fade in.
       u.uLook.value.z *= 1 - Math.min(1, dt * 3); if (u.uLook.value.z > .03) return; }
@@ -100,7 +100,7 @@ globalThis.SlimoNature = (() => {
   function frame(dt) {
     root.visible = groveRoot.visible; if (!groveRoot.visible) return; const still = settings.reduced, now = (time.value = (time.value + (still ? 0 : dt)) % 3600), m = fighters[0], q = settings.quality, night = SlimoSunlight.now.night; if (now < dt) { lineNext = birdCheck = 0; N.noise = 0; for (const s of perches) if (!s.used) s.home = 0; }
     // The wind turns slowly and comes in gusts.
-    const turn = .6 + Math.sin(now * .021) * .5, gust = .75 + Math.sin(now * .23) * .25 + Math.sin(now * .61) * .16; wind.value.set(Math.cos(turn) * gust, Math.sin(turn) * gust); eye.value.set(camera.position.x + Math.sin(view.yaw) * 10, 0, camera.position.z + Math.cos(view.yaw) * 10);
+    const turn = .6 + Math.sin(now * .021) * .5, gust = .75 + Math.sin(now * .23) * .25 + Math.sin(now * .61) * .16; { const s = globalThis.SlimoSea?.state; let ax = Math.cos(turn), az = Math.sin(turn); if (s?.sea && s.to) { const d = (m.swept || globalThis.SlimoMoveKind?.swept ? SlimoIsles.currentAt : SlimoIsles.windAt)(m.x, m.z, s.to), q = Math.hypot(d.x, d.z); if (q > .05) { ax = d.x / q; az = d.z / q; } } wind.value.set(ax * gust, az * gust); } eye.value.set(camera.position.x + Math.sin(view.yaw) * 10, 0, camera.position.z + Math.cos(view.yaw) * 10);
     const zone = W.landAt(m.x, m.z)?.id || 'meadow', town = W.inTown(m.x, m.z); mood.uScale.value = renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360)); motes.visible = q > 0 && !still; if (motes.visible) setMood(moodOf(zone, night, town), dt);
     lines.visible = q > 0 && !still && mode !== 'lobby'; if (lines.visible) { blow(now); lines.material.uniforms.uTone.value.setScalar(1 - night * .45); }
     flyOn.value += ((!night && !still && !(globalThis.SlimoWeather?.now.rain > .1) && (zone === 'meadow' || zone === 'hollow' || town) ? town ? .7 : 1 : 0) - flyOn.value) * Math.min(1, dt * 1.5); flies.visible = flyOn.value > .02 && q > 0;
