@@ -3,9 +3,9 @@
 // Called once by slimo-hills.js. Mountains stand exactly where slimo-isles.js blocks the way, so nobody walks through rock.
 globalThis.SlimoIsleShape = (() => {
   // The part all islands share: the shore, the level places and how steep a walk may be.
-  function finish(q, S, CELL, x0, z0, t, h, { flats = [], beach = 16, cliffs = () => 0 }) {
+  function finish(q, S, CELL, x0, z0, t, h, { flats = [], beach = 16, cliffs = () => 0, low = .15 }) {
     const { smooth, mix, SEA, noise } = t, I = globalThis.SlimoIsles, H = new Float32Array(S * S), rock = new Float32Array(S * S), X = i => x0 + i * CELL, Z = j => z0 + j * CELL;
-    for (let j = 0, k = 0; j < S; j++) for (let i = 0; i < S; i++, k++) H[k] = Math.max(.15, h(X(i), Z(j)));
+    for (let j = 0, k = 0; j < S; j++) for (let i = 0; i < S; i++, k++) H[k] = Math.max(low, h(X(i), Z(j)));
     for (const p of flats) { let to = p.to; if (to === undefined) { const i = Math.round((p.x - x0) / CELL), j = Math.round((p.z - z0) / CELL); to = H[j * S + i] + (p.up || 0); } p.to = to; }
     const level = () => { for (const p of flats) { const n = Math.ceil((p.r + p.fade) / CELL), ci = Math.round((p.x - x0) / CELL), cj = Math.round((p.z - z0) / CELL); for (let j = Math.max(0, cj - n); j <= Math.min(S - 1, cj + n); j++) for (let i = Math.max(0, ci - n); i <= Math.min(S - 1, ci + n); i++) { const d = Math.hypot(X(i) - p.x, Z(j) - p.z), k = 1 - smooth(p.r, p.r + p.fade, d), dip = p.dip ? -p.dip * (1 - smooth(0, p.r, d)) : 0; H[j * S + i] = mix(H[j * S + i], p.to + dip, k); } } };
     level();
@@ -16,7 +16,7 @@ globalThis.SlimoIsleShape = (() => {
     // Rock grows out of the finished ground, inside its circle.
     for (const [mx, mz, r, high] of q.mounts || []) { const n = Math.ceil(r * 1.25 / CELL), ci = Math.round((mx - x0) / CELL), cj = Math.round((mz - z0) / CELL); for (let j = Math.max(0, cj - n); j <= Math.min(S - 1, cj + n); j++) for (let i = Math.max(0, ci - n); i <= Math.min(S - 1, ci + n); i++) { const x = X(i), z = Z(j), d = Math.hypot(x - mx, z - mz) / r + (noise(x, z, 13, 31) - .5) * .34; if (d > 1.04) continue; const up = 1 - Math.max(0, d), step = up * 5, f = step - Math.floor(step), y = (Math.floor(step) + smooth(.42, .72, f)) / 5 * high * (.82 + .3 * noise(x, z, 9, 32)); const k = j * S + i; H[k] = Math.max(H[k], H[k] + y - .2); rock[k] = Math.max(rock[k], smooth(.0, .16, up)); } }
     // The shore: a beach that slides under the water, or a cliff.
-    for (let j = 0, k = 0; j < S; j++) for (let i = 0; i < S; i++, k++) { const x = X(i), z = Z(j), d = I.depth(q, x, z), c = cliffs(x, z), w = mix(beach, 5, c), low = d < 0 ? SEA - 6.7 * smooth(0, mix(34, 9, c), -d) - .12 : mix(SEA + .05, H[k], smooth(mix(1, -2, c), w, d)); H[k] = low; if (c > .4 && d > -7 && d < 7) rock[k] = Math.max(rock[k], c); }
+    for (let j = 0, k = 0; j < S; j++) for (let i = 0; i < S; i++, k++) { const x = X(i), z = Z(j), d = I.depth(q, x, z), c = cliffs(x, z), w = mix(beach, 5, c), y = d < 0 ? SEA - 6.7 * smooth(0, mix(34, 9, c), -d) - .12 : mix(SEA + .05, H[k], smooth(mix(1, -2, c), w, d)); H[k] = y; if (c > .4 && d > -7 && d < 7) rock[k] = Math.max(rock[k], c); }
     H.rock = rock; return H;
   }
   const shapes = {
@@ -27,6 +27,21 @@ globalThis.SlimoIsleShape = (() => {
       const area = id => { const a = q.areas.find(o => (o.look || o[0]) === id); return Array.isArray(a) ? { x: a[2], z: a[3], r: a[4] } : a; }, p = id => ({ x: area(id).x, z: area(id).z });
       const flats = [{ ...q.landing, r: 12, fade: 16, to: .5 }, { x: q.arena.x, z: q.arena.z, r: q.arena.r + 5, fade: 14, to: 2.2, dip: 0 }, { x: q.base.x, z: q.base.z, r: q.base.r + 6, fade: 18, to: 5.2 }, { ...p('oasis'), r: 11, fade: 12, to: .7 }, { ...p('bones'), r: 9, fade: 12 }, { ...p('pillars'), r: 10, fade: 12, up: 2 }, { ...p('jars'), r: 10, fade: 10 }, ...q.chiefs.map(c => ({ x: c.x, z: c.z, r: 9, fade: 10 })), ...q.quick.map(([x, z, r]) => ({ x, z, r: r + 1.5, fade: 7, dip: 1.5 }))];
       return finish(q, S, CELL, x0, z0, t, h, { flats, beach: 20, cliffs: (x, z) => smooth(-735, -765, x) * smooth(-120, -90, z) });
+    },
+    // Layers of cake: flat steps with a soft edge, a valley where the gumballs roll, and the bed of the chocolate river.
+    candy(q, S, CELL, x0, z0, t) {
+      const { noise, smooth, mix } = t, seg = (x, z, [ax, az], [bx, bz]) => { const dx = bx - ax, dz = bz - az, u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(ax + dx * u - x, az + dz * u - z); }, near = (list, x, z) => { let d = 1e9; for (let i = 1; i < list.length; i++) d = Math.min(d, seg(x, z, list[i - 1], list[i])); return d; };
+      const h = (x, z) => { const v = noise(x, z, 58, 61) * 4.6 + .6, n = Math.floor(v), f = v - n, step = (n + smooth(.42, .86, f)) * 3.1, low = Math.min(smooth(6, 26, near(q.gums, x, z)), smooth(4, 22, near(q.river, x, z))); return 1.1 + mix(.5, step, low) + .45 * noise(x, z, 12, 62); };
+      const p = id => { const a = q.areas.find(o => (o.look || o[0]) === id); return Array.isArray(a) ? { x: a[2], z: a[3] } : { x: a.x, z: a.z }; };
+      const flats = [{ ...q.landing, r: 12, fade: 14, to: .6 }, { x: q.arena.x, z: q.arena.z, r: q.arena.r + 4, fade: 15, to: 3.4 }, { x: q.base.x, z: q.base.z, r: q.base.r + 5, fade: 16, to: 6.4 }, { ...p('village'), r: 14, fade: 10, to: 3 }, { ...p('falls'), r: 9, fade: 9, to: 1.6 }, { ...p('terraces'), r: 11, fade: 11, to: 7 }, { ...p('mine'), r: 10, fade: 11 }, { x: q.jar.x, z: q.jar.z, r: 8, fade: 8, to: 7 }, ...q.chiefs.map(c => ({ x: c.x, z: c.z, r: 9, fade: 9 })), ...q.syrup.map(([x, z, r]) => ({ x, z, r: r + 1.2, fade: 6, dip: .5 })), ...q.pads.map(([x, z]) => ({ x, z, r: 2.6, fade: 5 }))];
+      return finish(q, S, CELL, x0, z0, t, h, { flats, beach: 14, cliffs: (x, z) => smooth(.5, .62, noise(x, z, 55, 63)) * smooth(22, 46, Math.hypot(x - q.landing.x, z - q.landing.z)) });
+    },
+    // A ring of sand, then down: a hollow as deep as a house is high, with hills of coral rock and a trench for the boss.
+    coral(q, S, CELL, x0, z0, t) {
+      const { noise, smooth, mix } = t, I = globalThis.SlimoIsles, floor = (x, z) => -12.6 + 4.6 * noise(x, z, 44, 51) ** 1.4 + 2.2 * noise(x, z, 17, 52) - .4, rim = (x, z) => .7 + 1.5 * noise(x, z, 40, 53), h = (x, z) => mix(rim(x, z), floor(x, z), smooth(25, 62, I.depth(q, x, z) + (noise(x, z, 26, 54) - .5) * 8));
+      const p = id => { const a = q.areas.find(o => (o.look || o[0]) === id); return Array.isArray(a) ? { x: a[2], z: a[3] } : { x: a.x, z: a.z }; };
+      const flats = [{ ...q.landing, r: 12, fade: 12, to: .6 }, { x: q.arena.x, z: q.arena.z, r: q.arena.r + 4, fade: 16, to: -14.6 }, { x: q.base.x, z: q.base.z, r: q.base.r + 4, fade: 14, to: -10 }, { ...p('ship'), r: 16, fade: 9, to: -11.5 }, { ...p('clams'), r: 11, fade: 10, to: -11 }, { ...p('vents'), r: 9, fade: 9 }, ...q.chiefs.map(c => ({ x: c.x, z: c.z, r: 8, fade: 9 }))];
+      return finish(q, S, CELL, x0, z0, t, h, { flats, beach: 13, low: -17, cliffs: (x, z) => smooth(.56, .66, noise(x, z, 60, 55)) * smooth(20, 44, Math.hypot(x - q.landing.x, z - q.landing.z)) });
     }
   };
   return Object.freeze(shapes);

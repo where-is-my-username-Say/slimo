@@ -50,7 +50,7 @@ globalThis.SlimoSeasView = (() => {
   const E = { jars: [], bombs: [], tails: [], rays: [], suns: [], ridges: [], bites: [], stabs: [], pots: [] }, near = (q, r = 40) => Math.hypot(q.x - state.p[0].x, q.z - state.p[0].z) < r, SAND = 0xe8c07c, where = i => i === publicRoom.id ? fighters[0] : publicRoom.models.get(i);
   const spray = (q, n, v = 5, c = SAND) => { particles(q.x, .3, q.z, n, c, v, v * 1.1, .8, 'dust'); particles(q.x, .3, q.z, n >> 1, 0xc99a58, v * .8, v * 1.3, .7, 'drop'); };
   function event(q, me) {
-    const mine = q.i === me, sound = (n, o = q) => { if (near(o)) playSound(n, o.x, o.z); };
+    if (globalThis.SlimoCoralView?.event(q, me) || globalThis.SlimoCandyView?.event(q, me)) return true; const mine = q.i === me, sound = (n, o = q) => { if (near(o)) playSound(n, o.x, o.z); };
     switch (q.type) {
       case 'jarfly': E.jars.push({ ...q, t0: 0, turn: rollFx() * 6 }); return true;
       case 'jarcrack': particles(q.x, 1, q.z, 24, 0xc8743c, 5, 5, .7, 'drop'); shockRing(q.x, .8, q.z, .3, 2, 0xffc08a, .3, .9, true); sound('smash'); return true;
@@ -88,6 +88,7 @@ globalThis.SlimoSeasView = (() => {
   const step = (list, dt, long, run) => { for (let i = list.length - 1; i >= 0; i--) { const q = list[i]; q.t0 += dt; if (q.t0 > (typeof long === 'function' ? long(q) : long)) { list.splice(i, 1); continue; } if (q.t0 >= 0) run(q); } };
   const raise = (x, z) => SlimoHills.lift(x, z);
   function draw(dt, t, time) {
+    globalThis.SlimoCoralView?.draw(dt, t, time); globalThis.SlimoCandyView?.draw(dt, t, time);
     if (E.flash > 0) { E.flash = Math.max(0, E.flash - dt * 4.5); glare.hidden = !E.flash || settings.reduced; glare.style.opacity = (E.flash * E.flash * .34).toFixed(2); } const { at, ball, hot, aura, cube, spike, dark, film, rod, gem } = t;
     step(E.jars, dt, q => q.t, q => { const u = q.t0 / q.t, m = VIEW.find(q.m), x0 = m?.x ?? q.x, z0 = m?.z ?? q.z, x = x0 + (q.x2 - x0) * u, z = z0 + (q.z2 - z0) * u, y = 1.6 + S(u * Math.PI) * 3.4 - u * 1.2, a = q.turn + q.t0 * 9; at(x, y, z, .36, .34, .36, a, a); ball.put(deep(0xc8743c)); at(x + S(a) * .2, y + .22, z + C(a) * .2, .2, .12, .2, a, a); ball.put(deep(0x2f8fae)); });
     step(E.bombs, dt, q => q.time, q => { const u = q.t0 / q.time, y = .3 + q.h * (1 - u * u); at(q.x, y, q.z, .28); ball.put(0x2a2a30); at(q.x, y + .34, q.z, .05, .18, .05); rod.put(0xd9b080); at(q.x, y + .46, q.z, .1 + S(time * 40) * .04); hot.put(0xffc04a); });
@@ -101,7 +102,7 @@ globalThis.SlimoSeasView = (() => {
     step(E.bites, dt, q => q.big ? 1.05 : .8, q => { const T0 = q.big ? .5 : .3, s = q.big ? 2.3 : 1.35, u = q.t0 / T0, k = u < 1 ? ease(u) * .35 : Math.min(1, .35 + (u - 1) * 5), gone = ease((q.t0 - T0 - .22) / .3), y = -1.4 * s + k * 1.7 * s - gone * 2.2 * s, shut = u < 1 ? 1 : 1 - clamp1((u - 1) * 3.4); if (q.big) { for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, r = s * (.55 + shut * .62); at(q.x + S(a) * r, y + s * .5, q.z + C(a) * r, .34 * s, .7 * s, .34 * s, a, -.4 * shut); ball.put(deep(i % 2 ? 0xc98a48 : 0xe0a860)); at(q.x + S(a) * r * .86, y + s * 1.18, q.z + C(a) * r * .86, .13 * s, .52 * s, .13 * s, a, -.5 - .3 * (1 - shut)); spike.put(0xfffaf0); } for (let i = 0; i < 10; i++) { const a = i * .628 - time * 6, r = 6 * (1 - u % 1) * (u < 1 ? 1 : 0); if (r) { at(q.x + S(a) * r, .1, q.z + C(a) * r, .3, .16, .3); ball.put(deep(SAND)); } } } else for (const e of [-1, 1]) { const a = 1.0 * shut * e; at(q.x + S(a) * .4 * s, y + .75 * s, q.z, .52 * s, .95 * s, .46 * s, 0, 0, -a); ball.put(deep(0xc9a25c)); for (let i = 0; i < 4; i++) { at(q.x + S(a) * .4 * s - e * .3 * s, y + (.4 + i * .3) * s, q.z + (i % 2 - .5) * .3 * s, .09 * s, .3 * s, .09 * s, 0, 0, e * 1.3); spike.put(0xfffdf4); } } });
     step(E.pots, dt, .5, q => { const m = where(q.i), x = m?.x ?? q.x, z = m?.z ?? q.z, u = q.t0 / .5; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, y = .4 + (i % 3) * .55, r = 1.1 + u * 2.6; at(x + S(a) * r, y + u * 1.2 - u * u * 2.4, z + C(a) * r, .3 * (1 - u), .34 * (1 - u), .08, a, u * 6); cube.put(deep(i % 2 ? 0xc8743c : 0xe0925a)); } });
     // A chief wears a crown of its own colour.
-    for (const m of VIEW.all()) if (m.flags & 262144) { const y = m.air + m.size * ({ skitter: 2.75, glassman: 3.2, jarling: 2.75 }[m.kind] || 2.6) + S(time * 2) * .06; at(m.x, y, m.z, m.size * .34, m.size * .1, m.size * .34); ball.put(0xffc63c); for (let i = 0; i < 6; i++) { const a = i * 1.047 + time * .6; at(m.x + S(a) * m.size * .3, y + m.size * .16, m.z + C(a) * m.size * .3, m.size * .1, m.size * .3, m.size * .1, a); spike.put(0xffd75a); } }
+    for (const m of VIEW.all()) if (m.flags & 262144) { const y = m.air + m.size * ({ skitter: 2.75, glassman: 3.2, jarling: 2.75, octodrum: 3.1, pincer: 2.65, anchorite: 2.75 }[m.kind] || 2.6) + S(time * 2) * .06; at(m.x, y, m.z, m.size * .34, m.size * .1, m.size * .34); ball.put(0xffc63c); for (let i = 0; i < 6; i++) { const a = i * 1.047 + time * .6; at(m.x + S(a) * m.size * .3, y + m.size * .16, m.z + C(a) * m.size * .3, m.size * .1, m.size * .3, m.size * .1, a); spike.put(0xffd75a); } }
   }
   return { event, draw, E };
 })();

@@ -5,12 +5,12 @@ import './slimo-bakery.js'; import './slimo-meadow-combat.js';
 import './slimo-network.js';
 import './slimo-isle-sets.js'; import './slimo-gear.js';
 import './slimo-legend.js';
-import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-seas.js'; import './slimo-boss.js';import './slimo-ascend.js';
+import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-seas.js'; import './slimo-boss.js';import './slimo-ascend.js';
 import './slimo-beasts.js';
 import './slimo-realm.js';
 import './slimo-solo.js';
 const G = globalThis.SlimoGear, R = globalThis.SlimoRealm, S = globalThis.SlimoSolo, read = f => readFileSync(new URL(f, import.meta.url), 'utf8');
-const BOSSES = [...Object.entries(R.roster).filter(q => q[0] !== 'desert').map(q => q[1].at(-1)), 'raid'];
+const BOSSES = [...Object.entries(R.roster).filter(q => !globalThis.SlimoIsles.list.some(i => i.id === q[0])).map(q => q[1].at(-1)), 'raid'];
 function seeded(a) { return () => { a = a * 1664525 + 1013904223 >>> 0; return a / 2 ** 32; }; }
 test('every boss has six things of its own, one for each place, and they make a set', () => {
   assert.deepEqual(Object.keys(G.bossItems).sort(), [...BOSSES].sort());

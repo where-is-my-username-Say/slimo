@@ -3593,7 +3593,7 @@ function aimCamera(dt, realDt) {
     }
   }
   // The land under you is the zero of every height, see slimo-hills.js. The inventory and the arenas are level.
-  const stand = globalThis.SlimoCinema?.spot || fighters[localSlot]; SlimoHills.follow(inMeadow() && !globalThis.SlimoBag?.open, stand.x, stand.z, realDt); const wild = inMeadow() && !globalThis.SlimoCinema?.on && globalThis.SlimoSea?.lens(cameraSpot, cameraTarget, realDt); SlimoHills.camera(cameraSpot, cameraTarget, stand.x, stand.z, realDt); if (wild) SlimoSea.dry(cameraSpot);
+  const stand = globalThis.SlimoCinema?.spot || fighters[localSlot]; SlimoHills.follow(inMeadow() && !globalThis.SlimoBag?.open, stand.x, stand.z, realDt); const wild = inMeadow() && !globalThis.SlimoCinema?.on && globalThis.SlimoSea?.lens(cameraSpot, cameraTarget, realDt); SlimoHills.camera(cameraSpot, cameraTarget, stand.x, stand.z, realDt); if (wild) SlimoSea.dry(cameraSpot); if (inMeadow() && !globalThis.SlimoCinema?.on) globalThis.SlimoSea?.plunge(cameraSpot);
   document.body.classList.toggle('cinema', mix > .29 && !state.paused);
   if (view.fresh) {
     camera.position.copy(cameraSpot);

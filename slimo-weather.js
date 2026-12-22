@@ -96,7 +96,7 @@ globalThis.SlimoWeather = (() => {
   function frame({ camera, dt = .016, ms = Date.now(), setting = 0, quality = 2, reduced = false, show = true, night = 0 }) {
     if (!V) return now; const e = camera.position; step(ms, dt, setting, frozenAt(e.x, e.z)); V.eye.value.copy(e); V.time.value = performance.now() / 1000 % 1800; shared.gfxWet.value[3] = V.time.value; V.light.value = 1 - night * .5; V.sky.uniforms.storm.value = now.cloud; { const S = globalThis.SlimoSea, u = V.sky.uniforms; u.gale.value = S ? Math.min(.96, S.big.value * 1.5) : 0; u.flash.value = S && show ? S.flash.value * (reduced ? .3 : 1) : 0; }
     const dim = (1 - now.cloud * .34) * (1 - night * .72), c = now.cloud, low = [.74, .85, .87], high = [.34, .60, .80], gray = [.66, .72, .76]; for (let i = 0; i < 3; i++) { shared.gfxSkyLow.value[i] = (low[i] * (1 - c) + gray[i] * c) * dim; shared.gfxSkyHigh.value[i] = (high[i] * (1 - c) + gray[i] * .8 * c) * dim; }
-    const on = show && now.fall > .01; V.fall.value = now.fall; V.streaks.visible = on; V.rings.visible = V.splash.visible = on && quality > 0 && !reduced; V.veil.visible = on && quality > 0; V.streaks.geometry.instanceCount = Math.round(V.MOST * [.35, .7, 1][quality] * (reduced ? .5 : 1)); return now;
+    const on = show && now.fall > .01 && !(globalThis.SlimoSea?.state.under > .3); V.fall.value = now.fall; V.streaks.visible = on; V.rings.visible = V.splash.visible = on && quality > 0 && !reduced; V.veil.visible = on && quality > 0; V.streaks.geometry.instanceCount = Math.round(V.MOST * [.35, .7, 1][quality] * (reduced ? .5 : 1)); return now;
   }
   return { CYCLE, at, step, now, shared, puddles, wetStone, frozenAt, start, frame, FIXED, get view() { return V; } };
 })();

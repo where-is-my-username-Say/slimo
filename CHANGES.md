@@ -1,3 +1,15 @@
+# 8.3: Coral Deep and Candy Canyon
+
+- **8 Coral Deep, level 30+.** A ring of beach, and inside it you walk down under the sea. You hold your breath: ten bubbles, and streams of bubbles on the ground fill them again. Water carries you along, you jump high and sink slowly. A wreck, a kelp forest, a whale skeleton, a drowned temple and a dark trench. Eight clams open and shut, each with a pearl. Whoever has all eight should look for the king.
+- **The Lantern Fish** waits in the trench. It turns off the light and comes out of the dark.
+- **9 Candy Canyon, level 35+.** A cake with a valley cut out of it. Caramel glues you down (jump three times), jelly throws you high, and giant gumballs roll through the valley. A gingerbread village, a cake castle, and a cookie jar somebody left open.
+- **The Gummy Giant**, with arms as long as it likes.
+- **Sixteen new monsters.** Under the sea: Boxer Crab, Puffer Pal, Jelly Bell, Sock Eel, Drowned Sailor, Pinball Urchin, Sea Knight, Octo Drummer. In the canyon: Gumdrop Bouncer, Cane Dancer, Hollow Bunny, Donut Roller, Cotton Sheep, Popcorn Popper, Toffee Toad, Cupcake Captain.
+- **Eighteen new sets of six**, each with its own look and its own effect.
+- **Bakery:** Star Sugar, Royal Honey and Dragon Cocoa grow in Candy Canyon. Mama Bun bakes new, stronger things from them.
+- Two new tunes, both islands on the sea chart, in the Index and in fast travel.
+- **Faster:** the Sunken Desert draws about 40 % less than before with the same look, and islands are built bit by bit while you sail there.
+
 # 8.2.1: Storms at sea
 
 - **The sea wind is plain air again**, the same soft strokes as on land, only more of them. It blows to your next island.

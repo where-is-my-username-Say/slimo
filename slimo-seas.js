@@ -5,23 +5,23 @@
 globalThis.SlimoSeas = (() => {
   const W = globalThis.SlimoWorld, I = globalThis.SlimoIsles, GEAR = globalThis.SlimoGear, TAU = Math.PI * 2, far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
   // Bits of the story number (slimo-story.js) that belong to the sea: the boat is yours, then one for the boss of every island.
-  const BOAT = 13, bossBit = id => 14 + I.list.findIndex(q => q.id === id), bosses = { desert: 'sandworm' };
+  const BOAT = 13, bossBit = id => 14 + I.list.findIndex(q => q.id === id), LANDS = [globalThis.SlimoCoral, globalThis.SlimoCandy].filter(Boolean), all = key => Object.assign({}, ...LANDS.map(q => q[key])), bosses = { desert: 'sandworm', ...Object.fromEntries(LANDS.map(q => [q.id, q.boss])) };
   const K = (name, size, hp, atk, speed, move, range, every, color, extra = {}) => ({ name, size, hp, atk, speed, move, range, every, color, ...extra });
   const kinds = {
     skitter: K('Skitter', .9, 1.05, 1, 5.6, 'sting', 5.4, 2.6, 0xd9803a), jarling: K('Jarling', .86, 1.1, .95, 4.2, 'jars', 12, 3.3, 0xc8743c), glassman: K('Glass Golem', 1.06, 1.45, 1.1, 3.1, 'sunray', 11, 3.8, 0x9fe8e0, { shield: true }),
     dunefin: K('Dune Shark', .98, 1.15, 1.2, 5, 'breach', 12, 3.2, 0xc9a25c), carpet: K('Carpet Rascal', .84, .9, 1, 5.8, 'swoop', 11, 3.1, 0xa03fd0, { fly: true }), prickle: K('Prickle Pal', .96, 1.3, 1, 2.9, 'needles', 7.5, 3.1, 0x5fae5a),
-    sunpriest: K('Sun Acolyte', .84, .95, 1.1, 3.8, 'sunspots', 12, 3.6, 0xffd75a), strider: K('Dune Strider', 1.14, 1.5, 1.15, 4.6, 'trample', 11, 4, 0xb98a5c), sandworm: K('The Sand Worm', 2.3, 1.3, 1.25, 4.4, 'boss', 4.4, 2, 0xe0a860)
+    sunpriest: K('Sun Acolyte', .84, .95, 1.1, 3.8, 'sunspots', 12, 3.6, 0xffd75a), strider: K('Dune Strider', 1.14, 1.5, 1.15, 4.6, 'trample', 11, 4, 0xb98a5c), sandworm: K('The Sand Worm', 2.3, 1.3, 1.25, 4.4, 'boss', 4.4, 2, 0xe0a860), ...all('kinds')
   };
-  const roster = { desert: ['skitter', 'jarling', 'glassman', 'dunefin', 'carpet', 'prickle', 'sunpriest', 'strider', 'skitter', 'dunefin', 'jarling', 'sandworm'] }, native = Object.fromEntries(Object.entries(roster).map(([k, l]) => [k, [...new Set(l)]]));
-  const moves = { sandworm: ['tailfall', 'sandspit', 'dive'] };
-  const trials = { sandworm: { share: .4, name: 'Jaws Of The Desert', beats: [[2, 3.2, 4.5], [1.8, 3.4, 4.1]], fake: [[2.65], [2.6]] } };
-  const scripts = { sandworm: { gap: 1.8, list: [['tailfall', 'trial', 'dive', 'rest', 'sandspit', 'rest'], ['dive', 'gulp', 'trial', 'tailfall', 'rest', 'sandspit', 'rest'], ['dive', 'tide', 'trial', 'tailfall', 'sandspit', 'gulp', 'dive', 'rest']] } }, LONG = { tailfall: 2.6, sandspit: 1.9, dive: 4.6 };
-  const tier = { hp: 292, def: 47, atk: 76, xp: 104, coins: [23, 32] };
-  const WANT = { sting: 3.6, jars: 8, sunray: 7.5, swoop: 6, needles: 5, sunspots: 8.5, trample: 7, breach: 2 }, WIND = { sting: .6, jars: .7, sunray: .95, swoop: .7, needles: .8, sunspots: .7, trample: .85, breach: .6 };
+  const roster = { desert: ['skitter', 'jarling', 'glassman', 'dunefin', 'carpet', 'prickle', 'sunpriest', 'strider', 'skitter', 'dunefin', 'jarling', 'sandworm'], ...Object.fromEntries(LANDS.map(q => [q.id, q.roster])) }, native = Object.fromEntries(Object.entries(roster).map(([k, l]) => [k, [...new Set(l)]]));
+  const moves = { sandworm: ['tailfall', 'sandspit', 'dive'], ...all('moves') };
+  const trials = { sandworm: { share: .4, name: 'Jaws Of The Desert', beats: [[2, 3.2, 4.5], [1.8, 3.4, 4.1]], fake: [[2.65], [2.6]] }, ...all('trials') };
+  const scripts = { sandworm: { gap: 1.8, list: [['tailfall', 'trial', 'dive', 'rest', 'sandspit', 'rest'], ['dive', 'gulp', 'trial', 'tailfall', 'rest', 'sandspit', 'rest'], ['dive', 'tide', 'trial', 'tailfall', 'sandspit', 'gulp', 'dive', 'rest']] }, ...all('scripts') }, LONG = { tailfall: 2.6, sandspit: 1.9, dive: 4.6, ...all('LONG') };
+  const tier = { hp: 292, def: 47, atk: 76, xp: 104, coins: [23, 32] }, tiers = [tier, ...LANDS.map(q => q.tier)];
+  const WANT = { sting: 3.6, jars: 8, sunray: 7.5, swoop: 6, needles: 5, sunspots: 8.5, trample: 7, breach: 2, ...all('WANT') }, WIND = { sting: .6, jars: .7, sunray: .95, swoop: .7, needles: .8, sunspots: .7, trample: .85, breach: .6, ...all('WIND') }, SHY = ['jars', 'sunray', 'sunspots', ...LANDS.flatMap(q => q.SHY)];
   const STORM = { every: 150, long: 38 }, ownBoat = st => (st >> BOAT & 1) === 1, beat = (st, id) => (st >> bossBit(id) & 1) === 1;
 
   function extend(Realm, { ranks }) {
-    return class extends Realm {
+    let Full = class extends Realm {
       constructor(...a) { super(...a); this.pits = []; this.stormAt = 95; this.stormUntil = 0; this.races = new Map(); }
       prepare(p) { super.prepare(p); p.boat = false; p.sink = 0; p.grip = 1; p.gloom = 0; p.swept = false; p.lost = 0; return p; }
       born(m) {
@@ -93,7 +93,7 @@ globalThis.SlimoSeas = (() => {
       slay(m, by) {
         const near = [...m.hitBy].filter(q => q[1] >= m.maxHp * .04).map(q => this.players.get(q[0])).filter(p => p?.joined), chief = m.node?.chief, land = m.node?.zone, isle = W.isles.find(q => q.id === land); super.slay(m, by); if (m.hp > 0) return;
         if (m.rank === 'boss' && isle && bosses[land] === m.kind) for (const p of near) { p.hero.st = (p.hero.st || 0) | 1 << bossBit(land); this.tell(p, { t: 'isle', id: land }); }
-        if (chief) for (const p of near) { this.drop(p, m.x, m.z, tier.coins[1] * 6, 'boss'); this.tell(p, { t: 'chief', name: chief.name }); }
+        if (chief) for (const p of near) { this.drop(p, m.x, m.z, tiers[isle ? isle.tier - 6 : 0].coins[1] * 6, 'boss'); this.tell(p, { t: 'chief', name: chief.name }); }
       }
       // A piece of the monster's own set, always one you never had, and your game writes it into the Index.
       dropGear(p, m) {
@@ -124,7 +124,7 @@ globalThis.SlimoSeas = (() => {
         const k = kinds[m.kind]; if (!k || k.move === 'boss') return m.deep && m.state !== 'chase' ? (m.deep = false) : super.act(m, dt, people); if (m.hide > this.time) return;
         if (m.beam) return this.sunray(m, dt); if (m.under && m.state !== 'chase') m.under = false; if (m.under) return this.swim(m, dt, people); if (m.state !== 'chase' || m.wind > 0) return super.act(m, dt, people);
         const t = this.players.get(m.target); if (!t?.joined || !this.alive(t) || t.boat && W.sea.atSea(t.x, t.z) || far(m, m.node) > ranks[m.rank].leash || far(t, m) > ranks[m.rank].leash + 4) return super.act(m, dt, people);
-        const d = far(t, m), face = Math.atan2(t.x - m.x, t.z - m.z), fast = m.rage > this.time ? 1.25 : 1; m.cool -= dt * fast; const want = WANT[k.move], shy = ['jars', 'sunray', 'sunspots'].includes(k.move);
+        const d = far(t, m), face = Math.atan2(t.x - m.x, t.z - m.z), fast = m.rage > this.time ? 1.25 : 1; m.cool -= dt * fast; const want = WANT[k.move], shy = SHY.includes(k.move);
         if (k.move === 'breach') { if (m.cool <= 0 && d < 15) { m.under = true; m.digs = this.time + 3.2; m.jumps = 1 + (m.rank !== 'normal' ? 1 : 0); this.say('dig', m.x, m.z, { m: m.id }); return; } m.r += wrap(face - m.r) * Math.min(1, dt * 6); this.walk(m, t.x + Math.sin(this.time + m.id) * 5, t.z + Math.cos(this.time + m.id) * 5, m.speed * .7, dt); return; }
         if (d > want) this.walk(m, t.x, t.z, m.speed * fast, dt); else { m.r += wrap(face - m.r) * Math.min(1, dt * 8); if (shy && d < 5) this.walk(m, m.x * 2 - t.x, m.z * 2 - t.z, m.speed * .75, dt); } if (m.cool > 0 || d > k.range) return; m.plan = k.move; m.wind = WIND[k.move]; m.r = face; this.telegraph(m, face);
       }
@@ -164,7 +164,7 @@ globalThis.SlimoSeas = (() => {
       dive(m, t) {
         const n = 2 + m.phase; m.cool = Math.max(m.cool, 1.4 + n * 1.35); this.say('wormdive', m.x, m.z, { m: m.id }); this.later1(m, .55, () => { m.deep = true; m.diveAt = 0; }); const up = i => this.later1(m, 1.35 + i * 1.3, () => { const p = this.players.get(m.target) || t, last = i === n - 1; this.say('warn', m.x, m.z, { r: 3.7, t: .55, m: m.id }); m.held = this.time + .75; this.later1(m, .55, () => { this.say('worm', m.x, m.z, { m: m.id, r: 3.7 }); this.hurt(m, m.x, m.z, 3.7, 1.25, { push: 9, launch: 6, stun: .25 }); m.r = Math.atan2(p.x - m.x, p.z - m.z); if (last) { m.deep = false; this.swell(m, m.x, m.z, 13, 8.5, .8, 3); } }); }); for (let i = 0; i < n; i++) up(i); this.after(1.35 + n * 1.3 + 1.2, () => { m.deep = false; });
       }
-      boss(m, t, dt) { if (m.deep) { if (!(m.held > this.time)) { const d = far(m, t); if (d > .5) { const v = Math.min(d, 9.4 * dt); m.r = Math.atan2(t.x - m.x, t.z - m.z); m.x += Math.sin(m.r) * v; m.z += Math.cos(m.r) * v; } if ((m.diveAt || 0) < this.time) { m.diveAt = this.time + .09; this.say('ridge', m.x, m.z, { m: m.id }); } } m.beat -= dt; return; } super.boss(m, t, dt); }
+      boss(m, t, dt) { if (m.deep && m.kind === 'sandworm') { if (!(m.held > this.time)) { const d = far(m, t); if (d > .5) { const v = Math.min(d, 9.4 * dt); m.r = Math.atan2(t.x - m.x, t.z - m.z); m.x += Math.sin(m.r) * v; m.z += Math.cos(m.r) * v; } if ((m.diveAt || 0) < this.time) { m.diveAt = this.time + .09; this.say('ridge', m.x, m.z, { m: m.id }); } } m.beat -= dt; return; } super.boss(m, t, dt); }
       ring(m) { const q = W.isles.find(q => q.id === m.node?.zone); return q ? { x: q.arena.x, z: q.arena.z, r: q.arena.r } : super.ring(m); }
 
       // ------------------------------------------------------------ every step
@@ -174,6 +174,7 @@ globalThis.SlimoSeas = (() => {
       receive(p, m) { if (m.t === 'boat') { this.board(p, m.on === true); return true; } return super.receive(p, m); }
       view(p) { const v = super.view(p), sail = [...this.players.values()].filter(q => q.joined && q.boat && far(q, p) < 90).map(q => q.id); if (sail.length) v.bt = sail; if (p.sink > .01) v.sk = +p.sink.toFixed(2); if (this.storming()) v.sd = +Math.min(1, (this.stormUntil - this.time) / 3, (STORM.long - this.stormUntil + this.time) / 5 + .02).toFixed(2); v.gr = +(p.grip ?? 1).toFixed(2); if (p.gloom > .01) v.tp = +p.gloom.toFixed(2); if (p.swept) v.sw = 1; return v; }
     };
+    for (const q of LANDS) Full = q.extend(Full, { ranks, kinds }); return Full;
   }
-  return Object.freeze({ BOAT, bossBit, bosses, kinds, roster, native, moves, trials, scripts, LONG, tier, extend, ownBoat, beat });
+  return Object.freeze({ BOAT, bossBit, bosses, kinds, roster, native, moves, trials, scripts, LONG, tier, tiers, extend, ownBoat, beat });
 })();

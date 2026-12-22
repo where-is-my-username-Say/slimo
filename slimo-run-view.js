@@ -37,11 +37,14 @@ globalThis.SlimoRunView = (() => {
 
   const paint = (map, opacity) => new T.MeshBasicMaterial({ map, transparent: true, opacity, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 });
   const plain = new T.MeshBasicMaterial({ toneMapped: false });
-  const body = bank(drop, glowing(.1, { roughness: .3, envMapIntensity: .5 }), 90, 0, true), white = bank(low, standard(0xffffff, { roughness: .2 }), 190), dark = bank(low, standard(0x20182a, { roughness: .15 }), 260), ball = bank(round, glowing(.12, { roughness: .4, envMapIntensity: .25 }), 620);
+  const body = bank(drop, glowing(.1, { roughness: .3, envMapIntensity: .5 }), 90, 0, true), white = bank(low, standard(0xffffff, { roughness: .2 }), 280), dark = bank(low, standard(0x20182a, { roughness: .15 }), 260), ball = bank(round, glowing(.12, { roughness: .4, envMapIntensity: .25 }), 1200);
   twin(body, (() => { const g = new T.SphereGeometry(1, 11, 8), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), f = 1 + .16 * Math.max(0, -y); p.setXYZ(i, p.getX(i) * f, y < -.62 ? -.62 - (y + .62) * .1 : y, p.getZ(i) * f); } g.translate(0, .64, 0); g.computeVertexNormals(); return g; })(), 1 - Math.cos(Math.PI / 11)); twin(ball, low, 1 - Math.cos(Math.PI / 10));
   const floor = bank(flat, paint(pool, .62), 150, 1), rings = bank(flat, paint(halo, .9), 110, 2), rod = bank(new T.BoxGeometry(1, 1, 1), plain, 420, 4), aura = bank(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ transparent: true, opacity: .3, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }), 420, 3);
-  const hot = bank(low, plain, 420), cube = bank(new T.BoxGeometry(1, 1, 1), glowing(.08, { roughness: .6, envMapIntensity: .3 }), 260, 0, true), gem = bank(new T.OctahedronGeometry(1, 0), glowing(.35, { roughness: .15, flatShading: true, envMapIntensity: .8 }), 90);
-  const spike = bank(new T.ConeGeometry(.5, 1.7, 5), standard(0xffffff, { roughness: .9, flatShading: true }), 420, 0, true), ice = bank(new T.IcosahedronGeometry(1, 0), standard(0xffffff, { roughness: .08, transparent: true, opacity: .5, flatShading: true, depthWrite: false, envMapIntensity: 1.4 }), 40, 3);
+  // A round light that is soft at its edge.
+  const softly = new T.MeshBasicMaterial({ transparent: true, opacity: .62, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }); softly.onBeforeCompile = s => { s.vertexShader = 'varying float vFace;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 vn0=normal;\n#ifdef USE_INSTANCING\nvn0=mat3(instanceMatrix)*normal;\n#endif\nvFace=abs(normalize(normalMatrix*vn0).z);'); s.fragmentShader = 'varying float vFace;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a*=pow(vFace,2.2);'); }; softly.customProgramCacheKey = () => 'soft-glow';
+  const glow = bank(new T.SphereGeometry(1, 16, 10), softly, 160, 3);
+  const hot = bank(low, plain, 640), cube = bank(new T.BoxGeometry(1, 1, 1), glowing(.08, { roughness: .6, envMapIntensity: .3 }), 460, 0, true), gem = bank(new T.OctahedronGeometry(1, 0), glowing(.35, { roughness: .15, flatShading: true, envMapIntensity: .8 }), 200);
+  const spike = bank(new T.ConeGeometry(.5, 1.7, 5), standard(0xffffff, { roughness: .9, flatShading: true }), 760, 0, true), ice = bank(new T.IcosahedronGeometry(1, 0), standard(0xffffff, { roughness: .08, transparent: true, opacity: .5, flatShading: true, depthWrite: false, envMapIntensity: 1.4 }), 40, 3);
   const bubble = new T.MeshStandardMaterial({ color: 0xffffff, roughness: .05, transparent: true, opacity: .3, depthWrite: false, envMapIntensity: 1.6 });
   const guard = addMesh(new T.SphereGeometry(1, 28, 20), bubble, root), shell = addMesh(new T.IcosahedronGeometry(1, 1), new T.MeshStandardMaterial({ color: 0xffdcb0, roughness: .3, metalness: .3, transparent: true, opacity: .42, flatShading: true, depthWrite: false }), root); guard.visible = shell.visible = false; guard.renderOrder = shell.renderOrder = 3;
 
@@ -76,7 +79,7 @@ globalThis.SlimoRunView = (() => {
   const A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3(), Z = new T.Vector3(0, 0, 1);
   function stick(a, b, w, color) { C.subVectors(b, a); const len = C.length(); if (len < .001) return; tempObject.position.addVectors(a, b).multiplyScalar(.5); tempObject.quaternion.setFromUnitVectors(Z, C.divideScalar(len)); tempObject.scale.set(w, w, len * 1.04); rod.put(0xf4fbff); tempObject.scale.set(w * 4.2, w * 4.2, len * 1.04); aura.put(color); }
 
-  const tools = { hold, at, film: bank(low, new T.MeshStandardMaterial({ roughness: .04, transparent: true, opacity: .34, envMapIntensity: 1.8, depthWrite: false }), 60, 3), body, white, dark, ball, floor, rings, rod, aura, spike, ice, hot, cube, gem, stick, bar, slime };
+  const tools = { hold, at, film: bank(low, new T.MeshStandardMaterial({ roughness: .04, transparent: true, opacity: .34, envMapIntensity: 1.8, depthWrite: false }), 150, 3), body, white, dark, ball, floor, rings, rod, aura, glow, spike, ice, hot, cube, gem, stick, bar, slime };
   function frame(dt) {
     const R = RUN.world; time += dt; globalThis.SlimoSkillFx?.step(dt); for (const s of sets) s.n = 0;
     if (R && mode === 'bot' && state.phase !== 'draft') {

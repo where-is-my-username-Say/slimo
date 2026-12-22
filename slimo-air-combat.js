@@ -6,8 +6,9 @@ globalThis.SlimoAirCombat=(()=>{
  // has to be let go once, so holding it never chains attacks.
  const cooldown=1.25,recovery=.22;
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,Number.isFinite(v)?v:0));
+ const wet=p=>!!globalThis.SlimoIsles?.wet(p.x,p.z); // Under water you jump slowly and high.
  function cancel(p){p.airMove=0;p.airCharge=0;}
- function jump(p,emit=()=>{}){if(p.airLand>0||p.air>.01||p.vy>0||p.suplex||p.airMove)return false;p.vy=jumpSpeed;p.air=.04;p.airUsed=false;emit('jump',p.x,p.z,{i:p.id,color:p.color,height:0});return true;}
+ function jump(p,emit=()=>{}){if(p.airLand>0||p.air>.01||p.vy>0||p.suplex||p.airMove)return false;p.vy=jumpSpeed*(wet(p)?.76:1);p.air=.04;p.airUsed=false;emit('jump',p.x,p.z,{i:p.id,color:p.color,height:0});return true;}
  function begin(p,emit){
   if(!(p.air>.1||p.vy>0)||p.hp<=0||p.stun>0||p.airMove||p.suplex)return false;
   if(p.airUsed||p.airCool>0||p.airLand>0||p.airHeld)return false;
@@ -49,8 +50,9 @@ globalThis.SlimoAirCombat=(()=>{
    if(input.slapHeld&&p.airCharge<maxCharge)p.vy=Math.max(p.vy,-.7);
    else {p.airMove=2;p.vy=-14-8*p.airCharge/maxCharge;api.emit('airDive',p.x,p.z,{i:p.id,color:p.color,height:p.air});}
   }
+  if(p.air<=0&&p.vy<=0&&!p.boat&&!(p.glued>0)&&globalThis.SlimoIsles?.bounce(p.x,p.z)){p.vy=16;p.air=.05;p.airUsed=false;api.emit('jump',p.x,p.z,{i:p.id,color:p.color,height:0});} // Jelly throws you up by itself.
   if(p.air>0||p.vy>0){
-   const before=p.air;p.vy-=gravity*dt;p.air=Math.max(0,p.air+p.vy*dt);
+   const before=p.air;p.vy-=gravity*(wet(p)&&p.airMove!==2?.4:1)*dt;p.air=Math.max(0,p.air+p.vy*dt);
    if(p.airMove===2&&!p.airStruck&&p.vy<0){
     const closest=targets.some(t=>t!==p&&t.hp>0&&Math.hypot(t.x-p.x,t.z-p.z)<4.1&&p.air<=(t.air||0)+1.15&&before>=(t.air||0)-.4);
     if(closest||p.air<=0)strike(p,targets,api);

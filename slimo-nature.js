@@ -102,7 +102,7 @@ globalThis.SlimoNature = (() => {
     // The wind turns slowly and comes in gusts.
     const turn = .6 + Math.sin(now * .021) * .5, gust = .75 + Math.sin(now * .23) * .25 + Math.sin(now * .61) * .16; { const s = globalThis.SlimoSea?.state; let ax = Math.cos(turn), az = Math.sin(turn); if (s?.sea && s.to) { const d = (m.swept || globalThis.SlimoMoveKind?.swept ? SlimoIsles.currentAt : SlimoIsles.windAt)(m.x, m.z, s.to), q = Math.hypot(d.x, d.z); if (q > .05) { ax = d.x / q; az = d.z / q; } } wind.value.set(ax * gust, az * gust); } eye.value.set(camera.position.x + Math.sin(view.yaw) * 10, 0, camera.position.z + Math.cos(view.yaw) * 10);
     const zone = W.landAt(m.x, m.z)?.id || 'meadow', town = W.inTown(m.x, m.z); mood.uScale.value = renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360)); motes.visible = q > 0 && !still; if (motes.visible) setMood(moodOf(zone, night, town), dt);
-    lines.visible = q > 0 && !still && mode !== 'lobby'; if (lines.visible) { blow(now); lines.material.uniforms.uTone.value.setScalar(1 - night * .45); }
+    lines.visible = q > 0 && !still && mode !== 'lobby' && !(globalThis.SlimoSea?.state.under > .3); if (lines.visible) { blow(now); lines.material.uniforms.uTone.value.setScalar(1 - night * .45); }
     flyOn.value += ((!night && !still && !(globalThis.SlimoWeather?.now.rain > .1) && (zone === 'meadow' || zone === 'hollow' || town) ? town ? .7 : 1 : 0) - flyOn.value) * Math.min(1, dt * 1.5); flies.visible = flyOn.value > .02 && q > 0;
     birds.visible = q > 0; if (birds.visible) flyBirds(dt, now); tread(dt);
   }
