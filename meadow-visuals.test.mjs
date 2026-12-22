@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 function harness() {
   const c=vm.createContext({console,performance});
-  for(const path of ['three-r128.min.js','slimo-world.js','slimo-hills.js','slimo-city.js','slimo-places.js','slimo-lands.js','slimo-meadow-map.js','slimo-magic-vfx.js'])vm.runInContext(readFileSync(new URL('./'+path,import.meta.url),'utf8'),c);
+  for(const path of ['three-r128.min.js','slimo-world.js','slimo-hills.js','slimo-townlife.js','slimo-city.js','slimo-places.js','slimo-lands.js','slimo-meadow-map.js','slimo-magic-vfx.js'])vm.runInContext(readFileSync(new URL('./'+path,import.meta.url),'utf8'),c);
   const run=code=>vm.runInContext(code,c);return {c,run};
 }
 test('expanded map builds every zone landmark and hides what the camera cannot see',()=>{
