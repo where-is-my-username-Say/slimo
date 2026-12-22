@@ -6,7 +6,7 @@
 const SlimoGraphics = (() => {
   const gl2 = renderer.capabilities.isWebGL2;
   const glsl = { time: { value: 0 } };
-  const noiseCode = 'float gh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1,0)),f.x),mix(gh(i+vec2(0,1)),gh(i+1.),f.x),f.y);}float gf(vec2 p){return gn(p)*.55+gn(p*2.1+3.7)*.28+gn(p*4.3+9.1)*.17;}\n';
+  const noiseCode = 'highp float ghm(highp float x){return x-floor((x+.5)*(1./289.))*289.;}highp float ghp(highp float x){return ghm((34.*x+10.)*x);}float gh(highp vec2 p){p=floor(p+.5);highp vec2 q=vec2(ghm(p.x),ghm(p.y));return ghp(ghp(q.x)+q.y)*(1./289.);}float gn(highp vec2 p){highp vec2 i=floor(p);vec2 f=vec2(p-i);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1,0)),f.x),mix(gh(i+vec2(0,1)),gh(i+1.),f.x),f.y);}float gf(highp vec2 p){return gn(p)*.55+gn(p*2.1+3.7)*.28+gn(p*4.3+9.1)*.17;}\n';
   // ------------------------------------------------------------ cartoon light
   // Direct light falls in three flat tones with short, soft steps, and shadows have a drawn edge. This changes the light
   // code that every solid material shares, so it costs nothing extra and works at every quality level.

@@ -1,3 +1,12 @@
+# 8.3.2
+
+- **The water is smooth.** On phones it was cut into squares, and so were the ground and the chocolate of Candy Canyon. The pattern behind them is now computed with whole numbers, the same on every chip. The sea is also softer and a little greener, with small sparkles instead of white blobs.
+- **New sea chart**, painted from the real ground: hills, beaches, shallows, palms and corals. Islands you may not sail to yet lie in mist.
+- **The storm is four times slower.**
+- The chocolate river starts in a round pool under its fall, with clean banks.
+- **The castle on the horizon** is a real building from every side now, not a flat picture.
+- Lava no longer glows through the mist from far away.
+
 # 8.3.1
 
 - Fixed: the boat house on the west shore was half buried in the hill. It stands on a terrace now, its door is free, and the pier follows the ground.

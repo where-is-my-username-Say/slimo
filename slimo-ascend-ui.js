@@ -11,7 +11,7 @@ globalThis.SlimoAscendUI = (() => {
 
   // ------------------------------------------------------------ meshes with their own light: a funnel of wind and a pillar of day
   const soft = { transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }, lin = hex => new THREE.Color(hex).convertSRGBToLinear();
-  const NOISE = 'float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}';
+  const NOISE = 'highp float h2m(highp float x){return x-floor((x+.5)*(1./289.))*289.;}highp float h2p(highp float x){return h2m((34.*x+10.)*x);}float h2(highp vec2 p){p=floor(p+.5);highp vec2 q=vec2(h2m(p.x),h2m(p.y));return h2p(h2p(q.x)+q.y)*(1./289.);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}';
   let tube = null; const pools = { wind: [], day: [] };
   function mesh(kind) {
     tube ||= new THREE.CylinderGeometry(1, 1, 1, 56, 18, true).translate(0, .5, 0); const pool = pools[kind]; let m = pool.find(q => !q.visible); if (!m) {

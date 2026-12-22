@@ -67,5 +67,7 @@ Read this before every phase. Tick a phase when it is live. Do not change the pl
 - Since 8.3 an island after the desert has its own four files: rules (`slimo-coral.js`, loaded before `slimo-seas.js` and listed there in `LANDS`), things, view and armory. `worker.js`, `accounts.mjs`, every test and `index.html` load the rules too.
 - Ids of set pieces must not exist in `slimo-gear.js` already: the newer one silently wins. Each boss and monster is tested against a hero who stands still: an attack that never hits is a bug.
 - Drawing budget: about 0.5 million triangles in a frame. `maker()` gives small parts fewer corners, `sorted()` puts big parts first so far blocks draw only those, still things cast into the kept shadow picture (`SlimoShadows.add`), and an island is built over many frames (`raise`).
+- Shader noise: never hash with `fract` of big products or `sin`. Phone chips round it differently on both sides of a square and it shows as blocks. Use the `mod 289` hash of `slimo-sea.js`. `h1(i*1.0000002+...)` in place of `h1(i+...)` shows the fault on a desktop.
+- Owner, 22 December 2026: the rat gets his own last island (phase 7, as planned), so the castle leaves the old land then.
 - Story bits: 13 is the boat, 14 and up the island bosses in the order of the list.
 - The castle bosses (knight, elf, strongest knight, dark lord) still have no sets of their own. They get them in phase 7.

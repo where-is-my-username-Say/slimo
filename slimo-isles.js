@@ -25,7 +25,7 @@ globalThis.SlimoIsles = (() => {
       areas: [['village', 'Gingerbread Village', 6, 650, 16], ['grove', 'Lollipop Grove', -36, 704, 16], ['falls', 'Chocolate Falls', 46, 746, 13], ['terraces', 'Cupcake Terraces', 154, 706, 14], ['mine', 'Rock Candy Mine', 52, 604, 13]],
       chiefs: [{ kind: 'chocobunny', name: 'The Hollow King', x: -64, z: 662 }, { kind: 'donutter', name: 'Big Glaze', x: 98, z: 606 }, { kind: 'cupcaptain', name: 'Admiral Sprinkles', x: 164, z: 664 }],
       quick: [], mounts: [[-20, 764, 15, 27], [-74, 728, 13, 23], [134, 606, 13, 28], [186, 734, 14, 25], [68, 806, 15, 27], [28, 690, 8, 17], [82, 712, 8, 16], [12, 608, 8, 17], [-34, 652, 7, 15], [150, 744, 7, 14]],
-      river: [[46, 748], [24, 730], [-4, 732], [-32, 738], [-58, 714], [-96, 704]], syrup: [[34, 662, 5], [-12, 688, 5], [62, 726, 5], [128, 692, 5.5], [78, 626, 5], [-44, 680, 4.5], [152, 726, 4.5], [-70, 690, 4.5]],
+      river: [[47.5, 750], [40, 742], [24, 730], [-4, 732], [-32, 738], [-58, 714], [-96, 704]], syrup: [[34, 662, 5], [-12, 688, 5], [62, 726, 5], [128, 692, 5.5], [78, 626, 5], [-44, 680, 4.5], [152, 726, 4.5], [-70, 690, 4.5]],
       pads: [[40, 646], [-8, 712], [58, 694], [136, 716], [116, 626], [28, 624], [-58, 646], [88, 742], [164, 686]], jar: { x: 171, z: 692, r: 4.4 },
       gums: [[148, 640], [140, 676], [112, 696], [66, 690], [44, 676], [16, 674], [-14, 670], [-40, 664], [-52, 640]],
       picks: [['sugar', 40, 646], ['sugar', -8, 712], ['sugar', 58, 694], ['sugar', 136, 716], ['sugar', 116, 626], ['honey', -46, 716], ['honey', -22, 694], ['honey', 122, 722], ['honey', 4, 628], ['honey', 96, 786], ['cocoa', 36, 760], ['cocoa', -78, 684], ['cocoa', 184, 700], ['cocoa', 70, 612], ['cocoa', 34, 786]] }
@@ -78,7 +78,7 @@ globalThis.SlimoIsles = (() => {
     if (Math.hypot(x + dx * u, z + dz * u) < ROUND - 14 && d > 60) { const side = x * dz - z * dx > 0 ? 1 : -1, push = clamp((ROUND + 12 - r) / 60, -1, 1); vx = -z / r * side + x / r * push; vz = x / r * side + z / r * push; const l = Math.hypot(vx, vz) || 1; vx /= l; vz /= l; }
     // Other islands in the way: round them, on the side that is nearer to where it goes.
     for (const q of list) { if (q === to) continue; const ox = x - q.x, oz = z - q.z, l = Math.hypot(ox, oz) || 1, k = clamp((q.r * 1.09 + 52 - l) / 46, 0, 1); if (k <= 0 || vx * ox + vz * oz > l * .35) continue; const s = vx * -oz + vz * ox > 0 ? 1 : -1; vx = vx * (1 - k) + (-oz / l * s + ox / l * (k * .9)) * k; vz = vz * (1 - k) + (ox / l * s + oz / l * (k * .9)) * k; const n = Math.hypot(vx, vz) || 1; vx /= n; vz /= n; }
-    return { x: vx, z: vz, fast: 9 + 29 * smooth(8, 120, d) };
+    return { x: vx, z: vz, fast: 7.5 + 2 * smooth(8, 90, d) };
   }
   // Waves, the same sums as in the shader of slimo-sea.js. Low near a shore.
   const WAVES = [[.9, .45, .052, .30, .9], [-.35, .94, .083, .19, 1.25], [.72, -.69, .131, .10, 1.7], [-.97, -.26, .21, .05, 2.3]];
