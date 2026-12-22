@@ -1,0 +1,56 @@
+# Slimo 8: the plan (approved by the owner on 22 December 2026)
+
+Read this before every phase. Tick a phase when it is live. Do not change the plan without asking the owner.
+
+- [x] **Phase 1, 8.0:** boss fights (Triple Counter, new attacks, a rhythm for each boss), checkpoints
+- [ ] **Phase 2, 8.1:** level cap 60, 5 upgrades for each skill, trees Titan, Tempest and Legend
+- [ ] **Phase 3, 8.2:** ocean, boat, sea wind, Index, 7 Sunken Desert
+- [ ] **Phase 4, 8.3:** 8 Coral Deep, 9 Candy Canyon
+- [ ] **Phase 5, 8.4:** 10 Haunted Carnival, 11 Clockwork City
+- [ ] **Phase 6, 8.5:** 12 Skylands
+- [ ] **Phase 7, 8.6:** 13 the castle, all story films, improve the city and the Old Mine
+
+## How to work (the owner's words)
+- Take as much time as needed. Make every detail good. Never make sets, enemies or effects simple because it is faster.
+- Look at every enemy, set, skill and film from several angles before it goes live, redo what is not good enough, play it through, check for bugs and lag.
+- Publish each phase to main when it is tested, without asking. Tell the owner the version. Nothing here can be tested on a real phone: say so.
+- Keep the walk as it is (the small quick bounce). The interface stays calm, not shiny.
+
+## Story
+1. **Opening film, longer.** The happy city at night. A strange beep... beep... beep, then the explosion, and everyone loses their mind. No rat and no cooking scene in it: nobody may know who did it.
+2. **During the game** the villain is only a huge, plain dark shadow. No glowing eyes, no colours in it.
+3. **The last room.** After the two bosses there is NO fight with the rat. A film: the camera stays on the player walking in. A squish. The slime looks down and sees it has stepped on a rat and killed it by mistake.
+4. **The diary.** The player opens the rat's book, the camera zooms into the page and everything is seen through the rat's eyes: a normal rat walks and digs deep under the ground, finds a weird emerald and eats it. He loses his feelings, as every slime did later, but not his thinking: he can think, only angrily, and wants to survive. He goes home and sleeps. At night a terrible headache, he hits his head everywhere. He turns a little purple and throws the emerald up. It beeps like a bomb. He runs. It explodes and turns everyone into what they are now.
+5. Then the chicken, then the two endings the game already has (home, stay).
+- Why he stole the chicken: he was hungry, unless the owner writes a reason.
+
+## World
+- The six lands of today are ONE big island with beaches, cliffs and an ocean round it. The water looks beautiful through cheap tricks, like the trees: rolling waves, foam on the shore, clear shallows, sun sparkle. Simple but believable physics: the boat rides the waves.
+- **Boat:** the boss of land 6 also drops a key. It opens a house with the boat inside. The boat can be equipped anywhere, any time. From a cliff you slide down with it.
+- **Wind:** the small arrows of air stay as they are on land. At sea they are stronger and more, and lead you to the next island.
+- **Each new land is its own big island** with rocky mountains, cliffs, one main boss and a few smaller bosses, ocean between them all. Every land has its own danger, quests, secrets and loot, and is harder than the one before.
+  - 7 Sunken Desert, level 25: quicksand, sandstorms, a buried pyramid, races on sand. Boss: Sand Worm.
+  - 8 Coral Deep, level 30: under water between air bubbles, pearls, sunken ships. Boss: Lantern Fish.
+  - 9 Candy Canyon, level 35: sticky floors, bouncy jelly, rare ingredients for the bakery. Boss: Gummy Giant.
+  - 10 Haunted Carnival, level 40: carnival games with prizes, a mirror maze. Boss: Ringmaster.
+  - 11 Clockwork City, level 46: moving platforms, lasers, lever puzzles. Boss: Clock Titan.
+  - 12 Skylands, level 52: climb a mountain by parkour, then jump from cloud to cloud above the clouds to the boss. Beating it opens the last land. Boss: Storm Bird.
+- **13 The castle**, level 58, on its own island, reached from the top of Skylands. Two bosses at once with huge damage and bleeding: every attack must be dodged, it should be hard. A checkpoint close by. Then the last room. Until phase 7 the castle stays where and how it is.
+- Only the island you are near is loaded, so the bigger world does not lag.
+
+## Fighting
+- **Triple Counter.** The boss attacks, time becomes slow, three attacks come. Each must be countered with a slap at the right moment. All three: the boss is stunned and takes a huge hit. Any miss: you lose 20, 30 or 40 % of your health, by boss, once. With friends only you and the boss slow down.
+- Every boss, old and new, has its own rhythm, fake-outs and new attacks, not just more health.
+- A checkpoint close to every boss.
+
+## Enemies, sets, Index
+- 8 new enemies on each island, 48 in all, each with its own body and attacks.
+- Each drops its own 6-piece set (boots are the new, sixth slot). Easy to get: a new piece every few kills of that enemy, no repeats until the set is complete.
+- Every set has a good effect and is designed one by one. ALL bosses, old and new, have sets that look especially beautiful.
+- **Index** button: every enemy, its set and the pieces you miss. Undiscovered ones are black with an Arabic question mark. The enemies of today are in it too.
+
+## Levels and skills
+- Level cap 60 (was 36). Every level makes you stronger.
+- 5 upgrades for each skill instead of 3.
+- Blade + Heart open **Titan**. Storm + Slime open **Tempest**. Titan + Tempest open the last tree, **Legend**.
+- Every new skill has its own effects and its own player animation.

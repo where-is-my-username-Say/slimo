@@ -347,6 +347,9 @@ globalThis.SlimoWorld = (() => {
   }
   // Two places per land where a chest with legs may wait.
   const dens = zones.flatMap(q => [[-34, 26], [30, -30]].map(([dx, dz]) => { const p = roomy(q.x + dx, q.z + dz, 1.4, 5); return { zone: q.id, tier: q.tier, ...p, yaw: Math.atan2(q.x - p.x, q.z - p.z) }; })).map((d, i) => ({ id: i + 1, ...d }));
+  // A checkpoint before every boss: a waking stone by the gate of the arena, and one before each gate of the castle.
+  const checkpoints = []; for (const q of zones) { const a = q.arena, s = Math.sin(a.yaw), c = Math.cos(a.yaw), at0 = roomy(a.x + s * (a.r + 7) + c * 4.5, a.z + c * (a.r + 7) - s * 4.5, 1.3, .5), w = { id: checkpoints.length + 1, kind: 'checkpoint', zone: q.id, name: a.name, x: at0.x, z: at0.z, yaw: Math.atan2(a.x - at0.x, a.z - at0.z), r: .7, height: 1.6 }; must(place(checkpoints, w, .9), 'checkpoint ' + w.id); }
+  for (const [i, y] of castle.stages.entries()) { const p = castle.at(castle.gates[i] - 4.6, castle.half - 1.35); checkpoints.push({ id: checkpoints.length + 1, kind: 'checkpoint', zone: 'obsidian', castle: i + 1, name: y.name, ...p, yaw: castle.yaw, r: .7, height: 1.6 }); }
   const inTown = (px, pz, grow = 0) => Math.max(Math.abs(px), Math.abs(pz)) < H + 1.4 + grow;
   const buildingAt = (px, pz, grow = 0) => buildings.find(b => b.inside(px, pz, grow)) || null;
   const insideRing = (px, pz) => Number.isFinite(px) && Number.isFinite(pz) &&
@@ -410,7 +413,7 @@ globalThis.SlimoWorld = (() => {
   }
   // Props placed later may stand on a monster's home; move the home to free ground.
   for (const n of nodes) if (!isPositionWalkable(n.x, n.z, 1.45)) Object.assign(n, nearestWalkable(n.x, n.z, 1.5));
-  return Object.freeze({ x, z, castle, ring, rocks, trees, cover, structures, landmarks, town, zones, zoneAt, landAt, roads, spurs, roadDistance, buildings, buildingAt, stands, houses, towers, gates, blocks, bridges, stream, lava, boards, fissures, ice, banks, npcs, props, lamps, ponds, walls, nodes, chests, totems, shrines, secrets, dens, plaza, inTown, coverNear, isPositionWalkable, nearestWalkable, grid: { width: GW, height: GH, at, kinds: { FREE, SOLID, WATER, ROAD, PLAZA, KEEP } }, spells, passives, stat, buildKeys, cleanBuild, insideRing, wallSegments,
+  return Object.freeze({ x, z, castle, ring, rocks, trees, cover, structures, landmarks, town, zones, zoneAt, landAt, roads, spurs, roadDistance, buildings, buildingAt, stands, houses, towers, gates, blocks, bridges, stream, lava, boards, fissures, ice, banks, npcs, props, lamps, ponds, walls, nodes, chests, totems, shrines, secrets, dens, checkpoints, plaza, inTown, coverNear, isPositionWalkable, nearestWalkable, grid: { width: GW, height: GH, at, kinds: { FREE, SOLID, WATER, ROAD, PLAZA, KEEP } }, spells, passives, stat, buildKeys, cleanBuild, insideRing, wallSegments,
     starterBuild: Object.freeze({power:2,swift:2,colossus:1,guard:1,fire:1,frost:1}),
     spawn: Object.freeze({x: 0, z: 18.5}), protocol: 10, duelProtocol: 8, playerBytes: 40, buildPoints: 18 });
 })();

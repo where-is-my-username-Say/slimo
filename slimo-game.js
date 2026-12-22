@@ -3619,6 +3619,7 @@ function aimCamera(dt, realDt) {
   camera.lookAt(cameraTarget);
   if (mode !== 'lobby' && !settings.reduced) camera.rotateZ(view.roll + mix * .026 * (view.finish?.side ?? 0));
   camera.updateProjectionMatrix();
+  globalThis.SlimoBossUI?.aim(camera);
   globalThis.SlimoCinema?.aim(camera);
   globalThis.SlimoPhoto?.aim(camera);
   camera.updateMatrixWorld();
@@ -3679,6 +3680,7 @@ function trigger(action) {
   if (!actions.includes(action) || mode === 'lobby' || state.phase !== 'fight' || !gameReady()) return;
   if (mode === 'public') {
     if (!publicRoom.id || state.p[0].hp <= 0) return;
+    if (globalThis.SlimoBossUI?.on) { if (action === 'slap') SlimoBossUI.slap(); return; }
     if (globalThis.SlimoLand?.busy) return;
     if (!roomCanFight() && action === 'nova' && (globalThis.SlimoLand?.safe() ?? true)) { // Only the streets are peaceful. Out in the lands Nova always works.
       if (clock - lastSafeHint > 1.35) {
@@ -7194,7 +7196,8 @@ function frame(now) {
   if(meadowExpansion.visible)meadowExpansion.update(globalThis.SlimoCinema?.spot||state.p[localSlot],worldTime,settings,camera);
   magicView.update(state.format==='rogue'&&mode!=='public'&&state.run?{effects:state.run.spellEffects||[],receivedAt:mode==='guest'&&!state.paused?lastSnapshot:performance.now()}:null,performance.now(),state.p[localSlot],settings);
   $('meadowMapPanel').hidden=mode!=='public'||!meadowMapOpen;
-  const vdt = visualDelta(Math.min(.068, dt)) * (globalThis.SlimoBubbles?.timeScale ?? 1); // Time slows while you pick a skill.
+  globalThis.SlimoBossUI?.frame(dt);
+  const vdt = visualDelta(Math.min(.068, dt)) * (globalThis.SlimoBubbles?.timeScale ?? 1) * (globalThis.SlimoBossUI?.timeScale ?? 1); // Time slows while you pick a skill.
   worldTime += vdt;
   animateArena(worldTime, vdt);
   animateStage(worldTime);
@@ -7232,6 +7235,7 @@ function frame(now) {
   drawAtomic(now);
   if(inMeadow())groveSky.position.copy(camera.position);
   if (meadowExpansion?.visible) meadowExpansion.lod?.(camera); // far shapes, chosen with this frame's camera
+  globalThis.SlimoBossUI?.drawPage();
   globalThis.SlimoSmooth?.frame();
   globalThis.SlimoRunView?.fit(camera, renderer.domElement.height); // parts out of view are skipped, tiny ones get simpler balls
   (typeof SlimoGraphics === 'object' ? SlimoGraphics : sunLighting).render({meadow:inMeadow(),player:globalThis.SlimoCinema?.spot||state.p[localSlot],sunOffset:meadowSun,quality:settings.quality,reduced:settings.reduced});

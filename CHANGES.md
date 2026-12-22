@@ -1,3 +1,11 @@
+# 8.0: Real boss fights
+
+- **The Triple Counter.** Time goes slow, the boss strikes three times, and each blow must be slapped back when the two circles meet. All three: the boss is dizzy and takes a huge hit. One miss: you lose 20, 30 or 40 % of your health, by boss. Hard bosses also bluff. Eleven bosses, each with its own blows and timing.
+- **Sixteen new attacks:** leaps through you, traps, gone in smoke and behind you, breathing in, rolling waves to jump over, a scythe, winding ghost lights, rows of soldiers, a wall of fire with a gap, blinking, a wheel of light, a leap from the sky, a whirl, crosses of light, and light everywhere but in the green circles.
+- **Every boss has a rhythm.** After its attacks it is out of breath for a moment and takes half as much more damage. Bosses last longer.
+- **Checkpoints** by every boss arena and before every gate of the castle. Beaten there, you wake up there. They are on the map.
+- New files: slimo-boss.js, slimo-boss-ui.js, slimo-boss.css, PLAN.md.
+
 # 7.5.2: Smoother, with the same picture
 
 - Materials are made ready while you play, a few each frame, so the first monster or spell of a kind no longer stops the game for a moment.

@@ -1,0 +1,24 @@
+/* The Triple Counter: two circles, three drops, one word. Everything else steps back. */
+#trial { position: fixed; inset: 0; z-index: 40; pointer-events: none; font-family: inherit; color: #f6efdf; }
+#trial[hidden] { display: none; }
+#trial::before, #trial::after { content: ''; position: absolute; left: 0; right: 0; height: max(9vh, 40px); background: #0b0d0e; animation: trBar .35s ease-out both; }
+#trial::before { top: 0; } #trial::after { bottom: 0; }
+@keyframes trBar { from { height: 0; } }
+.tr-top { position: absolute; z-index: 1; top: 0; height: max(9vh, 40px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; white-space: nowrap; text-shadow: 0 1px 3px #0b0d0e; }
+.tr-top b { font-size: 18px; font-weight: 700; }
+.tr-top span { display: flex; gap: 11px; }
+.tr-top i { width: 13px; height: 13px; border-radius: 50% 50% 50% 12%; transform: rotate(135deg); border: 2px solid #f6efdfcc; background: #0b0d0e80; }
+.tr-top i.good { background: #f6efdf; } .tr-top i.best { background: #ffd76a; border-color: #ffd76a; } .tr-top i.bad { background: #e0564a; border-color: #e0564a; }
+.tr-ring { position: absolute; width: 270px; height: 270px; margin: -135px 0 0 -135px; overflow: visible; }
+.tr-ring circle { fill: none; } .tr-ring .goal { stroke: #f6efdf; stroke-width: 5; opacity: .92; } .tr-ring .near { stroke: #f6efdf; stroke-width: 3; opacity: .8; }
+.tr-ring.hot .goal { stroke: #ffd76a; stroke-width: 9; fill: #ffd76a33; } .tr-ring.hot .near { stroke: #ffd76a; opacity: 1; }
+.tr-ring .crack { display: none; stroke: #b9b2a4; stroke-width: 4; fill: none; stroke-linecap: round; } .tr-ring.broken .crack { display: block; } .tr-ring.broken .near { stroke: #b9b2a4; stroke-dasharray: 12 15; opacity: .55; } .tr-ring.broken .goal { opacity: .4; }
+.tr-word { position: absolute; transform: translate(-50%, -150px); font-size: 28px; font-weight: 800; white-space: nowrap; opacity: 0; text-shadow: 0 2px 5px #0b0d0e, 0 0 2px #0b0d0e; }
+.tr-word.on { animation: trWord .75s ease-out both; } .tr-word.best { color: #ffd76a; } .tr-word.bad { color: #ff9184; }
+@keyframes trWord { 0% { opacity: 0; transform: translate(-50%, -118px) scale(.7); } 18% { opacity: 1; transform: translate(-50%, -150px) scale(1.08); } 34% { transform: translate(-50%, -150px) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -160px); } }
+#trial p { position: absolute; z-index: 1; margin: 0; bottom: 0; height: max(9vh, 40px); display: flex; align-items: center; left: 50%; transform: translateX(-50%); font-size: 15px; font-weight: 600; white-space: nowrap; text-shadow: 0 1px 3px #0b0d0e; }
+.in-trial #hud, .in-trial #touchControls, .in-trial #touchControls *, .in-trial #landBar, .in-trial #playerLabels, .in-trial #toast { visibility: hidden !important; } .in-trial #callout, .in-trial #callout * { visibility: visible !important; }
+.trial-hurt::after { content: ''; position: fixed; inset: 0; z-index: 41; pointer-events: none; background: radial-gradient(circle at 50% 50%, #b0201800 35%, #b02018b0); animation: trHurt .7s ease-out both; }
+@keyframes trHurt { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #trial::before, #trial::after, .tr-word.on { animation-duration: .01s; } .tr-word.on { opacity: 1; animation: none; } }
+@media (max-height: 420px) { .tr-ring { width: 220px; height: 220px; margin: -110px 0 0 -110px; } .tr-word { font-size: 23px; } .tr-top b { font-size: 15px; } }

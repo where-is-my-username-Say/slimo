@@ -94,7 +94,7 @@ globalThis.SlimoRealm = (() => {
   for (const land of Object.keys(roster)) roster[land].splice(7, 0, ...BEASTS.of(land));
   // Health and defence per tier. cap is the most one hit may take, so nothing ever dies in one blow.
   const tiers = [null, { hp: 70, def: 3, atk: 9, xp: 9, coins: [1, 3] }, { hp: 118, def: 8, atk: 17, xp: 17, coins: [3, 5] }, { hp: 164, def: 15, atk: 28, xp: 30, coins: [6, 9] }, { hp: 200, def: 24, atk: 42, xp: 48, coins: [10, 14] }, { hp: 238, def: 35, atk: 58, xp: 72, coins: [16, 23] }];
-  const ranks = { normal: { hp: 1, atk: 1, size: 1, xp: 1, coins: 1, cap: 4, aggro: 9, leash: 22, back: 12 }, elite: { hp: 3.3, atk: 1.35, size: 1.4, xp: 4.5, coins: 3.5, cap: 15, aggro: 11, leash: 24, back: 40 }, boss: { hp: 15, atk: 1.5, size: 1.18, xp: 26, coins: 18, cap: 45, aggro: 13, leash: 27, back: 75 } };
+  const ranks = { normal: { hp: 1, atk: 1, size: 1, xp: 1, coins: 1, cap: 4, aggro: 9, leash: 22, back: 12 }, elite: { hp: 3.3, atk: 1.35, size: 1.4, xp: 4.5, coins: 3.5, cap: 15, aggro: 11, leash: 24, back: 40 }, boss: { hp: 26, atk: 1.5, size: 1.18, xp: 26, coins: 18, cap: 58, aggro: 13, leash: 27, back: 75 } };
   const rankIds = Object.keys(ranks), SWARM = Object.freeze({ each: 3, prize: 34 }); // Swarms give coins and nothing else: three times each, and a big pile at the end.
 
   // ------------------------------------------------------------ hero: what your save brings into the world
@@ -530,6 +530,6 @@ u: [...this.players.values()].filter(q => q.joined && (q.beam || q.ward > 0 || q
     takeFx() { return this.fx.splice(0); }
     takeMail() { return this.mail.splice(0); }
   }
-  const Full = STORY.extend(FIGHTS.extend(PLAYS.extend(SECRETS.extend(LEGEND.extend(BEASTS.extend(Realm, { kinds, ranks, tiers }), { tiers, ranks, kinds, roster, KINDS, GEAR, COMBO_WINDOW }), { tiers, roster, kinds }), { tiers, roster, kinds, KINDS }), { kinds }), { tiers });
+  const Full = globalThis.SlimoBoss.extend(STORY.extend(FIGHTS.extend(PLAYS.extend(SECRETS.extend(LEGEND.extend(BEASTS.extend(Realm, { kinds, ranks, tiers }), { tiers, ranks, kinds, roster, KINDS, GEAR, COMBO_WINDOW }), { tiers, roster, kinds }), { tiers, roster, kinds, KINDS }), { kinds }), { tiers }), { kinds, ranks });
   return Object.freeze({ SWARM, Realm: Full, tree, treeIds, branches, ROW_NEEDS, MAX_RANK, skills, skillIds, combos, COMBO_WINDOW, kinds, kindIds, rankIds, ranks, tiers, roster, moves, KINDS, treats, TREAT_TIME, treatCost, relics, RELIC_MAX, relicCost, LEVELS, xpFor, cleanHero, gift, spent, points, blocked, comboWith, finalDamage });
 })();

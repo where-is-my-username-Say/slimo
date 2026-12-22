@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import './slimo-bakery.js'; import './slimo-world.js'; import './slimo-network.js'; import './slimo-air-combat.js'; import './slimo-combat-core.js'; import './slimo-gear.js'; import './slimo-legend.js'; import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js'; import './slimo-beasts.js';
+import './slimo-bakery.js'; import './slimo-world.js'; import './slimo-network.js'; import './slimo-air-combat.js'; import './slimo-combat-core.js'; import './slimo-gear.js'; import './slimo-legend.js'; import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-boss.js'; import './slimo-beasts.js';
 import './slimo-realm.js'; import './slimo-solo.js'; import './slimo-save.js'; import './slimo-guide.js';
 const W = globalThis.SlimoWorld, R = globalThis.SlimoRealm, NET = globalThis.SlimoNetwork, STORE = globalThis.SlimoStore, SOLO = globalThis.SlimoSolo, GUIDE = globalThis.SlimoGuide;
 const read = f => readFileSync(new URL('./' + f, import.meta.url), 'utf8');
