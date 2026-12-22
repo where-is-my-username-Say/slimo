@@ -13,7 +13,7 @@ globalThis.SlimoSecrets = (() => {
   const shrineOf = id => W.shrines.find(s => s.id === id), quirkOf = id => quirkIds[(id - 1) % quirkIds.length];
   // Found shrines and opened walls of a save.
   const cleanFound = raw => ({ shrines: [...new Set((Array.isArray(raw?.shrines) ? raw.shrines : []).filter(id => !!shrineOf(id)))].sort((a, b) => a - b), walls: [...new Set((Array.isArray(raw?.walls) ? raw.walls : []).filter(id => W.secrets.some(s => s.id === id)))].sort((a, b) => a - b), mimics: whole(raw?.mimics, 1e6) });
-  const firstPay = level => 80 + whole(level, 36) * 25;
+  const firstPay = level => 80 + whole(level, 60) * 25;
 
   function extend(Realm, { tiers, roster, kinds }) {
     return class extends Realm {

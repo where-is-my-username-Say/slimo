@@ -11,10 +11,10 @@ globalThis.SlimoRealm = (() => {
   // Every point also gives a little damage or health for good, whatever you spend it on.
   const branches = {
     blade: { name: 'Blade', color: 0xff5a4a, might: .025, life: 0, each: '+2.5% damage', text: 'Hit harder.' }, heart: { name: 'Heart', color: 0x7be05a, might: 0, life: 12, each: '+12 health', text: 'Live longer.' },
-    storm: { name: 'Storm', color: 0x6fb4ff, might: .015, life: 4, each: '+1.5% damage, +4 health', text: 'Call down the sky.' }, slime: { name: 'Slime', color: 0xffb03c, might: .01, life: 7, each: '+1% damage, +7 health', text: 'Goo tricks.' }
+    storm: { name: 'Storm', color: 0x6fb4ff, might: .015, life: 4, each: '+1.5% damage, +4 health', text: 'Call down the sky.' }, slime: { name: 'Slime', color: 0xffb03c, might: .01, life: 7, each: '+1% damage, +7 health', text: 'Goo tricks.' }, ...globalThis.SlimoAscend.branches
   };
   // Rows from the root up, and how many points the branch needs before each row opens.
-  const ROW_NEEDS = [0, 1, 3, 6, 9], MAX_RANK = 3;
+  const ROW_NEEDS = [0, 1, 3, 6, 9], ASC = globalThis.SlimoAscend, MAX_RANK = ASC.RANKS;
   const node = (branch, row, col, after, name, icon, levels, extra = {}) => ({ branch, row, col, after, name, icon, levels, color: branches[branch].color, ...extra });
   const A = (branch, row, col, after, name, icon, cooldown, range, levels) => node(branch, row, col, after, name, icon, levels, { cooldown, range, active: true, world: true });
   const tree = {
@@ -48,8 +48,9 @@ globalThis.SlimoRealm = (() => {
     wreck: A('slime', 2, -1, ['sticky'], 'Wrecking Roll', 'roll', 9, 0, [{ power: 28, time: 1.4, text: 'Curl into a ball and roll through everyone. You steer.' }, { power: 35, time: 1.7, text: 'Rolls longer.' }, { power: 44, time: 2, text: 'Strike!' }]),
     minime: A('slime', 2, 1, ['spirit'], 'Mini Me', 'minis', 14, 0, [{ power: 11, n: 2, time: 12, text: 'Call 2 little slimes that bite for 12 s.' }, { power: 13, n: 3, time: 13, text: '3 little slimes.' }, { power: 16, n: 5, time: 14, text: '5 little slimes.' }]),
     helping: node('slime', 3, 0, ['wreck', 'minime'], 'Second Helping', 'drop', [{ text: 'Each enemy you beat heals you by 4%.' }, { text: '8%.' }, { text: '12%.' }]),
-    mega: A('slime', 4, 0, ['helping'], 'Mega Slime', 'mega', 36, 0, [{ power: 22, time: 7, mult: 1.5, text: 'Grow huge for 7 s. Every step shakes the ground and your hits do 50% more damage.' }, { power: 28, time: 8.5, mult: 1.7, text: '8.5 s, 70% more damage.' }, { power: 36, time: 10, mult: 2, text: '10 s, double damage.' }])
+    mega: A('slime', 4, 0, ['helping'], 'Mega Slime', 'mega', 36, 0, [{ power: 22, time: 7, mult: 1.5, text: 'Grow huge for 7 s. Every step shakes the ground and your hits do 50% more damage.' }, { power: 28, time: 8.5, mult: 1.7, text: '8.5 s, 70% more damage.' }, { power: 36, time: 10, mult: 2, text: '10 s, double damage.' }]), ...ASC.nodes(node, A)
   };
+  for (const [id, levels] of Object.entries(ASC.more)) tree[id].levels.push(...levels);
   const treeIds = Object.keys(tree), skills = Object.fromEntries(Object.entries(tree).filter(([, n]) => n.active)), skillIds = Object.keys(skills);
   // First skill, then second, inside 2.5 s.
   const GRACE = .1; // Seconds after a hit in which Dodge and Jump still answer.
@@ -57,7 +58,7 @@ globalThis.SlimoRealm = (() => {
     'lasso>spin': { name: 'Reel and Reap', power: 66, r: 5.5, coins: 2, color: 0xff7a5a }, 'frost>titansword': { name: 'Shatter', power: 110, r: 7, coins: 3, color: 0x9fe8ff }, 'frost>spin': { name: 'Ice Breaker', power: 70, r: 6, coins: 2, color: 0x9fe8ff },
     'chain>meteor': { name: 'Star Storm', power: 72, r: 6, coins: 2, color: 0xffa03c }, 'lasso>meteor': { name: 'Bullseye', power: 72, r: 5.5, coins: 2, color: 0xffa03c }, 'drain>wave': { name: 'Blood Moon', power: 66, r: 6, coins: 2, color: 0xff4a6a },
     'bubble>heartnova': { name: 'Love Bomb', power: 100, r: 8, coins: 3, color: 0xff8fb8 }, 'wreck>wave': { name: 'Rolling Thunder', power: 66, r: 6, coins: 2, color: 0xffd23c }, 'minime>blades': { name: 'Tiny Knights', power: 60, r: 6, coins: 2, color: 0xffd23c },
-    'garden>drain': { name: 'Thorn Harvest', power: 62, r: 6, coins: 2, color: 0xff6f9f }, 'mega>tempest': { name: 'Slimepocalypse', power: 130, r: 9, coins: 4, color: 0xffe03c }
+    'garden>drain': { name: 'Thorn Harvest', power: 62, r: 6, coins: 2, color: 0xff6f9f }, 'mega>tempest': { name: 'Slimepocalypse', power: 130, r: 9, coins: 4, color: 0xffe03c }, ...ASC.combos
   };
 
   // ------------------------------------------------------------ monsters
@@ -98,16 +99,17 @@ globalThis.SlimoRealm = (() => {
   const rankIds = Object.keys(ranks), SWARM = Object.freeze({ each: 3, prize: 34 }); // Swarms give coins and nothing else: three times each, and a big pile at the end.
 
   // ------------------------------------------------------------ hero: what your save brings into the world
-  const LEVELS = 36, relics = {
+  const LEVELS = 60, relics = {
     power: { name: 'Titan Tooth', text: '+6% damage', cost: 140, icon: 'burst' }, vigor: { name: 'Heart Jelly', text: '+20 health', cost: 120, icon: 'cross' }, shell: { name: 'Pebble Skin', text: '5% less damage taken', cost: 140, icon: 'shield' },
     luck: { name: 'Four-leaf Goo', text: '+4% chance of a critical hit', cost: 160, icon: 'star' }, haste: { name: 'Clockwork Core', text: 'Skills recharge 5% faster', cost: 180, icon: 'beat' }, greed: { name: 'Golden Magnet', text: '+10% coins', cost: 200, icon: 'spark' }
   };
   const BAKERY = globalThis.SlimoBakery, treats = BAKERY.food, taste = BAKERY.taste, TREAT_TIME = BAKERY.TIME, treatCost = level => BAKERY.cost('bun', level); // Food and drink: slimo-bakery.js.
-  const RELIC_MAX = 5, relicCost = (id, owned) => Math.round(relics[id].cost * (owned + 1) ** 1.55 / 10) * 10, xpFor = level => Math.round(52 * level ** 1.42);
+  const RELIC_MAX = 5, relicCost = (id, owned) => Math.round(relics[id].cost * (owned + 1) ** 1.55 / 10) * 10, xpFor = level => Math.round(level <= 36 ? 52 * level ** 1.42 : 52 * 36 ** 1.42 + (level - 36) * 160);
+  const age = { titan: 1, gale: 1, legend: 2 }, order = [...treeIds].sort((a, b) => (age[tree[a].branch] || 0) - (age[tree[b].branch] || 0) || tree[a].row - tree[b].row); // A tree comes after the two that open it.
   function cleanHero(raw) {
     const level = Math.round(clamp(raw?.level, 1, LEVELS)), hero = { level, skills: {}, relics: {}, look: {}, gear: GEAR.cleanSet(raw?.gear, level) }; let left = level;
     // Points are spent row by row, so a made-up build keeps only what the tree allows.
-    for (const id of [...treeIds].sort((a, b) => tree[a].row - tree[b].row)) { const want = Math.floor(clamp(raw?.skills?.[id], 0, MAX_RANK)); for (let i = 0; i < want && left > 0 && !blocked(hero, id); i++) { hero.skills[id] = (hero.skills[id] || 0) + 1; left--; } }
+    for (const id of order) { const want = Math.floor(clamp(raw?.skills?.[id], 0, MAX_RANK)); for (let i = 0; i < want && left > 0 && !blocked(hero, id); i++) { hero.skills[id] = (hero.skills[id] || 0) + 1; left--; } }
     for (const id of Object.keys(relics)) { const r = Math.floor(clamp(raw?.relics?.[id], 0, RELIC_MAX)); if (r) hero.relics[id] = r; }
     if (BAKERY.is('meal', raw?.meal)) hero.meal = raw.meal; if (BAKERY.is('drink', raw?.drink)) hero.drink = raw.drink; { const n = Math.floor(clamp(raw?.cakes, 0, BAKERY.CAKES)); if (n) hero.cakes = n; } hero.muts = LEGEND.cleanMuts(raw?.muts, level); if (Object.hasOwn(LEGEND.souls, String(raw?.soul))) hero.soul = String(raw.soul); if (Object.hasOwn(LEGEND.pets, String(raw?.pet))) hero.pet = String(raw.pet);
     for (const [slot, id] of Object.entries(raw?.look || {}).slice(0, 10)) if (/^[a-z]{2,8}$/.test(slot) && (/^[a-z0-9]{1,16}$/.test(id) || Number.isInteger(id) && id >= 0 && id < 12)) hero.look[slot] = id;
@@ -120,6 +122,7 @@ globalThis.SlimoRealm = (() => {
   // Why this node cannot take a point now. Empty when it can. Points left are checked by the caller.
   function blocked(hero, id) {
     const n = tree[id], r = hero.skills[id] || 0; if (!n) return 'No such skill.'; if (r >= MAX_RANK) return 'Fully learned.';
+    const shut = ASC.missing(hero, n.branch, spent)[0]; if (shut) return branches[n.branch].name + ' opens with ' + shut[2] + ' points in ' + branches[shut[0]].name + ' (' + shut[1] + ' now).';
     if (n.after.length && !n.after.some(a => hero.skills[a])) return 'Learn ' + n.after.map(a => tree[a].name).join(' or ') + ' first.';
     const own = treeIds.reduce((k, o) => k + (tree[o].branch === n.branch && tree[o].row < n.row ? hero.skills[o] || 0 : 0), 0), need = ROW_NEEDS[n.row]; return own < need ? 'Put ' + (need - own) + ' more point' + (need - own > 1 ? 's' : '') + ' in ' + branches[n.branch].name + ' first.' : '';
   }
@@ -142,11 +145,11 @@ globalThis.SlimoRealm = (() => {
       m.hp = m.maxHp; return m;
     }
     prepare(p) { super.prepare(p); p.hero ||= cleanHero(null); p.cool = {}; p.flow = { n: 0, until: 0, last: '', at: -9 }; p.leap = p.beam = p.waiting = p.queued = null; p.finishers = new Map(); p.grace = 0; p.mega = p.gasp = p.ward = p.wardUntil = p.storm = 0; p.blades = null; this.fit(p); p.hp = p.maxHp; return p; }
-    fit(p) { const full = p.maxHp ? p.hp / p.maxHp : 1; p.maxHp = Math.round((1 + taste(p.hero, 'life')) * (100 + (globalThis.SlimoWorld.stat(p, 'colossus', 'hp') || 0) + (p.hero.level - 1) * 9 + [0, 30, 60, 100][p.hero.skills.bigheart || 0] + gift(p.hero, 'life') + (p.hero.relics.vigor || 0) * 20 + (p.gear = GEAR.total(p.hero.gear)).life)); p.hp = Math.min(p.maxHp, p.maxHp * full); }
+    fit(p) { const full = p.maxHp ? p.hp / p.maxHp : 1; p.maxHp = Math.round((1 + taste(p.hero, 'life') + ASC.lifeShare(p.hero)) * (100 + (globalThis.SlimoWorld.stat(p, 'colossus', 'hp') || 0) + (p.hero.level - 1) * 9 + ASC.HEARTS[p.hero.skills.bigheart || 0] + gift(p.hero, 'life') + (p.hero.relics.vigor || 0) * 20 + (p.gear = GEAR.total(p.hero.gear)).life)); p.hp = Math.min(p.maxHp, p.maxHp * full); }
     setHero(p, raw) { const up = raw?.level > p.hero.level; p.hero = cleanHero(raw); this.fit(p); if (up) { p.hp = p.maxHp; this.say('levelup', p.x, p.z, { i: p.id, level: p.hero.level }); } this.rosterDirty = true; }
     say(type, x, z, data = {}) { this.fx.push({ id: ++this.serial, type, x: +x.toFixed(2), z: +z.toFixed(2), ...data }); if (this.fx.length > 260) this.fx.shift(); }
     tell(p, msg) { this.mail.push({ to: p.id, msg }); }
-    might(p) { return (1 + taste(p.hero, 'might')) * ((1 + .11 * (p.hero.level - 1) + p.gear.attack * .011) * (1 + p.gear.might + gift(p.hero, 'might') + .08 * this.has(p, 'edge')) + .06 * (p.hero.relics.power || 0)); }
+    might(p) { return (1 + taste(p.hero, 'might')) * ((1 + .11 * (p.hero.level - 1) + p.gear.attack * .011) * (1 + p.gear.might + ASC.mightShare(p.hero) + gift(p.hero, 'might') + .08 * this.has(p, 'edge')) + .06 * (p.hero.relics.power || 0)); }
     alives() { return this.monsters.filter(m => m.hp > 0); }
     near(x, z, r) { return this.monsters.filter(m => m.hp > 0 && m.state !== 'return' && Math.hypot(m.x - x, m.z - z) < r + m.size * .8); }
     regen(p, dt) { if (this.time - (p.lastHit ?? -10) > 5 || this.safe(p)) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * (this.safe(p) ? .2 : .07) * dt); }
@@ -310,7 +313,7 @@ globalThis.SlimoRealm = (() => {
     // finisher still goes off on the nearest enemy, or in front of you.
     arm(p, key, pair, face) {
       const f = { key, ...pair }; p.finishers.set(key, f);
-      this.after({ drain: .1, wave: .95, spin: 1.1, blades: .1, tempest: .1, heartnova: .6, titansword: 1.1, meteor: 1.1 }[key] ?? 1.2, () => {
+      this.after({ drain: .1, wave: .95, spin: 1.1, blades: .1, tempest: .1, heartnova: .6, titansword: 1.1, meteor: 1.1, ...ASC.WAIT }[key] ?? 1.2, () => {
         if (p.finishers.get(key) !== f) return; if (!this.alive(p)) { p.finishers.delete(key); return; }
         const m = this.near(p.x, p.z, 9).sort((a, b) => far(a, p) - far(b, p))[0]; this.impact(p, key, m ? m.x : p.x + Math.sin(face) * 3, m ? m.z : p.z + Math.cos(face) * 3);
       });
@@ -530,6 +533,6 @@ u: [...this.players.values()].filter(q => q.joined && (q.beam || q.ward > 0 || q
     takeFx() { return this.fx.splice(0); }
     takeMail() { return this.mail.splice(0); }
   }
-  const Full = globalThis.SlimoBoss.extend(STORY.extend(FIGHTS.extend(PLAYS.extend(SECRETS.extend(LEGEND.extend(BEASTS.extend(Realm, { kinds, ranks, tiers }), { tiers, ranks, kinds, roster, KINDS, GEAR, COMBO_WINDOW }), { tiers, roster, kinds }), { tiers, roster, kinds, KINDS }), { kinds }), { tiers }), { kinds, ranks });
+  const Full = globalThis.SlimoBoss.extend(ASC.extend(STORY.extend(FIGHTS.extend(PLAYS.extend(SECRETS.extend(LEGEND.extend(BEASTS.extend(Realm, { kinds, ranks, tiers }), { tiers, ranks, kinds, roster, KINDS, GEAR, COMBO_WINDOW }), { tiers, roster, kinds }), { tiers, roster, kinds, KINDS }), { kinds }), { tiers }), { tree }), { kinds, ranks });
   return Object.freeze({ SWARM, Realm: Full, tree, treeIds, branches, ROW_NEEDS, MAX_RANK, skills, skillIds, combos, COMBO_WINDOW, kinds, kindIds, rankIds, ranks, tiers, roster, moves, KINDS, treats, TREAT_TIME, treatCost, relics, RELIC_MAX, relicCost, LEVELS, xpFor, cleanHero, gift, spent, points, blocked, comboWith, finalDamage });
 })();

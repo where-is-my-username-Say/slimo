@@ -5,7 +5,7 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, Number.isFinite(v) ? v : a));
   const slots = { weapon: 'Sword', shield: 'Shield', helm: 'Helmet', armor: 'Armour', charm: 'Charm' }, slotIds = Object.keys(slots);
   const rarities = [{ name: 'Common', color: 0xb9c6bd, mult: 1 }, { name: 'Fine', color: 0x7ddc5a, mult: 1.2 }, { name: 'Rare', color: 0x4fb4ff, mult: 1.45 }, { name: 'Epic', color: 0xb777ff, mult: 1.75 }, { name: 'Legendary', color: 0xffb52c, mult: 2.15 }, { name: 'Mythic', color: 0xff3f7f, mult: 2.6 }], MYTHIC = 5;
-  const MAX_UP = 5, BAG = 96, MAX_LEVEL = 36;
+  const MAX_UP = 5, BAG = 96, MAX_LEVEL = 60;
   // tier is the first zone tier it drops in; least is its lowest rarity. k scales its main number.
   const B = (slot, name, tier, least, k, extra = {}) => ({ slot, name, tier, least, k, ...extra });
   const bases = {

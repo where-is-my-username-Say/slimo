@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import './slimo-world.js';import './slimo-meadow-combat.js';import './slimo-gear.js';import './slimo-bakery.js';import './slimo-legend.js';import './slimo-secrets.js';import './slimo-plays.js';import './slimo-fights.js';import './slimo-story.js';import './slimo-boss.js';import './slimo-beasts.js';import './slimo-realm.js';
+import './slimo-world.js';import './slimo-meadow-combat.js';import './slimo-gear.js';import './slimo-bakery.js';import './slimo-legend.js';import './slimo-secrets.js';import './slimo-plays.js';import './slimo-fights.js';import './slimo-story.js';import './slimo-boss.js';import './slimo-ascend.js';import './slimo-beasts.js';import './slimo-realm.js';
 const W=globalThis.SlimoWorld,B=globalThis.SlimoBoss,R=globalThis.SlimoRealm;
 const dice=s=>()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296);
 function arena(land='meadow',level=20,seed=7){

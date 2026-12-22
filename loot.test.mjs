@@ -5,7 +5,7 @@ import './slimo-bakery.js'; import './slimo-meadow-combat.js';
 import './slimo-network.js';
 import './slimo-gear.js';
 import './slimo-legend.js';
-import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-boss.js';
+import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-boss.js';import './slimo-ascend.js';
 import './slimo-beasts.js';
 import './slimo-realm.js';
 import './slimo-solo.js';
@@ -38,7 +38,7 @@ test('every new hat, hair, face, trail and skin is drawn, has its own name and f
   for (const [slot, list] of Object.entries(S.shelves)) { assert.equal(new Set(list.map(i => i.id)).size, list.length); assert.equal(new Set(list.map(i => i.name)).size, list.length, slot); if (slot !== 'skin') for (const i of list) assert.equal(R.cleanHero({ look: { [slot]: i.id } }).look[slot], i.id); }
 });
 test('all sixteen skills have their own picture and their own body movement', () => {
-  const fx = read('./slimo-skillfx.js'), cast = fx.slice(fx.indexOf('const CAST = {'), fx.indexOf('const LAND = {')), moves = fx.slice(fx.indexOf('const MOVES = {'), fx.indexOf('function pose(')); for (const id of R.skillIds) { assert.match(cast, new RegExp('\\n    ' + id + ': '), id); if (id !== 'wreck') assert.match(moves, new RegExp('\\b' + id + ': \\['), id); }
+  const fx = read('./slimo-skillfx.js'), cast = fx.slice(fx.indexOf('const CAST = {'), fx.indexOf('const LAND = {')), moves = fx.slice(fx.indexOf('const MOVES = {'), fx.indexOf('function pose(')), up = read('./slimo-ascend-ui.js'), cast2 = up.slice(up.indexOf('FX.CAST'), up.indexOf('FX.LAND')), moves2 = up.slice(up.indexOf('FX.MOVES')); for (const id of R.skillIds) { if (R.branches[R.tree[id].branch].needs) { assert.match(cast2, new RegExp('\\n    ' + id + ': '), id); assert.match(moves2, new RegExp('\\n    ' + id + ': \\['), id); continue; } assert.match(cast, new RegExp('\\n    ' + id + ': '), id); if (id !== 'wreck') assert.match(moves, new RegExp('\\b' + id + ': \\['), id); }
   assert.match(read('./slimo-game.js'), /SlimoSkillFx\.nova\(q, local\)/); assert.match(fx, /blendSrcAlpha: T\.ZeroFactor, blendDstAlpha: T\.OneFactor/);
 });
 test('the seven boss sets work: the third hit does its thing, hurts, and leaves nothing behind for ever', () => {

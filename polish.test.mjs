@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import './slimo-bakery.js'; import './slimo-world.js'; import './slimo-network.js'; import './slimo-air-combat.js'; import './slimo-combat-core.js'; import './slimo-gear.js'; import './slimo-legend.js'; import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-boss.js'; import './slimo-beasts.js';
+import './slimo-bakery.js'; import './slimo-world.js'; import './slimo-network.js'; import './slimo-air-combat.js'; import './slimo-combat-core.js'; import './slimo-gear.js'; import './slimo-legend.js'; import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-boss.js';import './slimo-ascend.js'; import './slimo-beasts.js';
 import './slimo-realm.js'; import './slimo-solo.js'; import './slimo-save.js'; import './slimo-guide.js';
 const W = globalThis.SlimoWorld, R = globalThis.SlimoRealm, NET = globalThis.SlimoNetwork, STORE = globalThis.SlimoStore, SOLO = globalThis.SlimoSolo, GUIDE = globalThis.SlimoGuide;
 const read = f => readFileSync(new URL('./' + f, import.meta.url), 'utf8');
@@ -21,8 +21,8 @@ test('a press that is far too early is forgotten, and a dodge right after a hit 
   const { realm, p, run } = world(); realm.monsters = []; Object.assign(p, out); realm.press(p, 'slap'); realm.press(p, 'slap'); run(1); assert.equal(realm.events.filter(e => e.type === 'slap').length, 1); assert.equal(p.attack, '');
   realm.wound(p, 5, { x: p.x + 1, z: p.z }, { stun: .3 }); assert.ok(p.stun > 0); assert.equal(realm.press(p, 'dash'), true); run(.4); p.dash = 0; p.inv = 0; realm.wound(p, 5, { x: p.x + 1, z: p.z }, { stun: .5 }); run(.25); assert.equal(realm.startMove(p, 'dash'), false);
 });
-test('all 11 finishers fire: when they hit, when they miss, and with a third skill in between', () => {
-  const pairs = Object.keys(R.combos); assert.equal(pairs.length, 11); const names = read('slimo-land-view.js');
+test('all 18 finishers fire: when they hit, when they miss, and with a third skill in between', () => {
+  const pairs = Object.keys(R.combos); assert.equal(pairs.length, 18); const names = read('slimo-land-view.js');
   for (const pair of pairs) for (const how of ['hit', 'miss', 'third']) {
     const [a, b] = pair.split('>'), { realm, p, run } = world(1, { level: 30 }); Object.assign(p, out); const m = realm.monsters.find(m => m.rank === 'boss' && m.node.zone === 'meadow'); realm.monsters = how === 'miss' ? [] : [m]; Object.assign(m, { maxHp: 1e6, hp: 1e6 });
     const hold = () => { p.stun = 0; p.hp = p.maxHp; m.wind = 0; m.stun = 9; m.x = p.x; m.z = p.z + 3.4; m.state = 'chase'; p.aim = 0; }; hold(); const third = ['chain', 'frost', 'bubble', 'heartnova'].find(k => k !== a && k !== b); p.hero.skills = { [a]: 1, [b]: 1, [third]: 1 };
@@ -54,7 +54,7 @@ test('a save survives damage, a full disk and a trip through a code', async () =
   const save = SOLO.freshSave(); save.coins = 4321; save.world.level = 17; save.world.skills = { spin: 3, drain: 2 }; save.world.seen = ['tree', 'zmeadow', 'zruins']; save.world.gear = { helm: { b: 'tricorn', r: 2, l: 9, u: 1, a: [] } }; assert.equal(STORE.write('s', save, 1e9), true); disk.set('s', '{"coins":43'); const back = STORE.load('s'); assert.equal(back.from, 'backup'); assert.deepEqual(SOLO.readSave(back.data), SOLO.readSave(save)); assert.equal(disk.get('s.damaged'), '{"coins":43');
   let told = 0; STORE.onFail = () => told++; full = true; assert.equal(STORE.write('s', save), false); assert.equal(STORE.write('s', save), false); assert.equal(told, 1); full = false; assert.equal(STORE.write('s', save), true);
   const code = await STORE.encode(save); assert.match(code, /^SLIMO2\./); assert.deepEqual(SOLO.readSave(await STORE.decode('hello ' + code.replace(/(.{40})/g, '$1\n') + ' thanks')), SOLO.readSave(save)); await assert.rejects(STORE.decode(code.slice(0, -20) + code.slice(-8)), /missing|not a Slimo/); await assert.rejects(STORE.decode('abc'), /not a Slimo/); delete globalThis.localStorage;
-  const wild = SOLO.readSave({ coins: -5, world: { level: 9e9, skills: { '__proto__': 4, spin: 'x' }, bag: [null, 7, { b: 'nope' }], seen: [1, {}] } }); assert.equal(wild.coins, 0); assert.ok(wild.world.level <= 36); assert.equal(wild.world.bag.length, 0);
+  const wild = SOLO.readSave({ coins: -5, world: { level: 9e9, skills: { '__proto__': 4, spin: 'x' }, bag: [null, 7, { b: 'nope' }], seen: [1, {}] } }); assert.equal(wild.coins, 0); assert.ok(wild.world.level <= 60); assert.equal(wild.world.bag.length, 0);
 });
 test('the trail goes round everything, through a gate, to every place it may point at', () => {
   const ends = [...W.npcs, ...W.chests, ...W.nodes.filter(n => n.rank !== 'normal')]; for (const b of ends) { const way = GUIDE.path(W.spawn, b); assert.ok(way.length >= 2); for (let k = 2; k < way.length - 1; k++) { const p = way[k - 1], q = way[k], n = Math.ceil(Math.hypot(p.x - q.x, p.z - q.z) / .4); for (let i = 0; i <= n; i++) assert.ok(W.isPositionWalkable(p.x + (q.x - p.x) * i / n, p.z + (q.z - p.z) * i / n, .45)); } }

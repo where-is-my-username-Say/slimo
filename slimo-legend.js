@@ -69,10 +69,10 @@ globalThis.SlimoLegend = (() => {
   const better = (board, a, b) => b === null || b === undefined || (boards[board].most ? a > b : a < b);
   // The parts of a saved hero that belong to this file.
   function cleanWorld(w) {
-    const level = whole(w.level, 36) || 1, out = { muts: cleanMuts(w.muts, level), cores: whole(w.cores, 9999), counts: {}, times: {}, soul: '', pet: '' };
+    const level = whole(w.level, 60) || 1, out = { muts: cleanMuts(w.muts, level), cores: whole(w.cores, 9999), counts: {}, times: {}, soul: '', pet: '' };
     for (const k of ['chests', 'totems', 'finishers', 'fused', 'raids', 'bounties', 'errands']) if (whole(w.counts?.[k])) out.counts[k] = whole(w.counts[k]); for (const id of Object.keys(souls)) { const t = cleanScore(id, w.times?.[id]); if (t) out.times[id] = t; }
     if (Object.hasOwn(souls, String(w.soul)) && w.bosses?.[w.soul] > 0) out.soul = w.soul; if (Object.hasOwn(pets, String(w.pet)) && hasPet(w, w.pet)) out.pet = w.pet;
-    if (w.board && Number.isSafeInteger(w.board.at) && Array.isArray(w.board.list)) out.board = { at: w.board.at, level: whole(w.board.level, 36) || 1, list: [0, 1, 2].map(i => ({ h: whole(w.board.list[i]?.h, 99), paid: w.board.list[i]?.paid === true })) };
+    if (w.board && Number.isSafeInteger(w.board.at) && Array.isArray(w.board.list)) out.board = { at: w.board.at, level: whole(w.board.level, 60) || 1, list: [0, 1, 2].map(i => ({ h: whole(w.board.list[i]?.h, 99), paid: w.board.list[i]?.paid === true })) };
     if (w.folk && typeof w.folk.day === 'string' && w.folk.day.length < 16) { const known = id => errands.some(e => e.id === id), now = w.folk.now; out.folk = { day: w.folk.day, done: [...new Set((Array.isArray(w.folk.done) ? w.folk.done : []).filter(known))], now: now && known(now.id) ? { id: now.id, got: [...new Set((Array.isArray(now.got) ? now.got : []).filter(n => Number.isInteger(n) && n >= 0 && n < 8))], h: whole(now.h, 99) } : null }; }
     if (globalThis.SlimoSecrets) out.found = globalThis.SlimoSecrets.cleanFound(w.found); if (globalThis.SlimoPlays) out.plays = globalThis.SlimoPlays.clean(w.plays); if (globalThis.SlimoStory) out.story = globalThis.SlimoStory.clean(w.story);
     return out;

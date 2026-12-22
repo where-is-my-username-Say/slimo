@@ -3,7 +3,7 @@
 Read this before every phase. Tick a phase when it is live. Do not change the plan without asking the owner.
 
 - [x] **Phase 1, 8.0:** boss fights (Triple Counter, new attacks, a rhythm for each boss), checkpoints
-- [ ] **Phase 2, 8.1:** level cap 60, 5 upgrades for each skill, trees Titan, Tempest and Legend
+- [x] **Phase 2, 8.1:** level cap 60, 5 upgrades for each skill, trees Titan, Tempest and Legend
 - [ ] **Phase 3, 8.2:** ocean, boat, sea wind, Index, 7 Sunken Desert
 - [ ] **Phase 4, 8.3:** 8 Coral Deep, 9 Candy Canyon
 - [ ] **Phase 5, 8.4:** 10 Haunted Carnival, 11 Clockwork City

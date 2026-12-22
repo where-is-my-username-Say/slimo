@@ -13,6 +13,7 @@ import './slimo-plays.js';
 import './slimo-fights.js';
 import './slimo-story.js';
 import './slimo-boss.js';
+import './slimo-ascend.js';
 import './slimo-beasts.js';
 import './slimo-realm.js';
 const { Realm, cleanHero } = globalThis.SlimoRealm; // The same world your browser runs when you play alone.

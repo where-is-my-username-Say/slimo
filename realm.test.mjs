@@ -6,7 +6,7 @@ import './slimo-bakery.js'; import './slimo-meadow-combat.js';
 import './slimo-network.js';
 import './slimo-gear.js';
 import './slimo-legend.js';
-import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-boss.js';
+import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-boss.js';import './slimo-ascend.js';
 import './slimo-beasts.js';
 import './slimo-realm.js';
 const W = globalThis.SlimoWorld, R = globalThis.SlimoRealm, read = f => readFileSync(new URL(f, import.meta.url), 'utf8');
@@ -51,8 +51,8 @@ test('every skill works at every rank, respects its recharge and leaves nobody s
   }
 });
 test('skills can be tried in town but hurt nobody there', () => { const { realm, p, run } = knows(world(), { meteor: 1 }); assert.equal(realm.useSkill(p, 'meteor').ok, true); run(2); assert.ok(W.isPositionWalkable(p.x, p.z, .3)); assert.equal(realm.monsters.every(m => m.hp === m.maxHp), true); });
-test('the tree: 4 branches of 7, every path can be finished, and rules are enforced', () => {
-  assert.equal(R.treeIds.length, 28); assert.equal(R.skillIds.length, 16); for (const b of Object.keys(R.branches)) assert.equal(R.treeIds.filter(id => R.tree[id].branch === b).length, 7);
+test('the tree: 7 branches of 7, every path can be finished, and rules are enforced', () => {
+  assert.equal(R.treeIds.length, 49); assert.equal(R.skillIds.length, 28); for (const b of Object.keys(R.branches)) assert.equal(R.treeIds.filter(id => R.tree[id].branch === b).length, 7);
   const h = { level: 36, skills: {} }; assert.notEqual(R.blocked(h, 'mega'), ''); assert.notEqual(R.blocked(h, 'wave'), '');
   for (let i = 0; i < 21; i++) { const id = R.treeIds.find(id => R.tree[id].branch === 'blade' && !R.blocked(h, id)); assert.ok(id); h.skills[id] = (h.skills[id] || 0) + 1; } assert.equal(R.spent(h, 'blade'), 21); assert.equal(R.points(h), 15); assert.deepEqual(R.cleanHero(h).skills, h.skills);
   for (const pair of Object.keys(R.combos)) for (const id of pair.split('>')) assert.ok(R.skills[id], id);
@@ -97,7 +97,7 @@ test('everyone who helps gets the XP and their own coins; towns are safe', () =>
 });
 test('heroes sent by a client are cleaned before use', () => {
   const h = R.cleanHero({ level: 9999, skills: { lasso: 50, nope: 3, gravity: 2, pogo: -2, gulp: 3 }, relics: { power: 99 }, look: { hat: '<img>', aura: 'runes', skin: 2 } });
-  assert.equal(h.level, R.LEVELS); assert.deepEqual(h.skills, { lasso: 3 }); assert.equal(h.relics.power, R.RELIC_MAX); assert.deepEqual(h.look, { aura: 'runes', skin: 2 });
+  assert.equal(h.level, R.LEVELS); assert.deepEqual(h.skills, { lasso: 5 }); assert.equal(h.relics.power, R.RELIC_MAX); assert.deepEqual(h.look, { aura: 'runes', skin: 2 });
   assert.ok(R.spent(R.cleanHero({ level: 2, skills: Object.fromEntries(R.treeIds.map(id => [id, 3])) })) <= 2);
 });
 // Runs the real room host and the real game codec together.

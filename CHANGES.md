@@ -1,7 +1,17 @@
+# 8.1: Level 60 and three new skill trees
+
+- **Level cap 60** (was 36). Every level gives health, damage and a skill point, as before.
+- **Five upgrades for every skill** instead of three. Points you already spent stay where they are.
+- **Three new trees** on the page Fusion: Blade 8 and Heart 8 open **Titan**, Storm 8 and Slime 8 open **Tempest**, Titan 6 and Tempest 6 open **Legend**. 12 new skills and 9 that are always on, each with its own picture, effect and body movement.
+- Titan: stone fists, the ground split open, a wall of stones round you, and coming down as a mountain. Tempest: a slap of air that sends shots back, whirlwinds that hunt, hopping as lightning, and a hurricane with you in its eye. Legend: falling stars, stopping the world, a golden army, and a pillar of light.
+- **Seven new finishers** with them, 18 in all.
+- Checkpoints and thrown weapons have richer colours.
+- New files: slimo-ascend.js, slimo-ascend-ui.js.
+
 # 8.0: Real boss fights
 
 - **The Triple Counter.** Time goes slow, the boss strikes three times, and each blow must be slapped back when the two circles meet. All three: the boss is dizzy and takes a huge hit. One miss: you lose 20, 30 or 40 % of your health, by boss. Hard bosses also bluff. Eleven bosses, each with its own blows and timing.
-- **Sixteen new attacks:** leaps through you, traps, gone in smoke and behind you, breathing in, rolling waves to jump over, a scythe, winding ghost lights, rows of soldiers, a wall of fire with a gap, blinking, a wheel of light, a leap from the sky, a whirl, crosses of light, and light everywhere but in the green circles.
+- **Fifteen new attacks:** leaps through you, traps, gone in smoke and behind you, breathing in, rolling waves to jump over, a scythe, winding ghost lights, rows of soldiers, a wall of fire with a gap, blinking, a wheel of light, a leap from the sky, a whirl, crosses of light, and light everywhere but in the green circles.
 - **Every boss has a rhythm.** After its attacks it is out of breath for a moment and takes half as much more damage. Bosses last longer.
 - **Checkpoints** by every boss arena and before every gate of the castle. Beaten there, you wake up there. They are on the map.
 - New files: slimo-boss.js, slimo-boss-ui.js, slimo-boss.css, PLAN.md.
