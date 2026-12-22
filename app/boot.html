@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Slimo</title>
+<style>html,body{margin:0;height:100%;background:#101714;color:#dfe9dc;font:600 16px/1.4 system-ui,sans-serif}body{display:grid;place-items:center}</style></head>
+<body><p>Slimo</p>
+<script>
+'use strict';
+// The first page of the Android app. The game is packed in the app, so it starts without internet. When a newer version was
+// downloaded (see slimo-app.js), that one is started instead. If it did not start twice, the packed one is used again.
+(async () => {
+  const PACKED = './game.html', old = () => location.replace(PACKED);
+  try {
+    const db = await new Promise((ok, no) => { const r = indexedDB.open('slimo-app', 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }), get = k => new Promise((ok, no) => { const r = db.transaction('files').objectStore('files').get(k); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+    const pack = await get('pack'), packed = await fetch('./app-files.json').then(r => r.json()), num = v => String(v).split('.').reduce((n, x) => n * 1000 + (+x || 0), 0) * 1000 ** (3 - String(v).split('.').length);
+    if (!pack || num(pack.name) <= num(packed.name)) return old();
+    const tries = +(localStorage.getItem('slimo-app-tries') || 0); if (tries >= 2) { localStorage.removeItem('slimo-app-tries'); await new Promise(ok => { const t = db.transaction('files', 'readwrite'); t.objectStore('files').delete('pack'); t.oncomplete = t.onerror = ok; }); return old(); } localStorage.setItem('slimo-app-tries', String(tries + 1));
+    // Every file is either in the downloaded part or, unchanged, in the app.
+    const urls = {}; for (const [path, hash] of Object.entries(pack.files)) { if (packed.files[path] === hash) continue; const blob = await get(hash); if (!blob) throw Error(path); urls[path] = path === 'app/game.html' ? blob : URL.createObjectURL(blob); }
+    let html = urls['app/game.html'] ? await urls['app/game.html'].text() : await fetch(PACKED).then(r => r.text()); delete urls['app/game.html'];
+    html = html.replace(/((?:src|href)=")\.\/([^"?#]+)"/g, (all, a, path) => urls[path] ? a + urls[path] + '"' : all).replace('<head>', () => '<head><script>globalThis.SlimoPack=' + JSON.stringify({ name: pack.name, urls }).replace(/</g, '\\u003c') + '<\/script>');
+    document.open(); document.write(html); document.close();
+  } catch { old(); }
+})();
+</script></body></html>

@@ -10,6 +10,7 @@
     "deploy:worker": "wrangler deploy",
     "verify:worker": "node verify-worker.mjs",
     "build:live-client": "node build-live-client.mjs",
+    "build:app-files": "node app/build-files.mjs",
     "predeploy:worker": "npm run build:live-client"
   },
   "devDependencies": {

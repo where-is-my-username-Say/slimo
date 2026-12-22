@@ -72,3 +72,4 @@ Read this before every phase. Tick a phase when it is live. Do not change the pl
 - Story bits: 13 is the boat, 14 and up the island bosses in the order of the list.
 - The castle bosses (knight, elf, strongest knight, dark lord) still have no sets of their own. They get them in phase 7.
 - Since 8.4: `hero.fair` keeps the medals of the carnival (bits 0 to 5), 128 all gold, 256 the cage in Clockwork City. The page moves you on belts and plates with `SlimoIsles.carry`. A boss move must never have the name of a skill: both are methods of the same class (tested).
+- **Android app, since 8.4.1:** after every version run `node app/build-files.mjs` (tested). The app compares `app-files.json` and fetches what changed. `Slimo.apk` only has to be packed again when `app/boot.html`, `app/slimo-app.js` or the shell need it from the first start, with `python3 app/build-apk.py KEY.pem`. The key is NOT in the repository; the owner has it (slimo-app-key.pem).

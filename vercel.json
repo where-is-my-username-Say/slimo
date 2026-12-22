@@ -16,6 +16,15 @@
       ]
     },
     {
+      "source": "/(.*)\\.(js|css|mp3|html|json)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    },
+    {
       "source": "/app-version.json",
       "headers": [
         {

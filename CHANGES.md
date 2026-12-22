@@ -1,3 +1,9 @@
+# 8.4.1: the Android app updates itself
+
+- The Android app was still 7.1.1: everything is packed inside it, and it was never told that there was something new. The app file on the website is new now.
+- **From this app on the Update button works by itself.** It fetches only the files that changed, shows how far it is, and starts the game again. No new app file, and the save stays. It still plays without internet, and if a new version does not start, the packed one is used.
+- It is called Slimo 8 and stands beside the old app. To take your progress along: in the old app Settings, Game, Copy save code. In the new one paste it and press Load code. Then the old app can go.
+
 # 8.4: Haunted Carnival and Clockwork City
 
 - **10 Haunted Carnival, level 40+.** It is always evening here, and the lamps matter: every 80 seconds the lights go out. Stand under a lamp, or something takes hold of you. Two ghost trains run round the island. A slow big wheel, a carousel, a hall of mirrors with a chest at the end, a clown you can walk into, and a small graveyard with balloons on it.

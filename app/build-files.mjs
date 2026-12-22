@@ -1,0 +1,7 @@
+// Lists every file the Android app needs, with a short hash of each: app-files.json. The app compares it with its own and fetches
+// what changed. Run after every change of the version, together with build-live-client.mjs.
+import { readFileSync, writeFileSync } from 'node:fs'; import { createHash } from 'node:crypto'; import { fileURLToPath } from 'node:url';
+const root = new URL('../', import.meta.url), read = f => readFileSync(new URL(f, root)), sum = b => createHash('sha256').update(b).digest('hex').slice(0, 16);
+export function appHtml() { return read('index.html').toString().replace('<script src="./slimo-layout.js"></script>', '<script src="./slimo-layout.js"></script>\n<script src="./app/slimo-app.js"></script>'); }
+export function appFiles() { const html = read('index.html').toString(), files = {}; const app = appHtml(); if (app === html) throw Error('no place for slimo-app.js'); files['app/game.html'] = sum(app); for (const [, f] of app.matchAll(/(?:src|href)="\.\/([^"?#]+\.(?:js|css))"/g)) files[f] = sum(read(f)); for (const [, f] of read('slimo-audio-files.js').toString().matchAll(/"\.\/([^"]+\.mp3)"/g)) files[f] = sum(read(f)); return { name: JSON.parse(read('app-version.json')).name, files }; }
+if (process.argv[1] === fileURLToPath(import.meta.url)) { const q = appFiles(); writeFileSync(new URL('app/game.html', root), appHtml()); writeFileSync(new URL('app-files.json', root), JSON.stringify(q) + '\n'); console.log('app-files.json: ' + Object.keys(q.files).length + ' files, version ' + q.name); }
