@@ -19,6 +19,12 @@
 
 - Eight kinds of food and four drinks, one of each at a time, and they add up. An Emergency Cupcake waits in your pocket and picks you up when you fall. One free bun every day.
 
+**A city that lives**
+
+- The townsfolk no longer circle the fight ring. Everyone has a house and a day of their own: they shop and carry it home, dig in the gardens, sweep their doorstep, visit friends, sit on benches, look around, and stop for a chat when they meet.
+- They really go through their front doors. In the rain most stay in, and at night nearly all sleep; a few are night owls.
+- More of them, spread over the whole city.
+
 **Deeper world**
 
 - Stones, soil and cracks have real depth and small shadows. Painted walls have a surface.
