@@ -55,6 +55,8 @@ globalThis.SlimoHills = (() => {
     water(); each((k, x, z) => { if (z > 90 && road[k] < 9) H[k] *= 1 - (1 - smooth(4, 10, road[k])) * smooth(90, 108, z) * (1 - smooth(78, 100, Math.hypot(x, z - 190))); /* boardwalks lie level */ const o = Math.max(Math.abs(x), Math.abs(z)); if (o <= town + 4) H[k] = 0; }); for (let n = 0; n < 3; n++) { ease(); flatten(pads, true); }
   }
   build();
+  // Across a boardwalk the ground is level: every corner near one takes the height of the way at the nearest plank.
+  { const was = H.slice(), read = (x, z) => { const u = (x + WIDE / 2) / CELL, v = (z + DEEP / 2) / CELL, i = Math.floor(u), j = Math.floor(v), k = j * NX + i; return mix(mix(was[k], was[k + 1], u - i), mix(was[k + NX], was[k + NX + 1], u - i), v - j); }, near = new Map(); for (const b of W.boards || []) { const y = read(b.x, b.z), ci = Math.round((b.x + WIDE / 2) / CELL), cj = Math.round((b.z + DEEP / 2) / CELL); for (let j = cj - 2; j <= cj + 2; j++) for (let i = ci - 2; i <= ci + 2; i++) { const d = Math.hypot(i * CELL - WIDE / 2 - b.x, j * CELL - DEEP / 2 - b.z), k = j * NX + i; if (d < 5 && d < (near.get(k)?.d ?? 9)) near.set(k, { d, y }); } } for (const [k, q] of near) H[k] = q.y; }
   // The same two triangles per square as the ground mesh, so a foot never sinks in or floats.
   function at(x, z) { const u = clamp((x + WIDE / 2) / CELL, 0, NX - 1.001), v = clamp((z + DEEP / 2) / CELL, 0, NZ - 1.001), i = u | 0, j = v | 0, f = u - i, g = v - j, k = j * NX + i, b = H[k + 1], c = H[k + NX]; if (f + g < 1) { const a = H[k]; return a + (b - a) * f + (c - a) * g; } const d = H[k + NX + 1]; return d + (c - d) * (1 - f) + (b - d) * (1 - g); }
   const slope = (x, z) => [(at(x + 2, z) - at(x - 2, z)) / 4, (at(x, z + 2) - at(x, z - 2)) / 4];
