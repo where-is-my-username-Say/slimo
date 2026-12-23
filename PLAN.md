@@ -109,3 +109,34 @@ Rules: known from its shadow alone; own idle, walk, attack, hurt and death; boss
 - [x] **Phase 7, 9.9.7: the whole map on phones.** The top of the map is no longer cut off; messages stay out of the way.
 - [x] **Phase 7, 9.9.8: small phones.** The menu and the skill map fit on very small screens.
 - [x] **Phase 7, 9.10.0: the coast of the big island.** Capes, bays, wide beaches, a sandbar with an islet, a green mountain, clear shallow water.
+
+# Slimo 10: the Deep (a plan, waiting for the owner's yes; written 23 December 2026)
+
+Two aims: more people stay after the first minute, and there is a reason to come back every day. Research: Poki and CrazyGames guides, roguelite design (Hades, Archero, Survivor.io, Megabonk, Spelunky), and why Torghast in World of Warcraft was disliked.
+
+## What was measured in the game itself
+- A new player who does not press Skip watches about 95 seconds of film before the first step.
+- 4.1 MB until the menu, about 13 MB with the world and its music. The portals want less than 20 MB: good.
+- The page has no description and no picture for shared links, and its title still says "Circuit de Rome".
+- Already built, used only in Champion Road: 29 power cards, 12 fusions, 5 reactions, 5 small enemies, 8 elite kinds (`slimo-powers.js`, `slimo-run.js`). Also 37 finished monster bodies nobody has seen (`later/models`).
+
+## The Deep (working name)
+- A stair under the city. A run is 4 floors, each 3 to 4 minutes: about 5 small rooms, then a boss. After every boss: go home with everything, or go deeper.
+- Rooms are put together anew each time from a seed. Kinds: fight, elite, treasure, shop, risk shrine, quiet room, secret.
+- After a room 2 or 3 doors show what waits behind them. After a fight: one card of three. Two right cards become a fusion.
+- Everybody starts a run equally strong. Gear changes looks and gives one small start bonus, so a new player and a level 60 friend can play together.
+- Death: the cards are gone, 60% of the shards stay. Going home: 100%.
+- Shards unlock MORE CHOICE (new cards, start kits, rooms, looks), hardly any plain strength.
+- Never needed for the story or for the best gear. That was the mistake of Torghast.
+- Every card must change how you play. No "+5% damage" cards.
+
+## Phases
+- [ ] **Phase 1, 10.0: the first minute.** New players walk and slap within 10 seconds, cannot die for 3 minutes, first card after 60 seconds. The opening film comes after the first small boss and stays in the menu. Title, description, picture for shared links. Counting without names: how many reach minute 1, 3, 10 and come back the next day.
+- [ ] **Phase 2, 10.1: floor one of the Deep.** Rooms, doors, cards, shrine, shop, one boss, going home. Alone only. This must already be fun, or the rest waits.
+- [ ] **Phase 3, 10.2: all four floors.** The 37 new monsters, four bosses, elites, about 25 new cards, secret rooms.
+- [ ] **Phase 4, 10.3: a reason for tomorrow.** Shards and unlocks, the Daily Deep (the same rooms for everyone, one try that counts, a list of the best), harder levels after the first win.
+- [ ] **Phase 5, 10.4: together.** Up to 4 friends by one link, straight into the run, no account. Own cards for each, picking each other up, enemies grow with the group.
+- [ ] **Phase 6, 10.5: cracks in the open world.** After an elite a crack may open: one room, one minute, one card for the next run.
+- [ ] **Phase 7, 10.6: letting people know.** Basic Launch on CrazyGames, a 15 to 20 second video, a "save this moment" button that makes an upright clip, small events.
+
+Measure after phases 1 to 3: 80% reach one minute, 10 minutes average, 10 to 15% come back the next day (the CrazyGames marks).
