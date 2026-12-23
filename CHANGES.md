@@ -1,3 +1,7 @@
+# A fishing rod in your hand
+
+Take out your rod with the new button wherever there is water: on a beach, a pier, a pond or your ship. Look at the water, hold Cast, let go. The longer the bar, the further the float flies, and a full bar is a perfect cast. The good places still have more fish. Walking away reels it in. On a ship you stand at the rail while you fish. The button that asks you to talk or go in is small now and does not cover the picture. The plank to the trader in the harbour is where it belongs.
+
 # One map for the whole world
 
 The map is new. It fills the screen, the game waits, and you drag it, pinch it or spin the wheel like the skill tree. From far away you see the sea and its islands, closer the lands, roads and trees, closer still every house, shop and pier. Tap a name, or any spot, to travel there or to be shown the way.

@@ -502,7 +502,7 @@ globalThis.SlimoWorld = (() => {
     trade.quays.push({ id: q.id, x: L.x, z: L.z, yaw: c, depot: spotAt({ id: q.id, name: q.name, zone: q.id, isle: true, ...best }, [[-1.6, -1.8, 1.2, 4], [1.6, -1.8, 1.2, 4], [0, -1.8, 1.2, 4], [3.4, -.4, .7, 1.4]], add) });
   }
   // Saffra has piers of its own (slimo-giant.js); the eastern one is for real ships.
-  if (GIANT) { const c = GIANT.at(GIANT.PIERS[2], GIANT.QUAY), long = 34, half = 3.5, o = { id: 'saffra', x: c.x, z: c.z, yaw: 0, long, half, side: 1, y: 2.3, built: true, world: (a, b) => ({ x: c.x + a, z: c.z + b }) }; o.berth = (L, B) => ({ ...o.world(half + 1.4 + B, 13 + L), yaw: 0 }); trade.docks.push(o); }
+  if (GIANT) { const c = GIANT.at(GIANT.PIERS[2], GIANT.QUAY), long = 34, half = 3.5, o = { id: 'saffra', x: c.x, z: c.z, yaw: 0, long, half, side: 1, y: 2.3, built: true, world: (a, b) => ({ x: c.x + a, z: c.z + b }) }; o.berth = (L, B) => ({ ...o.world(half + 1.4 + B, 13 + L), yaw: 0 }); trade.docks.saffra = o; }
   // The giant island: the trading post on the quay of Saffra, and one depot for each land, next to the big road, away from everything that bites.
   function inland(add) {
     const G = globalThis.SlimoGiant; if (!G || !isles.some(q => q.id === 'saffra')) return; const box = [[-1.6, -1.8, 1.2, 4], [1.6, -1.8, 1.2, 4], [0, -1.8, 1.2, 4], [3.4, -.4, .7, 1.4]], o = G.at(98, 82); trade.inland.push({ id: 'saffra', name: 'Zafira’s Trading Post', x: o.x, z: o.z, yaw: 0, zone: 'saffra', world: (a, b) => ({ x: o.x + a, z: o.z + b }), quay: { x: o.x, z: o.z + 34, yaw: Math.PI } });
@@ -528,6 +528,7 @@ globalThis.SlimoWorld = (() => {
     wayside(add); trading(add);
     for (const q of isles) { const own = [], got = ISLES.furnish(q, { cover: { push: o => { add(o); own.push(o); }, some: run => own.some(run) }, /* only its own things: the others are far away, and there are thousands */ seeded, walk: nearestWalkable, world: { castle } }); q.things = got.things; for (const n of got.nodes) nodes.push({ id: nodes.length + 1, zone: q.id, tier: q.tier, ...n }); for (const c of got.chests) chests.push({ id: chests.length + 1, zone: q.id, tier: q.tier, ...c }); if (got.check) checkpoints.push({ id: checkpoints.length + 1, kind: 'checkpoint', name: q.arena.name, r: .9, height: 2.4, isle: true, ...got.check }); if (!q.giant) quays(q, add); }
     inland(add);
+    if (trade.docks.saffra) trade.docks.push(trade.docks.saffra); // Last: the first one is always the harbour of Slimo City.
     // Last: the solid parts of things a robot could walk into (slimo-firm.js). Whoever stands in one of them moves aside.
     const firm = globalThis.SlimoFirm || []; if (GIANT) { for (const [px, pz, r, height] of firm) add({ kind: 'firm', x: px, z: pz, r, height }); for (const l of [nodes, chests]) for (const n of l) { const c = l === nodes ? .9 : .5; if (coverNear(n.x, n.z, 5).some(o => o.kind === 'firm' && Math.hypot(o.x - n.x, o.z - n.z) < o.r + c)) Object.assign(n, nearestWalkable(n.x, n.z, 1.1)); } }
   }
