@@ -44,7 +44,7 @@ globalThis.SlimoSeas = (() => {
       target(p) { return I.next(id => beat(this.st(p), W.isles.find(q => bosses[q.id] === id)?.id), id => bosses[id]); }
       tickBoat(p, dt) {
         if (!p.boat) { p.grip = 1; p.swept = false; p.lost = 0; p.gloom = Math.max(0, p.gloom - dt * .3); if (W.sea.atSea(p.x, p.z) && !p.leap && !p.beam) { const at = this.shoreNear(p); Object.assign(p, at || W.spawn); } return; }
-        const sea = W.sea.atSea(p.x, p.z), to = this.target(p); this.drift(p, sea); if (sea) this.gale(p, to, dt); else { p.swept = false; p.lost = 0; p.gloom = Math.max(0, p.gloom - dt * .3); } const wind = !sea ? null : p.swept ? I.currentAt(p.x, p.z, to) : I.windAt(p.x, p.z, to), k = I.sail(p, dt, I.ground.slope?.(p.x, p.z), sea, wind, p.swept); p.pace = p.swept && sea ? k : (p.pace || 1) * k; if (W.inTown(p.x, p.z, 1) || W.castle.near(p.x, p.z) && W.castle.along(p.x, p.z).s > 276) this.board(p, false);
+        const sea = W.sea.atSea(p.x, p.z), to = this.target(p); this.drift(p, sea); if (p.moored && (p.ix || p.iz || !sea)) p.moored = false; if (sea) this.gale(p, to, dt); else { p.swept = false; p.lost = 0; p.gloom = Math.max(0, p.gloom - dt * .3); } const wind = !sea ? null : p.swept ? I.currentAt(p.x, p.z, to) : I.windAt(p.x, p.z, to), k = I.sail(p, dt, I.ground.slope?.(p.x, p.z), sea, wind, p.swept); p.pace = p.swept && sea ? k : (p.pace || 1) * k; if (W.inTown(p.x, p.z, 1) || W.castle.near(p.x, p.z) && W.castle.along(p.x, p.z).s > 276) this.board(p, false);
       }
       // Things drift in the sea ahead of a boat: a crate, a barrel, now and then a chest. Sail over one and it is yours. What they pay grows with you.
       drift(p, sea) {

@@ -112,7 +112,7 @@ globalThis.SlimoBag = (() => {
   }
   let still = 0;
   function frame(dt) {
-    const m = fighters[0], on = mode === 'public' || mode === 'lobby', p = state.p[0]; for (const e of m.eyes) e.brow.visible = !(on && m.armory?.helm); if (on && m.armory && Object.keys(m.armory).length) { const ko = m.rag || p.hp <= 0 && mode === 'public', stand = B.open ? { attackTime: 0, vx: 0, vz: 0, id: 0 } : p; SlimoArmory.pose(m, stand, clock, dt, ko ? () => {} : hand); }
+    const m = fighters[0], on = mode === 'public' || mode === 'lobby', p = state.p[0]; for (const e of m.eyes) e.brow.visible = !(on && m.armory?.helm); if (on && (globalThis.SlimoFishingUI?.on ? m.armory ||= {} : m.armory && Object.keys(m.armory).length)) { const ko = m.rag || p.hp <= 0 && mode === 'public', stand = B.open ? { attackTime: 0, vx: 0, vz: 0, id: 0 } : p; SlimoArmory.pose(m, stand, clock, dt, ko ? () => {} : hand); }
     if (!B.open) return; still += dt; B.pulse = Math.max(0, B.pulse - dt * 1.5); if (!B.drag) B.spin += angleDiff(B.spin, B.home + (settings.reduced ? 0 : Math.sin(still * .7) * .45)) * Math.min(1, dt * 4); m.yaw = B.spin; if (m.tilt) m.tilt.rotation.set(0, B.spin, 0); m.root.rotation.set(0, 0, 0);
     const best = B.at || GEAR.slotIds.map(k => hero().gear[k]).filter(Boolean).sort((a, b) => b.r - a.r)[0]; want.setHex(best ? GEAR.rarities[best.r].color : 0x7ddc9a); if (best && !best.r) want.setHex(0x8fb0c8); B.tint.lerp(want, Math.min(1, dt * 6)); const u = set.uniforms; u.tint.value.copy(B.tint); u.time.value = settings.reduced ? 4 : still; u.pulse.value = settings.reduced ? 0 : B.pulse; set.glow.color.copy(B.tint).multiplyScalar(1 + B.pulse);
   }

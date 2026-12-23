@@ -1,3 +1,7 @@
+# 10.17.0: fishing
+
+18 places to fish, each with four fish of its own (six at sea) and a trick of its own. Tap when the float goes under, then keep it in the green water. Every third fishing level is a skill point. Fish go into your ship; at the harbour they go onto a cart, and you pull it to the fish market. While you fish from the boat, its anchor is down.
+
 # Two new songs
 
 The calm sea has a piano waltz with waves, gulls and slime drops in it. Slimo City plays a warm market tune with lute, ocarina, accordion and clapping hands.

@@ -106,8 +106,9 @@ globalThis.SlimoRealm = (() => {
   const BAKERY = globalThis.SlimoBakery, treats = BAKERY.food, taste = BAKERY.taste, TREAT_TIME = BAKERY.TIME, treatCost = level => BAKERY.cost('bun', level); // Food and drink: slimo-bakery.js.
   const RELIC_MAX = 5, relicCost = (id, owned) => Math.round(relics[id].cost * (owned + 1) ** 1.55 / 10) * 10, xpFor = level => Math.round(level <= 36 ? 52 * level ** 1.42 : 52 * 36 ** 1.42 + (level - 36) * 160);
   const age = { titan: 1, gale: 1, legend: 2 }, order = [...treeIds].sort((a, b) => (age[tree[a].branch] || 0) - (age[tree[b].branch] || 0) || tree[a].row - tree[b].row); // A tree comes after the two that open it.
+  const extra = hero => Math.floor(Math.min(30, hero.angler || 0) / 3);
   function cleanHero(raw) {
-    const level = Math.round(clamp(raw?.level, 1, LEVELS)), hero = { level, skills: {}, relics: {}, look: {}, gear: GEAR.cleanSet(raw?.gear, level) }; let left = level;
+    const level = Math.round(clamp(raw?.level, 1, LEVELS)), hero = { level, skills: {}, relics: {}, look: {}, gear: GEAR.cleanSet(raw?.gear, level) }; if (raw?.angler) hero.angler = Math.floor(clamp(raw.angler, 0, 30)); let left = level + extra(hero); // Fishing gives points too: slimo-fishing.js.
     // Points are spent row by row, so a made-up build keeps only what the tree allows.
     for (const id of order) { const want = Math.floor(clamp(raw?.skills?.[id], 0, MAX_RANK)); for (let i = 0; i < want && left > 0 && !blocked(hero, id); i++) { hero.skills[id] = (hero.skills[id] || 0) + 1; left--; } }
     for (const id of Object.keys(relics)) { const r = Math.floor(clamp(raw?.relics?.[id], 0, RELIC_MAX)); if (r) hero.relics[id] = r; }
@@ -118,7 +119,7 @@ globalThis.SlimoRealm = (() => {
   }
   // Damage and health that come from points alone.
   const gift = (hero, what) => treeIds.reduce((n, id) => n + (hero.skills[id] || 0) * branches[tree[id].branch][what], 0);
-  const spent = (hero, branch) => treeIds.reduce((n, id) => n + (!branch || tree[id].branch === branch ? hero.skills[id] || 0 : 0), 0), points = hero => Math.max(0, hero.level - spent(hero));
+  const spent = (hero, branch) => treeIds.reduce((n, id) => n + (!branch || tree[id].branch === branch ? hero.skills[id] || 0 : 0), 0), points = hero => Math.max(0, hero.level + extra(hero) - spent(hero));
   // Why this node cannot take a point now. Empty when it can. Points left are checked by the caller.
   function blocked(hero, id) {
     const n = tree[id], r = hero.skills[id] || 0; if (!n) return 'No such skill.'; if (r >= MAX_RANK) return 'Fully learned.';

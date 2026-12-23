@@ -2477,7 +2477,7 @@ function contain(p) {
 }
 function drivePlayer(p, input, dt, air = p.air > 0 || p.vy > 0) {
   if(p.suplex||p.suplexTime>0)return;
-  if(p.boat&&mode==='public'){const sea=WORLD.sea.atSea(p.x,p.z);SlimoIsles.sail(p,dt,SlimoHills.slope(p.x,p.z),sea,sea?(p.swept?SlimoIsles.currentAt:SlimoIsles.windAt)(p.x,p.z,globalThis.SlimoSeaUI?.target()):null,p.swept);}
+  if(p.boat&&mode==='public'){p.moored=!!globalThis.SlimoFishingUI?.on;const sea=WORLD.sea.atSea(p.x,p.z);SlimoIsles.sail(p,dt,SlimoHills.slope(p.x,p.z),sea,sea?(p.swept?SlimoIsles.currentAt:SlimoIsles.windAt)(p.x,p.z,globalThis.SlimoSeaUI?.target()):null,p.swept);}
   else if(mode==='public')SlimoIsles.carry(p,dt,globalThis.SlimoSeaUI?.now()||0);
   const baseSpeed = p.stun > 0 ? 1.15 : p.airLand > 0 ? 3.4 : p.air>0 ? 7.35 : p.attack ? (p.attack === 'nova' ? .5 : 3.9) : p.dashTime > 0 ? .54 : 7.35;
   const speed = baseSpeed * (p.chill > 0 ? 1 - p.chillAmount : 1) * (p.rush > 0 ? 1.32 : 1) * (p.pace || 1);
@@ -3566,6 +3566,7 @@ function aimCamera(dt, realDt) {
     if (view.pinch > .01) { const ahead = 3.6 - 1.1 * Math.min(1, view.pinch); normalTarget.lerp(pinchTarget.set(view.anchorX + fx * ahead, .55 + own.air * .6, view.anchorZ + fz * ahead), Math.min(1, view.pinch * 1.9)); }
     cameraSpot.copy(normalSpot);
     cameraTarget.copy(normalTarget);
+    globalThis.SlimoFishingUI?.lens(cameraSpot, cameraTarget, realDt);
     fov += racing * 4.4 + view.fov;
     if (state.phase === 'countdown' && !settings.reduced) fov += smooth(1, 2.8, state.wait) * 4;
 
@@ -3710,9 +3711,10 @@ function readInput() {
   const desired = view.lock && other.active ? Math.atan2(other.x - self.x, other.z - self.z) : view.yaw;
   const ready = gameReady(), free = ready && !globalThis.SlimoLand?.busy;
   const sx = free ? (-g * right + f * forward) / magnitude : 0, sz = free ? (f * right + g * forward) / magnitude : 0, deck = globalThis.SlimoFleetUI?.steer(sx, sz); // Walking on deck: the ship stays where it is.
+  const boards = ready && globalThis.SlimoFishingUI?.toBoards();
   return {
-    x: deck ? 0 : sx,
-    z: deck ? 0 : sz,
+    x: boards ? boards.x : deck ? 0 : sx,
+    z: boards ? boards.z : deck ? 0 : sz,
     aim: desired, assist: view.lock ? 1 : settings.assist, a: { ...inputCounts }, ready, spitCharge, slapHeld
   };
 }
