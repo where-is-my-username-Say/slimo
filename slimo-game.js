@@ -3615,7 +3615,7 @@ function aimCamera(dt, realDt) {
     camera.fov = lerp(camera.fov, fov, damp(12, dt));
   }
   camera.lookAt(cameraTarget);
-  if (mode !== 'lobby' && !settings.reduced) camera.rotateZ(view.roll + mix * .026 * (view.finish?.side ?? 0));
+  if (mode !== 'lobby' && !settings.reduced) camera.rotateZ(view.roll + (globalThis.SlimoStorm?.roll() || 0) + mix * .026 * (view.finish?.side ?? 0));
   camera.updateProjectionMatrix();
   globalThis.SlimoBossUI?.aim(camera);
   globalThis.SlimoCinema?.aim(camera);

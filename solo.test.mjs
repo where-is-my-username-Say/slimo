@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import './slimo-bakery.js'; import './slimo-isles.js'; import './slimo-world.js';
+import './slimo-bakery.js'; import './slimo-isles.js'; import './slimo-firm.js'; import './slimo-world.js';
 import './slimo-solo.js';
 const S = globalThis.SlimoSolo;
 const read = f => readFileSync(new URL('./' + f, import.meta.url), 'utf8');
@@ -85,5 +85,5 @@ test('solo code stays out of online play', () => {
   assert.match(game, /if \(!rank \|\| !state\.run\) return;/);
   assert.match(account, /if\(ready\) \$\('accountGate'\)\.hidden = true;/);
   assert.ok(html.indexOf('./slimo-solo.js') < html.indexOf('./slimo-game.js') && html.indexOf('./slimo-solo-ui.js') > html.indexOf('./slimo-wardrobe.js'));
-  assert.equal(globalThis.SlimoWorld.protocol, 26);
+  assert.equal(globalThis.SlimoWorld.protocol, 27);
 });

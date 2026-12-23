@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 // The Open Meadow room. server.js is what Cloudflare starts; it loads this file only when somebody opens a room.
-import './slimo-giant.js'; import './slimo-isles.js'; import './slimo-world.js';
+import './slimo-giant.js'; import './slimo-isles.js'; import './slimo-firm.js'; import './slimo-world.js';
 import './slimo-network.js';
 import './slimo-meadow-combat.js';
 import './slimo-wilds-sets.js'; import './slimo-isle-sets.js'; import './slimo-recipes.js'; import './slimo-gear.js';

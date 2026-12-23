@@ -8,4 +8,4 @@ test('the big wave lifts you on the first beat of every fourth bar, wherever you
   const [a, b, k, , v] = I.GALE[0]; assert.ok(Math.abs(Math.PI * 2 / v - M.BAR * M.WAVE) < .01);
   for (const [x, z, vx] of [[0, 400, 0], [-812, 90, 9], [430, -700, 14]]) { let sea = 77, bar = 0, X = x, worst = 0; for (let i = 0; i < 60 * 60; i++) { const dt = 1 / 60; bar += dt / M.BAR; X += vx * dt; sea += dt * M.pull(X, z, sea, bar); if (i > 60 * 25) { const at = (X * a + z * b) * k * Math.PI + sea * v, want = Math.PI / 2 + Math.PI * 2 * bar / M.WAVE; worst = Math.max(worst, Math.abs(Math.atan2(Math.sin(at - want), Math.cos(at - want)))); } } assert.ok(worst < 1.1, x + ' ' + worst); }
 });
-test('the file is there and as long as the clock thinks', () => { const n = readFileSync(new URL('./music-storm.mp3', import.meta.url)).length; assert.ok(Math.abs(n * 8 / 64000 - M.BAR * M.BARS) < .4); });
+test('the file is there and as long as the clock thinks', () => { const n = readFileSync(new URL('./music-storm.mp3', import.meta.url)).length; assert.ok(Math.abs(n * 8 / 96000 - M.BAR * M.BARS) < .4); });

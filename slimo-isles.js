@@ -333,7 +333,7 @@ globalThis.SlimoIsles = (() => {
   }
   const ground = { slope: null }; // The page puts in how steep the land is; without it boats do not slide.
   // The long, high waves of a storm. They come on top of the others.
-  const GALE = [[.62, .78, .028, 2.3, 1.5185], [-.88, .47, .044, 1.25, 2.2777]] /* the first one comes every four bars of the storm song, see slimo-storm.js */, gale = (x, z, t) => GALE.reduce((h, [a, b, k, m, v]) => h + m * Math.sin((x * a + z * b) * k * TAU * .5 + t * v), 0);
+  const GALE = [[.62, .78, .028, 2.3, 1.3963], [-.88, .47, .044, 1.25, 2.0944]] /* the first one comes every four bars of the storm song, see slimo-storm.js */, gale = (x, z, t) => GALE.reduce((h, [a, b, k, m, v]) => h + m * Math.sin((x * a + z * b) * k * TAU * .5 + t * v), 0);
   // What a belt and a floating plate do to whoever stands on them. The page uses it too, so that it feels the same before the answer comes.
   const carry = (p, dt, time) => { if (inSky(p.x, p.z)) { ride(p, dt, time); return; } if (!inClock(p.x, p.z) || p.boat || p.air > .06) return; const b = belt(p.x, p.z); if (b) { p.kx += b.x * 46 * dt; p.kz += b.z * 46 * dt; } if (inPit(p.x, p.z)) { const q = plates(time).find(q => Math.hypot(q.x - p.x, q.z - p.z) < 2.3); if (q) { p.x += q.vx * dt; p.z += q.vz * dt; } } };
   const ride = (p, dt, time) => { if (p.boat || p.leap) return; const g = gustAt(time); if (g.k > 0 && windy(p.x, p.z)) { const f = (p.air > .06 ? 11 : 42) * g.k * dt; p.kx += g.x * f; p.kz += g.z * f; } if (p.air > .06 || !gone(p.x, p.z)) return; const q = cloudAt(p.x, p.z, time); if (q && (q.vx || q.vz)) { p.x += q.vx * dt; p.z += q.vz * dt; } };

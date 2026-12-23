@@ -78,6 +78,7 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-giant.js` - the giant island in the north: coast, lands, roads, the plan of Saffra, the three ways over the sea, what stands where. Loads before `slimo-isles.js`. `slimo-giant-things.js` - how all of it looks. `slimo-saffra-ui.js` - people, boats, keepers and the film of the city; bodies in `sculpt/make-saffra.mjs`.
 - `slimo-seafoes.js` - the creatures that hunt big ships and the three great ones: the Old Kraken, the Storm Serpent, the Last Captain. Rules only. `slimo-seafoes-ui.js` draws them, the marks on the water and the boss bar; `slimo-seafoes-moves.js` moves them; bodies in `sculpt/make-seafoes.mjs`.
 - `slimo-storm.js` - the storm at sea: the clock of its song, and how rain, waves, lightning and camera follow it.
+- `slimo-firm.js` - solid parts of rocks and ruins, measured by a robot, not by hand. Loads before `slimo-world.js`.
 - `slimo-guns.js` - cannons you merge: kinds, steps, what each does, what the sea gives. Rules only. `slimo-guns-ui.js` - how they look and the table in the shipyard.
 - `slimo-fleet.js` - your own ship: four sizes, five parts to improve, cannons, damage, the wreck and repairs. Rules only. `slimo-fleet-ui.js` - the shipyard, the ship under you, cannon fire, walking on deck and the page where you buy ships.
 - `slimo-recipes.js` - the pairs of swords, shields, helmets and armour that merge into something new, with a riddle for each. Rules only.

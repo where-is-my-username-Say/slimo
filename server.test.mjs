@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import './slimo-isles.js'; import './slimo-world.js';
+import './slimo-isles.js'; import './slimo-firm.js'; import './slimo-world.js';
 const read = f => readFileSync(new URL(f, import.meta.url), 'utf8'), server = read('./server.js'), W = globalThis.SlimoWorld;
 test('the server knows the numbers of the world without loading it', () => {
   assert.equal(+server.match(/PROTOCOL=(\d+)/)[1], W.protocol); assert.equal(+server.match(/DUEL_PROTOCOL=(\d+)/)[1], W.duelProtocol); assert.equal(+server.match(/CAP=(\d+)/)[1], +read('./worker.js').match(/CAP=(\d+)/)[1]);

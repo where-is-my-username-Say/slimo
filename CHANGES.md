@@ -1,3 +1,7 @@
+# A new song for the storm
+
+An ocarina plays in the storm now, with real rain and thunder in the song. Rain runs down the glass, waves break over the bow, lightning lights up the screen and the horizon leans with the sea. The magma shore is free of the big rocks, and you no longer walk into hundreds of rocks and ruins on the islands.
+
 # The storm has a song
 
 In a storm at sea the music, the rain, the waves, the lightning and the camera all move together now. You can walk right up to the water on every island and land your boat on almost every beach. Bridges and piers in Saffra have real floors, and the holes in the ground are gone.
