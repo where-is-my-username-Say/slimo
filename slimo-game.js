@@ -3529,10 +3529,12 @@ function aimCamera(dt, realDt) {
     const slide = Math.sin(clock * .36) * (settings.reduced ? 0 : .58);
     const wide = camera.aspect;
     // Keep your slime clear of the menu: left of it when wide, above it when tall.
-    const aside = portrait ? 0 : Math.min(3.3, wide * 1.42);
-    cameraSpot.set(2.2 + aside + slide, 2.5 + Math.sin(clock * .28) * (settings.reduced ? 0 : .1), (portrait ? 10.6 : 8.6) + (fighters[0].armory?.weapon ? 1.5 : 0));
-    cameraTarget.set(2.2 + aside, portrait ? -.72 : 1.16, 1.35);
-    fov = portrait ? 44 : 45;
+    // At home it sits small on a cliff over the sea; for the wardrobe the camera comes close.
+    const H = SlimoHome.spot, near = damp(3.2, dt); view.home = lerp(view.home ?? 0, $('lobby').dataset.view === 'home' || $('lobby').dataset.view === 'duel' ? 0 : 1, near); const k = view.home;
+    const aside = portrait ? 0 : -Math.min(3.3, wide * 1.42) * lerp(-1.06, -1, k), back = (portrait ? lerp(9.4, 8.5, k) : lerp(9.2, 6.5, k)) + (fighters[0].armory?.weapon ? 1.5 : 0), ox = aside + slide * lerp(1.5, 1, k), s = Math.sin(H.turn), c = Math.cos(H.turn), put = (v, x, y, z) => v.set(H.x + x * c + z * s, y, H.z + z * c - x * s);
+    put(cameraSpot, ox, lerp(1.75, 2.5, k) + Math.sin(clock * .28) * (settings.reduced ? 0 : .1), back);
+    put(cameraTarget, aside, portrait ? lerp(.1, -.72, k) : lerp(1.75, 1.16, k), -.75);
+    fov = portrait ? lerp(54, 46, k) : 45;
   } else {
     const own = renderedPose(localSlot), rival = renderedPose(1 - localSlot);
     const selfModel = fighters[localSlot];
@@ -6909,8 +6911,8 @@ async function requestEnter(type, code = '', format = lobbyFormat) {
 }
 function prepareLobby() {
   state = freshMatch();
-  state.p[0] = Object.assign(freshPlayer(0,{hat:slimoAccount?.hat,accent:slimoAccount?.accent,owner:slimoAccount?.owner}), { x: 2.2, z: 2.1, r: .13 });
-  state.p[1] = Object.assign(freshPlayer(1), { x: 4.16, z: -.45, r: -.61, active: true, color: (chosen + 1) % 4 });
+  state.p[0] = Object.assign(freshPlayer(0,{hat:slimoAccount?.hat,accent:slimoAccount?.accent,owner:slimoAccount?.owner}), { x: SlimoHome.spot.x, z: SlimoHome.spot.z, r: SlimoHome.spot.turn + .13 });
+  state.p[1] = Object.assign(freshPlayer(1), { x: SlimoHome.spot.x + 90, z: SlimoHome.spot.z, r: 0, active: false, color: (chosen + 1) % 4 });
   globalThis.SlimoHooks?.lobby?.();
   snapFighters();
   resetViewForRound();

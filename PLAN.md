@@ -99,3 +99,4 @@ Rules: known from its shadow alone; own idle, walk, attack, hurt and death; boss
 - [x] **Phase 7, 9.7.1: a walk round the world.** Camera, roads, smoke, snow, dry grass, the wreck and the temple floor.
 - [x] **Phase 7, 9.8: the boss places.** Twelve arenas bigger (22 to 26 m instead of 14 to 19) and remade: floor, wall, gate and a landmark for each.
 - [x] **Phase 7, 9.8.1: homes for the small bosses.** All 21 have a round floor, posts and a landmark of their own.
+- [x] **Phase 7, 9.9: a new look for the interface.** Glass panels, new fonts, the main menu over the sea at dusk, and the skill map on one light canvas so phones no longer run out of memory.

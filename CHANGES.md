@@ -1,3 +1,7 @@
+# A new look
+
+The main menu is new: your slime sits on a cliff over the sea in the last light of the day. Every panel, button and word has a new calm glass look. The skill map is drawn in one go now instead of sixty moving buttons on a huge layer, and the world rests while it is open, so it no longer crashes or lags on phones.
+
 # Homes for the small bosses
 
 Every small boss on the islands now waits on a floor of its own with posts round it and something that belongs to it behind: a giant jug, a drum kit, a tower of doughnuts, a jack-in-the-box, a cuckoo clock, a steam engine and more.
