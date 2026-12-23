@@ -22,7 +22,7 @@ const SlimoLands = (() => {
     const fire = (o, x, y, z, s, c = 0xff8a2a) => flames.push({ ...spot(o, x, y, z), s, c }), puff = (o, x, y, z, s = 1) => smoke.push({ ...spot(o, x, y, z), s, gas: !!o.gas });
 
     // ------------------------------------------------------------ the ground of all six lands, on one picture
-    const GW = world.x * 2 + 110, GD = world.z * 2 + 110;
+    const GW = world.wide, GD = world.deep;
     const SIDE = globalThis.matchMedia?.('(pointer:coarse)').matches ? 1536 : 2048;
     const floor = picture(SIDE, SIDE, (c, w) => {
       const n = 256, small = document.createElement('canvas'); small.width = small.height = n; const g = small.getContext('2d'), img = g.createImageData(n, n), H = world.town.half;

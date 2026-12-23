@@ -4,7 +4,8 @@ let mapPick = null, meadowMapOpen = false, meadowMapAt = -Infinity, meadowMapBas
 function roomBuild() { return cleanBuild(Object.fromEntries(Object.entries(readStore('slimeMeadowRoomBuild', WORLD.starterBuild)||{}).filter(([key])=>!Object.hasOwn(WORLD.spells,key)))); }
 function toggleMeadowMap() { meadowMapOpen = !meadowMapOpen; }
 // Map scale, shared by drawing and tapping.
-const mapPlace = canvas => ({ x: x => canvas.width/2+x/WORLD.x*(canvas.width*.47), z: z => canvas.height/2+z/WORLD.z*(canvas.height*.47), back: { x: x => (x-canvas.width/2)/(canvas.width*.47)*WORLD.x, z: z => (z-canvas.height/2)/(canvas.height*.47)*WORLD.z } });
+const MAP_FIT = .47 / 1.36; // The capes reach further out than the old edge.
+const mapPlace = canvas => ({ x: x => canvas.width/2+x/WORLD.x*(canvas.width*MAP_FIT), z: z => canvas.height/2+z/WORLD.z*(canvas.height*MAP_FIT), back: { x: x => (x-canvas.width/2)/(canvas.width*MAP_FIT)*WORLD.x, z: z => (z-canvas.height/2)/(canvas.height*MAP_FIT)*WORLD.z } });
 function guideTo(x,z,name,color) { SlimoGuide.set({x,z,name,color,near:name===WORLD.town.name?6:WORLD.inTown(x,z)?2.5:10}); meadowMapOpen=false; toast('Follow the arrows to '+name+'.'); }
 function prepareMeadowMapControls() {
   $('fieldMap').onclick=toggleMeadowMap;
@@ -33,22 +34,22 @@ globalThis.SlimoMainMap=canvas=>paintMap({width:canvas.width,height:Math.round(c
 const mapTarget=()=>{if(globalThis.SlimoCityMap?.open)return WORLD.town;if(globalThis.SlimoSeaUI?.chart)return SlimoSeaUI.chartTarget();if(mapPick)return mapPick;const p=state.p[0];if(!WORLD.inTown(p.x,p.z))return WORLD.town;if(globalThis.SlimoLand?.canTravel('castle')&&!globalThis.SlimoSave.get().world.story?.end)return castleSpot;return WORLD.zones.filter(z=>z.level<=(globalThis.SlimoSave?.get().world.level||1)).pop();};
 // Ground, zones, roads, water and buildings never change, so they are painted once.
 function paintMap(canvas) {
-  const base=document.createElement('canvas');base.width=canvas.width;base.height=canvas.height;const c=base.getContext('2d'),to=mapPlace(canvas),w=canvas.width,h=canvas.height,k=w*.47/WORLD.x,U=w/512,TOWN=WORLD.town.half;
+  const base=document.createElement('canvas');base.width=canvas.width;base.height=canvas.height;const c=base.getContext('2d'),to=mapPlace(canvas),w=canvas.width,h=canvas.height,k=w*MAP_FIT/WORLD.x,U=w/512,TOWN=WORLD.town.half;
   let seed=91;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
   const INK={meadow:[112,168,84],hollow:[98,122,70],lake:[226,238,246],ruins:[206,128,88],crystals:[158,128,200],obsidian:[104,88,94]},DARK={meadow:'#4c7f3f',hollow:'#5d6b36',lake:'#8fb0c8',ruins:'#9a4f30',crystals:'#6b4aa0',obsidian:'#5a3430'};
   // Land: soft borders that wander a little, as if painted.
   { const n=160,small=document.createElement('canvas');small.width=n;small.height=Math.round(n*h/w);const g=small.getContext('2d'),img=g.createImageData(small.width,small.height);
-    for(let j=0;j<small.height;j++)for(let i=0;i<n;i++){const x=to.back.x((i+.5)/n*w),z=to.back.z((j+.5)/small.height*h),wob=(Math.sin(x*.07+Math.sin(z*.05)*2)+Math.sin(z*.083+Math.sin(x*.047)*2))*6,d=WORLD.zones.map(q=>Math.hypot(q.x-x-wob,q.z-z+wob)),least=Math.min(...d),rgb=[0,0,0];let sum=0;WORLD.zones.forEach((q,e)=>{const f=Math.exp((least-d[e])/4);sum+=f;for(let v=0;v<3;v++)rgb[v]+=INK[q.id][v]*f;});const edge=Math.hypot(x/WORLD.x,z/WORLD.z),tone=.95+Math.sin(x*.2+z*.13)*.025+(rnd()-.5)*.05-Math.max(0,edge-.92)*.55,o=(j*n+i)*4;for(let v=0;v<3;v++)img.data[o+v]=rgb[v]/sum*tone;img.data[o+3]=255;}
+    for(let j=0;j<small.height;j++)for(let i=0;i<n;i++){const x=to.back.x((i+.5)/n*w),z=to.back.z((j+.5)/small.height*h),wob=(Math.sin(x*.07+Math.sin(z*.05)*2)+Math.sin(z*.083+Math.sin(x*.047)*2))*6,d=WORLD.zones.map(q=>Math.hypot(q.x-x-wob,q.z-z+wob)),least=Math.min(...d),rgb=[0,0,0];let sum=0;WORLD.zones.forEach((q,e)=>{const f=Math.exp((least-d[e])/4);sum+=f;for(let v=0;v<3;v++)rgb[v]+=INK[q.id][v]*f;});const s0=WORLD.sea.coast(x,z),rk=WORLD.sea.rocky(x,z),beach=Math.max(0,Math.min(1,(44-s0)/9))*(1-rk),bare=rk*Math.max(0,Math.min(1,(70-s0)/30))*.6;for(let v=0;v<3;v++){const m=rgb[v]/sum;rgb[v]=sum*(m+([240,224,178][v]-m)*beach);rgb[v]+=sum*([128,124,112][v]-rgb[v]/sum)*bare;}const tone=.95+Math.sin(x*.2+z*.13)*.025+(rnd()-.5)*.05*1,o=(j*n+i)*4;for(let v=0;v<3;v++)img.data[o+v]=rgb[v]/sum*tone;img.data[o+3]=255;}
     g.putImageData(img,0,0);c.imageSmoothingQuality='high';c.drawImage(small,0,0,w,h); }
   // Light from the upper left on the hills, and a thin line at every five metres of height.
-  if(globalThis.SlimoHills){const n=340,small=document.createElement('canvas');small.width=n;small.height=Math.round(n*h/w);const g=small.getContext('2d'),img=g.createImageData(n,small.height),step=WORLD.x/(.47*n);
+  if(globalThis.SlimoHills){const n=340,small=document.createElement('canvas');small.width=n;small.height=Math.round(n*h/w);const g=small.getContext('2d'),img=g.createImageData(n,small.height),step=WORLD.x/(MAP_FIT*n);
     for(let j=0;j<small.height;j++)for(let i=0;i<n;i++){const x=to.back.x((i+.5)/n*w),z=to.back.z((j+.5)/small.height*h),[gx,gz]=SlimoHills.slope(x,z),lit=Math.max(-1,Math.min(1,(gx+gz)*1.25)),o=(j*n+i)*4,a=SlimoHills.at(x,z)/5,line=a>.2&&Math.floor(a)!==Math.floor(SlimoHills.at(x+step,z+step)/5);
       const up=lit>0;img.data[o]=up?255:40;img.data[o+1]=up?250:28;img.data[o+2]=up?215:60;img.data[o+3]=line?95:Math.abs(lit)*(up?120:135);if(line)img.data[o]=img.data[o+1]=img.data[o+2]=45;}
     g.putImageData(img,0,0);c.drawImage(small,0,0,w,h); }
   // The land ends in a beach, and round it lies the sea. The castle has its own cape.
-  { const cape=WORLD.castle.at(352),kz=h*.47/WORLD.z,land=document.createElement('canvas');land.width=w;land.height=h;const g=land.getContext('2d');
-    const shape=grow=>{g.beginPath();g.ellipse(to.x(0),to.z(0),(WORLD.x+grow)*k,(WORLD.z+grow)*kz,0,0,TAU);g.fill();g.beginPath();g.arc(to.x(cape.x),to.z(cape.z),(70+grow)*k,0,TAU);g.fill();};
-    shape(0);g.globalCompositeOperation='source-in';g.drawImage(base,0,0);g.globalCompositeOperation='destination-over';g.fillStyle='#f0dfae';shape(9);g.fillStyle='#6fb9c4';shape(17);g.fillStyle='#2f7f93';g.fillRect(0,0,w,h);c.drawImage(land,0,0); }
+  { const n=Math.min(700,w),m=Math.round(n*h/w),sea=document.createElement('canvas');sea.width=n;sea.height=m;const g=sea.getContext('2d'),img=g.createImageData(n,m),mix=(a,b,t)=>a+(b-a)*t;
+    for(let j=0;j<m;j++)for(let i=0;i<n;i++){const x=to.back.x((i+.5)/n*w),z=to.back.z((j+.5)/m*h),s=WORLD.sea.coast(x,z),o=(j*n+i)*4,t=Math.min(1,Math.max(0,-s/70)),q=Math.floor(t*5)/5*.7+t*.3;const wet=s<-1?0:s<2.5?1:-1;if(wet<0)continue;img.data[o]=wet?255:mix(126,40,q);img.data[o+1]=wet?250:mix(212,122,q);img.data[o+2]=wet?236:mix(206,150,q);img.data[o+3]=255;}
+    g.putImageData(img,0,0);c.imageSmoothingQuality='high';c.drawImage(sea,0,0,w,h); }
   const X=o=>to.x(o.x),Z=o=>to.z(o.z),path=(pts,width,color)=>{c.strokeStyle=color;c.lineWidth=width*U;c.lineCap=c.lineJoin='round';c.beginPath();for(const p of pts)c.lineTo(X(p),Z(p));c.stroke();},spot=(x,y,r,fill,ry=r)=>{c.fillStyle=fill;c.beginPath();c.ellipse(x,y,r*U,ry*U,0,0,TAU);c.fill();},poly=(x,y,pts,fill)=>{c.fillStyle=fill;c.beginPath();pts.forEach(([a,b])=>c.lineTo(x+a*U,y+b*U));c.closePath();c.fill();};
   path(WORLD.stream,6.5,'#2f7f9f');path(WORLD.stream,4.2,'#62c4dc');for(const rim of [1,0])for(const p of WORLD.ponds){const q=Math.max(2.2,p.r*k/U),bog=p.zone==='hollow';spot(X(p),Z(p),q+rim,rim?(bog?'#3f5a34':'#2f7f9f'):bog?'#5f8a4a':'#62c4dc');}
   // What makes each land its own: ice, rivers of lava, glowing cracks, and boardwalks over the swamp.

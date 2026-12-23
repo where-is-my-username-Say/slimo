@@ -29,7 +29,7 @@ globalThis.SlimoFlora = (() => {
   const FIELDS = { meadow: 120, hollow: 56, lake: 16, ruins: 26, crystals: 54, obsidian: 9 }, names = Object.keys(KINDS), cells = new Map(); let total = 0; const tally = Object.fromEntries(names.map(n => [n, 0]));
   const choose = list => { let n = pick() * list.reduce((s, q) => s + q[1], 0); for (const [id, w] of list) if ((n -= w) <= 0) return id; return list[0][0]; };
   // Never on the beach and never on the water: they stop well before the shore.
-  const dry = (x, z) => W.inTown(x, z) || W.sea.ring(x, z) < .965 && Math.hypot(x / W.x, z / W.z) < .965 && SlimoHills.rise(x, z) > 2.1;
+  const dry = (x, z) => W.inTown(x, z) || W.sea.coast(x, z) > 46 - 20 * W.sea.rocky(x, z) && SlimoHills.rise(x, z) > 2.1;
   const open = (x, z) => dry(x, z) && G.at(x, z) === G.kinds.FREE && G.at(x + .4, z) === G.kinds.FREE && G.at(x - .4, z) === G.kinds.FREE;
   function seed(kind, x, z, size, hue) { if (!open(x, z)) return false; const k = Math.floor((z + G.height / 2) / CELL) * NX + Math.floor((x + G.width / 2) / CELL); let cell = cells.get(k); if (!cell) cells.set(k, cell = { x: (k % NX + .5) * CELL - G.width / 2, z: (Math.floor(k / NX) + .5) * CELL - G.height / 2, kinds: {} }); (cell.kinds[kind] ||= []).push(x, z, size, pick() * TAU, hue); total++; tally[kind]++; return true; }
   // A field is one kind in one or two neighbouring colours, thick in the middle and loose at the rim.

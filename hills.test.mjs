@@ -11,7 +11,7 @@ test('the town, every base and every boss arena are level', () => {
 });
 test('every land has real height, and each one is different', () => {
   const spread = {}; for (const q of W.zones) { const list = []; inside(q, 78, h => list.push(h)); list.sort((a, b) => a - b); spread[q.id] = list[Math.floor(list.length * .96)] - list[Math.floor(list.length * .04)]; } for (const [id, s] of Object.entries(spread)) assert.ok(s > (id === 'hollow' ? .8 : 6), id + ' ' + s.toFixed(1));
-  const of = id => W.zones.find(q => q.id === id); assert.ok(S.at(of('lake').base.x, of('lake').base.z) > 15); assert.ok(S.at(of('obsidian').arena.x, of('obsidian').arena.z) > 12); let rim = 0; for (let a = 0; a < 6.28; a += .05) { const k = 1 / Math.max(Math.abs(Math.sin(a)) / (W.x + 40), Math.abs(Math.cos(a)) / (W.z + 40)); if (S.rise(Math.sin(a) * k, Math.cos(a) * k) < -1) rim++; } assert.ok(rim > 105, 'the sea lies all round: ' + rim);
+  const of = id => W.zones.find(q => q.id === id); assert.ok(S.at(of('lake').base.x, of('lake').base.z) > 15); assert.ok(S.at(of('obsidian').arena.x, of('obsidian').arena.z) > 12); let rim = 0; for (let a = 0; a < 6.28; a += .05) { const k = 1 / Math.max(Math.abs(Math.sin(a)) / (W.x + 150), Math.abs(Math.cos(a)) / (W.z + 150)); if (S.rise(Math.sin(a) * k, Math.cos(a) * k) < -1) rim++; } assert.ok(rim > 105, 'the sea lies all round: ' + rim);
 });
 test('roads climb gently and nothing you walk on is a wall', () => {
   for (const r of [...W.roads, ...W.spurs]) for (let i = 1; i < r.points.length; i++) { const a = r.points[i - 1], b = r.points[i], d = Math.hypot(a.x - b.x, a.z - b.z); if (d > .5) assert.ok(Math.abs(S.at(a.x, a.z) - S.at(b.x, b.z)) / d < .75, `${a.x | 0},${a.z | 0}`); }
@@ -19,7 +19,7 @@ test('roads climb gently and nothing you walk on is a wall', () => {
 });
 test('water lies level', () => { for (const p of W.stream) if (Math.abs(p.x) < W.x && Math.abs(p.z) < W.z) assert.ok(S.at(p.x, p.z) < .6, `${p.x | 0},${p.z | 0}`); for (const p of W.ponds) assert.ok(S.at(p.x, p.z) < .5); });
 test('it is the same map every time, and fights never see it', () => {
-  let sum = 0; for (let i = 0; i < S.H.length; i++) { assert.ok(Number.isFinite(S.H[i]) && S.H[i] >= S.SEA - 1e-4 && S.H[i] < 70); sum = (sum * 31 + Math.round(S.H[i] * 10)) % 1000003; } assert.equal(S.H.length, S.NX * S.NZ); assert.ok(sum !== 0);
+  let sum = 0; for (let i = 0; i < S.H.length; i++) { assert.ok(Number.isFinite(S.H[i]) && S.H[i] >= S.SEA - 1e-4 && S.H[i] < 88); sum = (sum * 31 + Math.round(S.H[i] * 10)) % 1000003; } assert.equal(S.H.length, S.NX * S.NZ); assert.ok(sum !== 0);
   for (const f of ['./slimo-realm.js', './slimo-realm-net.js', './slimo-legend.js', './slimo-beasts.js', './worker.js', './slimo-combat-core.js']) assert.doesNotMatch(read(f), /SlimoHills/); assert.equal(S.lift(150, -60), 0); // Off until the open world is drawn.
 });
 test('hand-written shaders get the height too, and the sky does not', () => {

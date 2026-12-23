@@ -44,7 +44,7 @@ const SlimoGround = (() => {
   const SPARSE = { lake: .34, ruins: .5, crystals: .46, obsidian: .42 }; // Thin, dry tufts in the lands that have no meadow.
 
   function create({ T, renderer, world, root, floor, patch, seeded, shared, wind, time, coarse, sun, ring }) {
-    const W = world.x * 2 + 110, D = world.z * 2 + 110, G = world.grid;
+    const W = world.wide, D = world.deep, G = world.grid;
     const sunTo = { value: new T.Vector2(.5, .5) }, sunDir = { value: new T.Vector3(0, 1, 0) };
     // ------------------------------------------------------------ the four surfaces
     const sheet = new T.WebGLRenderTarget(coarse ? 512 : 1024, coarse ? 512 : 1024, { wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, depthBuffer: false, stencilBuffer: false, generateMipmaps: true });
@@ -76,12 +76,12 @@ const SlimoGround = (() => {
     // For the grass: how high it may grow, how thick the clumps are, how dry it is.
     const open = new Uint8Array(G.width * G.height * 4), TW = Math.ceil(G.width / TILE), TH = Math.ceil(G.height / TILE), grows = new Uint8Array(TW * TH);
     // It gets short towards the beach and ends before the sand, so not one blade stands on the water.
-    const hills = globalThis.SlimoHills, shore = (x, z) => { const e = world.sea ? world.sea.ring(x, z) : Math.hypot(x / world.x, z / world.z); return e < .9 ? 1 : (1 - step(.945, .972, e)) * (hills?.rise ? step(1.5, 2.9, hills.rise(x, z)) : 1); };
+    const hills = globalThis.SlimoHills, shore = (x, z) => { const s = world.sea.coast(x, z); return s > 62 ? 1 : step(lerp(33, 14, world.sea.rocky(x, z)), lerp(48, 26, world.sea.rocky(x, z)), s + (two(x * .15, z * .15) - .5) * 14) * (Math.hypot(x - world.sea.peak.x, z - world.sea.peak.z) < world.sea.peak.r + 3 ? 0 : 1); }, lerp = (a, b, k) => a + (b - a) * k;
     // Land and noise change slowly, so one answer serves a square of two by two metres.
     for (let z = 0; z < G.height; z += 2) for (let x = 0; x < G.width; x += 2) {
       const wx = x + 1 - G.width / 2, wz = z + 1 - G.height / 2; let v = -1, thick = 0, dry = 0;
       for (let c = 0; c < 4; c++) {
-        const px = x + (c & 1), pz = z + (c >> 1); if (G.at(px + .5 - G.width / 2, pz + .5 - G.height / 2) !== G.kinds.FREE || Math.hypot((px + .5 - G.width / 2) / world.x, (pz + .5 - G.height / 2) / world.z) > .985 || world.castle.near(px + .5 - G.width / 2, pz + .5 - G.height / 2)) continue;
+        const px = x + (c & 1), pz = z + (c >> 1); if (G.at(px + .5 - G.width / 2, pz + .5 - G.height / 2) !== G.kinds.FREE || world.sea.coast(px + .5 - G.width / 2, pz + .5 - G.height / 2) < 8 || world.castle.near(px + .5 - G.width / 2, pz + .5 - G.height / 2)) continue;
         if (v < 0) {
           thick = one(wx * .31, wz * .31) * .6 + two(wx * .12, wz * .12) * .4; dry = step(.52, .86, two(wx * .16 + 9, wz * .16)) * 255; v = 1;
           if (world.inTown(wx, wz)) v = .55; else { const q = world.landAt(wx, wz), lean = SPARSE[q.id]; if (lean) v = (wx - q.arena.x) ** 2 + (wz - q.arena.z) ** 2 < (q.arena.r + 2) ** 2 || (wx - q.base.x) ** 2 + (wz - q.base.z) ** 2 < 400 ? 0 : lean * step(.5, .66, thick); }
@@ -96,19 +96,24 @@ const SlimoGround = (() => {
     // One light code for all: the surface's height darkens the hollows, and a second look toward the sun gives it relief.
     const look = { gfxSheet: { value: sheet.texture }, gfxSplat: { value: splatMap }, gfxSunTo: sunTo, gfxPaving: { value: paving.texture } };
     // Outside the old edge the land goes down to the sea: bare rock on the steep, sand on the beach, dark and wet where waves reach.
-    const COAST = `{float rim=smoothstep(.93,.985,length(vAt/vec2(${world.x.toFixed(1)},${world.z.toFixed(1)}))),low=1.-smoothstep(1.4,3.4,vShore+(wide-.5)*2.2),flat01=1.-vSteep;vec3 sand=vec3(.86,.70,.45)*mix(.88,1.12,wide)*mix(.93,1.07,h),rock=vec3(.40,.37,.35)*mix(.55,1.4,h)*mix(.8,1.25,wide)*(1.+lit)*mix(1.12,.86,fract(vShore*.34+wide*.6));sand*=mix(.56,1.,smoothstep(-.1,.75,vShore));sand=mix(sand,vec3(.16,.38,.40)*mix(.8,1.2,wide),smoothstep(-.4,-3.6,vShore));
-          diffuseColor.rgb=mix(diffuseColor.rgb,rock,rim*vSteep*smoothstep(-6.,.5,vShore));diffuseColor.rgb=mix(diffuseColor.rgb,sand,rim*low*max(flat01,smoothstep(.2,-.8,vShore)));}`;
+    const COAST = `{float sandy=smoothstep(mix(47.,20.,vCoast.y),mix(37.,9.,vCoast.y),vCoast.x+(wide-.5)*16.)*smoothstep(7.5,4.2,vShore),rim=smoothstep(64.,40.,vCoast.x),flat01=1.-vSteep;
+          // Sand: soft dunes, ripples from the wind, grains, dark and smooth where the waves reach.
+          float away2=length(gfxEyeAt-vec3(vAt.x,vHigh,vAt.y)),close01=smoothstep(46.,10.,away2),dry=smoothstep(.10,.75,vShore),bend=texture2D(gfxSheet,vAt*.011).g*9.+wide*2.,rip=sin(dot(vAt,vec2(.62,.78))*4.6+bend*3.)*close01*dry;
+          vec3 sand=vSand*mix(.94,1.07,wide)*(1.+rip*.055)*mix(.97,1.035,h);sand*=mix(vec3(.66,.60,.55),vec3(1.),smoothstep(-.05,.62,vShore+(wide-.5)*.3));sand=mix(sand,sand*vec3(.74,1.02,1.0),smoothstep(-.1,-1.4,vShore));sand=mix(sand,vec3(.10,.34,.38)*mix(.8,1.2,wide),smoothstep(-1.6,-5.,vShore));
+          // Granite: grey, with rust in the cracks and green on every ledge. High on the mountain it is nearly all green.
+          vec3 rock=mix(vec3(.43,.40,.37),vec3(.50,.40,.31),wide)*mix(.55,1.35,h)*(1.+lit)*mix(1.10,.84,fract(vShore*.21+wide*.9));float up2=smoothstep(6.,16.,vShore),leafy=up2*smoothstep(.52,.70,wide+h*.22+(1.-vSteep)*.35);vec3 wood=mix(vec3(.05,.13,.03),vec3(.17,.31,.07),h*.7+wide*.4)*mix(.8,1.2,wide);rock=mix(rock,wood,leafy*.92);
+          diffuseColor.rgb=mix(diffuseColor.rgb,rock,max(rim*vSteep*smoothstep(-6.,.5,vShore),up2*rim*vCoast.y*smoothstep(14.,22.,vShore)));diffuseColor.rgb=mix(diffuseColor.rgb,sand,sandy*max(flat01,smoothstep(.2,-.8,vShore)));}`;
     function surface(mat, kind) {
       return patch(mat, 'ground ' + kind, shader => {
         Object.assign(shader.uniforms, look);
-        shader.vertexShader = 'varying vec2 vAt;varying float vSteep,vFlat,vHigh,vShore;\n' + shader.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\nvAt=(modelMatrix*vec4(transformed,1.)).xz;')
+        shader.vertexShader = (kind === 'land' ? 'attribute vec2 coast;attribute vec3 sand;varying vec2 vCoast;varying vec3 vSand;' : '') + 'varying vec2 vAt;varying float vSteep,vFlat,vHigh,vShore;\n' + shader.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\nvAt=(modelMatrix*vec4(transformed,1.)).xz;')
           .replace('#include <defaultnormal_vertex>', `#include <defaultnormal_vertex>
-            vSteep=0.;vFlat=1.;vHigh=0.;vShore=9.;
+            vSteep=0.;vFlat=1.;vHigh=0.;vShore=9.;${kind === 'land' ? 'vCoast=coast;vSand=sand;' : ''}
             #ifdef HILLS
               vec3 hillUp=hillNormal((modelMatrix*vec4(position,1.)).xz);vSteep=smoothstep(.90,.74,hillUp.y);vFlat=smoothstep(.978,.9975,hillUp.y);vHigh=hillLift((modelMatrix*vec4(position,1.)).xz);${kind === 'land' ? 'vShore=hillRaw((modelMatrix*vec4(position,1.)).xz)+position.z+1.3;' : ''}transformedNormal=normalize((viewMatrix*vec4(normalize(vec3(hillUp.x*1.7,hillUp.y,hillUp.z*1.7)),0.)).xyz); // A little steeper for the light than it is, so the shape reads.
             #endif`);
         const blend = kind === 'land' ? `vec4 w=texture2D(gfxSplat,vAt/vec2(${W.toFixed(1)},${D.toFixed(1)})+.5)*1.275;w=mix(w,vec4(0.,.5,1.1,w.w*.35),vSteep*.85);vec4 k=w+(mix(a,b,.3)-.45)*.75*smoothstep(.0,.12,w);float top=max(max(k.x,k.y),max(k.z,k.w));k=max(k-(top-.16),0.);k/=dot(k,vec4(1.));` : kind === 'road' ? `vec4 k=vec4(0.,1.,0.,0.),wet4=texture2D(gfxSplat,vAt/vec2(${W.toFixed(1)},${D.toFixed(1)})+.5)*1.275;` : 'vec4 k=vec4(0.,.55,.45,0.);';
-        shader.fragmentShader = 'varying vec2 vAt;varying float vSteep,vShore;uniform sampler2D gfxSheet,gfxSplat,gfxPaving;uniform vec2 gfxSunTo;\n' + shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        shader.fragmentShader = (kind === 'land' ? 'varying vec2 vCoast;varying vec3 vSand;' : '') + 'varying vec2 vAt;varying float vSteep,vShore;uniform sampler2D gfxSheet,gfxSplat,gfxPaving;uniform vec2 gfxSunTo;\n' + shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
           {vec2 q=vAt*${kind === 'town' ? '.46' : '.30'};
           // Real depth: looks along your eye into the hollows, so stones stand out and hide what is behind them.
           vec3 toEye=gfxEyeAt-vec3(vAt.x,vHigh,vAt.y);float away=length(toEye),near01=smoothstep(30.,10.,away);

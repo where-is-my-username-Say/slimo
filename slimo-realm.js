@@ -442,7 +442,7 @@ globalThis.SlimoRealm = (() => {
         for (const m of this.monsters) { if (m.hp <= 0 || m.under || m.state === 'return' || m.air > 1) continue; const dx = m.x - p.x, dz = m.z - p.z, min = m.size * .95 + .8; if (Math.abs(dx) > min || Math.abs(dz) > min) continue; const d = Math.hypot(dx, dz); if (d >= min) continue; const nx = d > .01 ? dx / d : Math.sin(p.r || 0), nz = d > .01 ? dz / d : Math.cos(p.r || 0), gap = min - d, mine = { normal: .15, elite: .6, boss: 1 }[m.rank]; m.x += nx * gap * (1 - mine); m.z += nz * gap * (1 - mine); if (W.isPositionWalkable(p.x - nx * gap * mine, p.z - nz * gap * mine, .7)) { p.x -= nx * gap * mine; p.z -= nz * gap * mine; } } }
     }
     settle(m) { // Never inside a wall, in the water, or in town.
-      const e = Math.hypot(m.x / (W.x - 2), m.z / (W.z - 2)); if (!W.castle.hold(m, Math.min(2, m.size || 1)) && e > 1) { m.x /= e; m.z /= e; } m.blocked = false;
+      if (!W.castle.hold(m, Math.min(2, m.size || 1))) W.sea.keep(m, 2); m.blocked = false;
       for (const c of W.coverNear(m.x, m.z, 3)) { const dx = m.x - c.x, dz = m.z - c.z, d = Math.hypot(dx, dz), min = c.r + m.size * .72; if (d < min) { m.x = c.x + (d > .001 ? dx / d : 1) * min; m.z = c.z + (d > .001 ? dz / d : 0) * min; m.blocked = true; } }
       const t = Math.max(Math.abs(m.x), Math.abs(m.z)), edge = W.town.half + 1.5 + m.size; if (t < edge) { if (Math.abs(m.x) > Math.abs(m.z)) m.x = edge * Math.sign(m.x || 1); else m.z = edge * Math.sign(m.z || 1); }
     }

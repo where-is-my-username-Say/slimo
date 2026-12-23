@@ -88,7 +88,7 @@ globalThis.SlimoNature = (() => {
 
   // ------------------------------------------------------------ grass: what bends it, and the bits that fly up
   const prints = SlimoGraphics.grass, last = { x: 0, z: 0, d: 0, attack: '' }, GREEN = [0x8fd44a, 0x5fae3a, 0xc4e86a];
-  const grassy = (x, z) => !W.sea.atSea(x, z) && W.sea.ring(x, z) < .985 && W.grid.at(x, z) === W.grid.kinds.FREE && ['meadow', 'hollow'].includes(W.landAt(x, z)?.id);
+  const grassy = (x, z) => !W.sea.atSea(x, z) && W.sea.coast(x, z) > 42 - 18 * W.sea.rocky(x, z) && W.grid.at(x, z) === W.grid.kinds.FREE && ['meadow', 'hollow'].includes(W.landAt(x, z)?.id);
   function tread(dt) {
     const p = state.p[localSlot], m = fighters[0]; if (!prints || !p || !m.root.visible) return; const low = m.root.position.y < .5, d = Math.hypot(m.x - last.x, m.z - last.z); if (d > 4) { last.x = m.x; last.z = m.z; }
     // The trail lags behind you, so blades rise again after you have passed.

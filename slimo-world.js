@@ -6,7 +6,7 @@ globalThis.SlimoWorld = (() => {
   // ------------------------------------------------------------ occupancy grid
   // One cell per square metre. Everything solid is stamped here before it exists anywhere else, and
   // place() refuses a spot that is taken, so two objects can never share ground.
-  const FREE = 0, SOLID = 1, WATER = 2, ROAD = 3, PLAZA = 4, KEEP = 5, GW = 2 * x + 12, GH = 2 * z + 12, grid = new Uint8Array(GW * GH), DEG = Math.PI / 180;
+  const FREE = 0, SOLID = 1, WATER = 2, ROAD = 3, PLAZA = 4, KEEP = 5, GW = 2 * x + 260, GH = 2 * z + 260, /* the old land and the capes round it */ OLDX = x + 6, OLDZ = z + 6, grid = new Uint8Array(GW * GH), DEG = Math.PI / 180;
   const cell = (px, pz) => { const cx = Math.floor(px + GW / 2), cz = Math.floor(pz + GH / 2); return cx < 0 || cz < 0 || cx >= GW || cz >= GH ? -1 : cz * GW + cx; };
   const at = (px, pz) => { const c = cell(px, pz); return c < 0 ? SOLID : grid[c]; };
   function eachCell(px, pz, r, visit) { // Cells whose square touches the circle.
@@ -18,6 +18,8 @@ globalThis.SlimoWorld = (() => {
   }
   const clearFor = (px, pz, r, allow = [FREE]) => eachCell(px, pz, r, c => c >= 0 && allow.includes(grid[c]));
   const stamp = (px, pz, r, kind) => eachCell(px, pz, r, c => { if (c >= 0 && !(grid[c] === SOLID && kind !== SOLID)) grid[c] = kind; });
+  // Until everything stands, nothing may be put on the new coast: it is closed off here and opened at the end.
+  for (let c = 0; c < grid.length; c++) { const px = c % GW + .5 - GW / 2, pz = (c / GW | 0) + .5 - GH / 2; if (Math.abs(px) > OLDX || Math.abs(pz) > OLDZ) grid[c] = SOLID; } let opened = false;
   let seed = 721953;
   const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
 
@@ -298,7 +300,7 @@ globalThis.SlimoWorld = (() => {
   function isPositionWalkable(px, pz, clearance = .9) {
     if (castle.inside(px, pz, clearance)) return true;
     { const q = ISLES.isleAt(px, pz); if (q) return ISLES.depth(q, px, pz) > clearance + 1.5 && !(q.castle && castle.solid(px, pz, clearance)) && !ISLES.airy(px, pz, Math.min(1, clearance * .6)) && open(px, pz, clearance); }
-    if (!Number.isFinite(px) || !Number.isFinite(pz) || Math.hypot(px / (x - clearance), pz / (z - clearance)) > 1) return false;
+    if (!Number.isFinite(px) || !Number.isFinite(pz) || (opened ? sea.coast(px, pz) < clearance : Math.hypot(px / (x - clearance), pz / (z - clearance)) > 1)) return false;
     return open(px, pz, clearance);
   }
   // The closest free spot, searched in growing circles. Used for every player and monster spawn.
@@ -426,8 +428,30 @@ globalThis.SlimoWorld = (() => {
   // Props placed later may stand on a monster's home; move the home to free ground.
   for (const n of nodes) if (!isPositionWalkable(n.x, n.z, 1.45)) Object.assign(n, nearestWalkable(n.x, n.z, 1.5));
   for (const q of isles) if (Array.isArray(q.areas[0])) q.areas = q.areas.map(([look, name, ax, az, r]) => ({ look, name, x: ax, z: az, r, zone: q.id }));
+  // What stands on the coast: granite on the capes, palms and bushes behind the sand, huts of straw. slimo-beach.js draws it.
+  function coastline(add, seeded) {
+    for (let c = 0; c < grid.length; c++) { const px = c % GW + .5 - GW / 2, pz = (c / GW | 0) + .5 - GH / 2; if (Math.abs(px) > OLDX || Math.abs(pz) > OLDZ) grid[c] = sea.coast(px, pz) > 1 ? FREE : SOLID; else if (grid[c] === FREE && sea.coast(px, pz) < 1) grid[c] = SOLID; } opened = true;
+    const r = seeded(8821), old = (px, pz) => Math.hypot(px / x, pz / z), spots = [], P = sea.peak, landOf = (px, pz) => landAt(px, pz)?.id, wet = [...stream, ...lava], calm = (px, pz, d) => !wet.some(w => Math.hypot(w.x - px, w.z - pz) < d + 4) && !(boathouse && Math.hypot(boathouse.x - px, boathouse.z - pz) < d + 15) && roadDistance(px, pz) > d + 3 && !nodes.some(n => Math.hypot(n.x - px, n.z - pz) < d + 2.5), put = (kind, px, pz, rad, more = {}) => { const o = { kind, x: px, z: pz, r: rad, land: landOf(px, pz), yaw: r() * 6.283, n: shore.length, ...more }; shore.push(o); return o; }, block = (o, h, rad = o.r) => { add({ kind: 'shore', x: o.x, z: o.z, r: rad, height: h }); stamp(o.x, o.z, rad, SOLID); };
+    add({ kind: 'shore', x: P.x, z: P.z, r: P.foot, height: 99 }); stamp(P.x, P.z, P.foot, SOLID);
+    // Any place on the coast with so many metres to the water.
+    const any = (lo, hi, ok) => { for (let i = 0; i < 60; i++) { const a = r() * 6.283, e = .9 + r() * .45, px = Math.sin(a) * x * e, pz = Math.cos(a) * z * e, s = sea.coast(px, pz); if (s > lo && s < hi && ok(px, pz, s)) return [px, pz, s]; } return null; }, apart = (px, pz, d, of) => !shore.some(o => (!of || of.includes(o.kind)) && Math.hypot(o.x - px, o.z - pz) < d + (of ? 0 : o.r)), fromPeak = (px, pz) => Math.hypot(px - P.x, pz - P.z);
+    // Boulders: heaps of them on every cape, great ones first, small ones leaning on them.
+    for (let i = 0; i < 70; i++) { const at = any(-6, 24, (px, pz) => sea.rocky(px, pz) > .62 && fromPeak(px, pz) > P.foot + 7 && calm(px, pz, 6) && apart(px, pz, 11, ['granite'])); if (!at) continue; const R0 = 3.6 + r() ** 1.5 * 6.4, o = put('granite', at[0], at[1], R0, { tall: R0 * (.95 + r() * .75), big: true }); block(o, 99, R0 * .86);
+      for (let j = 0, n = 2 + r() * 3 | 0; j < n; j++) { const a = r() * 6.283, q = R0 * (.24 + r() * .32), d = R0 * .86 + q * .7, px = o.x + Math.sin(a) * d, pz = o.z + Math.cos(a) * d; if (!calm(px, pz, q)) continue; block(put('granite', px, pz, q, { tall: q * (.8 + r() * .7) }), q * 1.3, q * .86); } }
+    // Stones at the ends of the beaches, green where the tide reaches.
+    for (let i = 0; i < 54; i++) { const at = any(-7, 6, (px, pz) => sea.rocky(px, pz) > .12 && fromPeak(px, pz) > P.foot + 4 && calm(px, pz, 2) && apart(px, pz, 2)); if (at) { const q = .8 + r() * 1.5, o = put('granite', at[0], at[1], q, { tall: q * (.7 + r() * .5), moss: true }); block(o, q * 1.2, q * .8); } }
+    // Palms in small groups that lean to the water. Snow and swamp have trees of their own, so there are fewer.
+    const lean = (px, pz) => Math.atan2(sea.coast(px - 2, pz) - sea.coast(px + 2, pz), sea.coast(px, pz - 2) - sea.coast(px, pz + 2)), sandy = (px, pz) => sea.rocky(px, pz) < .45;
+    for (let i = 0; i < 92; i++) { const at = any(15, 56, (px, pz) => sandy(px, pz) && landOf(px, pz) !== 'lake' && calm(px, pz, 4) && old(px, pz) > .95 && apart(px, pz, 11, ['palm'])); if (!at) continue; for (let j = 0, n = 1 + r() * 3.4 | 0; j < n; j++) { const px = at[0] + (j ? (r() - .5) * 8 : 0), pz = at[1] + (j ? (r() - .5) * 8 : 0); if (!isPositionWalkable(px, pz, 1) || !calm(px, pz, 1.5) || !apart(px, pz, 2.2, ['palm'])) continue; const o = put('palm', px, pz, .42, { lean: lean(px, pz) + (r() - .5) * .9, bend: .15 + r() * .85, size: .85 + r() * .5 }); block(o, 6); } }
+    for (let i = 0; i < 22; i++) { const at = any(9, 26, (px, pz) => sandy(px, pz) && landOf(px, pz) === 'lake' && calm(px, pz, 3) && apart(px, pz, 8)); if (at) { const q = .9 + r() * 1.4, o = put('granite', at[0], at[1], q, { tall: q, snow: true }); block(o, q * 1.2, q * .8); } }
+    // Bushes with thick green leaves behind the sand. You walk through them.
+    for (let i = 0; i < 330; i++) { const at = any(28, 62, (px, pz) => landOf(px, pz) !== 'lake' && calm(px, pz, 2) && old(px, pz) > .93 && isPositionWalkable(px, pz, .6) && fromPeak(px, pz) > P.foot + 3); if (at) for (let j = 0, n = 1 + r() * 3 | 0; j < n; j++) { const px = at[0] + (j ? (r() - .5) * 4 : 0), pz = at[1] + (j ? (r() - .5) * 4 : 0); if (sea.coast(px, pz) > 24) put('bush', px, pz, .7 + r() * .7); } }
+    // One beach where people lie in the sun, in the bay east of the meadow road, and small things in the sand everywhere.
+    for (const [a0, a1, n] of [[1.62, 1.80, 9], [-.13, -.24, 6], [.45, .60, 7]]) for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * i / (n - 1); let e = 1; while (e < 1.4 && sea.coast(Math.sin(a) * x * e, Math.cos(a) * z * e) > 13 + (i % 2) * 3) e += .004; const px = Math.sin(a) * x * e, pz = Math.cos(a) * z * e; if (sea.coast(px, pz) < 8 || !isPositionWalkable(px, pz, 2) || !calm(px, pz, 2)) continue; const o = put('hut', px, pz, .3, { yaw: lean(px, pz) }); block(o, 3); }
+    for (let i = 0; i < 120; i++) { const at = any(3, 20, (px, pz) => sandy(px, pz) && isPositionWalkable(px, pz, .8)); if (at) put(['shell', 'star', 'shell', 'coconut', 'driftwood'][i % 5], at[0], at[1], .3); }
+  }
   // ------------------------------------------------------------ the sea: rocks in the water round the old land, and everything on the new islands
-  let boathouse = null; const stacks = []; {
+  let boathouse = null; const stacks = [], shore = []; sea ||= ISLES.join({ x, z, castle }); {
     const add = o => { cover.push(o); for (let a = Math.floor((o.x - o.r) / 8); a <= Math.floor((o.x + o.r) / 8); a++) for (let b = Math.floor((o.z - o.r) / 8); b <= Math.floor((o.z + o.r) / 8); b++) { const k = key(a, b); if (!coverCells.has(k)) coverCells.set(k, []); coverCells.get(k).push(o); } };
     { // The hill of the Old Mine, drawn in slimo-mine.js. Set down last, so nothing else in the old lands moves for it: two arms of rock round a way in, open to the south.
       const m = structures.find(o => o.kind === 'mine'), drop = o => { for (const l of [cover, structures, ...coverCells.values()]) { const i = l.indexOf(o); if (i >= 0) l.splice(i, 1); } }; for (const c of [...cover]) if (c.kind === 'mine' || ['mesa', 'basalt'].includes(c.kind) && Math.hypot(c.x - m.x, (c.z - m.z + 9)) < 8.6) drop(c); eachCell(m.x, m.z, 3.6, c => { if (c >= 0) grid[c] = FREE; });
@@ -439,11 +463,12 @@ globalThis.SlimoWorld = (() => {
       for (const o of [...trees]) if (hills.some(m => Math.hypot(m.x - o.x, m.z - o.z) < m.r * 1.5 + wide(o) * .6) || o.city && inHouse(o, wide(o) * .7) || kept.some(q => Math.abs(q.x - o.x) < 3 && Math.hypot(q.x - o.x, q.z - o.z) < (wide(q) + wide(o)) * .72)) drop(o); else kept.push(o);
       const m = structures.find(o => o.kind === 'mine'); for (const o of structures.filter(o => o.kind === 'firevent' && Math.hypot(o.x - m.x, o.z - m.z) < 18.5)) drop(o); for (const n of nodes) for (const q of hills) { const d = Math.hypot(n.x - q.x, n.z - q.z), l = q.r * 1.45 + 1.2; if (d < l) Object.assign(n, nearestWalkable(q.x + (n.x - q.x) / d * l, q.z + (n.z - q.z) / d * l, 1.5)); } }
     const seeded = n => () => { n = (Math.imul(n, 1664525) + 1013904223) >>> 0; return n / 4294967296; }, rnd = seeded(5150);
-    for (let i = 0; i < 64; i++) { const a = i / 64 * Math.PI * 2 + rnd() * .08, d = 1.075 + rnd() * .12, o = { kind: 'seastack', x: Math.sin(a) * x * d, z: Math.cos(a) * z * d, r: 1.6 + rnd() ** 2 * 5, yaw: rnd() * 6.28, height: 99, land: landAt(Math.sin(a) * x * .9, Math.cos(a) * z * .9).id }; o.tall = o.r * (1.2 + rnd() * 1.3); if (rnd() < .3 || castle.along(o.x, o.z).s > 240 && Math.abs(castle.along(o.x, o.z).t) < 60 || Math.abs(a - 4.6) < .22) continue; stacks.push(o); add(o); }
+    for (let i = 0; i < 64; i++) { const a = i / 64 * Math.PI * 2 + rnd() * .08, d = 1.075 + rnd() * .12, o = { kind: 'seastack', x: Math.sin(a) * x * d, z: Math.cos(a) * z * d, r: 1.6 + rnd() ** 2 * 5, yaw: rnd() * 6.28, height: 99, land: landAt(Math.sin(a) * x * .9, Math.cos(a) * z * .9).id }; o.tall = o.r * (1.2 + rnd() * 1.3); if (rnd() < .3 || castle.along(o.x, o.z).s > 240 && Math.abs(castle.along(o.x, o.z).t) < 60 || Math.abs(a - 4.6) < .22) continue; { const ux = Math.sin(a) * x, uz = Math.cos(a) * z, far = (d - 1) * 294; let e = .97; while (e < 1.6 && sea.coast(ux * e, uz * e) > -far) e += .01; o.x = ux * e; o.z = uz * e; if (ISLES.isleAt(o.x, o.z, 12)) continue; } stacks.push(o); add(o); }
     let best = null; for (let i = 0; i < 90; i++) { const a = 4.6 + (i % 2 ? 1 : -1) * i * .009, hx = Math.sin(a) * x * .962, hz = Math.cos(a) * z * .962; if (isPositionWalkable(hx, hz, 6.5) && roadDistance(hx, hz) > 7 && !nodes.some(n => Math.hypot(n.x - hx, n.z - hz) < 9)) { best = { x: hx, z: hz, yaw: Math.atan2(-hx, -hz) }; break; } } must(best, 'boat house'); best.r = 3.6; best.door = { x: best.x + Math.sin(best.yaw) * 5.6, z: best.z + Math.cos(best.yaw) * 5.6 }; boathouse = best; for (const [lx, lz, r] of [[0, 0, 3], [-2, -2, 1.6], [2, -2, 1.6], [-2, 2.2, 1.3], [2, 2.2, 1.3]]) add({ kind: 'boathouse', x: best.x + lx * Math.cos(best.yaw) + lz * Math.sin(best.yaw), z: best.z + lz * Math.cos(best.yaw) - lx * Math.sin(best.yaw), r, height: 6 });
+    coastline(add, seeded);
     for (const q of isles) { const own = [], got = ISLES.furnish(q, { cover: { push: o => { add(o); own.push(o); }, some: run => own.some(run) }, /* only its own things: the others are far away, and there are thousands */ seeded, walk: nearestWalkable, world: { castle } }); q.things = got.things; for (const n of got.nodes) nodes.push({ id: nodes.length + 1, zone: q.id, tier: q.tier, ...n }); for (const c of got.chests) chests.push({ id: chests.length + 1, zone: q.id, tier: q.tier, ...c }); if (got.check) checkpoints.push({ id: checkpoints.length + 1, kind: 'checkpoint', name: q.arena.name, r: .9, height: 2.4, isle: true, ...got.check }); }
   }
-  return Object.freeze({ x, z, isles, stacks, boathouse, land: id => zones.find(q => q.id === id) || isles.find(q => q.id === id), sea: (sea ||= ISLES.join({ x, z, castle })), castle, ring, rocks, trees, cover, structures, landmarks, town, zones, zoneAt, landAt, roads, spurs, roadDistance, buildings, buildingAt, stands, houses, towers, gates, blocks, bridges, stream, lava, boards, fissures, ice, banks, npcs, props, lamps, ponds, walls, nodes, chests, totems, shrines, secrets, dens, checkpoints, plaza, inTown, coverNear, isPositionWalkable, nearestWalkable, grid: { width: GW, height: GH, at, kinds: { FREE, SOLID, WATER, ROAD, PLAZA, KEEP } }, spells, passives, stat, buildKeys, cleanBuild, insideRing, wallSegments,
+  return Object.freeze({ x, z, wide: 2 * x + 342, deep: 2 * z + 342, isles, stacks, shore, boathouse, land: id => zones.find(q => q.id === id) || isles.find(q => q.id === id), sea: (sea ||= ISLES.join({ x, z, castle })), castle, ring, rocks, trees, cover, structures, landmarks, town, zones, zoneAt, landAt, roads, spurs, roadDistance, buildings, buildingAt, stands, houses, towers, gates, blocks, bridges, stream, lava, boards, fissures, ice, banks, npcs, props, lamps, ponds, walls, nodes, chests, totems, shrines, secrets, dens, checkpoints, plaza, inTown, coverNear, isPositionWalkable, nearestWalkable, grid: { width: GW, height: GH, at, kinds: { FREE, SOLID, WATER, ROAD, PLAZA, KEEP } }, spells, passives, stat, buildKeys, cleanBuild, insideRing, wallSegments,
     starterBuild: Object.freeze({power:2,swift:2,colossus:1,guard:1,fire:1,frost:1}),
-    spawn: Object.freeze({x: 0, z: 18.5}), protocol: 12, duelProtocol: 8, playerBytes: 40, buildPoints: 18 });
+    spawn: Object.freeze({x: 0, z: 18.5}), protocol: 13, duelProtocol: 8, playerBytes: 40, buildPoints: 18 });
 })();

@@ -1,3 +1,7 @@
+# The new coast
+
+The big island is no longer round. It has capes, bays and big sandy beaches with palms, granite boulders, straw huts, a sandbar with a small islet, and a green mountain by the sea. The water at the shore is shallow and clear, with light on the sand. The main menu now stands on the beach.
+
 # Small phones
 
 On very small phones the settings button was off the screen and the skill map buttons lay over each other. Now everything fits.

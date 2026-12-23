@@ -85,5 +85,5 @@ test('solo code stays out of online play', () => {
   assert.match(game, /if \(!rank \|\| !state\.run\) return;/);
   assert.match(account, /if\(ready\) \$\('accountGate'\)\.hidden = true;/);
   assert.ok(html.indexOf('./slimo-solo.js') < html.indexOf('./slimo-game.js') && html.indexOf('./slimo-solo-ui.js') > html.indexOf('./slimo-wardrobe.js'));
-  assert.equal(globalThis.SlimoWorld.protocol, 12);
+  assert.equal(globalThis.SlimoWorld.protocol, 13);
 });

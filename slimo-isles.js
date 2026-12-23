@@ -135,7 +135,24 @@ globalThis.SlimoIsles = (() => {
 
   // ------------------------------------------------------------ rules that need the map. world is the unfinished map.
   function join(W) {
-    const cape = () => 99, ring = (x, z) => Math.hypot(x / W.x, z / W.z);
+    // The coast of the old land. s: metres to the water, more than nothing on land. rocky: 1 on a cape of rock, 0 on a beach.
+    // Seven capes reach out, the bays between them are beaches, and one sandbar leads to a small islet.
+    const X0 = W.x, Z0 = W.z, M0 = 294, C = 3, CN = 323, HALF = (CN - 1) * C / 2, S = new Float32Array(CN * CN), R = new Float32Array(CN * CN), dirOf = (a, e) => [Math.sin(a) * X0 * e, Math.cos(a) * Z0 * e];
+    // from (angle, how far out), to (angle, how far out), width at the root and at the tip, rock or sand
+    const CAPES = [[2.80, .90, 2.70, 1.24, 78, 54, 1], [1.50, .92, 1.30, 1.36, 58, 18, 1], [.80, .95, .98, 1.16, 34, 17, 1], [.20, .95, -.06, 1.27, 52, 12, 0], [-.74, .92, -.86, 1.34, 72, 24, 1], [-1.30, .97, -1.22, 1.13, 26, 15, 1], [-2.14, .92, -2.34, 1.33, 60, 20, 1], [-2.86, .95, -2.96, 1.15, 34, 18, 1], [-.33, 1.05, -.30, 1.27, 8, 5, 0], [-.30, 1.30, -.27, 1.31, 19, 19, 0]].map(([a, e, b, f, r0, r1, rock]) => { const [x0, z0] = dirOf(a, e), [x1, z1] = dirOf(b, f), dx = x1 - x0, dz = z1 - z0; return { x0, z0, dx, dz, l: dx * dx + dz * dz, r0, r1, rock }; });
+    // The beaches lie outside the old edge. Only where a river comes out and at the boat house the sea still comes up to it.
+    const MOUTHS = [[2.40, .13], [1.89, .13], [-1.683, .10]], wave = (a, n, o) => Math.sin(a * n + o), turn = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+    for (let j = 0, k = 0; j < CN; j++) for (let i = 0; i < CN; i++, k++) {
+      const x = i * C - HALF, z = j * C - HALF, a = Math.atan2(x / X0, z / Z0), e = Math.sqrt((x / X0) ** 2 + (z / Z0) ** 2); let out = 34 + 17 * wave(a, 2, 2.2) + 13 * wave(a, 3, -.9) + 9 * wave(a, 5, 1.2) + 4 * wave(a, 11, 4); for (const [m, w] of MOUTHS) out *= .06 + .94 * smooth(w * .35, w * 2.1, turn(a, m));
+      let s = (1 - e) * M0 + out, rock = 0; if (e > .7) for (const c of CAPES) { const u = clamp(((x - c.x0) * c.dx + (z - c.z0) * c.dz) / c.l, 0, 1), px = c.x0 + c.dx * u - x, pz = c.z0 + c.dz * u - z, d = c.r0 + (c.r1 - c.r0) * u - Math.sqrt(px * px + pz * pz), K = c.r0 < 10 ? 9 : 30, h = clamp(.5 + .5 * (d - s) / K, 0, 1); s = s + (d - s) * h + K * h * (1 - h) * .7; if (c.rock) rock = Math.max(rock, smooth(-26, 8, d) * smooth(.0, .45, u + (d > 0 ? .1 : 0))); }
+      S[k] = s + 1.6 * Math.sin(x * .13 + 2 * Math.sin(z * .07)) * Math.sin(z * .11 + 1); R[k] = rock;
+    }
+    const read = (F, x, z) => { const u = clamp((x + HALF) / C, 0, CN - 1.001), v = clamp((z + HALF) / C, 0, CN - 1.001), i = u | 0, j = v | 0, f = u - i, g = v - j, k = j * CN + i; return (F[k] * (1 - f) + F[k + 1] * f) * (1 - g) + (F[k + CN] * (1 - f) + F[k + CN + 1] * f) * g; };
+    const coast = (x, z) => Math.abs(x) >= HALF || Math.abs(z) >= HALF ? (1 - Math.hypot(x / X0, z / Z0)) * M0 : read(S, x, z), rocky = (x, z) => read(R, x, z), ring = (x, z) => 1 - coast(x, z) / M0, cape = () => 99;
+    // Brings something that went over the edge back to it. True when it did.
+    const keep = (p, c = 0) => { let out = false; for (let i = 0; i < 4; i++) { const s = coast(p.x, p.z) - c; if (s >= 0) break; out = true; const gx = coast(p.x + 1.5, p.z) - coast(p.x - 1.5, p.z), gz = coast(p.x, p.z + 1.5) - coast(p.x, p.z - 1.5), l = Math.hypot(gx, gz) || 1; p.x += gx / l * (.03 - s); p.z += gz / l * (.03 - s); } return out; };
+    // The green mountain at the end of the first cape. Nobody can walk up there.
+    const [PX, PZ] = dirOf(2.70, 1.22), PEAK = { x: PX, z: PZ, r: 45, foot: 33, high: 74 };
     // In the open water: past the edge of the main land, not on an island, not at the castle.
     const atSea = (x, z) => ring(x, z) > 1 && !W.castle.near(x, z, 4) && !isleAt(x, z);
     // Keeps something where it may be. True when the edge of the old map does not count for it.
@@ -143,7 +160,7 @@ globalThis.SlimoIsles = (() => {
       if (ring(p.x, p.z) <= 1) return false; if (p.boat && inSky(p.x, p.z) && depth(SKY, p.x, p.z) > -2 && (tread(p.x, p.z) > 0 || gone(p.x, p.z, 1.5))) { /* A boat cannot climb these cliffs: out to sea, or back to the beach. */ const dx = p.x - SKY.x, dz = p.z - SKY.z, r = Math.hypot(dx, dz) || 1; if (depth(SKY, p.x, p.z) < 14) { const k = (shore(SKY, p.x, p.z) + 2.4) / r; p.x = SKY.x + dx * k; p.z = SKY.z + dz * k; } else p.z = SKY.z + CUTS[0](dx) + CUTS[1](dx) + 1.6; p.kx *= .4; p.kz *= .4; return true; } if (p.boat) { const e = EDGE - 6; if (Math.abs(p.x) > e || Math.abs(p.z) > e) { p.x = clamp(p.x, -e, e); p.z = clamp(p.z, -e, e); p.kx *= .4; p.kz *= .4; } return true; }
       const q = isleAt(p.x, p.z, 26); if (!q) return false; if (q.castle && W.castle.wall(p, c)) return true; const d = depth(q, p.x, p.z) - 1.5 - c; if (d < 0) { const r = Math.hypot(p.x - q.x, p.z - q.z) || 1, k = (r + d) / r; p.x = q.x + (p.x - q.x) * k; p.z = q.z + (p.z - q.z) * k; if (p.kx !== undefined) { p.kx *= .5; p.kz *= .5; } } return true;
     }
-    return { atSea, hold, cape, ring };
+    return { atSea, hold, cape, ring, coast, rocky, keep, peak: PEAK, at: dirOf };
   }
   // ------------------------------------------------------------ the boat. The page and the world both call this right before a step, so they agree.
   // On water it is fast and drifts, on land it is slow and slides downhill. slope: how the ground climbs along x and z, if anybody knows.
@@ -166,11 +183,11 @@ globalThis.SlimoIsles = (() => {
   // lost, or on your way to an island whose turn has not come. open: islands you have beaten, and the next one.
   const CALM = 105, WAY = 125;
   function calm(x, z, W, open) {
-    if (Math.hypot(x, z) < Math.hypot(W.x * x, W.z * z) / (Math.hypot(x, z) || 1) + CALM || W.castle.near(x, z, 40)) return true; let from = { x: 0, z: 0 };
+    if (Math.hypot(x, z) < Math.hypot(W.x * x, W.z * z) / (Math.hypot(x, z) || 1) + CALM + 40 || W.castle.near(x, z, 40)) return true; let from = { x: 0, z: 0 };
     for (const q of open) { if (Math.hypot(x - q.x, z - q.z) < q.r + CALM) return true; const dx = q.x - from.x, dz = q.z - from.z, u = clamp(((x - from.x) * dx + (z - from.z) * dz) / (dx * dx + dz * dz), 0, 1); if (Math.hypot(from.x + dx * u - x, from.z + dz * u - z) < WAY) return true; from = q; } return false;
   }
   // The current of the storm: straight to the landing of the island, or round the old land when that is in the way.
-  const ROUND = 380;
+  const ROUND = 432; // Outside every cape.
   function currentAt(x, z, to) {
     const g = to.landing || to, dx = g.x - x, dz = g.z - z, d = Math.hypot(dx, dz) || 1, u = clamp(-(x * dx + z * dz) / (d * d), 0, 1), r = Math.hypot(x, z) || 1; let vx = dx / d, vz = dz / d;
     if (Math.hypot(x + dx * u, z + dz * u) < ROUND - 14 && d > 60) { const side = x * dz - z * dx > 0 ? 1 : -1, push = clamp((ROUND + 12 - r) / 60, -1, 1); vx = -z / r * side + x / r * push; vz = x / r * side + z / r * push; const l = Math.hypot(vx, vz) || 1; vx /= l; vz /= l; }

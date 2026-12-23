@@ -1205,7 +1205,7 @@ groveSky.material.userData.level = true; groveSky.renderOrder = 50; // Last of t
 
 // A plain stand-in. slimo-ground.js puts the painted lands on this floor as soon as they exist.
 const meadowFloorTex = texture(16, 16, (c, w, h) => { c.fillStyle = '#688458'; c.fillRect(0, 0, w, h); });
-const meadowFloor = addMesh(SlimoHills.can ? SlimoHills.ground() : new T.PlaneGeometry(MEADOW_X*2+110, MEADOW_Z*2+110), standard(0xffffff, { map: meadowFloorTex, roughness: 1 }), groveRoot, 0, -.004, 0);
+const meadowFloor = addMesh(SlimoHills.can ? SlimoHills.ground() : new T.PlaneGeometry(WORLD.wide, WORLD.deep), standard(0xffffff, { map: meadowFloorTex, roughness: 1 }), groveRoot, 0, -.004, 0);
 meadowFloor.rotation.x = -Math.PI / 2;
 meadowFloor.receiveShadow = true;
 meadowFloor.renderOrder = 40; // After everything that stands on it: covered ground is never painted.
