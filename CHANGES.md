@@ -1,3 +1,7 @@
+# Readable prompts
+
+The small tag for boarding, talking and going in is bright enough to read.
+
 # A fishing rod in your hand
 
 Take out your rod with the new button wherever there is water: on a beach, a pier, a pond or your ship. Look at the water, hold Cast, let go. The longer the bar, the further the float flies, and a full bar is a perfect cast. The good places still have more fish. Walking away reels it in. On a ship you stand at the rail while you fish. The button that asks you to talk or go in is small now and does not cover the picture. The plank to the trader in the harbour is where it belongs.
