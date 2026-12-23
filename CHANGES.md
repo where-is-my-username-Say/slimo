@@ -1,3 +1,7 @@
+# Two new songs
+
+The calm sea has a piano waltz with waves, gulls and slime drops in it. Slimo City plays a warm market tune with lute, ocarina, accordion and clapping hands.
+
 # The camera stays with you
 
 Under a cliff or on a steep shore the camera comes closer and looks at your slime, not out to sea.

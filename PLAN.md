@@ -161,3 +161,4 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 10.16, 10.15.0: a new song for Slimo City, four minutes of storm.** Nothing is drawn on the screen in a storm any more.
 - [x] **Phase 10.17, 10.15.1: the beaches of the first island.** The page used the old round coast, the server the new one, and the slime was thrown to and fro. Both use one coast now.
 - [x] **Phase 10.18, 10.15.2: the camera on steep shores.** It comes nearer and looks at you.
+- [x] **Phase 10.19, 10.16.0: a piano at sea, market day in the city.** Two new songs.
