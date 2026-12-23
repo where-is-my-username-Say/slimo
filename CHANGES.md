@@ -1,3 +1,7 @@
+# Camps and small things
+
+Monster camps have ridge tents with stripes, poles and a bed inside instead of plain pyramids. The small buttons in duels can be read on every background.
+
 # Mountains and ice
 
 The striped cones are gone. Mountains on all islands and in the Frozen Peaks have ridges, gullies, ledges and snow now. The Mirror Lake shows its ice instead of a white glare.

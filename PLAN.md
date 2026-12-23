@@ -101,3 +101,4 @@ Rules: known from its shadow alone; own idle, walk, attack, hurt and death; boss
 - [x] **Phase 7, 9.8.1: homes for the small bosses.** All 21 have a round floor, posts and a landmark of their own.
 - [x] **Phase 7, 9.9: a new look for the interface.** Glass panels, new fonts, the main menu over the sea at dusk, and the skill map on one light canvas so phones no longer run out of memory.
 - [x] **Phase 7, 9.9.1: mountains and ice.** Every mountain cut anew with ridges, ledges and snow; the frozen lake is no longer blinding.
+- [x] **Phase 7, 9.9.2: camps and small things.** Real tents in the monster camps, calmer buttons in duels.
