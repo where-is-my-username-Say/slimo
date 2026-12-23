@@ -88,3 +88,7 @@ Read this before every phase. Tick a phase when it is live. Do not change the pl
 - [x] **Phase 6, 9.5: the rest.** Small fixes for about 25 more (legs, faces, hands), new Index pictures, lag check.
 
 Rules: known from its shadow alone; own idle, walk, attack, hurt and death; bosses also an entrance and a tired pose. Attacks keep timing and damage. Each is looked at from several sides and in a real fight, and adds no lag.
+
+# Slimo 9.6: boat, shore and people
+
+- [x] **Phase 7, 9.6: boat, shore and the people of the city.** New boat that sails bends with you seated in it, real waves behind it, the lost question, storm in the rain, clipping fixed, 18 new townsfolk.

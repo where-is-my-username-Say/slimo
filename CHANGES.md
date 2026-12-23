@@ -1,3 +1,13 @@
+# 9.6.0: Boat, shore and people
+
+- **Boat:** new, bigger boat. You sit still in it while the boat turns, sails bends and leans. Friends sit in theirs too.
+- **Waves:** two rows of waves, white water and foam that falls apart, all part of the sea. Spray at the bow.
+- **Lost:** the sea only asks "Are you lost?". Yes: a storm carries you to the next island. No: nothing happens, and it does not ask again for a while.
+- **Storm:** when it rains, the sea is stormy. It rocks the boat but never carries you off.
+- **People:** 8 shopkeepers and 10 kinds of citizens with new bodies, clothes, arms and faces. They wave, talk, sweep, dig, carry their shopping and sleep. The hen is new too. Lost slimes in bubbles look like them.
+- **Shore:** no grass and no flowers on the water. The water ends exactly at the beach. Far islands no longer look broken.
+- **Clipping:** trees out of mountains, houses and other trees, houses and windmills on the islands apart, arches in the carnival straight. Citizens no longer stand in flower beds or in each other.
+
 # 9.5: the first ones you meet, and the animals
 
 - **27 more monsters have new bodies**, not only small fixes: Sproutling, Shroomy, Lantern Wisp, Night Hopper, Mud Crab, Bubbler, Mudfrog, Dust Bat, Shard Crawler, Cinderling, Ladybully, Grumblebee, Pumpkin Jack, Boo, Sir Snail, Zap Jelly, Scarab, Hot Head, Sewer Rat, Skeleton, Moss Druid, Bristle Boar, Mud Lurker, Marsh Heron, Little Mammoth, Blink Cat and Spark Drone. That makes 74 in all.

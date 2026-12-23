@@ -88,7 +88,7 @@ globalThis.SlimoNature = (() => {
 
   // ------------------------------------------------------------ grass: what bends it, and the bits that fly up
   const prints = SlimoGraphics.grass, last = { x: 0, z: 0, d: 0, attack: '' }, GREEN = [0x8fd44a, 0x5fae3a, 0xc4e86a];
-  const grassy = (x, z) => W.grid.at(x, z) === W.grid.kinds.FREE && ['meadow', 'hollow'].includes(W.landAt(x, z)?.id);
+  const grassy = (x, z) => !W.sea.atSea(x, z) && W.sea.ring(x, z) < .985 && W.grid.at(x, z) === W.grid.kinds.FREE && ['meadow', 'hollow'].includes(W.landAt(x, z)?.id);
   function tread(dt) {
     const p = state.p[localSlot], m = fighters[0]; if (!prints || !p || !m.root.visible) return; const low = m.root.position.y < .5, d = Math.hypot(m.x - last.x, m.z - last.z); if (d > 4) { last.x = m.x; last.z = m.z; }
     // The trail lags behind you, so blades rise again after you have passed.
@@ -103,7 +103,7 @@ globalThis.SlimoNature = (() => {
     const turn = .6 + Math.sin(now * .021) * .5, gust = .75 + Math.sin(now * .23) * .25 + Math.sin(now * .61) * .16; { const s = globalThis.SlimoSea?.state; let ax = Math.cos(turn), az = Math.sin(turn); if (s?.sea && s.to) { const d = (m.swept || globalThis.SlimoMoveKind?.swept ? SlimoIsles.currentAt : SlimoIsles.windAt)(m.x, m.z, s.to), q = Math.hypot(d.x, d.z); if (q > .05) { ax = d.x / q; az = d.z / q; } } wind.value.set(ax * gust, az * gust); } eye.value.set(camera.position.x + Math.sin(view.yaw) * 10, 0, camera.position.z + Math.cos(view.yaw) * 10);
     const zone = W.landAt(m.x, m.z)?.id || 'meadow', town = W.inTown(m.x, m.z); mood.uScale.value = renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360)); motes.visible = q > 0 && !still; if (motes.visible) setMood(moodOf(zone, night, town), dt);
     lines.visible = q > 0 && !still && mode !== 'lobby' && !(globalThis.SlimoSea?.state.under > .3); if (lines.visible) { blow(now); lines.material.uniforms.uTone.value.setScalar(1 - night * .45); }
-    flyOn.value += ((!night && !still && !(globalThis.SlimoWeather?.now.rain > .1) && (zone === 'meadow' || zone === 'hollow' || town) ? town ? .7 : 1 : 0) - flyOn.value) * Math.min(1, dt * 1.5); flies.visible = flyOn.value > .02 && q > 0;
+    flyOn.value += ((!night && !still && !globalThis.SlimoSea?.state.sea && !(globalThis.SlimoWeather?.now.rain > .1) && (zone === 'meadow' || zone === 'hollow' || town) ? town ? .7 : 1 : 0) - flyOn.value) * Math.min(1, dt * 1.5); flies.visible = flyOn.value > .02 && q > 0;
     birds.visible = q > 0; if (birds.visible) flyBirds(dt, now); tread(dt);
   }
   // A fight, an explosion or a finisher close by also scares birds.

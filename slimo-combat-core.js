@@ -323,7 +323,7 @@ class MeadowCombat {
       this.retry(p);
       AIR.step(p,{slapHeld:this.active(p)&&p.slapHeld,ready:this.active(p)},dt,[...this.players.values()],this.airApi);
       if(p.suplex)continue;
-      const active=this.active(p),ix=active?p.ix||0:0,iz=active?p.iz||0:0,len=Math.max(1,Math.hypot(ix,iz));
+      const active=this.active(p),way=p.boat&&active?globalThis.SlimoIsles.steer(p,p.ix||0,p.iz||0):null,ix=way?way.x:active?p.ix||0:0,iz=way?way.z:active?p.iz||0:0,len=Math.max(1,Math.hypot(ix,iz));
       const air=p.air>0||p.vy>0,base=p.stun>0?1.15:p.airLand>0?3.4:p.air>0?7.35:p.attack?(p.attack==='nova'?.5:3.9):p.dashTime>0?.54:7.35;
       const speed=base*(p.chill>0?1-p.chillAmount:1)*(p.pace||1),factor=1-Math.exp(-(p.dashTime>0?28:19)*(p.grip??1)*dt);
       p.vx+=(ix/len*speed-p.vx)*factor;p.vz+=(iz/len*speed-p.vz)*factor;

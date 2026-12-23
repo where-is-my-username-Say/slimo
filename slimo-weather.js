@@ -13,10 +13,11 @@ globalThis.SlimoWeather = (() => {
     return { cloud, rain, wet, name: rain > .04 ? 'rain' : wet > .02 && t > stop ? 'clearing' : cloud > .3 ? 'overcast' : 'clear' };
   }
   const FIXED = { clear: { cloud: 0, rain: 0, wet: 0, name: 'clear' }, rain: { cloud: 1, rain: .9, wet: 1, name: 'rain' } };
-  const now = { cloud: 0, rain: 0, wet: 0, name: 'clear', fall: 0 }; let first = true;
+  const now = { cloud: 0, rain: 0, wet: 0, name: 'clear', fall: 0, sky: 0 }; // sky: how hard it rains by itself, without a storm at sea.
+  let first = true;
   // weather setting: 0 changes by itself, 1 always clear, 2 always rain. A change of setting moves there in a few seconds.
   function step(ms, dt, setting = 0, frozen = 0) {
-    let want = setting === 1 ? FIXED.clear : setting === 2 ? FIXED.rain : at(ms), S = globalThis.SlimoSea, wild = S && S.state.sea ? Math.max(S.big.value, S.state.gloom || 0) : 0; if (wild > .02) want = { cloud: Math.max(want.cloud, Math.min(1, wild * 3)), rain: Math.max(want.rain, wild), wet: want.wet, name: wild > .4 ? 'rain' : want.name }; for (const k of ['cloud', 'rain', 'wet']) { const d = want[k] - now[k], most = dt * (k === 'wet' ? .12 : wild > .02 ? .55 : .3); now[k] = first || Math.abs(d) <= most ? want[k] : now[k] + Math.sign(d) * most; }
+    let want = setting === 1 ? FIXED.clear : setting === 2 ? FIXED.rain : at(ms), S = globalThis.SlimoSea, wild = S && S.state.sea ? Math.max(S.big.value, S.state.gloom || 0) : 0; now.sky = want.rain; if (wild > .02) want = { cloud: Math.max(want.cloud, Math.min(1, wild * 3)), rain: Math.max(want.rain, wild), wet: want.wet, name: wild > .4 ? 'rain' : want.name }; for (const k of ['cloud', 'rain', 'wet']) { const d = want[k] - now[k], most = dt * (k === 'wet' ? .12 : wild > .02 ? .55 : .3); now[k] = first || Math.abs(d) <= most ? want[k] : now[k] + Math.sign(d) * most; }
     first = false; now.name = want.name; now.fall = now.rain * (1 - frozen); shared.gfxWet.value[0] = now.wet; shared.gfxWet.value[1] = now.fall; return now;
   }
   // Snow land: there it stays dry, the flakes of slimo-nature.js fall instead.

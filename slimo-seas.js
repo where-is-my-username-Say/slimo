@@ -40,20 +40,22 @@ globalThis.SlimoSeas = (() => {
       // A boat has no arms: slapping, spitting and skills wait until you step out. Doing any of it on land puts the boat away.
       press(p, name) { if (p.boat && name !== 'emote') { if (name === 'jump' && !W.sea.atSea(p.x, p.z)) return super.press(p, name); if (name === 'dash') return p.swept ? false : this.tack(p); if (W.sea.atSea(p.x, p.z)) return false; this.board(p, false); } return super.press(p, name); }
       castSkill(p, key, to) { if (p.boat) { if (W.sea.atSea(p.x, p.z)) return { ok: false, why: 'Not from the boat.' }; this.board(p, false); } return super.castSkill(p, key, to); }
-      tack(p) { if ((p.gustAt || 0) > this.time) return false; p.gustAt = this.time + 3; const a = p.aim || p.r || 0; p.kx += Math.sin(a) * 21; p.kz += Math.cos(a) * 21; this.say('gust', p.x, p.z, { i: p.id, a: +a.toFixed(2) }); return true; }
+      tack(p) { if ((p.gustAt || 0) > this.time) return false; p.gustAt = this.time + 3; const a = Math.hypot(p.vx, p.vz) > 1.4 ? Math.atan2(p.vx, p.vz) : p.aim || p.r || 0; p.kx += Math.sin(a) * 21; p.kz += Math.cos(a) * 21; this.say('gust', p.x, p.z, { i: p.id, a: +a.toFixed(2) }); return true; }
       target(p) { return I.next(id => beat(this.st(p), W.isles.find(q => bosses[q.id] === id)?.id), id => bosses[id]); }
       tickBoat(p, dt) {
         if (!p.boat) { p.grip = 1; p.swept = false; p.lost = 0; p.gloom = Math.max(0, p.gloom - dt * .3); if (W.sea.atSea(p.x, p.z) && !p.leap && !p.beam) { const at = this.shoreNear(p); Object.assign(p, at || W.spawn); } return; }
         const sea = W.sea.atSea(p.x, p.z), to = this.target(p); if (sea) this.gale(p, to, dt); else { p.swept = false; p.lost = 0; p.gloom = Math.max(0, p.gloom - dt * .3); } const wind = !sea ? null : p.swept ? I.currentAt(p.x, p.z, to) : I.windAt(p.x, p.z, to), k = I.sail(p, dt, I.ground.slope?.(p.x, p.z), sea, wind, p.swept); p.pace = p.swept && sea ? k : (p.pace || 1) * k; if (W.inTown(p.x, p.z, 1) || W.castle.near(p.x, p.z) && W.castle.along(p.x, p.z).s > 276) this.board(p, false);
       }
-      // Off the way the sky closes in. After a few seconds the storm takes the boat and does not let go before the next island.
-      // Drifting about for long without getting nearer counts as lost too.
+      // Far off the way, or drifting about for long without getting nearer, the sea only asks whether you are lost. Say yes and a storm
+      // carries the boat to the next island and does not let go before. Say no, or nothing, and nothing happens for a good while.
       gale(p, to, dt) {
         const open = W.isles.filter(q => q === to || beat(this.st(p), q.id)), d = far(p, to.landing), home = W.sea.ring(p.x, p.z) < 1.3; if (home || d < (p.nearest ?? 1e9) - 12) { p.nearest = d; p.idle = 0; } else p.idle = (p.idle || 0) + dt;
-        const lost = !I.calm(p.x, p.z, W, open) || p.idle > 80 && !beat(this.st(p), to.id) && d > to.r; if (!p.swept) { p.lost = lost ? p.lost + dt : Math.max(0, p.lost - dt * 2); if (p.lost > .3 && !p.warned) { p.warned = true; this.tell(p, { t: 'tempest', s: 'near' }); } if (!p.lost) p.warned = false; if (p.lost > 4.5) { p.swept = true; this.tell(p, { t: 'tempest', s: 'take', to: to.id }); } }
-        const want = p.swept ? 1 : Math.min(.55, p.lost * .13); p.gloom += Math.sign(want - p.gloom) * Math.min(Math.abs(want - p.gloom), dt * .32);
+        const lost = !I.calm(p.x, p.z, W, open) || p.idle > 80 && !beat(this.st(p), to.id) && d > to.r; p.lost = lost && !p.swept ? p.lost + dt : 0; if (p.lost > 2.5 && this.time > (p.askAt || 0)) { p.askAt = this.time + 180; p.asked = this.time; this.tell(p, { t: 'tempest', s: 'ask', to: to.id }); }
+        const want = p.swept ? 1 : 0; p.gloom += Math.sign(want - p.gloom) * Math.min(Math.abs(want - p.gloom), dt * .32);
         if (p.gloom > .35 && (p.boltAt || 0) < this.time) { p.boltAt = this.time + (p.swept ? .5 : 1.3) + this.random() * 1.5; const a = this.random() * TAU, r = 9 + this.random() * 34; this.say('seabolt', p.x + Math.sin(a) * r, p.z + Math.cos(a) * r, { i: p.id }); }
       }
+
+      answer(p, yes) { if (!(this.time - (p.asked ?? -99) < 40)) return; p.asked = -99; p.idle = 0; if (!yes || !p.boat || !W.sea.atSea(p.x, p.z)) return; p.swept = true; this.tell(p, { t: 'tempest', s: 'take', to: this.target(p).id }); }
 
       // ------------------------------------------------------------ dangers of the desert
       storming() { return this.time < this.stormUntil; }
@@ -171,7 +173,7 @@ globalThis.SlimoSeas = (() => {
       tickHero(p, dt) { super.tickHero(p, dt); if (!this.alive(p)) { p.boat = false; p.sink = 0; p.vaultAt = 0; p.swept = false; p.lost = p.gloom = 0; return; } this.tickPit(p, dt); this.tickRace(p); this.tickBoat(p, dt); if (p.gear?.fxs.includes('caravan')) { p.ran = Math.hypot(p.vx || 0, p.vz || 0) > 5 && !p.boat ? (p.ran || 0) + dt : p.attack ? p.ran || 0 : 0; if (p.ran > 3 && !p.charged && this.out(p)) { p.charged = true; this.say('charged', p.x, p.z, { i: p.id }); } } }
       tick(dt, now) { super.tick(dt, now); if (dt > 0) this.tickDesert([...this.players.values()].filter(p => p.joined)); }
       travel(p, to) { const was = p.boat; if (was) p.boat = false; const q = W.isles.find(q => q.id === to); if (!q) return super.travel(p, to); if (!(p.hero.isles || []).includes(to)) return this.tell(p, { t: 'nope', why: 'Sail there first.' }); if (!this.alive(p) || p.trial) return; if (this.time - (p.lastHit ?? -10) < 4) return this.tell(p, { t: 'nope', why: 'Not while you are fighting.' }); const at = W.nearestWalkable(q.landing.x, q.landing.z, 1); this.say('poof', p.x, p.z, {}); Object.assign(p, { x: at.x, z: at.z, vx: 0, vz: 0, kx: 0, kz: 0, air: 0, vy: 0, inv: 1.5 }); p.r = p.aim = Math.atan2(q.x - at.x, q.z - at.z); this.say('arrive', p.x, p.z, { i: p.id }); this.tell(p, { t: 'moved', aim: p.r, name: q.name }); }
-      receive(p, m) { if (m.t === 'boat') { this.board(p, m.on === true); return true; } return super.receive(p, m); }
+      receive(p, m) { if (m.t === 'lost') { this.answer(p, m.yes === true); return true; } if (m.t === 'boat') { this.board(p, m.on === true); return true; } return super.receive(p, m); }
       view(p) { const v = super.view(p), sail = [...this.players.values()].filter(q => q.joined && q.boat && far(q, p) < 90).map(q => q.id); if (sail.length) v.bt = sail; if (p.sink > .01) v.sk = +p.sink.toFixed(2); if (this.storming()) v.sd = +Math.min(1, (this.stormUntil - this.time) / 3, (STORM.long - this.stormUntil + this.time) / 5 + .02).toFixed(2); v.gr = +(p.grip ?? 1).toFixed(2); if (p.gloom > .01) v.tp = +p.gloom.toFixed(2); if (p.swept) v.sw = 1; return v; }
     };
     for (const q of LANDS) Full = q.extend(Full, { ranks, kinds }); return Full;

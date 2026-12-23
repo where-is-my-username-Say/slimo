@@ -75,6 +75,8 @@ const SlimoGround = (() => {
     }
     // For the grass: how high it may grow, how thick the clumps are, how dry it is.
     const open = new Uint8Array(G.width * G.height * 4), TW = Math.ceil(G.width / TILE), TH = Math.ceil(G.height / TILE), grows = new Uint8Array(TW * TH);
+    // It gets short towards the beach and ends before the sand, so not one blade stands on the water.
+    const hills = globalThis.SlimoHills, shore = (x, z) => { const e = world.sea ? world.sea.ring(x, z) : Math.hypot(x / world.x, z / world.z); return e < .9 ? 1 : (1 - step(.945, .972, e)) * (hills?.rise ? step(1.5, 2.9, hills.rise(x, z)) : 1); };
     // Land and noise change slowly, so one answer serves a square of two by two metres.
     for (let z = 0; z < G.height; z += 2) for (let x = 0; x < G.width; x += 2) {
       const wx = x + 1 - G.width / 2, wz = z + 1 - G.height / 2; let v = -1, thick = 0, dry = 0;
@@ -83,7 +85,7 @@ const SlimoGround = (() => {
         if (v < 0) {
           thick = one(wx * .31, wz * .31) * .6 + two(wx * .12, wz * .12) * .4; dry = step(.52, .86, two(wx * .16 + 9, wz * .16)) * 255; v = 1;
           if (world.inTown(wx, wz)) v = .55; else { const q = world.landAt(wx, wz), lean = SPARSE[q.id]; if (lean) v = (wx - q.arena.x) ** 2 + (wz - q.arena.z) ** 2 < (q.arena.r + 2) ** 2 || (wx - q.base.x) ** 2 + (wz - q.base.z) ** 2 < 400 ? 0 : lean * step(.5, .66, thick); }
-          thick = step(.22, .78, thick) * 255;
+          thick = step(.22, .78, thick) * 255; if (!world.inTown(wx, wz)) v *= shore(wx, wz);
         }
         const k = (pz * G.width + px) * 4; open[k] = v * 255; open[k + 1] = thick; open[k + 2] = dry; open[k + 3] = 255; if (v > .03) grows[(pz / TILE | 0) * TW + (px / TILE | 0)] = 1;
       }

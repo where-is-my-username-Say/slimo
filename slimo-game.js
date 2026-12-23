@@ -1883,6 +1883,7 @@ function animateFighter(m, p, i, dt, time) {
     m.z += dz * damp(mode === 'guest' ? 23 : 28, dt);
     m.yaw += angleDiff(m.yaw, p.r) * damp(20, dt);
     const speed = clamp(Math.hypot(p.vx, p.vz) / 7.5, 0, 1.25);
+    const seated = m.perch?.seat; if (seated) { m.yaw = m.perch.yaw; if (p.dashTime > 0) p = { ...p, dashTime: 0 }; } // It turns with the boat, never by itself.
     const dash = p.dashTime > 0;
     const hurt = p.stun > .035 || p.hit > .04;
     const knock = m.rag;
@@ -2482,6 +2483,7 @@ function drivePlayer(p, input, dt, air = p.air > 0 || p.vy > 0) {
   const baseSpeed = p.stun > 0 ? 1.15 : p.airLand > 0 ? 3.4 : p.air>0 ? 7.35 : p.attack ? (p.attack === 'nova' ? .5 : 3.9) : p.dashTime > 0 ? .54 : 7.35;
   const speed = baseSpeed * (p.chill > 0 ? 1 - p.chillAmount : 1) * (p.rush > 0 ? 1.32 : 1) * (p.pace || 1);
   const traction = state.run && stageIndex() === 2 ? .61 : globalThis.SlimoHooks?.traction?.() || p.grip || 1;
+  if(p.boat&&mode==='public')input=SlimoIsles.steer(p,input.x,input.z);
   const len = Math.max(1, Math.hypot(input.x, input.z));
   const control = 1;
   const turn = damp((p.dashTime > 0 ? 28 : 19) * traction, dt);
@@ -3366,6 +3368,7 @@ function animateRoomFighter(m, p, dt, time, selected) {
   m.root.visible = !p.knockedOut || !!m.rag;
   m.shadow.visible = m.root.visible;
   if (!m.root.visible) return;
+  if (m.perch?.seat) m.yaw = m.perch.yaw;
   const speed = clamp(Math.hypot(p.vx, p.vz) / 7.35, 0, 1);
   const act = SlimoActing.body(m, { ...p, knockedOut: false }, m.rag ? 0 : dt, time, p.id % 97, settings.reduced), bob = act.y;
   const age = p.duration - p.attackTime;
