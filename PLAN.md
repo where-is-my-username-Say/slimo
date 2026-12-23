@@ -163,3 +163,4 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 10.18, 10.15.2: the camera on steep shores.** It comes nearer and looks at you.
 - [x] **Phase 10.19, 10.16.0: a piano at sea, market day in the city.** Two new songs.
 - [x] **Phase 10.20, 10.17.0: fishing.** 18 places with 74 fish and a trick each, rods, bait, levels that give skill points. Fish go into the ship, then on a cart to the fish market.
+- [x] **Phase 10.21, 10.17.1: fish pay fusion cores.** Common ones a third, fine 1, rare 3, legends 12.
