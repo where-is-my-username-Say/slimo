@@ -1,3 +1,7 @@
+# One map for the whole world
+
+The map is new. It fills the screen, the game waits, and you drag it, pinch it or spin the wheel like the skill tree. From far away you see the sea and its islands, closer the lands, roads and trees, closer still every house, shop and pier. Tap a name, or any spot, to travel there or to be shown the way.
+
 # Real ships, real piers, a wide sea
 
 Ships are four times as long and as solid as wood: nobody walks or sails through one. Every island has a long pier you can walk on. Board your ship from the pier, tie it up again, or drop anchor and row ashore; it stays where you left it. A trader lies in the harbour of Slimo City and you can go on board. The islands lie three times as far from each other. Houses stand on foundations. The monsters of the sea grew with the ships.

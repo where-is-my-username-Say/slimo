@@ -7171,7 +7171,7 @@ function frame(now) {
   meadowExpansion.visible = inMeadow();
   if(meadowExpansion.visible)meadowExpansion.update(globalThis.SlimoCinema?.spot||state.p[localSlot],worldTime,settings,camera);
   magicView.update(state.format==='rogue'&&mode!=='public'&&state.run?{effects:state.run.spellEffects||[],receivedAt:mode==='guest'&&!state.paused?lastSnapshot:performance.now()}:null,performance.now(),state.p[localSlot],settings);
-  $('meadowMapPanel').hidden=mode!=='public'||!meadowMapOpen;
+  $('meadowMapPanel').hidden=true;
   globalThis.SlimoBossUI?.frame(dt);
   const vdt = visualDelta(Math.min(.068, dt)) * (globalThis.SlimoBubbles?.timeScale ?? 1) * (globalThis.SlimoBossUI?.timeScale ?? 1); // Time slows while you pick a skill.
   worldTime += vdt;

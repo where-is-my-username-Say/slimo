@@ -2,7 +2,7 @@
 
 let mapPick = null, meadowMapOpen = false, meadowMapAt = -Infinity, meadowMapBase = null;
 function roomBuild() { return cleanBuild(Object.fromEntries(Object.entries(readStore('slimeMeadowRoomBuild', WORLD.starterBuild)||{}).filter(([key])=>!Object.hasOwn(WORLD.spells,key)))); }
-function toggleMeadowMap() { meadowMapOpen = !meadowMapOpen; }
+function toggleMeadowMap() { globalThis.SlimoAtlas.toggle(); }
 // Map scale, shared by drawing and tapping.
 const MAP_FIT = .47 / 1.36; // The capes reach further out than the old edge.
 const mapPlace = canvas => ({ x: x => canvas.width/2+x/WORLD.x*(canvas.width*MAP_FIT), z: z => canvas.height/2+z/WORLD.z*(canvas.height*MAP_FIT), back: { x: x => (x-canvas.width/2)/(canvas.width*MAP_FIT)*WORLD.x, z: z => (z-canvas.height/2)/(canvas.height*MAP_FIT)*WORLD.z } });
@@ -103,7 +103,7 @@ function drawMeadowMapHud() {
     const turn=angleDiff(view.yaw,way.yaw),arrow=Math.abs(turn)<.4?'↑':Math.abs(turn)>2.5?'↓':turn>0?'←':'→';
     setText($('ringCompass'),arrow+' '+way.name+' · '+Math.round(way.d)+' m');
   }
-  if(!meadowMapOpen||now-meadowMapAt<100)return;meadowMapAt=now;
+  return;
   const canvas=$('meadowMapCanvas'),c=canvas.getContext('2d');if(!c)return;const to=mapPlace(canvas);
   c.clearRect(0,0,canvas.width,canvas.height);if(globalThis.SlimoSeaUI?.chart)return SlimoSeaUI.drawChart(canvas);if(globalThis.SlimoCityMap?.open){SlimoCityMap.draw(canvas,c,now);$('mapGo').disabled=!globalThis.SlimoLand?.canTravel('town')||WORLD.home(self.x,self.z);setText($('mapGo'),'Travel to Slimo City');return;}c.drawImage(meadowMapBase||=paintMap(canvas),0,0);
   for(const p of room.frames.at(-1)?.poses.values()||[]){if(p.id===room.id)continue;c.fillStyle='#8fd8ff';c.beginPath();c.arc(to.x(p.x),to.z(p.z),canvas.width/73,0,TAU);c.fill();}
