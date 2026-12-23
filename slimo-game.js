@@ -3551,7 +3551,7 @@ function aimCamera(dt, realDt) {
     view.anchorX = lerp(view.anchorX, selfModel.x, damp(21, dt));
     view.anchorZ = lerp(view.anchorZ, selfModel.z, damp(21, dt));
     const shoulder = view.lock ? 1.48 + close * 2.85 : .98 - zoomIn * .1;
-    normalSpot.set(view.anchorX - fx * back + rx * shoulder, 2.68 + zoomOut * .46 - zoomIn * .15 + close * .58 + clamp(view.pitch, -.15, .49) * 3.8 + own.air * .40 + (own.size - 1) * 1.8 + ((globalThis.SlimoHooks?.zoom?.() || 0) + (globalThis.SlimoLand?.zoom || 0)) * .38,
+    normalSpot.set(view.anchorX - fx * back + rx * shoulder, 2.68 + zoomOut * .46 - zoomIn * .15 + close * .58 + clamp(view.pitch, -.15, .49) * 3.8 + own.air * .40 + (own.size - 1) * 1.8 + ((globalThis.SlimoHooks?.zoom?.() || 0) + (globalThis.SlimoLand?.zoom || 0)) * .38 + (globalThis.SlimoFleetUI?.zoom || 0) * .20,
       view.anchorZ - fz * back + rz * shoulder);
     if (view.lock && rival.active) {
       const lead = clamp(range * .67 + .16, 1.48, 8);

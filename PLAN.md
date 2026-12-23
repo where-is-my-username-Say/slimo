@@ -147,7 +147,7 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 10.3, 10.2.0: recipe merging** for swords and armour, with a book of what was found.
 - [x] **Phase 10.4, 10.3.0: orders and the cart.** Order board, loading, pulling the cart, workers, pay, first between the city and the small islands, so it is fun before the new island exists.
 - [x] **Phase 10.5, 10.4.0: the shipyard and the real ship.** Four sizes, hull, hold, sails, cannons; walking on deck; damage you can see.
-- [ ] **6, 10.5: three routes** with their sea monsters and three sea bosses.
+- [x] **Phase 10.6, 10.5.0: the sea bites.** Six sea monsters and three sea bosses with trophies. (The three routes themselves come with the giant island in 10.6, because they lead there.)
 - [ ] **7, 10.6: the giant island, its shape and its city.** Port, trading post, streets, people, shops, prices of its own.
 - [ ] **8 to 11, 10.7 to 10.10: its lands.** Two lands each time: 2 bosses, about 16 monsters, sets, recipes and music (8 bosses and 65 monsters in all).
 - [ ] **12, 10.11: the whole trade.** Prices that move, rare orders, ranks as a trader, the story of the second city.

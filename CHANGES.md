@@ -1,3 +1,7 @@
+# The sea bites
+
+Six sea monsters come to big ships far from land: Finlings that jump at the hull, Blowtoads that explode (shoot them next to their friends), crab pirates with one cannon, Inklings whose ink slows the ship, Storm lamps and Ramhorns. Three sea bosses with their own fights: the Old Kraken with arms that fall on the deck, the Storm Serpent that lunges and coils round the ship, and the Last Captain, a ghost galleon. Marks on the water show where a hit lands. Each boss leaves treasure and a trophy that you see on your ship and that makes it a little better. The camera looks down more from big ships, and the map shows where the three sleep.
+
 # 10.4.0: the shipyard and your ship
 
 A shipyard with seven workers stands on the beach next to the harbour. You can buy a sloop, a trader, a brig and a galleon and make the hull, the hold, the sails, the cannons and the crew of each better. Sail away from the beach and the big ship takes you up; near land you row the little boat. The slap button fires the cannons of the side you look at. You can walk about on deck, choose the colours of sails and flag, and you see every hole. A bigger hold brings bigger orders. A ship that breaks is towed home: you lose the cargo and pay for the repair, never the ship.

@@ -18,11 +18,11 @@ globalThis.SlimoFleet = (() => {
   const cost = (s, part, have) => have >= MAX ? 0 : Math.round(sizes[s].price * SHARE[have + 1] * ({ hull: 1, hold: .8, sails: .9, guns: 1.1, crew: .7 })[part] / 50) * 50;
   // The part of your save. s: which one you sail now. own: the sizes you bought. up: what you made better, for each size. hp: how whole it is, 0 to 1.
   const HUES = 8; function clean(raw) {
-    const own = [0, ...[1, 2, 3, 4].filter(n => Array.isArray(raw?.own) && raw.own.includes(n))], up = {}; for (const n of own.slice(1)) { const q = raw?.up?.[n] || {}; up[n] = Object.fromEntries(partIds.map(k => [k, Math.floor(clamp(Number(q[k]) || 0, 0, MAX))])); } const s = own.includes(raw?.s) ? raw.s : 0; return { s, own, up, hp: clamp(Number.isFinite(raw?.hp) ? raw.hp : 1, 0, 1), sail: Math.floor(clamp(Number(raw?.sail) || 0, 0, HUES - 1)), flag: Math.floor(clamp(Number(raw?.flag) || 0, 0, HUES - 1)) };
+    const own = [0, ...[1, 2, 3, 4].filter(n => Array.isArray(raw?.own) && raw.own.includes(n))], up = {}; for (const n of own.slice(1)) { const q = raw?.up?.[n] || {}; up[n] = Object.fromEntries(partIds.map(k => [k, Math.floor(clamp(Number(q[k]) || 0, 0, MAX))])); } const s = own.includes(raw?.s) ? raw.s : 0; return { s, own, up, tro: (Number(raw?.tro) || 0) & 7, hp: clamp(Number.isFinite(raw?.hp) ? raw.hp : 1, 0, 1), sail: Math.floor(clamp(Number(raw?.sail) || 0, 0, HUES - 1)), flag: Math.floor(clamp(Number(raw?.flag) || 0, 0, HUES - 1)) };
   }
   function stats(ship, s = ship?.s || 0) {
-    const q = sizes[s], u = ship?.up?.[s] || {}, k = id => (u[id] || 0) * parts[id].step, guns = q.guns ? Math.max(1, Math.round(q.guns * (.4 + .6 * (u.guns || 0) / MAX))) : 0;
-    return { s, hull: Math.round(q.hull * (1 + k('hull'))), hold: Math.round(q.hold * (1 + k('hold'))), speed: +(q.speed * (1 + k('sails'))).toFixed(3), guns, ball: guns ? Math.round((58 + s * 16) * (1 + k('guns'))) : 0, reload: +(3 * (1 - k('crew') * .8)).toFixed(2), mend: s ? .004 + .0022 * (u.crew || 0) : 0 };
+    const q = sizes[s], u = ship?.up?.[s] || {}, tro = ship?.tro || 0, k = id => (u[id] || 0) * parts[id].step, guns = q.guns ? Math.max(1, Math.round(q.guns * (.4 + .6 * (u.guns || 0) / MAX))) : 0;
+    return { s, hull: Math.round(q.hull * (1 + k('hull')) * (tro & 4 ? 1.1 : 1)), hold: Math.round(q.hold * (1 + k('hold'))), speed: +(q.speed * (1 + k('sails')) * (tro & 2 && s ? 1.06 : 1)).toFixed(3), guns, ball: guns ? Math.round((58 + s * 16) * (1 + k('guns')) * (tro & 1 ? 1.1 : 1)) : 0, reload: +(3 * (1 - k('crew') * .8)).toFixed(2), mend: s ? .004 + .0022 * (u.crew || 0) : 0 };
   }
   const repair = ship => ship.s ? Math.round(sizes[ship.s].price * .12 * (1 - ship.hp) / 10) * 10 : 0;
   const ON = 13, OFF = 9, RANGE = 34, SHOT = 42; // ON: this far from every beach the big ship takes you up. Nearer than OFF you row.
@@ -31,7 +31,7 @@ globalThis.SlimoFleet = (() => {
     return class extends Realm {
       prepare(p) { super.prepare(p); p.ship = null; p.out = false; p.hull = 1; p.head = 0; return p; }
       setHero(p, raw) { super.setHero(p, raw); this.rig(p, true); }
-      rig(p, fresh) { const q = clean(p.hero.ship); p.ship = { ...stats(q), sail: q.sail, flag: q.flag, look: q.up[q.s] || {} }; if (fresh && !p.out) p.hull = q.hp; }
+      rig(p, fresh) { const q = clean(p.hero.ship); p.ship = { ...stats(q), tro: q.tro, sail: q.sail, flag: q.flag, look: q.up[q.s] || {} }; if (fresh && !p.out) p.hull = q.hp; }
       open(x, z, d) { return W.sea.atSea(x, z) && W.sea.coast(x, z) < -d && !I.isleAt(x, z, d); }
       sailing(p) { return !!(p.out && p.boat && p.ship?.s); }
       // Damage to the hull. The one who steers is safe as long as the ship floats.
@@ -42,9 +42,10 @@ globalThis.SlimoFleet = (() => {
       // The ship breaks. You lose what was in it, not the ship: it is brought home, and mending it costs money.
       wreck(p) { const at = globalThis.SlimoTrade.places.port.at, to = W.nearestWalkable(at.x, at.z, 1); this.say('wreck', p.x, p.z, { i: p.id, s: p.ship.s, a: +(p.head || 0).toFixed(2) }); p.out = false; p.boat = false; p.hull = .15; p.whole = this.time + 6; if (p.job) this.quit(p, 'wreck'); this.tell(p, { t: 'ship', s: 'wreck', hp: p.hull }); this.after(2.6, () => { Object.assign(p, { x: to.x, z: to.z, vx: 0, vz: 0, kx: 0, kz: 0, air: 0, vy: 0, inv: 2 }); this.say('arrive', p.x, p.z, { i: p.id }); this.tell(p, { t: 'moved', aim: p.r || 0, name: 'The Harbour' }); }); }
       wound(p, amount, from, o) { if (this.sailing(p)) { if (p.hp > 0) this.hurtShip(p, amount * 1.1, from); return false; } return super.wound(p, amount, from, o); }
+      targets(p) { return [...this.near(p.x, p.z, RANGE + 6)]; }
       // All cannons of one side, one after the other. The side is the one you look to.
       broadside(p) {
-        const q = p.ship; if (!this.sailing(p) || !q.guns || this.time < (p.gunsAt || 0)) return false; p.gunsAt = this.time + q.reload; const aim = p.aim ?? p.r ?? 0, e = Math.sin(aim - p.head) >= 0 ? 1 : -1, a = p.head + e * Math.PI / 2, list = this.near(p.x, p.z, RANGE + 6).filter(m => !m.under && Math.abs(wrap(Math.atan2(m.x - p.x, m.z - p.z) - a)) < .95).sort((m, n) => far(m, p) - far(n, p)), L = sizes[q.s].L, to = []; for (let i = 0; i < q.guns; i++) { const m = list[i % Math.max(1, Math.min(list.length, 3))], off = q.guns > 1 ? (i / (q.guns - 1) - .5) * L * 1.1 : 0, x0 = p.x + Math.sin(p.head) * off, z0 = p.z + Math.cos(p.head) * off, d = m ? Math.min(RANGE, far(m, { x: x0, z: z0 })) : RANGE * (.62 + this.random() * .3), b = m ? Math.atan2(m.x + (m.vx || 0) * .4 - x0, m.z + (m.vz || 0) * .4 - z0) : a + (this.random() - .5) * .16, x = x0 + Math.sin(b) * d, z = z0 + Math.cos(b) * d; to.push([+x.toFixed(1), +z.toFixed(1)]); this.after(i * .09 + d / SHOT, () => this.ball(p, x, z, q.ball)); }
+        const q = p.ship; if (!this.sailing(p) || !q.guns || this.time < (p.gunsAt || 0)) return false; p.gunsAt = this.time + q.reload; const aim = p.aim ?? p.r ?? 0, e = Math.sin(aim - p.head) >= 0 ? 1 : -1, a = p.head + e * Math.PI / 2, list = this.targets(p).filter(m => !m.under && Math.abs(wrap(Math.atan2(m.x - p.x, m.z - p.z) - a)) < .95).sort((m, n) => far(m, p) - far(n, p)), L = sizes[q.s].L, to = []; for (let i = 0; i < q.guns; i++) { const m = list[i % Math.max(1, Math.min(list.length, 3))], off = q.guns > 1 ? (i / (q.guns - 1) - .5) * L * 1.1 : 0, x0 = p.x + Math.sin(p.head) * off, z0 = p.z + Math.cos(p.head) * off, d = m ? Math.min(RANGE, far(m, { x: x0, z: z0 })) : RANGE * (.62 + this.random() * .3), b = m ? Math.atan2(m.x + (m.vx || 0) * .4 - x0, m.z + (m.vz || 0) * .4 - z0) : a + (this.random() - .5) * .16, x = x0 + Math.sin(b) * d, z = z0 + Math.cos(b) * d; to.push([+x.toFixed(1), +z.toFixed(1)]); this.after(i * .09 + d / SHOT, () => this.ball(p, x, z, q.ball)); }
         this.say('guns', p.x, p.z, { i: p.id, e, h: +p.head.toFixed(2), s: q.s, to }); return true;
       }
       ball(p, x, z, power) { let hit = 0; for (const m of this.near(x, z, 2.6)) if (this.strike(p, m, power, { x, z, push: 3, stun: .15, heavy: true, el: 'Cannon' })) hit++; this.say('splash', x, z, { hit }); }
@@ -54,7 +55,7 @@ globalThis.SlimoFleet = (() => {
         if (Math.hypot(p.vx || 0, p.vz || 0) > 1) p.head = Math.atan2(p.vx, p.vz); if (!p.out) return; p.pace = (p.pace || 1) * q.speed * (p.hull < .3 ? .84 : 1);
         if (q.mend && p.hull < 1 && this.time - (p.lastHit ?? -99) > 6) { p.hull = Math.min(1, p.hull + q.mend * dt); if (this.time > (p.mendAt || 0)) { p.mendAt = this.time + 3; this.tell(p, { t: 'ship', s: 'hp', hp: +p.hull.toFixed(3) }); } }
       }
-      view(p) { const v = super.view(p), all = []; for (const q of this.players.values()) if (q.joined && this.sailing(q) && far(q, p) < 170) all.push([q.id, q.ship.s, Math.round(q.hull * 100), +(q.head || 0).toFixed(2), q.ship.look.sails || 0, q.ship.look.hull || 0, q.ship.guns, q.ship.sail, q.ship.flag, q.job?.leg === 'sea' ? q.job.left : 0]); if (all.length) v.sh = all; if (this.sailing(p)) v.gn = +clamp(((p.gunsAt || 0) - this.time) / p.ship.reload, 0, 1).toFixed(2); return v; }
+      view(p) { const v = super.view(p), all = []; for (const q of this.players.values()) if (q.joined && this.sailing(q) && far(q, p) < 170) all.push([q.id, q.ship.s, Math.round(q.hull * 100), +(q.head || 0).toFixed(2), q.ship.look.sails || 0, q.ship.look.hull || 0, q.ship.guns, q.ship.sail, q.ship.flag, q.job?.leg === 'sea' ? q.job.left : 0, q.ship.tro]); if (all.length) v.sh = all; if (this.sailing(p)) v.gn = +clamp(((p.gunsAt || 0) - this.time) / p.ship.reload, 0, 1).toFixed(2); return v; }
     };
   }
   return Object.freeze({ MAX, sizes, parts, partIds, cost, clean, stats, repair, extend, RANGE, SHOT });

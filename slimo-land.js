@@ -44,7 +44,7 @@ globalThis.SlimoLand = (() => {
 
   // ------------------------------------------------------------ messages from the world
   function receive(q) {
-    if (q.t === 'realm') { VIEW.update(q); globalThis.SlimoTradeUI?.update(q); globalThis.SlimoFleetUI?.update(q); return true; } if (globalThis.SlimoTradeUI?.receive(q) || globalThis.SlimoFleetUI?.receive(q)) return true; if (globalThis.SlimoSeaUI?.receive(q) || LEG()?.receive(q) || globalThis.SlimoBossUI?.receive(q)) return true;
+    if (q.t === 'realm') { VIEW.update(q); globalThis.SlimoTradeUI?.update(q); globalThis.SlimoFleetUI?.update(q); globalThis.SlimoSeafoesUI?.update(q); return true; } if (globalThis.SlimoTradeUI?.receive(q) || globalThis.SlimoFleetUI?.receive(q)) return true; if (globalThis.SlimoSeaUI?.receive(q) || LEG()?.receive(q) || globalThis.SlimoBossUI?.receive(q)) return true;
     if (q.t === 'realmFx') { for (const e of q.events.slice(0, 160)) { if (e.type === 'mhit' && e.i === publicRoom.id) { G.flow = performance.now() < G.flowUntil ? Math.min(6, G.flow + (e.heavy || Math.random() < .5 ? 1 : 0)) : 1; G.flowUntil = performance.now() + R.COMBO_WINDOW * 1000; G.fought = performance.now(); } VIEW.event(e, publicRoom.id); } return true; }
     if (q.t === 'gain') { gain(q); return true; }
     if (q.t === 'loot') { save().coins += Math.max(0, Math.min(5000, q.coins | 0)); G.coinPop = performance.now(); store(); playSound('ping'); word({ x: state.p[0].x, z: state.p[0].z, height: .5, id: 3 }, '+' + q.coins, '#ffd23c', true); return true; }

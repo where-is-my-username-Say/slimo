@@ -541,6 +541,6 @@ u: [...this.players.values()].filter(q => q.joined && (q.beam || q.ward > 0 || q
     takeMail() { return this.mail.splice(0); }
   }
   const Whole = SEAS.extend(globalThis.SlimoBoss.extend(ASC.extend(STORY.extend(FIGHTS.extend(PLAYS.extend(SECRETS.extend(LEGEND.extend(BEASTS.extend(Realm, { kinds, ranks, tiers }), { tiers, ranks, kinds, roster, KINDS, GEAR, COMBO_WINDOW }), { tiers, roster, kinds }), { tiers, roster, kinds, KINDS }), { kinds }), { tiers }), { tree }), { kinds, ranks }), { kinds, ranks });
-  const Traded = globalThis.SlimoTrade ? globalThis.SlimoTrade.extend(Whole) : Whole, Full = globalThis.SlimoFleet && globalThis.SlimoTrade ? globalThis.SlimoFleet.extend(Traded) : Traded; // Orders, the cart, and ships.
+  const Traded = globalThis.SlimoTrade ? globalThis.SlimoTrade.extend(Whole) : Whole, Sailed = globalThis.SlimoFleet && globalThis.SlimoTrade ? globalThis.SlimoFleet.extend(Traded) : Traded, Full = globalThis.SlimoSeafoes && Sailed !== Traded ? globalThis.SlimoSeafoes.extend(Sailed) : Sailed; // Orders, the cart, and ships.
   return Object.freeze({ SWARM, Realm: Full, GROW, tree, treeIds, branches, ROW_NEEDS, MAX_RANK, skills, skillIds, combos, COMBO_WINDOW, kinds, kindIds, rankIds, ranks, tiers, roster, moves, KINDS, treats, TREAT_TIME, treatCost, relics, RELIC_MAX, relicCost, LEVELS, xpFor, cleanHero, gift, spent, points, blocked, comboWith, finalDamage });
 })();
