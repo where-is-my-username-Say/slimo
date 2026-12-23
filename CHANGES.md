@@ -1,3 +1,7 @@
+# Camera in boss fights
+
+With your back to the wall of a boss place the camera used to push into you. Now the wall between you and the camera melts away, so you always see yourself and the boss.
+
 # The chocolate falls
 
 In Candy Canyon the chocolate used to fall from a wall of lumps. Now it runs over a slice of a giant layer cake with icing, strawberries and sprinkles.

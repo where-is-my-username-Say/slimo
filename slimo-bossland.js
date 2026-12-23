@@ -227,9 +227,14 @@ flame(x, y, z, s = 1, c = 0xff7a26, c2 = 0xffe89a) { const m = '#' + new T.Color
   }
 
   // ------------------------------------------------------------ into the world
+  // While you stand in an arena, the wall between you and the camera melts away, so the camera never has to come close.
+  const see = { uSee: { value: 0 }, uFoot: { value: 0 } }; let inside = false;
+  const melt = s => { Object.assign(s.uniforms, see); s.vertexShader = 'varying float vSee,vSeeY;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvSee=-mvPosition.z;vSeeY=position.y;'); s.fragmentShader = 'varying float vSee,vSeeY;uniform float uSee,uFoot;\n' + s.fragmentShader.replace('void main() {', 'void main() {\nif(uSee>.5&&vSeeY>uFoot+.3){float q=(uSee-vSee)/.9+.5,h=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));if(q>h)discard;}'); };
+  let wall = null; function wallStuff(H) { if (!wall) { wall = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }); H.solid(wall); wall.onBeforeCompile = melt; wall.customProgramCacheKey = () => 'bosswall'; } return wall; }
+  function watch(W, x, z) { let a = null; for (const q of [...W.zones, ...W.isles]) if (q.arena && BUILD[q.id] && Math.hypot(q.arena.x - x, q.arena.z - z) < q.arena.r + 1.2) { a = q.arena; break; } inside = !!a; if (!a) { see.uSee.value = 0; return; } const e = camera.matrixWorld.elements, m = fighters[0].root.position, dx = m.x - camera.position.x, dy = m.y + .8 - camera.position.y, dz = m.z - camera.position.z; see.uSee.value = Math.max(.6, -(e[8] * dx + e[9] * dy + e[10] * dz) + .35); see.uFoot.value = SlimoHills.at(a.x, a.z); }
   function finish(k, g, x, y0, solidMesh, H, id) {
-    const solid = k.done(), glow = g.count ? g.done() : null, o = { y: y0 }, out = [solidMesh(solid)];
-    if (glow) { const uTime = { value: 0 }, m = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }); H.solid(m); m.onBeforeCompile = s => { s.uniforms.uTime = uTime; s.vertexShader = 'uniform highp float uTime;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat bq=1.-abs(normal.y);transformed.xz+=bq*step(1.,position.y-(' + o.y.toFixed(2) + '))*.035*vec2(sin(uTime*9.+position.y*5.+position.x),cos(uTime*8.+position.y*6.+position.z));').replace('#include <color_vertex>', '#include <color_vertex>\nvColor.xyz*=.92+.12*sin(uTime*3.+position.x*.7+position.z*.6);'); }; m.customProgramCacheKey = () => 'bossglow' + o.y.toFixed(2); const q = solidMesh(glow, m, false); q.receiveShadow = false; q.onBeforeRender = () => { uTime.value = performance.now() / 1000 % 600; }; out.push(q); }
+    const solid = k.done(), glow = g.count ? g.done() : null, o = { y: y0 }, out = [solidMesh(solid, id.startsWith('camp') ? undefined : wallStuff(H))];
+    if (glow) { const uTime = { value: 0 }, m = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }); H.solid(m); m.onBeforeCompile = s => { melt(s); s.uniforms.uTime = uTime; s.vertexShader = 'uniform highp float uTime;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat bq=1.-abs(normal.y);transformed.xz+=bq*step(1.,position.y-(' + o.y.toFixed(2) + '))*.035*vec2(sin(uTime*9.+position.y*5.+position.x),cos(uTime*8.+position.y*6.+position.z));').replace('#include <color_vertex>', '#include <color_vertex>\nvColor.xyz*=.92+.12*sin(uTime*3.+position.x*.7+position.z*.6);'); }; m.customProgramCacheKey = () => 'bossglow' + o.y.toFixed(2); const q = solidMesh(glow, m, false); q.receiveShadow = false; q.onBeforeRender = () => { uTime.value = performance.now() / 1000 % 600; }; out.push(q); }
     for (const q of out) q.userData.boss = id; return out;
   }
   function make(id, a, R, { maker, solidMesh, H }) {
@@ -240,8 +245,9 @@ flame(x, y, z, s = 1, c = 0xff7a26, c2 = 0xffe89a) { const m = '#' + new T.Color
   // The six on the big island are built one at a time, when you come near the first time.
   const lands = new Map();
   function near(ctx, root, x, z) {
+    watch(ctx.W, x, z);
     // The snow mountains of the Frozen Peaks are cut like the ones on the islands.
     { const q = ctx.W.zones.find(q => q.id === 'lake'), d = Math.hypot(q.x - x, q.z - z), have = lands.get('peaks'); if (d < 300 && !have && globalThis.SlimoIsleThings?.mount) { const k = ctx.maker(); for (const o of ctx.W.structures) if (o.kind === 'mountain') { SlimoIsleThings.mount(k.part, { ...o, height: o.height * 1.05 }, { k, H: ctx.H, q }); k.at(); } const m = ctx.solidMesh(k.done()); root.add(m); lands.set('peaks', [m]); return; } if (have) have[0].visible = d < 330; } for (const q of ctx.W.zones) { const a = q.arena, d = Math.hypot(a.x - x, a.z - z), have = lands.get(q.id); if (d < 230 && !have) { const m = make(q.id, a, a.r, ctx); m.forEach(o => root.add(o)); lands.set(q.id, m); return; } if (have) { const e = camera.matrixWorld.elements, ahead = -(e[8] * (a.x - camera.position.x) + e[10] * (a.z - camera.position.z)) / Math.max(1, d), show = d < (settings.quality ? 260 : 170) && (d < 62 || ahead > -.1); for (const o of have) o.visible = show; } } }
   function isle(q, g, ctx) { if (BUILD[q.id]) for (const m of make(q.id, q.arena, q.arena.r, ctx)) g.add(m); for (const m of camps(q, ctx)) g.add(m); }
-  globalThis.SlimoBossland = Object.freeze({ near, isle, make, has: id => !!BUILD[id] });
+  globalThis.SlimoBossland = Object.freeze({ near, isle, make, has: id => !!BUILD[id], get inside() { return inside; } });
 })();
