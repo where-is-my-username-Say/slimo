@@ -38,9 +38,9 @@ globalThis.SlimoSoundscape = (() => {
   const near = (x, z, list, full, gone) => { let d = 999; for (const p of list) d = Math.min(d, Math.hypot(p.x - x, p.z - z) - (p.r || 0) * .7); return clamp(1 - (d - full) / (gone - full), 0, 1) ** 1.6; };
   const tavern = W.buildings.find(b => b.id === 'arena'), forge = W.buildings.find(b => b.id === 'forge'), fountain = W.props.filter(p => p.kind === 'fountain'), river = W.stream;
   function mix(x, z, night = 0, rain = 0) {
-    const town = W.inTown(x, z), zone = town ? 'town' : W.landAt(x, z)?.id || 'meadow', green = { meadow: 1, hollow: .7, town: .25, lake: .25 }[zone] || .05, day = (1 - night) * (1 - rain * .85), stall = town ? near(x, z, W.buildings, 1, 9) : 0;
+    const atSea = W.sea.atSea(x, z), town = W.inTown(x, z), zone = town ? 'town' : W.landAt(x, z)?.id || 'meadow', green = { meadow: 1, hollow: .7, town: .25, lake: .25 }[zone] || .05, day = (1 - night) * (1 - rain * .85), stall = town ? near(x, z, W.buildings, 1, 9) : 0;
     return {
-      rain: rain * (town ? .24 - .12 * stall : .46), wind: { town: .10, meadow: .14, hollow: .13, lake: .34, ruins: .28, crystals: .2, obsidian: .26, desert: .36 + .5 * (globalThis.SlimoSea?.storm.value || 0), coral: .03, candy: .22, carnival: .34, clock: .1, sky: .5 + .45 * (globalThis.SlimoSea?.state.gust || 0), dark: .42 }[zone] ?? .3, leaves: .2 * green, water: Math.max(.34 * near(x, z, fountain, 2, 17), .3 * near(x, z, river, 2, 18), .2 * near(x, z, W.ponds, 1, 10)),
+      rain: rain * (town ? .24 - .12 * stall : atSea ? .66 : .46), wind: atSea ? .3 + .3 * rain : { town: .10, meadow: .14, hollow: .13, lake: .34, ruins: .28, crystals: .2, obsidian: .26, desert: .36 + .5 * (globalThis.SlimoSea?.storm.value || 0), coral: .03, candy: .22, carnival: .34, clock: .1, sky: .5 + .45 * (globalThis.SlimoSea?.state.gust || 0), dark: .42 }[zone] ?? .3, leaves: .2 * green, water: Math.max(.34 * near(x, z, fountain, 2, 17), .3 * near(x, z, river, 2, 18), .2 * near(x, z, W.ponds, 1, 10)),
       chatter: town ? Math.max(.3 * near(x, z, [tavern], 6, 24), .2 * near(x, z, [{ x: 0, z: 0 }], 12, 46) * (.35 + .65 * day)) : 0, crickets: .12 * night * (1 - rain) * (green > .2 ? 1 : 0), frogs: zone === 'hollow' ? .1 + .2 * night : 0, birds: green * day, clang: town ? near(x, z, [forge], 5, 30) : zone === 'obsidian' ? .5 : 0
     };
   }
@@ -55,6 +55,8 @@ globalThis.SlimoSoundscape = (() => {
     // A boss that wakes up close by announces itself.
     for (const b of globalThis.SlimoLandView?.all() || []) if (b.rank === 'boss' && b.hp > 0 && b.flags & 8 && Math.hypot(b.x - p.x, b.z - p.z) < 26 && !(S.roared.get(b.id) > now)) { S.roared.set(b.id, now + 60); playSound('roar', b.x, b.z); kickCamera(.35, .012); }
   }
+  // The rain breathes with the storm song: k is how loud it is just now.
+  function rain(k) { const l = S.layers.get('rain'); if (l?.source && Math.abs(k - (l.breath ?? 1)) > .03) { l.breath = k; l.gain.gain.setTargetAtTime(l.level * k, S.ctx.currentTime, .06); } }
   // A single sound from somewhere around you.
   function one(kind, gain, rate) { const buffer = audio.generated.get(kind); if (!buffer) return; const s = S.ctx.createBufferSource(), g = S.ctx.createGain(), pan = S.ctx.createStereoPanner?.(); s.buffer = buffer; s.playbackRate.value = rate; g.gain.value = gain; if (pan) { pan.pan.value = Math.random() * 1.6 - .8; s.connect(g).connect(pan).connect(S.bus); } else s.connect(g).connect(S.bus); s.onended = () => { s.disconnect(); g.disconnect(); pan?.disconnect(); }; s.start(); }
   // ------------------------------------------------------------ time slows: music and effects drop in pitch and climb back
@@ -66,5 +68,5 @@ globalThis.SlimoSoundscape = (() => {
     if (LOUD.has(kind)) { const p = state.p[localSlot]; if (p && (x === null || Math.hypot(x - p.x, z - p.z) < 12)) globalThis.SlimoNature?.noise(); } if (kind === 'perfect') { const p = state.p[localSlot]; if (p && Math.hypot((x ?? p.x) - p.x, (z ?? p.z) - p.z) < 3) bend(.55, .9); }
     const more = LAYER[kind]?.(heavy), now = performance.now(); if (!more || now - lastLayer < 45) return; lastLayer = now; for (const k of more) playSound(k, x, z);
   }
-  return { frame, mix, bend, layer, loops, make, S, get rate() { return S.rate; } };
+  return { frame, mix, rain, bend, layer, loops, make, S, get rate() { return S.rate; } };
 })();

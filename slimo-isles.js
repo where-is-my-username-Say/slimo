@@ -156,18 +156,20 @@ globalThis.SlimoIsles = (() => {
     // In the open water: past the edge of the main land, not on an island, not at the castle.
     const atSea = (x, z) => ring(x, z) > 1 && !W.castle.near(x, z, 4) && !isleAt(x, z);
     // Keeps something where it may be. True when the edge of the old map does not count for it.
-    function hold(p, c = .9) {
+    // On foot you may go to where the water begins. In the city of the giant island a railing or a kerb is in between.
+    function hold(p, near) {
+      const c = near ?? .9, gap = near !== undefined ? 1.5 + near : GI && GI.near(p.x, p.z) && GI.inCity(p.x, p.z, 4) ? 1.05 : .06;
       if (ring(p.x, p.z) <= 1) return false; if (p.boat && inSky(p.x, p.z) && depth(SKY, p.x, p.z) > -2 && (tread(p.x, p.z) > 0 || gone(p.x, p.z, 1.5))) { /* A boat cannot climb these cliffs: out to sea, or back to the beach. */ const dx = p.x - SKY.x, dz = p.z - SKY.z, r = Math.hypot(dx, dz) || 1; if (depth(SKY, p.x, p.z) < 14) { const k = (shore(SKY, p.x, p.z) + 2.4) / r; p.x = SKY.x + dx * k; p.z = SKY.z + dz * k; } else p.z = SKY.z + CUTS[0](dx) + CUTS[1](dx) + 1.6; p.kx *= .4; p.kz *= .4; return true; } if (p.boat) { const e = EDGE - 6; if (Math.abs(p.x) > e || Math.abs(p.z) > e) { p.x = clamp(p.x, -e, e); p.z = clamp(p.z, -e, e); p.kx *= .4; p.kz *= .4; } return true; }
-      const q = isleAt(p.x, p.z, 26); if (!q) return false; if (q.castle && W.castle.wall(p, c)) return true; if (q.giant) { for (let i = 0; i < 5; i++) { const s = GI.coast(p.x, p.z) - 1.5 - c; if (s >= 0) break; const gx = GI.coast(p.x + .8, p.z) - GI.coast(p.x - .8, p.z), gz = GI.coast(p.x, p.z + .8) - GI.coast(p.x, p.z - .8), l = Math.hypot(gx, gz); if (l < .1) { p.x += .7; p.z += .4; continue; } p.x -= gx / l * (s - .05); p.z -= gz / l * (s - .05); if (i === 0 && p.kx !== undefined) { p.kx *= .5; p.kz *= .5; } } return true; } const d = depth(q, p.x, p.z) - 1.5 - c; if (d < 0) { const r = Math.hypot(p.x - q.x, p.z - q.z) || 1, k = (r + d) / r; p.x = q.x + (p.x - q.x) * k; p.z = q.z + (p.z - q.z) * k; if (p.kx !== undefined) { p.kx *= .5; p.kz *= .5; } } return true;
+      const q = isleAt(p.x, p.z, 26); if (!q) return false; if (q.castle && W.castle.wall(p, c)) return true; if (q.giant) { for (let i = 0; i < 5; i++) { const s = GI.coast(p.x, p.z) - gap; if (s >= 0) break; const gx = GI.coast(p.x + .8, p.z) - GI.coast(p.x - .8, p.z), gz = GI.coast(p.x, p.z + .8) - GI.coast(p.x, p.z - .8), l = Math.hypot(gx, gz); if (l < .1) { p.x += .7; p.z += .4; continue; } p.x -= gx / l * (s - .05); p.z -= gz / l * (s - .05); if (i === 0 && p.kx !== undefined) { p.kx *= .5; p.kz *= .5; } } return true; } const d = depth(q, p.x, p.z) - gap; if (d < 0) { const r = Math.hypot(p.x - q.x, p.z - q.z) || 1, k = (r + d) / r; p.x = q.x + (p.x - q.x) * k; p.z = q.z + (p.z - q.z) * k; if (p.kx !== undefined) { p.kx *= .5; p.kz *= .5; } } return true;
     }
     return { atSea, hold, cape, ring, coast, rocky, keep, peak: PEAK, at: dirOf };
   }
   // ------------------------------------------------------------ the boat. The page and the world both call this right before a step, so they agree.
-  // On water it is fast and drifts, on land it is slow and slides downhill. slope: how the ground climbs along x and z, if anybody knows.
-  const BOAT = { sea: 2.15, land: .74, drift: .13, slide: 150, wind: .22 };
+  // On water it is fast and drifts, on land it is slow.
+  const BOAT = { sea: 2.15, land: .74, drift: .13, wind: .22 };
   function sail(p, dt, slope, sea, wind, swept) {
     if (!p.boat) { p.grip = 1; return 1; } if (sea && swept) { p.grip = BOAT.drift; const v = wind.fast * 12.5 * dt; p.kx += wind.x * v; p.kz += wind.z * v; return .22; } if (sea) { p.grip = BOAT.drift; if (wind) { p.kx += wind.x * 12.5 * 7.35 * BOAT.wind * dt; p.kz += wind.z * 12.5 * 7.35 * BOAT.wind * dt; } return BOAT.sea; }
-    p.grip = .3; if (slope) { const steep = Math.hypot(slope[0], slope[1]); if (steep > .1) { p.kx -= slope[0] * BOAT.slide * dt; p.kz -= slope[1] * BOAT.slide * dt; } } return BOAT.land;
+    p.grip = .3; return BOAT.land; // It does not slide back down: the server does not know the hills, and a steep beach would never let anybody land.
   }
   // A boat goes where its bow points. The stick says where you want to go, and the bow comes round to it, so it sails bends and never jumps sideways.
   // It reads the way from the speed alone, so the page and the world always agree.
@@ -331,7 +333,7 @@ globalThis.SlimoIsles = (() => {
   }
   const ground = { slope: null }; // The page puts in how steep the land is; without it boats do not slide.
   // The long, high waves of a storm. They come on top of the others.
-  const GALE = [[.62, .78, .028, 2.3, 1.7], [-.88, .47, .044, 1.25, 2.2]], gale = (x, z, t) => GALE.reduce((h, [a, b, k, m, v]) => h + m * Math.sin((x * a + z * b) * k * TAU * .5 + t * v), 0);
+  const GALE = [[.62, .78, .028, 2.3, 1.5185], [-.88, .47, .044, 1.25, 2.2777]] /* the first one comes every four bars of the storm song, see slimo-storm.js */, gale = (x, z, t) => GALE.reduce((h, [a, b, k, m, v]) => h + m * Math.sin((x * a + z * b) * k * TAU * .5 + t * v), 0);
   // What a belt and a floating plate do to whoever stands on them. The page uses it too, so that it feels the same before the answer comes.
   const carry = (p, dt, time) => { if (inSky(p.x, p.z)) { ride(p, dt, time); return; } if (!inClock(p.x, p.z) || p.boat || p.air > .06) return; const b = belt(p.x, p.z); if (b) { p.kx += b.x * 46 * dt; p.kz += b.z * 46 * dt; } if (inPit(p.x, p.z)) { const q = plates(time).find(q => Math.hypot(q.x - p.x, q.z - p.z) < 2.3); if (q) { p.x += q.vx * dt; p.z += q.vz * dt; } } };
   const ride = (p, dt, time) => { if (p.boat || p.leap) return; const g = gustAt(time); if (g.k > 0 && windy(p.x, p.z)) { const f = (p.air > .06 ? 11 : 42) * g.k * dt; p.kx += g.x * f; p.kz += g.z * f; } if (p.air > .06 || !gone(p.x, p.z)) return; const q = cloudAt(p.x, p.z, time); if (q && (q.vx || q.vz)) { p.x += q.vx * dt; p.z += q.vz * dt; } };

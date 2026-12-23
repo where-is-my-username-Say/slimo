@@ -32,7 +32,7 @@ globalThis.SlimoFleet = (() => {
       prepare(p) { super.prepare(p); p.ship = null; p.out = false; p.hull = 1; p.head = 0; return p; }
       setHero(p, raw) { super.setHero(p, raw); this.rig(p, true); }
       rig(p, fresh) { const q = clean(p.hero.ship); p.ship = { ...stats(q), tro: q.tro, sail: q.sail, flag: q.flag, look: q.up[q.s] || {}, deck: q.d.slice(0, GU.SLOTS[q.s] || 0) }; if (fresh && !p.out) p.hull = q.hp; }
-      open(x, z, d) { return W.sea.atSea(x, z) && W.sea.coast(x, z) < -d && !I.isleAt(x, z, d); }
+      open(x, z, d) { return W.sea.atSea(x, z) && W.sea.coast(x, z) < -d && !I.isleAt(x, z, d) && !(W.stacks || []).some(o => Math.abs(o.x - x) < 24 && Math.hypot(o.x - x, o.z - z) < o.r + d * .6); } // Rocks in the water are like a shore.
       sailing(p) { return !!(p.out && p.boat && p.ship?.s); }
       // Damage to the hull. The one who steers is safe as long as the ship floats.
       hurtShip(p, n, from, why = 'hit') {

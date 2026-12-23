@@ -1,3 +1,7 @@
+# The storm has a song
+
+In a storm at sea the music, the rain, the waves, the lightning and the camera all move together now. You can walk right up to the water on every island and land your boat on almost every beach. Bridges and piers in Saffra have real floors, and the holes in the ground are gone.
+
 # Cannons you can merge
 
 In the shipyard there is a table for cannons now. Pull one onto another that is the same and they become one that is better. Iron hits hard, Ember burns, Frost slows, Storm jumps on, and the Bell is just very loud. You find them in the sea or buy them from the foundry.

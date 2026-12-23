@@ -41,6 +41,7 @@ const AUDIO_FILES = {
   "music-honey": "./music-honey.mp3",
   "music-canyon": "./music-canyon.mp3",
   "music-bamboo": "./music-bamboo.mp3",
+  "music-storm": "./music-storm.mp3",
   "music-thunder": "./music-thunder.mp3",
   "music-temple": "./music-temple.mp3",
   "music-boss-duo": "./music-boss-duo.mp3",
