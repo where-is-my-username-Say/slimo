@@ -5230,7 +5230,7 @@ const clipMap = {
   return: 'perfect-fx', chargeNova: 'dodge', nova: 'nova-fx', ko: 'knockout', bounce: 'landing',
   upgrade: 'upgrade-fx', wave: 'nova-fx', start: 'start-fx', tick: 'tick-fx'
 };
-const generatedCues = new Set(['implode', 'blast', 'swoosh', 'smash', 'kapow', 'boing', 'squish', 'levelup', 'roar', 'chestopen', 'tweet', 'hoot', 'flap', 'rustle', 'cluck', 'clang', 'snore', 'giggle', 'creak', 'jump', 'chargeSpit', 'chargeNova', 'charged', 'ready', 'victory', 'defeat',
+const generatedCues = new Set(['splash', 'gull', 'chirp', 'spout', 'coin', 'cannon', 'implode', 'blast', 'swoosh', 'smash', 'kapow', 'boing', 'squish', 'levelup', 'roar', 'chestopen', 'tweet', 'hoot', 'flap', 'rustle', 'cluck', 'clang', 'snore', 'giggle', 'creak', 'jump', 'chargeSpit', 'chargeNova', 'charged', 'ready', 'victory', 'defeat',
   'draw', 'lowHealth', 'heal', 'ui', 'back', 'spawn', 'combo']);
 const centeredCues = new Set(['levelup', 'start', 'tick', 'charged', 'ready', 'victory', 'defeat', 'draw', 'lowHealth', 'ui', 'back']);
 let savedMasterVolume = settings.vol || .85;

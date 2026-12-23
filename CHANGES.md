@@ -1,3 +1,7 @@
+# 10.1.0: a living sea
+
+Eight ships now sail between the islands: fishing boats, sloops, dhows, a brig and a galleon with cannons, all with a crew that waves at you. Dolphins swim along when you sail fast, a whale comes up to breathe, turtles swim off the beaches, gulls follow the ships and fish fly out of the waves. Crates, barrels and treasure chests drift by: sail into them for coins.
+
 # Slimo 10: a living world
 
 The six big roads are safe now: walk there in peace and monsters leave you alone. Porters, traders with wooden carts, a guard patrol, children, a cook with her hens and a bard travel between the city and the lands. When two of them meet they stop, talk and swap goods. Half way there is a place to rest, with a stall, a warm fire and somebody who cooks. And yes, you can slap them all.

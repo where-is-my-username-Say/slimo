@@ -26,6 +26,7 @@ globalThis.SlimoSeaUI = (() => {
   }
   function receive(q) {
     if (q.t === 'race') { if (q.s === 'go') { S.race = { at: performance.now(), n: q.n, of: q.of }; callout('Go!', 'Through every gate. 21 seconds is gold', 1.6); } else if (q.s === 'gate' && S.race) S.race.n = q.n; else if (q.s === 'lost') { S.race = null; toast('Race over. Start again at the green flags.'); } else if (q.s === 'end') { S.race = null; const best = hero().race; if (!best || q.time < best) { hero().race = q.time; SAVE.store(); } callout(['Finished', 'Bronze!', 'Silver!', 'Gold!'][q.medal], q.time.toFixed(2) + ' s' + (best && q.time < best ? ' · new best' : best ? ' · best ' + best.toFixed(2) : ''), 3); } return true; }
+    if (globalThis.SlimoSeaLifeUI?.receive(q)) return true;
     if (q.t === 'tempest') { const k = W.isles.find(i => i.id === q.to); if (q.s === 'ask') lost(k); else { callout('Storm!', 'The sea carries you to the ' + (k?.name || 'next island'), 3.6); playSound('roar'); vibrate('heavy'); } return true; }
     if (q.t === 'breath') { toast('Your air runs out. Go to a stream of bubbles.'); vibrate('light'); return true; }
     if (q.t === 'pearl') { hero().pearls = q.k; SAVE.store(); let n = 0; for (let i = 0; i < 8; i++) n += q.k >> i & 1; if (q.n === 8) callout('The King Clam opens', 'It has waited very long for this', 4); else { callout('Pearl ' + n + ' of 8', n === 8 ? 'The biggest clam in the garden stirs' : 'Eight clams, eight pearls', 2.8); } LAND.tellHero(); return true; }

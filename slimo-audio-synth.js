@@ -77,7 +77,14 @@ const SlimoAudioSynth = (() => {
     clang: [note(1840, .5, 0, 1830, .18), note(2760, .36, 0, 2740, .12), note(4130, .2, 0, 4120, .07), rich(300, .05, 0, 120, .3, .7, { low: 3000 })],
     snore: [rich(84, .7, 0, 108, .3, .5, { saw: .7, low: 520, growl: 23, attack: .25 }), rich(520, .5, .85, 360, .05, .5, { low: 1400, attack: .2 })],
     giggle: [0, .1, .2, .31].map((d, i) => rich(620 - i * 30, .075, d, 800 - i * 40, .26, .06, { saw: .25, low: 3200 })),
-    creak: [rich(170, .5, 0, 260, .25, .2, { saw: 1, low: 1300, growl: 41, attack: .1 })]
+    creak: [rich(170, .5, 0, 260, .25, .2, { saw: 1, low: 1300, growl: 41, attack: .1 })],
+    // The open sea.
+    splash: [rich(620, .34, 0, 190, .34, .95, { low: 2300, attack: .02 }), rich(260, .42, .05, 90, .20, .9, { low: 1100, attack: .05 })],
+    gull: [rich(1250, .22, 0, 820, .22, .10, { saw: .45, low: 3600, vib: 14, deep: .05, attack: .03 }), rich(1300, .24, .27, 800, .20, .10, { saw: .45, low: 3600, vib: 14, deep: .05, attack: .03 }), rich(1180, .30, .55, 700, .16, .10, { saw: .45, low: 3300, vib: 12, deep: .05, attack: .03 })],
+    chirp: [0, .07, .13, .18, .22, .26, .31].map((d, i) => note(2300 + i * 210, .06, d, 3400 + i * 160, .17)),
+    spout: [rich(700, .75, 0, 380, .30, .97, { low: 1900, attack: .06 }), rich(95, .8, 0, 70, .22, .2, { attack: .12 })],
+    coin: [note(1180, .07, 0, 1210, .20), note(1760, .22, .06, 1770, .22)],
+    cannon: [rich(110, .55, 0, 34, .62, .55, { low: 900 }), rich(900, .16, 0, 200, .34, .95, { low: 2600 }), rich(60, .7, .05, 30, .34, .3)]
   };
   function createBuffers(ctx, names = Object.keys(definitions)) {
     const sampleRate = 22050;

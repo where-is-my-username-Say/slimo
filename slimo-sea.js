@@ -155,6 +155,8 @@ globalThis.SlimoSea = (() => {
   // ------------------------------------------------------------ the boat
   const perched = new Set(), BOAT = globalThis.SlimoBoat.start({ T, H, I, W, root, maker, solidMesh, paint, lin, keep, time, dim, big, NOISE, texture, renderer: () => renderer }), fleet = BOAT.fleet, newBoat = BOAT.make; Object.assign(water.material.uniforms, BOAT.uniforms);
 
+  const SHIPS = globalThis.SlimoShip?.start({ T, H, I, W, root, maker, solidMesh, paint, lin, keep, time, dim, big, NOISE, texture });
+
   // ------------------------------------------------------------ lightning: a broken line from the clouds to the water, with branches
   const bolts = [0, 1, 2, 3, 4].map(seed => { const g = new T.BufferGeometry(), N = 40 * 4, idx = []; g.setAttribute('position', new T.BufferAttribute(new Float32Array(N * 3), 3).setUsage(T.DynamicDrawUsage)); g.setAttribute('aEnd', new T.BufferAttribute(new Float32Array(N * 3), 3).setUsage(T.DynamicDrawUsage)); g.setAttribute('aSide', new T.BufferAttribute(new Float32Array(N * 2), 2).setUsage(T.DynamicDrawUsage)); for (let i = 0; i < 40; i++) { const k = i * 4; idx.push(k, k + 1, k + 2, k + 2, k + 1, k + 3); } g.setIndex(idx);
     const m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, ...keep, blendDst: T.OneFactor, uniforms: { uA: { value: 0 } }, vertexShader: 'attribute vec3 aEnd;attribute vec2 aSide;varying float vX;void main(){vec4 a=viewMatrix*vec4(position,1.),b=viewMatrix*vec4(aEnd,1.);vec2 d=normalize(b.xy/-b.z-a.xy/-a.z+1e-5);vX=sign(aSide.x);a.xy+=vec2(-d.y,d.x)*aSide.x*(.5+-a.z*.011)*aSide.y;gl_Position=projectionMatrix*a;}', fragmentShader: 'uniform float uA;varying float vX;void main(){float e=1.-abs(vX);gl_FragColor=vec4(mix(vec3(.38,.58,1.),vec3(1.),smoothstep(.62,.80,e)),(pow(e,3.)*.55+smoothstep(.66,.80,e))*uA);}' })); m.frustumCulled = false; m.visible = false; m.renderOrder = 60; m.material.userData.level = true; root.add(m); return { m, t: 9, life: .3, seed }; }); let boltAt = 0;
@@ -202,5 +204,5 @@ globalThis.SlimoSea = (() => {
     } else state.far = .4;
     for (const b of bolts) { b.t += dt; const k = b.t / b.life; b.m.visible = k < 1; if (k < 1) b.m.material.uniforms.uA.value = (1 - k) * (.55 + .45 * Math.sin(b.t * 95 + b.seed)) + (b.t < .05 ? .5 : 0); }
   }
-  return { frame, state, live, build, builders, maker, solidMesh, paint, lin, keep, geo, time, from, storm, big, flash, strike, lens, dry, plunge, root, boat: BOAT, NOISE, door };
+  return { frame, state, live, build, builders, maker, solidMesh, paint, lin, keep, geo, time, from, storm, big, flash, strike, lens, dry, plunge, root, boat: BOAT, ships: SHIPS, NOISE, door };
 })();

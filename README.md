@@ -72,6 +72,9 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-boat.js`: the boat, its sail, and the waves it leaves in the water (`slimo-sea.js` reads them). Steering is `steer` in `slimo-isles.js`.
 - `slimo-bossland.js` - the twelve boss places: floors, walls, gates and the big thing behind the boss. What is solid there is `bossrim` in `slimo-world.js` and `slimo-isles.js`.
 - `slimo-beach.js` The coast of the big island: granite, palms, bushes, straw huts, the jungle mountain. The outline itself is in `slimo-isles.js` (`join`).
+- `slimo-ship.js` - builds every ship in the game, from the fishing boat to the galleon: hull, decks, masts, sails, cannons, cargo.
+- `slimo-sealife.js` - the eight ships that trade between the islands and where they sail. Rules only.
+- `slimo-sealife-ui.js` - draws them and their crews, the dolphins, the whale, turtles, gulls, flying fish and the crates that drift by.
 - `slimo-roadlife.js` - who travels on the six safe roads, where they rest, and what happens when two of them meet. Rules only.
 - `slimo-roadlife-ui.js` - draws them, their carts, the lanterns and the rest stops. `cart()` and `haul()` are also for the cart you pull yourself.
 - `slimo-glass.css` - the look of the whole interface: fonts, colours, frames, the first screen. Loaded last.
