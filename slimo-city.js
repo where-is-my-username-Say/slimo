@@ -159,7 +159,7 @@ const SlimoCity = (() => {
     const worn = h.gear?.armor || h.gear?.helm, b = worn && globalThis.SlimoGear?.bases[worn.b]; if (b) out.push('Is that a real ' + b.name + '?', 'My cousin had a ' + b.name + '. It ate him.'); return out.length && rollFx() < .6 ? any(out) : any(LINES.stroll);
   }
   // Your slap reaches whoever stands in front of you. Nobody gets hurt: it wobbles, shouts and runs off for a few seconds.
-  const SCARED = 5.5; let swung = 0;
+  const SCARED = 5.5, guests = []; /* people from the roads who are near: slimo-roadlife-ui.js fills it */ let swung = 0;
   // Everyone takes it in their own way (slapped() in slimo-town-moves.js): some spin, some fall flat, some fly off, and a few do not move at all and tell you what they think.
   const HOW = { granny: 'brave', strong: 'brave', guard: 'brave', gent: 'spin', lady: 'spin', bard: 'spin', artist: 'spin', bloom: 'spin', post: 'spin', farmer: 'flop', cook: 'flop', sleepy: 'flop', scholar: 'flop', miner: 'flop', stack: 'flop' }, STUN = { spin: 1.75, flop: 2.35, brave: 3.6, bounce: 0 }, BRAVE = { granny: ['I raised nine slimes. NINE.', 'Do that again and I will knit you a grave.', 'In my day we slapped harder.'], strong: ['Was that a breeze?', 'Cute. Now with muscles.', 'My cheek does not even wobble. See?'], guard: ['That is a fine of two coins!', 'I am writing this down. Slowly.', 'Slapping the watch? On a Tuesday?'] };
   function slap(s, x, z, power = 5) { const was = s.scared > 0, who = (s.kind || '').slice(5), first = HOW[who] || 'bounce', how = first !== 'brave' && power > 7 ? 'bounce' : first; if (how === 'bounce') bump(s, x, z, power, true); else { const dx = s.x - x, dz = s.z - z, d = Math.hypot(dx, dz) || 1, f = { spin: .55, flop: .8, brave: .12 }[how]; s.vx = dx / d * power * f; s.vz = dz / d * power * f; s.wake = 6; playSound('boing', s.x, s.z); playSound('giggle', s.x, s.z); particles(s.x, .9, s.z, how === 'brave' ? 5 : 10, TONES[s.hue], 3, 4, .5, 'drop'); } s.how = how; s.hitAt = 0; s.stun = STUN[how]; s.hitSide = 1; if (how !== 'bounce') s.yaw = Math.atan2(x - s.x, z - s.z); s.scared = how === 'brave' ? STUN.brave : SCARED + STUN[how]; s.role === 'sleep' && (s.wake = SCARED + 3); s.dizzy = .5; s.from = { x, z }; s.said = 1e9; s.grudge = true; if (!was) globalThis.SlimoTalk?.say(s, s.head, any(how === 'brave' ? BRAVE[who] : LINES.slap), 2.2, true); return s; }
@@ -207,7 +207,7 @@ const SlimoCity = (() => {
 
   function citizens(tools, dt, time, me) {
     if (!W.inTown(me.x, me.z, 45)) return; MODEL ||= globalThis.SlimoModels; keepers(tools, dt, time, me); const { at, body, white, dark, floor, cube, ball, spike } = tools, few = [28, 60, COUNT][settings.quality], TALK = globalThis.SlimoTalk, night = globalThis.SlimoSunlight?.now.night > .5, own = fighters[0], rolling = me.dashTime > 0 || Math.hypot(own.vx || 0, own.vz || 0) > 9;
-    const crowd = folk.slice(0, few); for (const s of crowd) s.head ||= { x: 0, y: 0, z: 0 }; slapped(me, crowd.filter(s => !(s.show < .6)));
+    const crowd = folk.slice(0, few); for (const s of crowd) s.head ||= { x: 0, y: 0, z: 0 }; slapped(me, crowd.filter(s => !(s.show < .6)).concat(guests));
     const env = { night, rain: (globalThis.SlimoWeather?.now.fall || 0) > .25, roll: rollFx }, out = crowd.filter(s => s.home); LIFE.meet(out, env, dt); for (const s of out) s.go = LIFE.step(s, dt, env, s.scared > 0 || s.dizzy > 0 || s.air > 0 || !!s.talk || s.role !== 'hen' && s.show > .9 && s.calm > .5);
     for (const s of crowd) {
       const gap = Math.hypot(s.x - me.x, s.z - me.z), still = s.role === 'sleep' || s.role === 'gossip';
@@ -261,5 +261,5 @@ const SlimoCity = (() => {
       const top = y0 + h * 1.72, c = CLOTH[s.i % 5]; if (s.hat === 'cone') { at(s.x, top + k * .3, s.z, k * .75, k * .55, k * .75); spike.put(c); } else if (s.hat === 'top') { at(s.x, top, s.z, k * 1.05, k * .1, k * 1.05, s.yaw); cube.put(0x2a2233); at(s.x, top + k * .35, s.z, k * .62, k * .65, k * .62, s.yaw); cube.put(0x2a2233); } else if (s.hat === 'cap') { at(s.x, top - k * .08, s.z, k * .58, k * .3, k * .58); ball.put(c); at(s.x + fx * k * .55, top - k * .1, s.z + fz * k * .55, k * .4, k * .06, k * .34, s.yaw); ball.put(c); } else if (s.hat === 'sprout') { at(s.x, top + k * .2, s.z, k * .05, k * .25, k * .05); ball.put(0x5f9a4a); for (const e of [-1, 1]) { at(s.x + fz * e * k * .22, top + k * .42, s.z - fx * e * k * .22, k * .24, k * .07, k * .14, s.yaw, 0, e * .4); ball.put(0x8fd45f); } } else if (s.hat === 'bow') for (const e of [-1, 1]) { at(s.x + fz * e * k * .28, top + k * .08, s.z - fx * e * k * .28, k * .26, k * .19, k * .12, s.yaw, 0, e * .3); ball.put(0xff7fa8); }
     }
   }
-  return Object.freeze({ create, person, hen, KEEPERS, sculpted, speaks, citizens, folk, bump, slap, slapped, SCARED, LINES });
+  return Object.freeze({ create, person, hen, KEEPERS, sculpted, speaks, citizens, townsman, guests, folk, bump, slap, slapped, SCARED, LINES });
 })();

@@ -160,6 +160,8 @@ globalThis.SlimoRealm = (() => {
     has(p, id) { return p.hero.skills[id] || 0; }
     novaAllowed(p) { return W.insideRing(p.x, p.z) || !W.inTown(p.x, p.z); }
     safe(p) { return W.inTown(p.x, p.z) && !W.insideRing(p.x, p.z); }
+    // On one of the big roads, and you have not hit anybody for a moment: monsters leave you alone.
+    peace(p) { return W.onWay(p.x, p.z) && this.time - (p.lastHit ?? -10) > 3.5; }
 
     // -------------------------------------------------------- hurting monsters
     strike(p, m, power, o = {}) {
@@ -214,7 +216,7 @@ globalThis.SlimoRealm = (() => {
     }
     // Every few minutes something happens near whoever is out exploring: a golden slime to chase, or a swarm to survive.
     tickEvents(people) {
-      if (this.time < this.nextEvent) return; const out = people.filter(p => this.alive(p) && W.zoneAt(p.x, p.z, .95) && this.time - (p.lastHit ?? -9) < 25), p = out[Math.floor(this.random() * out.length)]; if (!p || this.swarm) { this.nextEvent = this.time + 6; return; }
+      if (this.time < this.nextEvent) return; const out = people.filter(p => this.alive(p) && W.zoneAt(p.x, p.z, .95) && !W.onWay(p.x, p.z) && this.time - (p.lastHit ?? -9) < 25), p = out[Math.floor(this.random() * out.length)]; if (!p || this.swarm) { this.nextEvent = this.time + 6; return; }
       const zone = W.zoneAt(p.x, p.z), boss = this.monsters.find(m => m.rank === 'boss' && m.node.zone === zone.id); if (boss?.state === 'chase') { this.nextEvent = this.time + 10; return; } this.nextEvent = this.time + 120 + this.random() * 80;
       if (this.random() < .5) { const a = this.random() * 6.28, at = W.nearestWalkable(p.x + Math.sin(a) * 9, p.z + Math.cos(a) * 9, 1), m = { id: ++this.uid, summoned: -1, kind: 'golden', node: { zone: zone.id, tier: zone.tier, rank: 'normal', x: at.x, z: at.z } }; this.born(m); m.gone = this.time + 32; this.monsters.push(m); this.say('news', m.x, m.z, { text: 'A golden slime! Catch it!', gold: 1 }); }
       else { const n = 9; this.swarm = { zone: zone.id, left: n, total: n, x: p.x, z: p.z, until: this.time + 75 }; this.say('news', p.x, p.z, { text: 'Monster swarm! Beat all ' + n + '.' }); for (let i = 0; i < n; i++) this.after(.6 + i * .7, () => { const s = this.swarm; if (!s || !p.joined) return; const a = i * 2.4, at = W.nearestWalkable(p.x + Math.sin(a) * 8, p.z + Math.cos(a) * 8, 1); if (W.inTown(at.x, at.z, 2)) { this.swarmLeft({ x: at.x, z: at.z, hitBy: new Map() }); return; } const m = { id: ++this.uid, summoned: -2, swarm: s, kind: roster[zone.id][i % KINDS], node: { zone: zone.id, tier: zone.tier, rank: i === n - 1 ? 'elite' : 'normal', x: at.x, z: at.z } }; this.born(m); m.maxHp = m.hp = Math.round(m.hp * .7); m.state = 'chase'; m.target = p.id; this.monsters.push(m); this.say('mborn', m.x, m.z, { m: m.id }); }); }
@@ -455,7 +457,7 @@ globalThis.SlimoRealm = (() => {
       const k = kinds[m.kind], R = ranks[m.rank], home = far(m, m.node);
       if (k.move === 'flee') { const p = people.filter(q => this.alive(q)).sort((a, b) => far(a, m) - far(b, m))[0], d = p ? far(p, m) : 99; if (this.time > m.gone) { this.say('poof', m.x, m.z, {}); this.say('news', m.x, m.z, { text: 'The golden slime got away.' }); this.monsters = this.monsters.filter(o => o !== m); return; } m.state = 'chase'; if (d < 13) { const a = Math.atan2(m.x - p.x, m.z - p.z) + Math.sin(this.time * 1.7 + m.id) * .9, back = home > 24 ? Math.atan2(m.node.x - m.x, m.node.z - m.z) : a; this.walk(m, m.x + Math.sin(back) * 3, m.z + Math.cos(back) * 3, m.speed * (d < 5 ? 1.08 : .8) * (this.time % 7 < 1.6 ? .45 : 1), dt); } return; }
       if (m.state === 'return') { m.hp = Math.min(m.maxHp, m.hp + m.maxHp * .22 * dt); if (this.walk(m, m.node.x, m.node.z, m.speed * 1.9, dt) < 1.2) { m.state = 'idle'; m.hp = m.maxHp; m.phase = 0; m.hitBy.clear(); if (m.rank === 'boss') this.monsters = this.monsters.filter(o => o.summoned !== m.id); } return; }
-      const wakes = p => this.alive(p) && !W.inTown(p.x, p.z);
+      const wakes = p => this.alive(p) && !W.inTown(p.x, p.z) && !(m.rank !== 'boss' && !m.swarm && this.peace(p));
       if (m.state === 'idle') {
         const p = people.filter(p => wakes(p) && far(p, m) < R.aggro && far(p, m.node) < R.leash).sort((a, b) => far(a, m) - far(b, m))[0]; if (p) { m.state = 'chase'; m.target = p.id; m.cool = Math.max(m.cool, .5); this.say('aggro', m.x, m.z, { m: m.id }); return; }
         if (!m.roam || m.roam.wait > 0) { if (m.roam) m.roam.wait -= dt; if (!m.roam || m.roam.wait <= 0) { const a = this.random() * 6.28, d = 1.5 + this.random() * (m.rank === 'boss' ? 2 : 5), x = m.node.x + Math.sin(a) * d, z = m.node.z + Math.cos(a) * d; if (W.isPositionWalkable(x, z, m.size)) m.roam = { x, z, wait: 0 }; } return; }

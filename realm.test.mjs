@@ -20,7 +20,7 @@ function world(hero = {}, count = 1) {
 }
 Object.assign(globalThis.SlimoRealm.GROW, { hp: 0, atk: 0 }); // Growing monsters have a test of their own in balance.test.mjs.
 test('nothing on the map overlaps, floats in water or blocks a road, and every spawn is free ground', () => {
-  const solid = W.cover.filter(c => !/wall|bossrim|house|tower|shed|fence|temple|bigforge|pylon|soulpillar|water|^lava$|^basalt$|^ledge$|^minehill$|^shore$/.test(c.kind)); let hits = 0;
+  const solid = W.cover.filter(c => !/wall|bossrim|house|tower|shed|fence|temple|bigforge|pylon|soulpillar|water|^lava$|^basalt$|^ledge$|^minehill$|^shore$|^wayside$/.test(c.kind)); let hits = 0;
   for (let i = 0; i < solid.length; i++) for (let j = i + 1; j < solid.length; j++) if (Math.hypot(solid[i].x - solid[j].x, solid[i].z - solid[j].z) < solid[i].r + solid[j].r - 1e-6) hits++;
   assert.equal(hits, 0);
   for (const road of W.roads) for (const p of road.points) assert.ok(W.isPositionWalkable(p.x, p.z, 1.2));

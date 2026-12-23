@@ -110,18 +110,23 @@ Rules: known from its shadow alone; own idle, walk, attack, hurt and death; boss
 - [x] **Phase 7, 9.9.8: small phones.** The menu and the skill map fit on very small screens.
 - [x] **Phase 7, 9.10.0: the coast of the big island.** Capes, bays, wide beaches, a sandbar with an islet, a green mountain, clear shallow water.
 
-# Slimo 10: the living sea and the giant island (a plan, waiting for the owner's yes; written 23 December 2026)
+# Slimo 10: the living sea and the giant island (approved by the owner on 23 December 2026: "you can start right now")
 
 The owner's words: the game is about 5% finished. It is not to be launched anywhere. The aim is a game that is fun to play, not a famous one. He loves the soundtracks and merging swords and armour. (The older plan "the Deep" is put aside; it may come back as caves under the new city.)
 
 ## What the owner asked for
 - A more active sea and a more active world. Some paths have no enemies at all; slimes walk there, go back and forth, do random things and trade.
-- After all small islands: a new island as big as the first one. 8 different bosses, 65 more monsters, and a second city with people, in a completely different theme.
+- After all small islands: a new island with DOUBLE the space of the first one (the owner, 23 December: "double the space"). 8 different bosses, 65 more monsters, and a second city with people, in a completely different theme.
 - The two cities trade. You take orders, load packages, sail them over and are paid well.
 - A really big shipyard with many workers. The small boat becomes a real ship: bigger, more packages, stronger hull, cannons.
 - Three sea routes. Fast: about 20 seconds, so many creatures that a weak ship breaks, and then you die. Medium: medium monsters. Long: only a few small ones you beat by spitting from the ship.
 - Damage at sea destroys packages. You are paid for what survived.
 - At the port: hand the packages over, or pull a wooden horse cart yourself to the trading post in the city for double pay. Workers unload it, one comes and pays you.
+
+## How to work on Slimo 10 (the owner, 23 December, 16:48)
+- One big thing, such as a ship, gets at least 5 minutes of design alone, better 10 to 15: several looks at it, make it as beautiful as possible, then make it light so it does not lag.
+- The giant island gets an hour: first its design, then what goes into every empty place, then the theme of the monsters and what each place must have, and the rest of the time new, detailed monsters. Not ugly, no bad walking.
+- Films may be long: there is a Skip button. The camera is already good. What is bad: the models, the rat, the movements, the places; the slimes of the story are still the old slimes. Remake them much better. As few bugs as possible.
 
 ## Added by Claude (the owner may strike these)
 - The ship is never lost for good. A wreck costs the cargo, the walk back and a repair.
@@ -136,8 +141,9 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - Ships of other players fighting each other.
 
 ## Phases. Each one is finished, tested and live before the next
-- [ ] **1, 10.0: a living world.** Safe roads without enemies, travelling slimes, carts, traders who meet and swap goods, small random events.
+- [x] **Phase 10.1, 10.0.0: a living world.** Safe roads without enemies, travelling slimes, carts, traders who meet and swap goods, small random events.
 - [ ] **2, 10.1: a living sea.** Trade ships, fishing boats, dolphins, whales, gulls, jumping fish, floating crates, weather that changes sailing.
+- [ ] **2b, 10.1.x: the films again.** New bodies for the rat and the slimes of the story, new movements, better places. Length and camera stay.
 - [ ] **3, 10.2: recipe merging** for swords and armour, with a book of what was found.
 - [ ] **4, 10.3: orders and the cart.** Order board, loading, pulling the cart, workers, pay, first between the city and the small islands, so it is fun before the new island exists.
 - [ ] **5, 10.4: the shipyard and the real ship.** Four sizes, hull, hold, sails, cannons; walking on deck; damage you can see.

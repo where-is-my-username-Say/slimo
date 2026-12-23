@@ -1,3 +1,7 @@
+# Slimo 10: a living world
+
+The six big roads are safe now: walk there in peace and monsters leave you alone. Porters, traders with wooden carts, a guard patrol, children, a cook with her hens and a bard travel between the city and the lands. When two of them meet they stop, talk and swap goods. Half way there is a place to rest, with a stall, a warm fire and somebody who cooks. And yes, you can slap them all.
+
 # The new coast
 
 The big island is no longer round. It has capes, bays and big sandy beaches with palms, granite boulders, straw huts, a sandbar with a small islet, and a green mountain by the sea. The water at the shore is shallow and clear, with light on the sand. The main menu now stands on the beach.
