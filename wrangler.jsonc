@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "slimo-meadow",
-  "main": "worker.js",
+  "main": "server.js",
   "compatibility_date": "2026-11-15",
   "keep_vars": true,
   "vars": {

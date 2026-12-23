@@ -1,9 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
-export { SlimoAccounts } from './accounts.mjs';
-export { DuelRelay } from './slimo-duel-relay.js';
+// The Open Meadow room. server.js is what Cloudflare starts; it loads this file only when somebody opens a room.
 import './slimo-isles.js'; import './slimo-world.js';
 import './slimo-network.js';
-import { serveLiveClient } from './slimo-live-client.generated.js';
 import './slimo-meadow-combat.js';
 import './slimo-isle-sets.js'; import './slimo-gear.js';
 import './slimo-bakery.js';
@@ -212,39 +210,3 @@ export class GameRoom extends DurableObject {
   webSocketClose(ws){this.leave(ws);}webSocketError(ws){this.leave(ws);}
   leave(ws){const id=ws.deserializeAttachment()?.id;if(this.players.get(id)?.ws===ws&&this.players.delete(id))this.broadcast({t:'roster',players:this.roster().length,roster:this.roster()});try{ws.close();}catch{}if(!this.players.size&&this.loop!==null){clearInterval(this.loop);this.loop=null;}}
 }
-export default {
-  async fetch(req,env){
-    const u=new URL(req.url), origin=req.headers.get('Origin');
-    if(u.pathname==='/health')return response({ok:true,service:'slimo-meadow',protocol:PROTOCOL,duelProtocol:WORLD.duelProtocol,maxPlayers:CAP});
-    if(u.pathname==='/api/slimo/play'||u.pathname.startsWith('/api/slimo/play/'))return serveLiveClient(req);
-    const accounts=env.ACCOUNTS.getByName('slimo-accounts');
-    if(u.pathname.startsWith('/internal/'))return response({error:'Not found'},404);
-    if(u.pathname.startsWith('/api/slimo/'))return accounts.fetch(req);
-    if(u.pathname==='/duel'&&req.headers.get('Upgrade')?.toLowerCase()==='websocket'){
-      if(origin!==env.SLIMO_ORIGIN)return response({error:'Origin is not allowed'},403);
-      const auth=await accounts.fetch('https://slimo.internal/internal/duel-relay',{
-        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket:u.searchParams.get('ticket')})
-      });
-      if(!auth.ok)return response({error:'Duel login expired'},401);
-      const {grant}=await auth.json();
-      const headers=new Headers(req.headers);headers.set('X-Slimo-Duel',JSON.stringify(grant));
-      return env.DUEL_RELAY.getByName(grant.room).fetch(new Request('https://slimo.internal/duel',{headers}));
-    }
-    if(u.pathname==='/api/room' && req.method==='GET' && !req.headers.has('Upgrade')){
-      if(origin && origin!==env.SLIMO_ORIGIN)return response({error:'Origin is not allowed'},403);
-      return env.GAME_ROOM.getByName('OPEN-MEADOW-regional-v2',{locationHint:env.MEADOW_REGION||'me'}).fetch(req);
-    }
-    if(u.pathname!=='/room/OPEN-MEADOW'||req.headers.get('Upgrade')?.toLowerCase()!=='websocket')
-      return response({error:'Not found'},404);
-    if(origin!==env.SLIMO_ORIGIN)return response({error:'Origin is not allowed'},403);
-    const grant=await accounts.fetch('https://slimo.internal/internal/meadow',{
-      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket:u.searchParams.get('ticket')})
-    });
-    if(!grant.ok)return response({error:'Meadow login expired'},401);
-    const {profile}=await grant.json();
-    u.search='';
-    const headers=new Headers(req.headers);
-    headers.set('X-Slimo-Profile',JSON.stringify(profile));
-    return env.GAME_ROOM.getByName('OPEN-MEADOW-regional-v2',{locationHint:env.MEADOW_REGION||'me'}).fetch(new Request(u,{headers}));
-  }
-};

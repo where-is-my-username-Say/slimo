@@ -155,7 +155,7 @@ test('actual send path drops stale state/input under backpressure while allowing
 });
 
 test('Worker rejects cross-origin relay access and forwards only verified room grants',async()=>{
-  const source=read('worker.js'),world=source.slice(source.indexOf('export default')+'export default'.length).trim().replace(/;$/,'');
+  const source=read('server.js'),world=source.slice(source.indexOf('export default')+'export default'.length).trim().replace(/;$/,'');
   const c=vm.createContext({URL,Headers,Request,PROTOCOL:4,CAP:50,response:(data,status=200)=>Response.json(data,{status})});
   const worker=vm.runInContext('('+world+')',c),calls=[],grant={room:'rome-12345678',role:'host',user:'host',expires:Date.now()+10000};
   const env={SLIMO_ORIGIN:'https://slimo.test',ACCOUNTS:{getByName:()=>({fetch:async()=>{calls.push('authorize');return Response.json({grant});}})},

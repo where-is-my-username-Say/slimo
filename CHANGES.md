@@ -1,3 +1,8 @@
+# 8.6.1
+
+- **The game loads faster:** the world is made in about half the time, and it is exactly the same world.
+- **The online server is up to date again** and from now on it updates by itself with every version, through Cloudflare. It starts at once and makes the world only when it is needed.
+
 # 8.6: The Dark Isle, and how it all began
 
 - **13 The Dark Isle, level 58+.** The castle has its own last island now. Green shards beep before they burst, black roses, holes that lead somewhere, new monsters with their own sets. In the Great Hall two bosses wait at once: the Strongest Knight and the new Royal Butcher. They hit very hard, they throw each other, and every hit makes you **bleed**: red drops beside your coins show how badly. Do not get hit for five seconds and the cuts close. A checkpoint is right before the hall.
