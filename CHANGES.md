@@ -1,3 +1,7 @@
+# 10.6.1: they bite again
+
+Since 10.5.0 the monsters on land stood still and did not attack, and finishing moves did not load. Both work again. A new test makes sure no part of the world can cover up another one by accident.
+
 # The giant island
 
 A new island with twice the space of the first one, far in the north. Its city, Saffra, has a harbour with three piers, canals with boats, a big bazaar, spice and lamp markets, a palace of stars, an inn, a bath house that heals you, a smith who merges, and its own people and music. Behind its walls lie eight lands you can walk through: Spice Terraces, Wreck Bay, White Mirror, Honey Hills, Echo Canyon, Lantern Grove, Thunder Plains and the Green Temple. Their masters are not at home yet. Three ways lead there, marked with buoys: the Rip (about 20 seconds, full of monsters, weak ships break), the Old Way, and the Lazy Way (long and quiet). A film plays when you land. The sea chart shows it all. The game also starts faster, and an empty boss bar on the screen is gone.

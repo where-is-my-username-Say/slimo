@@ -23,7 +23,7 @@ test('every kind can hurt a ship that does nothing, and tells you first', () => 
   for (const kind of Q.ids) { const a = sea(sailor(3, full)); quiet(a); a.run(.5); a.p.hull = 1; const seen = new Set(), f = put(a, kind, 20); let told = false; a.run(30, () => { still(a); a.p.head = 0; if (f.state === 'warn') told = true; if (a.p.hull < 1) { seen.add('hurt'); return true; } }); assert.ok(seen.has('hurt'), kind + ' never hits'); assert.ok(told, kind + ' gives no sign'); }
 });
 test('cannons aim at them, sink them, and pay for it; a blowtoad takes its friends with it', () => {
-  const a = sea(sailor(4, full)); quiet(a); a.p.head = 0; const f = put(a, 'crabraft', 18); a.run(12, () => { still(a); a.p.head = 0; a.p.aim = Math.PI / 2; a.realm.broadside(a.p); return !a.realm.foes.includes(f); }); assert.ok(!a.realm.foes.includes(f)); assert.ok(a.all.some(m => m.t === 'gain' && m.kind === 'sea' && m.xp > 0));
+  const a = sea(sailor(4, full)); quiet(a); a.p.head = 0; const f = put(a, 'crabraft', 18); a.run(12, () => { still(a); a.p.head = 0; a.p.aim = Math.PI / 2; a.realm.fireSide(a.p); return !a.realm.foes.includes(f); }); assert.ok(!a.realm.foes.includes(f)); assert.ok(a.all.some(m => m.t === 'gain' && m.kind === 'sea' && m.xp > 0));
   const b = put(a, 'blowtoad', 30), c = put(a, 'finling', 33); b.d = c.d = .1; c.hp = 100; a.realm.pierce(a.p, b, 9999); assert.ok(!a.realm.foes.includes(b) && !a.realm.foes.includes(c));
 });
 test('each great one wakes when a big ship comes, changes twice, falls, leaves its trophy and sleeps for a while', () => {
