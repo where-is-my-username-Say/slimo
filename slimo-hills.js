@@ -21,7 +21,7 @@ globalThis.SlimoHills = (() => {
     obsidian: (x, z) => 11 * smooth(105, 235, -x) + 12 * Math.max(0, ridge(x, z, 44, 11)) ** 1.7 * smooth(84, 140, -x) + 2 * noise(x, z, 13, 12)
   };
   // How far the levelled places stand above the land around them. Bosses live higher up.
-  const BASE = { meadow: 2.5, hollow: 1.2, lake: 2.5, ruins: 3.5, crystals: 2.5, obsidian: 3 }, ARENA = { meadow: 4, hollow: 1.4, lake: 4.5, ruins: 4, crystals: 5, obsidian: 5 };
+  const BASE = { meadow: 2.5, hollow: 1.2, lake: 2.5, ruins: 3.5, crystals: 2.5, obsidian: 3 }, ARENA = { meadow: 4, hollow: 1.4, lake: 4.5, ruins: 4, crystals: 5, obsidian: 3 };
   const PLACES = { 'Lantern Glade': -2.5, 'Mushroom Hollow': -3.5, 'Firefly Rest': 7, 'Drowned Chapel': -.6, 'Mangrove Maze': 0, 'Poison Vents': .5, 'The Old Stones': 5, 'Howling Pass': -3, 'Red Trenches': -3, 'Siege Line': 4.5, 'Canyon Cut': -4, 'Crystal Garden': 2, 'The Moon Gate': 7, 'Mana Rift': -4, 'Basalt Steps': 4, 'Smoking Field': -2, 'Old Mine': 2 };
   const LEVEL = new Set(['trunkarch', 'greatstump', 'tent', 'sunktower', 'drain', 'chapel', 'temple', 'watchtower', 'magetower', 'bigforge', 'mine', 'ruinarch', 'moongate', 'smelter', 'redshed', 'gantry', 'altar', 'monolith', 'obelisk', 'pylon', 'column']);
   function build() {
@@ -37,7 +37,7 @@ globalThis.SlimoHills = (() => {
       const cape = W.sea.cape(x, z), off = smooth(.985, 1.05, e) * smooth(6, 26, cape); H[k] = mix(cape < 26 ? Math.max(h, 9 * (1 - smooth(4, 26, cape))) : h, SEA - 7, off);
     });
     const at0 = (x, z) => H[clamp(Math.round((z + DEEP / 2) / CELL), 0, NZ - 1) * NX + clamp(Math.round((x + WIDE / 2) / CELL), 0, NX - 1)], level = [];
-    for (const q of W.zones) { level.push({ x: q.base.x, z: q.base.z, r: q.base.r + 6, to: at0(q.base.x, q.base.z) + BASE[q.id], fade: 20 }, { x: q.arena.x, z: q.arena.z, r: q.arena.r + 5, to: at0(q.arena.x, q.arena.z) + ARENA[q.id], fade: 20 }); for (const a of q.areas || []) if (PLACES[a.name] !== undefined) level.push({ x: a.x, z: a.z, r: a.r * .75, to: Math.max(0, at0(a.x, a.z) + PLACES[a.name]), fade: 17, soft: true }); }
+    for (const q of W.zones) { level.push({ x: q.base.x, z: q.base.z, r: q.base.r + 6, to: at0(q.base.x, q.base.z) + BASE[q.id], fade: 20 }, { x: q.arena.x, z: q.arena.z, r: q.arena.r + 8, to: at0(q.arena.x, q.arena.z) + ARENA[q.id], fade: q.id === 'obsidian' ? 26 : 20 }); for (const a of q.areas || []) if (PLACES[a.name] !== undefined) level.push({ x: a.x, z: a.z, r: a.r * .75, to: Math.max(0, at0(a.x, a.z) + PLACES[a.name]), fade: 17, soft: true }); }
     for (const q of W.ice) level.push({ x: q.x, z: q.z, r: q.r + 3, to: Math.max(0, at0(q.x, q.z) - 2), fade: 15 });
     const flatten = (list, hard) => { for (const p of list) { const n = Math.ceil((p.r + p.fade) / CELL), ci = Math.round((p.x + WIDE / 2) / CELL), cj = Math.round((p.z + DEEP / 2) / CELL); if (hard) { let low = 1e9; for (let j = cj - n; j <= cj + n; j++) for (let i = ci - n; i <= ci + n; i++) if (Math.hypot(X(i) - p.x, Z(j) - p.z) <= p.r) low = Math.min(low, H[j * NX + i]); p.to = low; } for (let j = Math.max(0, cj - n); j <= Math.min(NZ - 1, cj + n); j++) for (let i = Math.max(0, ci - n); i <= Math.min(NX - 1, ci + n); i++) { const d = Math.hypot(X(i) - p.x, Z(j) - p.z), k = 1 - smooth(p.r, p.r + p.fade, d); if (k > 0) H[j * NX + i] = mix(H[j * NX + i], p.to, hard ? d <= p.r ? 1 : 0 : k); } } };
     flatten(level);

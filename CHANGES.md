@@ -1,3 +1,7 @@
+# New boss places
+
+Every boss has a new home, much bigger than before. A stockade between giant trees with a tree house, a drowned pit with a stone toad, a church of ice with a crowned skull, a real arena with seats, a circle of giant crystals, an anvil as big as a house. And on the islands a temple court, a hall of whale ribs, a bowl of wafers and candy canes, a circus tent with a roof, a clock face between gears and a storm court in the clouds.
+
 # A walk round the world
 
 The camera no longer jumps up over your head when a lamp post stands behind you. Roads fade into the grass. Smoke is soft, snow is no longer blinding, dry grass takes the colour of its land. The Proud Potato has a real hull of planks, and the temple under water a real stone floor.

@@ -18,7 +18,8 @@ function world(hero = {}, count = 1) {
   for (let id = 1; id <= count; id++) { const p = { id, joined: true, name: 'p' + id, color: 0, ranks: {}, hero: R.cleanHero({ level: 1, ...hero }), x: 0, z: 18, r: 0, vx: 0, vz: 0, kx: 0, kz: 0, vy: 0, air: 0, en: 0, dash: 0, dashTime: 0, stun: 0, attack: '', attackTime: 0, duration: 0, contactTime: 0, emote: 0, emoteAge: 0, aim: 0, ready: true, inputAt: Date.now(), actions: {} }; realm.prepare(p); players.set(id, p); }
   const run = (seconds, each) => { for (let i = 0; i < Math.round(seconds * 20); i++) { for (const p of players.values()) p.inputAt = Date.now(); each?.(); realm.tick(.05); } };
   const meet = (m, gap = 2, p = players.get(1)) => { const s = W.nearestWalkable(m.x, m.z + gap, .8); p.x = s.x; p.z = s.z; p.aim = p.r = Math.atan2(m.x - p.x, m.z - p.z); return p; };
-  const pick = (rank, zone = 'meadow') => realm.monsters.find(m => m.rank === rank && m.node.zone === zone && !m.node.guard);
+  const open = m => { let n = 0; for (let i = 0; i < 12; i++) for (const d of [2, 4, 6, 9]) if (W.isPositionWalkable(m.x + Math.sin(i * .524) * d, m.z + Math.cos(i * .524) * d, .8)) n++; return n; };
+  const pick = (rank, zone = 'meadow') => realm.monsters.filter(m => m.rank === rank && m.node.zone === zone && !m.node.guard).sort((a, b) => rank === 'normal' ? open(b) - open(a) : 0)[0]; // The one with the most room round it.
   // One patient monster that cannot die, alone with the player.
   const dummy = (gap = 2) => { const m = pick('normal'); realm.monsters = [m]; m.maxHp = m.hp = 1e6; m.atk = 0; meet(m, gap); return m; };
   return { realm, players, p: players.get(1), run, meet, pick, dummy };

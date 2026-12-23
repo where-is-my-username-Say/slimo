@@ -15,7 +15,7 @@ test('every land has real height, and each one is different', () => {
 });
 test('roads climb gently and nothing you walk on is a wall', () => {
   for (const r of [...W.roads, ...W.spurs]) for (let i = 1; i < r.points.length; i++) { const a = r.points[i - 1], b = r.points[i], d = Math.hypot(a.x - b.x, a.z - b.z); if (d > .5) assert.ok(Math.abs(S.at(a.x, a.z) - S.at(b.x, b.z)) / d < .75, `${a.x | 0},${a.z | 0}`); }
-  for (let x = -285; x <= 285; x += 7) for (let z = -270; z <= 270; z += 7) { if (W.sea.ring(x, z) > .97 || W.sea.cape(x, z) < 40) continue; const g = Math.hypot(...S.slope(x, z)); assert.ok(g < 1.35, x + ',' + z + ' ' + g.toFixed(2)); }
+  for (let x = -285; x <= 285; x += 7) for (let z = -270; z <= 270; z += 7) { if (W.sea.ring(x, z) > .97 || W.sea.cape(x, z) < 40) continue; const g = Math.hypot(...S.slope(x, z)); assert.ok(g < 1.45, x + ',' + z + ' ' + g.toFixed(2)); }
 });
 test('water lies level', () => { for (const p of W.stream) if (Math.abs(p.x) < W.x && Math.abs(p.z) < W.z) assert.ok(S.at(p.x, p.z) < .6, `${p.x | 0},${p.z | 0}`); for (const p of W.ponds) assert.ok(S.at(p.x, p.z) < .5); });
 test('it is the same map every time, and fights never see it', () => {

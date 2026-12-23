@@ -16,11 +16,11 @@ function world(hero = {}, count = 1) {
   for (let id = 1; id <= count; id++) { const p = { id, joined: true, name: 'p' + id, color: 0, ranks: {}, hero: R.cleanHero({ level: 1, ...hero }), x: 0, z: 18, r: 0, vx: 0, vz: 0, kx: 0, kz: 0, vy: 0, air: 0, en: 0, dash: 0, dashTime: 0, stun: 0, attack: '', attackTime: 0, duration: 0, contactTime: 0, emote: 0, emoteAge: 0, aim: 0, ready: true, inputAt: Date.now(), actions: {} }; realm.prepare(p); players.set(id, p); }
   const run = (seconds, each) => { for (let i = 0; i < seconds * 20; i++) { for (const p of players.values()) p.inputAt = Date.now(); each?.(); realm.tick(.05); } };
   const meet = (m, gap = 2, p = players.get(1)) => { const s = W.nearestWalkable(m.x, m.z + gap, .8); p.x = s.x; p.z = s.z; p.aim = p.r = Math.atan2(m.x - p.x, m.z - p.z); return p; };
-  return { realm, players, p: players.get(1), run, meet, pick: (rank, zone = 'meadow') => realm.monsters.find(m => m.rank === rank && m.node.zone === zone && !m.node.guard) };
+  return { realm, players, p: players.get(1), run, meet, pick: (rank, zone = 'meadow') => { const open = m => { let n = 0; for (let i = 0; i < 12; i++) for (const d of [2, 4, 6, 9]) if (W.isPositionWalkable(m.x + Math.sin(i * .524) * d, m.z + Math.cos(i * .524) * d, .8)) n++; return n; }; return realm.monsters.filter(m => m.rank === rank && m.node.zone === zone && !m.node.guard).sort((a, b) => rank === 'normal' ? open(b) - open(a) : 0)[0]; } /* the one with the most room round it */ };
 }
 Object.assign(globalThis.SlimoRealm.GROW, { hp: 0, atk: 0 }); // Growing monsters have a test of their own in balance.test.mjs.
 test('nothing on the map overlaps, floats in water or blocks a road, and every spawn is free ground', () => {
-  const solid = W.cover.filter(c => !/wall|house|tower|shed|fence|temple|bigforge|pylon|soulpillar|water|^lava$|^basalt$|^ledge$|^minehill$/.test(c.kind)); let hits = 0;
+  const solid = W.cover.filter(c => !/wall|bossrim|house|tower|shed|fence|temple|bigforge|pylon|soulpillar|water|^lava$|^basalt$|^ledge$|^minehill$/.test(c.kind)); let hits = 0;
   for (let i = 0; i < solid.length; i++) for (let j = i + 1; j < solid.length; j++) if (Math.hypot(solid[i].x - solid[j].x, solid[i].z - solid[j].z) < solid[i].r + solid[j].r - 1e-6) hits++;
   assert.equal(hits, 0);
   for (const road of W.roads) for (const p of road.points) assert.ok(W.isPositionWalkable(p.x, p.z, 1.2));
@@ -46,7 +46,7 @@ test('a combo finisher needs the right pair inside 2.5 seconds', () => {
 test('every skill works at every rank, respects its recharge and leaves nobody stuck', () => {
   const calm = ['mega'];
   for (const id of R.skillIds) for (const rank of [1, 2, 3]) {
-    const w = knows(world({ level: 10 }), { [id]: rank }), { realm, p, run, meet, pick } = w, m = pick('normal'); m.maxHp = m.hp = 5000; meet(m, 3); p.hp = p.maxHp * .5; const life = p.hp; let low = 5000;
+    const w = knows(world({ level: 10 }), { [id]: rank }), { realm, p, run, meet, pick } = w, m = pick('normal'); m.maxHp = m.hp = 5000; meet(m, 3); p.hp = p.maxHp * .5; const life = p.hp; let low = 5000; if (id === 'garden') m.atk = 0; // only the healing counts here
     assert.equal(realm.useSkill(p, id, m).ok, true, id); assert.equal(realm.useSkill(p, id, m).ok, false); run(id === 'bubble' ? 8 : 4.5, () => { low = Math.min(low, m.hp); if (id !== 'garden') p.hp = p.maxHp; if (m.state === 'return') m.state = 'chase'; meet(m, 2.2); });
     if (id === 'garden') assert.ok(p.hp > life); if (!calm.includes(id)) assert.ok(low < 5000, id + rank); assert.ok(W.isPositionWalkable(p.x, p.z, .3), id + ' left you on free ground'); assert.ok(p.beam === null && !p.leap, id);
   }

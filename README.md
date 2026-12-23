@@ -70,6 +70,7 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - The Dark Isle: `slimo-dark.js` (rules), `slimo-dark-things.js`, `slimo-dark-view.js`, `slimo-dark-armory.js`; the last films in `slimo-diary.js`. The upgrade tree: `slimo-tree-ui.js`, `slimo-tree.css`. The Old Mine: `slimo-mine.js`. What hangs and flies in the city: `slimo-city-dress.js`. `balance.test.mjs` keeps the fights fair at every level.
 - `slimo-gait.js`: how each monster walks, hops, flies or rolls (`gait.test.mjs`). The player's own walk is in `slimo-acting.js`.
 - `slimo-boat.js`: the boat, its sail, and the waves it leaves in the water (`slimo-sea.js` reads them). Steering is `steer` in `slimo-isles.js`.
+- `slimo-bossland.js` - the twelve boss places: floors, walls, gates and the big thing behind the boss. What is solid there is `bossrim` in `slimo-world.js` and `slimo-isles.js`.
 - `slimo-town-moves.js`: how shopkeepers and citizens move, and how they take a slap. The shopkeepers' bodies are in `sculpt/make-town.mjs`, the twenty citizens in `sculpt/make-folk.mjs` (workshop: `sculpt/folk.mjs`), who does what is in `slimo-city.js`.
 - `slimo-film-moves.js`: how the cast and the sets of the films move: the chicken, the rat, flames, a palm. Bodies: `sculpt/make-films.mjs`.
 - `slimo-models.js`, `slimo-moves.js`: draws the sculpted monsters in `models/` and moves their bones (`models.test.mjs`). `sculpt/` makes those files: `node sculpt/build.mjs [kind]`. A monster without a file uses its simple body in `slimo-land-view.js`.
