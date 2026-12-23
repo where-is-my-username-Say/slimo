@@ -41,7 +41,7 @@ globalThis.SlimoWeather = (() => {
       if(gfxWet.z<.5){gF=.58+.42*gF;gC=mix(gC*1.18,gC*.80,smoothstep(.35,.65,gfxN2(vAt*.5+gfxEyeAt.xz*.06+gr)));}
       // The mirrored world, drawn out a little downwards the way wet ground does it.
       if(gfxWet.z>1.5){vec4 q=gfxMirrorMatrix*vec4(gP,1.);vec2 u=q.xy/q.w+gr*.075;float s1=.004+.010*gfxWet.y;vec3 m=texture2D(gfxMirror,u).rgb*.46+(texture2D(gfxMirror,u+vec2(0.,s1)).rgb+texture2D(gfxMirror,u-vec2(0.,s1)).rgb)*.27;gC=mix(gC,m,smoothstep(.5,.12,abs(vHigh)));}
-      else if(gfxWet.z>.5){vec4 q=gfxSeenBy*vec4(gP+gR*9.,1.);vec2 u=q.xy/q.w*.5+.5;float in01=q.w>0.?smoothstep(0.,.08,u.x)*smoothstep(1.,.92,u.x)*smoothstep(0.,.1,u.y)*smoothstep(1.,.90,u.y):0.;gC=mix(gC,texture2D(gfxSeen,clamp(u,0.,1.)).rgb,in01*.9);}
+      else if(gfxWet.z>.5){vec3 gR1=reflect(gV,normalize(vec3(gr.x*.12,1.,gr.y*.12)));gR1.y=abs(gR1.y);vec4 q=gfxSeenBy*vec4(gP+gR1*9.,1.);vec2 u=q.xy/q.w*.5+.5;float in01=q.w>0.?smoothstep(0.,.08,u.x)*smoothstep(1.,.92,u.x)*smoothstep(0.,.1,u.y)*smoothstep(1.,.90,u.y):0.;vec3 m=vec3(0.);for(int i=-3;i<=3;i++){float k=float(i);m+=texture2D(gfxSeen,clamp(u+vec2(mod(k,2.)*.004,k*.011),0.,1.)).rgb;}gC=mix(gC,m/7.,in01*.62);/* Soft: it is the last picture of the screen, and a sharp one would mirror its own mirror. */}
       float gSpark=pow(max(0.,dot(gR,gfxSunAt)),160.)*(1.-gfxWet.y*.7);
       vec3 gDeep=gl_FragColor.rgb*vec3(.50,.58,.62)+gSky*.05;gC=max(gC,gSky*.24);
       vec3 gWater=mix(gDeep,gC,gF*.94)+vec3(1.,.95,.82)*gSpark+max(0.,gr.x+gr.y)*.30*gSky+gfxRim*.16*gSky; // A light line where the water ends.

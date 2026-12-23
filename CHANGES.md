@@ -1,3 +1,7 @@
+# Clean puddles
+
+On Medium graphics the puddles in the rain showed broken noise; now they mirror softly. The boss places need fewer triangles, and are not drawn when they are behind you.
+
 # Camps and small things
 
 Monster camps have ridge tents with stripes, poles and a bed inside instead of plain pyramids. The small buttons in duels can be read on every background.
