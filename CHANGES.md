@@ -1,3 +1,7 @@
+# The camera stays with you
+
+Under a cliff or on a steep shore the camera comes closer and looks at your slime, not out to sea.
+
 # The beaches are repaired
 
 On the beaches of the first island your slime got stuck and jumped back and forth. That is fixed. On steep shores the camera stays with you now.
