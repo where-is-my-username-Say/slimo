@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
-import './slimo-isles.js'; import './slimo-world.js';import './slimo-meadow-combat.js';import './slimo-isle-sets.js'; import './slimo-recipes.js'; import './slimo-gear.js';import './slimo-bakery.js';import './slimo-legend.js';import './slimo-secrets.js';import './slimo-plays.js';import './slimo-fights.js';import './slimo-story.js';import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-carnival.js'; import './slimo-clock.js'; import './slimo-sky.js'; import './slimo-dark.js'; import './slimo-seas.js'; import './slimo-boss.js';import './slimo-ascend.js';import './slimo-beasts.js';import './slimo-realm.js';import './slimo-solo.js';
+import './slimo-isles.js'; import './slimo-world.js';import './slimo-meadow-combat.js';import './slimo-wilds-sets.js'; import './slimo-isle-sets.js'; import './slimo-recipes.js'; import './slimo-gear.js';import './slimo-bakery.js';import './slimo-legend.js';import './slimo-secrets.js';import './slimo-plays.js';import './slimo-fights.js';import './slimo-story.js';import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-carnival.js'; import './slimo-clock.js'; import './slimo-sky.js'; import './slimo-dark.js'; import './slimo-wilds.js'; import './slimo-spice-wreck.js'; import './slimo-seas.js'; import './slimo-boss.js';import './slimo-ascend.js';import './slimo-beasts.js';import './slimo-realm.js';import './slimo-solo.js';
 const W=globalThis.SlimoWorld,A=globalThis.SlimoAscend,R=globalThis.SlimoRealm,dice=s=>()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296);
 const fused=R.treeIds.filter(id=>R.branches[R.tree[id].branch].needs),parents={titan:['blade','heart'],gale:['storm','slime'],legend:['titan','gale']};
 function field(skills={},n=5,rank='normal'){
@@ -8,7 +8,7 @@ function field(skills={},n=5,rank='normal'){
   return{r,p,pool,go(s,each){for(let t=0;t<s;t+=.05){p.inputAt=Date.now();each?.();r.tick(.05,Date.now());}}};
 }
 test('49 skills, five ranks each, every rank says something and is at least as strong',()=>{
-  assert.equal(R.LEVELS,60);assert.equal(R.MAX_RANK,5);const icons=readFileSync('slimo-land.js','utf8');
+  assert.equal(R.LEVELS,90);assert.equal(R.MAX_RANK,5);const icons=readFileSync('slimo-land.js','utf8');
   for(const id of R.treeIds){const n=R.tree[id];assert.equal(n.levels.length,5,id);for(const L of n.levels)assert.ok(L.text?.length>1,id);assert.match(icons,new RegExp('\\b'+n.icon+": '"),id+' icon');if(n.active){const sum=L=>(L.power||L.share*100||L.shield*100||1)*(L.n||L.jumps||1)*(L.time||1)/(L.every||1);for(let i=1;i<5;i++)assert.ok(sum(n.levels[i])>sum(n.levels[i-1]),id+' '+i);}}
   let last=0;for(let l=1;l<60;l++){assert.ok(R.xpFor(l)>last,'level '+l);last=R.xpFor(l);}
 });

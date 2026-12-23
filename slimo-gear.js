@@ -5,7 +5,7 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, Number.isFinite(v) ? v : a));
   const slots = { weapon: 'Sword', shield: 'Shield', helm: 'Helmet', armor: 'Armour', charm: 'Charm', boots: 'Boots' }, slotIds = Object.keys(slots);
   const rarities = [{ name: 'Common', color: 0xb9c6bd, mult: 1 }, { name: 'Fine', color: 0x7ddc5a, mult: 1.2 }, { name: 'Rare', color: 0x4fb4ff, mult: 1.45 }, { name: 'Epic', color: 0xb777ff, mult: 1.75 }, { name: 'Legendary', color: 0xffb52c, mult: 2.15 }, { name: 'Mythic', color: 0xff3f7f, mult: 2.6 }], MYTHIC = 5;
-  const SPAN = [0, 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55], MAX_UP = 5, BAG = 96, MAX_LEVEL = 60;
+  const SPAN = [0, 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 58, 61, 64, 67, 70, 73, 76, 80], MAX_UP = 5, BAG = 96, MAX_LEVEL = 90;
   // tier is the first zone tier it drops in; least is its lowest rarity. k scales its main number.
   const B = (slot, name, tier, least, k, extra = {}) => ({ slot, name, tier, least, k, ...extra });
   const bases = {
@@ -272,7 +272,7 @@
     for (const id of i.a) { const x = affixes[id]; s[x.stat] += x.flat ? Math.round(x.value * (1 + i.r * .3) * (1 + i.l * .05)) : x.value * (1 + i.r * .25); } if (i.p) s[perks[i.p].stat] += perks[i.p].value; return s;
   }
   const worn = set => { const n = {}; for (const slot of slotIds) { const b = set?.[slot] && bases[set[slot].b]; if (b) for (const id of b.both || [b.set]) if (id) n[id] = (n[id] || 0) + 1; } return n; };
-  function total(set) { const t = { attack: 0, defence: 0, life: 0, might: 0, crit: 0, haste: 0, greed: 0, guard: 0, block: 0, reach: 0, reap: 0, pace: 0, fxs: [] }; for (const slot of slotIds) if (set?.[slot]) for (const [k, v] of Object.entries(stats(set[slot]))) t[k] += v; if (set?.weapon && bases[set.weapon.b].fx) t.fxs.push(bases[set.weapon.b].fx); if (set?.weapon && bases[set.weapon.b].fx2) t.fxs.push(bases[set.weapon.b].fx2); for (const [id, n] of Object.entries(worn(set))) { const q = sets[id]; for (const bonus of [n > 1 && q.two, n > 3 && q.four, n > 5 && q.six]) for (const [k, v] of Object.entries(bonus || {})) t[k] += v; if (n > (q.six ? 5 : 3) && q.fx && !t.fxs.includes(q.fx)) t.fxs.push(q.fx); if (n > 3 && q.fx4 && !t.fxs.includes(q.fx4)) t.fxs.push(q.fx4); } t.crit = Math.min(.4, t.crit); t.haste = Math.min(.3, t.haste); t.block = Math.min(.25, t.block); t.guard = Math.min(.2, t.guard); t.might = Math.min(.8, t.might); t.life = Math.min(900, t.life); t.pace = Math.min(.14, t.pace); return t; }
+  function total(set) { const t = { attack: 0, defence: 0, life: 0, might: 0, crit: 0, haste: 0, greed: 0, guard: 0, block: 0, reach: 0, reap: 0, pace: 0, fxs: [] }; for (const slot of slotIds) if (set?.[slot]) for (const [k, v] of Object.entries(stats(set[slot]))) t[k] += v; if (set?.weapon && bases[set.weapon.b].fx) t.fxs.push(bases[set.weapon.b].fx); if (set?.weapon && bases[set.weapon.b].fx2) t.fxs.push(bases[set.weapon.b].fx2); for (const [id, n] of Object.entries(worn(set))) { const q = sets[id]; for (const bonus of [n > 1 && q.two, n > 3 && q.four, n > 5 && q.six]) for (const [k, v] of Object.entries(bonus || {})) t[k] += v; if (n > (q.six ? 5 : 3) && q.fx && !t.fxs.includes(q.fx)) t.fxs.push(q.fx); if (n > 3 && q.fx4 && !t.fxs.includes(q.fx4)) t.fxs.push(q.fx4); } const w = slotIds.filter(k => set?.[k] && bases[set[k].b].tier > 12).length; /* What comes from the giant island may go further, piece by piece. */ t.crit = Math.min(.4 + w * .02, t.crit); t.haste = Math.min(.3 + w * .01, t.haste); t.block = Math.min(.25 + w * .01, t.block); t.guard = Math.min(.2 + w * .012, t.guard); t.might = Math.min(.8 + w * .06, t.might); t.life = Math.min(900 + w * 300, t.life); t.pace = Math.min(.14 + w * .004, t.pace); return t; }
   // Share of damage that defence takes away from an attacker of this hero level. Never more than half.
   const soak = (defence, level) => Math.min(.5, defence / (defence + 55 + level * 11));
   // One number to compare items in the same slot.
@@ -335,13 +335,15 @@
   }
   // ---- the islands: every monster carries one set of six. A piece you have never had comes first, so nothing repeats until the set is whole.
   // found: which pieces of each set you have had, one bit for each.
-  const pieces = Object.fromEntries(Object.entries(globalThis.SlimoIsleSets.sets).map(([k, q]) => [k, q.items.map(i => i[0])])), cleanFound = raw => Object.fromEntries(Object.keys(pieces).map(k => [k, Math.floor(clamp(raw?.[k], 0, 63))]).filter(q => q[1]));
+  const pieces = {}; for (const [k, q] of Object.entries(globalThis.SlimoIsleSets.sets)) q.items.forEach((i, n) => (pieces[q.by?.[n] || k] ||= []).push(i[0])); /* on the giant island four monsters share a set */ const  cleanFound = raw => Object.fromEntries(Object.keys(pieces).map(k => [k, Math.floor(clamp(raw?.[k], 0, 63))]).filter(q => q[1]));
   const PIECE = { normal: .34, elite: 1, boss: 1 }, AGAIN = { normal: .09, elite: .6, boss: 1 };
   function piece(random, kind, found, level, source = 'normal') {
     const list = pieces[kind]; if (!list) return null; const left = list.filter((_, i) => !((found?.[kind] || 0) >> i & 1)); if (random() >= (left.length ? PIECE : AGAIN)[source]) return null; const b = (left.length ? left : list)[Math.floor(random() * (left.length || list.length))], c = chances[source]; let n = random() * c.reduce((x, y) => x + y), r = 0; while (r < 4 && (n -= c[r]) >= 0) r++; r = Math.max(bases[b].least, r);
     return { b, r, l: Math.round(clamp(Math.min(Math.max(level, bases[b].minLevel), SPAN[bases[b].tier] + 5 + Math.floor(random() * 4) + (source === 'boss' ? 3 : 0)), 1, MAX_LEVEL)), u: 0, a: lines(random, r) };
   }
+  // How many pieces of a whole set you have had, whoever dropped them.
+  const foundOf = (set, found) => globalThis.SlimoIsleSets.sets[set].items.reduce((n, [b]) => n + ((found?.[bases[b].from] || 0) >> pieces[bases[b].from].indexOf(b) & 1), 0);
   // What the Index shows for a monster: its own things.
   const carries = kind => pieces[kind] || bossItems[kind] || (homeOf(kind) ? [...new Set(loot[homeOf(kind)][kind])] : []);
-  globalThis.SlimoGear = Object.freeze({ pieces, piece, cleanFound, carries, sets, worn, slots, slotIds, rarities, bases, baseIds, affixes, MAX_UP, BAG, DROP, clean, cleanSet, minLevel, locked, stats, total, soak, score, value, price, upgradeCost, roll, chances, loot, lootOf, rollKind, cleanLuck, special, SPECIAL, SURE, specialChance, bossItems, MYTHIC, perks, perkIds, fuseCost, fuse, merge });
+  globalThis.SlimoGear = Object.freeze({ pieces, foundOf, piece, cleanFound, carries, sets, worn, slots, slotIds, rarities, bases, baseIds, affixes, MAX_UP, BAG, DROP, clean, cleanSet, minLevel, locked, stats, total, soak, score, value, price, upgradeCost, roll, chances, loot, lootOf, rollKind, cleanLuck, special, SPECIAL, SURE, specialChance, bossItems, MYTHIC, perks, perkIds, fuseCost, fuse, merge });
 })();

@@ -318,7 +318,7 @@ globalThis.SlimoIsles = (() => {
       { const l = q.landing; put('coldfire', l.x - 6, l.z + 5, .8, .7); put('warnsign', l.x + 4.5, l.z - 5.5, .5, 2.4, { yaw: .785 }); }
       for (let k = 0, n = 0; k < 600 && n < 22; k++) { const a = rnd() * TAU, d = Math.sqrt(rnd()) * q.r * .88, x = q.x + Math.sin(a) * d, z = q.z + Math.cos(a) * d; if (busy(x, z, 3)) continue; n++; put(['claw', 'slab2', 'stump', 'halfhouse', 'spikes'][n % 5], x, z, [.7, 1.7, 1.3, 1.7, 1.2][n % 5], [7, 1.8, 1, 4, 2.6][n % 5], { yaw: a, n, s: 1 }); for (let i = 0, m = 2 + n % 3; i < m; i++) { const b = i / m * TAU + a, r = 3.1 + rnd(), X = x + Math.sin(b) * r, Z = z + Math.cos(b) * r, kind = ['spikes', 'claw', 'stump', 'lostthing'][(i + n) % 4], R = kind === 'claw' ? .6 : .9; if (clear(X, Z, R + .2) && !busy(X, Z, R)) put(kind, X, Z, R, 2, { yaw: b, n: i * 3 + n, s: .75 + rnd() * .3 }); } }
       strew('claw', 34, .65, 7); strew('spikes', 18, 1.1, 2.4); strew('boulder2', 22, 1.4, 1.7, () => ({ dark: true })); strew('stump', 9, 1.1, .9); strew('deadgrass', 150, 0, 0); strew('nightbloom', 40, 0, 0);
-    } })[q.id]?.();
+    } })[q.id]?.(); if (q.giant) bossrim();
     // Monsters: the guards of the pyramid, the ones that roam, the chiefs, and the boss in its bowl. Then chests and the checkpoint.
     const nodes = q.castle ? [] : [{ rank: 'boss', ...walk(q.arena.x, q.arena.z, 2.4) }], chests = [], add = (rank, kind, p, extra) => nodes.push({ rank, kind, ...p, ...extra });
     for (const [i, [x, z]] of [[-4, 7], [4.6, 7], [0, 24], [-6, 24], [6, 24], [-12, 27], [12, 27]].entries()) { const p = q.base.world(x, z); add(i < 3 ? 'elite' : 'normal', i % 2 ? 6 : 1, walk(p.x, p.z, 1.6), { guard: true }); }

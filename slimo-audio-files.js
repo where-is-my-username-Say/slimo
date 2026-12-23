@@ -35,6 +35,8 @@ const AUDIO_FILES = {
   "music-sky": "./music-sky.mp3",
   "music-dark": "./music-dark.mp3",
   "music-saffra": "./music-saffra.mp3",
+  "music-spice": "./music-spice.mp3",
+  "music-wreck": "./music-wreck.mp3",
   "music-boss-duo": "./music-boss-duo.mp3",
   "music-sea": "./music-sea.mp3",
   "atomic-fx": "./atomic-fx.mp3"

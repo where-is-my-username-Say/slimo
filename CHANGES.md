@@ -1,3 +1,7 @@
+# 10.7.0: the pot and the fleet
+
+The first two lands of the giant island are awake. In the Spice Terraces live Pepperlings, Old Mortars, dancing Saffronas, spitting camels, Cinnasnakes, Nutmeg Rollers, Tea Genies and Ragcrows, and in the middle of it all the Grand Boil, a soup three hundred years old. In Wreck Bay you meet Barnaclads, Bell Buoys, Netters, Gull Robbers, Keelhounds, Figureheads, storms in bottles and kegs with short fuses, and the Fleet Eater, a hermit crab that wears a warship. Every one of them has its own body, its own way to move and its own attack. New: six sets, four recipes, two tunes, two camps, two arenas and ten places with a name. Levels now go up to 90.
+
 # 10.6.1: they bite again
 
 Since 10.5.0 the monsters on land stood still and did not attack, and finishing moves did not load. Both work again. A new test makes sure no part of the world can cover up another one by accident.

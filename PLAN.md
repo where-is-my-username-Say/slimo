@@ -150,5 +150,6 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 10.6, 10.5.0: the sea bites.** Six sea monsters and three sea bosses with trophies. (The three routes themselves come with the giant island in 10.6, because they lead there.)
 - [x] **Phase 10.7, 10.6.0: the giant island.** Twice the space of the first one, nine lands on one coast, the city of Saffra with its harbour, canals, market and people, and three ways over the sea. The eight lands are open to walk through; their masters move in from 10.7 on.
 - [x] **Phase 10.7b, 10.6.1: they bite again.** Land monsters had stopped attacking because the sea monsters used the same names inside the rules. Fixed, with a test that keeps it from coming back.
-- [ ] **8 to 11, 10.7 to 10.10: its lands.** Two lands each time: 2 bosses, about 16 monsters, sets, recipes and music (8 bosses and 65 monsters in all).
+- [x] **Phase 10.8, 10.7.0: the Spice Terraces and Wreck Bay.** Sixteen new monsters and two bosses with bodies, attacks and movement of their own, six sets, four recipes, two camps, two arenas, ten places with a name, two tunes. Levels now go up to 90.
+- [ ] **9 to 11, 10.8 to 10.10: the other six lands.** Two lands each time, the same way (8 bosses and 65 monsters in all).
 - [ ] **12, 10.11: the whole trade.** Prices that move, rare orders, ranks as a trader, the story of the second city.

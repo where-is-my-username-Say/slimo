@@ -99,7 +99,7 @@ globalThis.SlimoRealm = (() => {
   const rankIds = Object.keys(ranks), SWARM = Object.freeze({ each: 3, prize: 34 }); // Swarms give coins and nothing else: three times each, and a big pile at the end.
 
   // ------------------------------------------------------------ hero: what your save brings into the world
-  const LEVELS = 60, relics = {
+  const LEVELS = 90, relics = {
     power: { name: 'Titan Tooth', text: '+6% damage', cost: 140, icon: 'burst' }, vigor: { name: 'Heart Jelly', text: '+20 health', cost: 120, icon: 'cross' }, shell: { name: 'Pebble Skin', text: '5% less damage taken', cost: 140, icon: 'shield' },
     luck: { name: 'Four-leaf Goo', text: '+4% chance of a critical hit', cost: 160, icon: 'star' }, haste: { name: 'Clockwork Core', text: 'Skills recharge 5% faster', cost: 180, icon: 'beat' }, greed: { name: 'Golden Magnet', text: '+10% coins', cost: 200, icon: 'spark' }
   };
@@ -113,7 +113,7 @@ globalThis.SlimoRealm = (() => {
     for (const id of Object.keys(relics)) { const r = Math.floor(clamp(raw?.relics?.[id], 0, RELIC_MAX)); if (r) hero.relics[id] = r; }
     if (BAKERY.is('meal', raw?.meal)) hero.meal = raw.meal; if (BAKERY.is('drink', raw?.drink)) hero.drink = raw.drink; { const n = Math.floor(clamp(raw?.cakes, 0, BAKERY.CAKES)); if (n) hero.cakes = n; } hero.muts = LEGEND.cleanMuts(raw?.muts, level); if (Object.hasOwn(LEGEND.souls, String(raw?.soul))) hero.soul = String(raw.soul); if (Object.hasOwn(LEGEND.pets, String(raw?.pet))) hero.pet = String(raw.pet);
     for (const [slot, id] of Object.entries(raw?.look || {}).slice(0, 10)) if (/^[a-z]{2,8}$/.test(slot) && (/^[a-z0-9]{1,16}$/.test(id) || Number.isInteger(id) && id >= 0 && id < 12)) hero.look[slot] = id;
-    hero.luck = GEAR.cleanLuck(raw?.luck); if (raw?.st) hero.st = Math.floor(clamp(raw.st, 0, 4194303)); if (Array.isArray(raw?.isles)) hero.isles = W.isles.map(q => q.id).filter(id => raw.isles.includes(id)); if (raw?.pieces) hero.pieces = GEAR.cleanFound(raw.pieces); if (raw?.pearls) hero.pearls = Math.floor(clamp(raw.pearls, 0, 511)); if (raw?.ship && globalThis.SlimoFleet) hero.ship = globalThis.SlimoFleet.clean(raw.ship); if (raw?.fair) hero.fair = Math.floor(clamp(raw.fair, 0, 1048575));
+    hero.luck = GEAR.cleanLuck(raw?.luck); if (raw?.st) hero.st = Math.floor(clamp(raw.st, 0, 1073741823)); if (Array.isArray(raw?.isles)) hero.isles = W.isles.map(q => q.id).filter(id => raw.isles.includes(id)); if (raw?.pieces) hero.pieces = GEAR.cleanFound(raw.pieces); if (raw?.pearls) hero.pearls = Math.floor(clamp(raw.pearls, 0, 511)); if (raw?.ship && globalThis.SlimoFleet) hero.ship = globalThis.SlimoFleet.clean(raw.ship); if (raw?.fair) hero.fair = Math.floor(clamp(raw.fair, 0, 1048575));
     return hero;
   }
   // Damage and health that come from points alone.

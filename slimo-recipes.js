@@ -27,11 +27,16 @@ globalThis.SlimoRecipes = (() => {
     Q('ironbarrel', 'armor', 'Iron Barrel', 'barrel', 'chain', 'Wear the cellar, but make it safe.', 'Empty barrels are loud. This one is not empty.', { guard: .02 }),
     Q('blacktieronin', 'armor', 'Black Tie Ronin', 'tuxedo', 'samuraiplate', 'Dinner is at eight. The duel is at nine.', 'Always overdressed, never late.', { crit: .07 }),
     Q('stardragon', 'armor', 'Dragon of the Stars', 'dragonplate', 'galaxycoat', 'Its scales are gone. You can see right through to the sky.', 'Every scale is a small night.', { might: .1 }),
-    Q('greatmachine', 'armor', 'The Great Machine', 'robotsuit', 'brasssuit', 'The new one and the old one, back to back.', 'Two hundred years of screws.', { haste: .07 })
+    Q('greatmachine', 'armor', 'The Great Machine', 'robotsuit', 'brasssuit', 'The new one and the old one, back to back.', 'Two hundred years of screws.', { haste: .07 }),
+    // The giant island.
+    Q('fishsoup', 'weapon', 'Soup Of The Seven Seas', 'theladle', 'anchorblade', 'The cook and the captain argue about dinner. Both are right.', 'Stir once, sink twice.', { reach: .9, crit: .15, might: .06 }),
+    Q('dutchoven', 'shield', 'The Flying Oven', 'potlidgreat', 'bowshield', 'A ship that is always warm inside, and a lid that wants to travel.', 'Bread is ready when you see land.', { block: .27 }),
+    Q('crowsnest', 'helm', 'The Real Crow’s Nest', 'crowhat', 'mastcrown', 'Every mast has a place for them. Now somebody lives in it.', 'Three of them. They all want the top bunk.', { might: .10, crit: .09, life: 140 }),
+    Q('bisque', 'armor', 'Crab Bisque', 'cauldronplate', 'crabplate', 'He should not have walked past the kitchen.', 'Still snaps when it is hot.', { guard: .07, might: .06, life: 260 })
   ], byId = Object.fromEntries(list.map(q => [q.id, q])), key = (a, b) => [a, b].sort().join('+'), pairs = Object.fromEntries(list.map(q => [key(q.a, q.b), q]));
   // Both parents give what they have: their effect, and a place in both of their sets.
   function bases(all) {
-    const out = {}; for (const q of list) { const a = all[q.a], b = all[q.b], { id, slot, name, text } = q, one = {}; for (const k of ['block', 'crit', 'haste', 'greed', 'guard', 'might', 'reach', 'reap', 'pace']) { const v = Math.max(q[k] || 0, a[k] || 0, b[k] || 0); if (v) one[k] = v; } const fx = [a.fx, b.fx].filter((f, i, l) => f && l.indexOf(f) === i), sets = [a.set, b.set].filter((s, i, l) => s && l.indexOf(s) === i);
+    const out = {}; for (const q of list) { const a = all[q.a], b = all[q.b], { id, slot, name, text } = q, one = {}; for (const k of ['block', 'crit', 'haste', 'greed', 'guard', 'might', 'reach', 'reap', 'pace']) { const v = Math.max(q[k] || 0, a[k] || 0, b[k] || 0); if (v) one[k] = v; } if (q.life) one.life = q.life; const fx = [a.fx, b.fx].filter((f, i, l) => f && l.indexOf(f) === i), sets = [a.set, b.set].filter((s, i, l) => s && l.indexOf(s) === i);
       out[id] = { slot, name, tier: Math.max(a.tier, b.tier), least: 3, k: +(Math.max(a.k, b.k) * 1.16).toFixed(3), minLevel: Math.max(a.minLevel || 1, b.minLevel || 1), text, ...one, ...(fx[0] ? { fx: fx[0] } : {}), ...(fx[1] ? { fx2: fx[1] } : {}), ...(sets.length ? { both: sets } : {}), made: [q.a, q.b] }; }
     return out;
   }

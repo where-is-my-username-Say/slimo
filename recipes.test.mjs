@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import './slimo-isle-sets.js'; import './slimo-recipes.js'; import './slimo-gear.js';
+import './slimo-wilds-sets.js'; import './slimo-isle-sets.js'; import './slimo-recipes.js'; import './slimo-gear.js';
 const G = globalThis.SlimoGear, R = globalThis.SlimoRecipes, item = (b, r = 3, o = {}) => ({ b, r: Math.max(r, G.bases[b].least), l: 20, u: 0, a: [], ...o });
 
 test('every recipe is made of two real things of its own kind, and no pair is used twice', () => {
@@ -13,5 +13,5 @@ test('merging gives the new thing, better than both, and keeps the best of the t
 test('what does not belong together stays as it is', () => { assert.equal(G.merge(item('pan'), item('katana')), null); assert.equal(G.merge(item('pan', 1), item('baguette', 1)), null); const x = item('pan'); assert.equal(G.merge(x, x), null); assert.equal(G.merge(null, x), null); });
 test('a merged sword has both effects and counts for both sets', () => { const t = G.total({ weapon: item('steamfang') }); assert.ok(t.fxs.includes('frost') && t.fxs.includes('burn')); const w = G.worn({ weapon: item('buzzcutlass') }); assert.equal(w.pirate, 1); assert.equal(w.bee, 1); });
 test('merged things never drop from monsters', () => { let n = 0; const rnd = () => (n = (n * 16807 + 11) % 2147483647) / 2147483647; for (let i = 0; i < 4000; i++) assert.ok(!G.bases[G.roll(rnd, 1 + i % 12, 60, 'boss').b].made); });
-test('every recipe has a shape', () => { const s = readFileSync(new URL('slimo-recipe-armory.js', import.meta.url), 'utf8'); for (const q of R.list) assert.ok(s.includes('    ' + q.id + '(g, r) {'), q.id); });
+test('every recipe has a shape', () => { const s = ['slimo-recipe-armory.js', 'slimo-wilds-armory.js'].map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join(''); for (const q of R.list) assert.ok(s.includes('    ' + q.id + '(g, r) {'), q.id); });
 test('the book keeps only real finds, once', () => assert.deepEqual(R.clean(['eclipse', 'eclipse', 'nope', 4]), ['eclipse']));
