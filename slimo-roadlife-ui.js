@@ -3,7 +3,7 @@
 // wooden carts. Moves come from slimo-roadlife.js, bodies and their answers to a slap from slimo-city.js.
 // Loads after slimo-beach.js and before slimo-sea.js, which calls near(); slimo-land-view.js calls draw().
 globalThis.SlimoRoadLifeUI = (() => {
-  const L = globalThis.SlimoRoadLife, W = globalThis.SlimoWorld, TAU = Math.PI * 2, S = Math.sin, C = Math.cos, BIG = { kid: .80, cat: .78, bloom: .82, granny: .92, strong: 1.16, cook: 1.06, guard: 1.08, miner: .94 };
+  const L = globalThis.SlimoRoadLife, W = globalThis.SlimoWorld, TAU = Math.PI * 2, S = Math.sin, C = Math.cos, BIG = { kid: .80, cat: .78, bloom: .82, granny: .92, strong: 1.16, cook: 1.06, guard: 1.08, miner: .94, fez: .80, merchant: 1.12, starguard: 1.12, stargazer: 1.04 };
   const CLOTH = { meadow: [0xd8543c, 0xf6e6c4], hollow: [0x6f9a4a, 0xe8dcb0], lake: [0x3f7fae, 0xf4f8fb], ruins: [0xc8642c, 0xf2d8a8], crystals: [0x7a4fc0, 0xe6d8f8], obsidian: [0x9a2f28, 0xd8b088] };
   let kit = null, parties = null, fixed = null; const carts = [], blocks = [];
 
@@ -98,5 +98,5 @@ globalThis.SlimoRoadLifeUI = (() => {
       const f = q.world(-.1, .5), t = time * 6 + q.x; for (let i = 0; i < 3; i++) { const u = (time * 1.5 + i / 3) % 1; tools.at(f.x + S(t + i * 2) * .10 * u, .18 + u * .42, f.z + C(t * 1.1 + i) * .10 * u, .20 * (1 - u) + .03, .26 * (1 - u) + .04, .20 * (1 - u) + .03); tools.hot.put(u < .35 ? 0xffe08a : u < .7 ? 0xffa03c : 0xff6a2a); } }
     if (!W.inTown(me.x, me.z, 45)) SlimoCity.slapped(me, guests);
   }
-  return { show, body, near, draw, cart, haul, get kit() { return kit; }, get parties() { return parties; }, carts };
+  return { LINES, show, body, near, draw, cart, haul, get kit() { return kit; }, get parties() { return parties; }, carts };
 })();

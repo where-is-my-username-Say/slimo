@@ -125,7 +125,7 @@ globalThis.SlimoLegendUI = (() => {
   // ------------------------------------------------------------ every frame
   let checkAt = 0, dayAt = 0;
   // Which land's air you breathe, and how deep in it you are.
-  const airAt = p => { if (WORLD.sea.atSea(p.x, p.z)) return { id: 'sea', deep: Math.min(1, (WORLD.sea.ring(p.x, p.z) - 1) * 6) }; const q = WORLD.landAt(p.x, p.z), d = Math.hypot(q.x - p.x, q.z - p.z); return { id: q.id, deep: WORLD.inTown(p.x, p.z) ? 0 : Math.max(0, Math.min(1, (q.r + 34 - d) / 46)) }; };
+  const airAt = p => { if (WORLD.sea.atSea(p.x, p.z)) return { id: 'sea', deep: Math.min(1, (WORLD.sea.ring(p.x, p.z) - 1) * 6) }; const q = WORLD.landAt(p.x, p.z), d = Math.hypot(q.x - p.x, q.z - p.z); return { id: q.id, deep: WORLD.home(p.x, p.z) ? 0 : Math.max(0, Math.min(1, (q.r + 34 - d) / 46)) }; };
   function frame(dt) {
     const now = performance.now(); if (now > dayAt) { dayAt = now + 120; if (inMeadow()) DAY.paint({ sun, hemisphere, rim, fog: meadowFog, sky: groveSky.material, renderer }, Date.now(), inWorld(), airAt(me()), globalThis.SlimoWeather?.now.cloud || 0); }
     if (!inWorld()) { if (!$('boardPanel').hidden) closeBoard(true); if (!$('mutPanel').hidden) closeMut(true); me().pace = U.pace = 1; return; } const p = me(), flow = $('landFlow'), on = U.streak > 2 && p.hp > 0; flow.hidden = !on; p.pace = U.pace;

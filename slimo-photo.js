@@ -4,14 +4,14 @@
 // codes and the cloud keep it; the small pictures stay on this device.
 globalThis.SlimoPhoto = (() => {
   const ISLE = { desert: 0xf0c070, coral: 0xff8f9e, candy: 0xffa0d8, carnival: 0xff6a5a, clock: 0xd9a44a, sky: 0x9fd4ff, dark: 0x7be08a };
-  const PLACES = [['Town', 'town', 'Slimo City', 0xffd28a], ...WORLD.zones.map(z => [z.id[0].toUpperCase() + z.id.slice(1), z.id, z.name, z.color]), ['Castle', 'castle', WORLD.castle.name, 0x9a7bff], ...WORLD.isles.map(q => [q.id[0].toUpperCase() + q.id.slice(1), q.id, q.name, ISLE[q.id]]), ['Sea', 'sea', 'The Open Sea', 0x4fb3d9]].map(([key, id, name, color]) => ({ key: 'card' + key, id, name, color: '#' + color.toString(16).padStart(6, '0') }));
+  const PLACES = [['Town', 'town', 'Slimo City', 0xffd28a], ...WORLD.zones.map(z => [z.id[0].toUpperCase() + z.id.slice(1), z.id, z.name, z.color]), ['Castle', 'castle', WORLD.castle.name, 0x9a7bff], ...WORLD.isles.filter(q => !q.giant).map(q => [q.id[0].toUpperCase() + q.id.slice(1), q.id, q.name, ISLE[q.id]]), ['Sea', 'sea', 'The Open Sea', 0x4fb3d9]].map(([key, id, name, color]) => ({ key: 'card' + key, id, name, color: '#' + color.toString(16).padStart(6, '0') }));
   const PAY = 150, ALL = 2500, POSES = [['smile', 'Smile'], ['wave', 'Wave'], ['cheer', 'Cheer'], ['leap', 'Leap'], ['sit', 'Sit'], ['cool', 'Cool'], ['sleepy', 'Sleepy'], ['silly', 'Silly']];
   // Each look is a flat colour laid over the picture, so what you see is what is saved, in every browser.
   const LOOKS = [['clear', 'Clear', []], ['warm', 'Warm', [['soft-light', '#ff9a3c', .5]]], ['cool', 'Cool', [['soft-light', '#3c7bff', .55]]], ['dream', 'Dream', [['screen', '#ff8fd0', .16], ['soft-light', '#b070ff', .4]]], ['old', 'Old', [['saturation', '#808080', 1], ['multiply', '#f0d3a2', .75]]]];
   const KEEP = 'slimoAlbum1', P = { on: false, yaw: 0, pitch: .12, far: 6.4, pose: 'smile', look: 0, face: true, take: false, hp: 0, last: null, fingers: new Map(), gap: 0 };
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }, button = (text, run, cls = '') => { const b = el('button', cls, text); b.type = 'button'; b.onclick = run; return b; };
   const save = () => globalThis.SlimoSave.get(), owned = () => PLACES.filter(q => save().totals[q.key]).length;
-  const placeAt = (x, z) => { const id = WORLD.castle.near(x, z, 8) ? 'castle' : globalThis.SlimoIsles.isleAt(x, z)?.id || (WORLD.sea.atSea(x, z) ? 'sea' : WORLD.inTown(x, z) ? 'town' : (WORLD.zoneAt(x, z) || WORLD.landAt(x, z))?.id); return PLACES.find(q => q.id === id) || PLACES[0]; };
+  const placeAt = (x, z) => { const id = WORLD.castle.near(x, z, 8) ? 'castle' : globalThis.SlimoIsles.isleAt(x, z)?.id || (WORLD.sea.atSea(x, z) ? 'sea' : WORLD.home(x, z) ? 'town' : (WORLD.zoneAt(x, z) || WORLD.landAt(x, z))?.id); return PLACES.find(q => q.id === id) || PLACES[0]; };
   const album = () => { try { const v = JSON.parse(localStorage.getItem(KEEP)); return v && typeof v === 'object' ? v : {}; } catch { return {}; } };
 
   // ------------------------------------------------------------ what you see

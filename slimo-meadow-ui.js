@@ -31,7 +31,7 @@ function showBossDrops(id){
   say.textContent='Within '+G.SURE+' wins you always get one.';box.append(name,row,say);
 }
 globalThis.SlimoMainMap=canvas=>paintMap({width:canvas.width,height:Math.round(canvas.width*WORLD.z/WORLD.x)});
-const mapTarget=()=>{if(globalThis.SlimoCityMap?.open)return WORLD.town;if(globalThis.SlimoSeaUI?.chart)return SlimoSeaUI.chartTarget();if(mapPick)return mapPick;const p=state.p[0];if(!WORLD.inTown(p.x,p.z))return WORLD.town;if(globalThis.SlimoLand?.canTravel('castle')&&!globalThis.SlimoSave.get().world.story?.end)return castleSpot;return WORLD.zones.filter(z=>z.level<=(globalThis.SlimoSave?.get().world.level||1)).pop();};
+const mapTarget=()=>{if(globalThis.SlimoCityMap?.open)return WORLD.town;if(globalThis.SlimoSeaUI?.chart)return SlimoSeaUI.chartTarget();if(mapPick)return mapPick;const p=state.p[0];if(!WORLD.home(p.x,p.z))return WORLD.town;if(globalThis.SlimoLand?.canTravel('castle')&&!globalThis.SlimoSave.get().world.story?.end)return castleSpot;return WORLD.zones.filter(z=>z.level<=(globalThis.SlimoSave?.get().world.level||1)).pop();};
 // Ground, zones, roads, water and buildings never change, so they are painted once.
 function paintMap(canvas) {
   const base=document.createElement('canvas');base.width=canvas.width;base.height=canvas.height;const c=base.getContext('2d'),to=mapPlace(canvas),w=canvas.width,h=canvas.height,k=w*MAP_FIT/WORLD.x,U=w/512,TOWN=WORLD.town.half;
@@ -105,11 +105,11 @@ function drawMeadowMapHud() {
   }
   if(!meadowMapOpen||now-meadowMapAt<100)return;meadowMapAt=now;
   const canvas=$('meadowMapCanvas'),c=canvas.getContext('2d');if(!c)return;const to=mapPlace(canvas);
-  c.clearRect(0,0,canvas.width,canvas.height);if(globalThis.SlimoSeaUI?.chart)return SlimoSeaUI.drawChart(canvas);if(globalThis.SlimoCityMap?.open){SlimoCityMap.draw(canvas,c,now);$('mapGo').disabled=!globalThis.SlimoLand?.canTravel('town')||WORLD.inTown(self.x,self.z);setText($('mapGo'),'Travel to Slimo City');return;}c.drawImage(meadowMapBase||=paintMap(canvas),0,0);
+  c.clearRect(0,0,canvas.width,canvas.height);if(globalThis.SlimoSeaUI?.chart)return SlimoSeaUI.drawChart(canvas);if(globalThis.SlimoCityMap?.open){SlimoCityMap.draw(canvas,c,now);$('mapGo').disabled=!globalThis.SlimoLand?.canTravel('town')||WORLD.home(self.x,self.z);setText($('mapGo'),'Travel to Slimo City');return;}c.drawImage(meadowMapBase||=paintMap(canvas),0,0);
   for(const p of room.frames.at(-1)?.poses.values()||[]){if(p.id===room.id)continue;c.fillStyle='#8fd8ff';c.beginPath();c.arc(to.x(p.x),to.z(p.z),canvas.width/73,0,TAU);c.fill();}
   globalThis.SlimoLegendUI?.map(c,to,canvas.width/512);
   const x=to.x(self.x),z=to.z(self.z);c.save();c.translate(x,z);c.rotate(Math.PI-view.yaw);{const u=canvas.width/512,beat=1+Math.sin(now/260)*.12;c.fillStyle='#58ddba55';c.beginPath();c.arc(0,0,20*u*beat,0,TAU);c.fill();c.scale(u,u);}c.fillStyle='#fff';c.strokeStyle='#0f1a13';c.lineWidth=3;c.beginPath();c.moveTo(0,-15);c.lineTo(11,11);c.lineTo(0,5);c.lineTo(-11,11);c.closePath();c.fill();c.stroke();c.restore();
-  const zone=WORLD.inTown(self.x,self.z)?WORLD.town:WORLD.zoneAt(self.x,self.z);
+  const zone=WORLD.home(self.x,self.z)?WORLD.town:WORLD.zoneAt(self.x,self.z);
   const R0=globalThis.SlimoRealm||{roster:{}};const to2=mapTarget(),can=globalThis.SlimoLand?.canTravel(to2.id||'town');c.strokeStyle='#fff';c.lineWidth=canvas.width/150;c.setLineDash([canvas.width/60,canvas.width/75]);c.lineDashOffset=-now/40;c.beginPath();c.ellipse(to.x(to2.x),to.z(to2.z),(to2.r+3)*canvas.width*.47/WORLD.x,(to2.r+3)*canvas.height*.47/WORLD.z,0,0,TAU);c.stroke();c.setLineDash([]);
   showBossDrops(R0.roster[to2.id]?to2.id:zone?.id||null);
   $('mapGo').disabled=!can;setText($('mapGo'),can?'Travel to '+to2.name:'Walk to '+to2.name+' once');

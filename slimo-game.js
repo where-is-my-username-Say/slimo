@@ -476,11 +476,11 @@ function decodeRoomInput(buffer) {
 globalThis.SlimoSeaState = () => state;
 // How you move right now: how fast, in a boat or not, how much grip. The world says it; every guess of where you are uses it.
 const moveKind = { pace: 1, boat: false, grip: 1, swept: false }; globalThis.SlimoMoveKind = moveKind; globalThis.SlimoSeaView = () => view;
-const WIDE_WORLD = 100; // Added to the protocol number when places are in steps of 1/32 m, for a world 2 km wide.
+const WIDE_WORLD = 100, VAST = 18; // Added to the protocol number when places are in steps of 1/32 m; added twice for steps of 1/18 m, for a world 3.6 km wide.
 function encodeRoomState(tick, ack, players, bullets) {
   const v = new DataView(new ArrayBuffer(12 + players.length * PLAYER_BYTES + bullets.length * GLOB_BYTES));
   v.setUint8(0, ROOM_STATE);
-  v.setUint8(1, MEADOW_PROTOCOL + WIDE_WORLD);
+  v.setUint8(1, MEADOW_PROTOCOL + WIDE_WORLD * 2);
   v.setUint32(2, tick);
   v.setUint32(6, ack);
   v.setUint8(10, players.length);
@@ -490,7 +490,7 @@ function encodeRoomState(tick, ack, players, bullets) {
   const time = (at, n) => v.setUint8(at, Math.round(wireNumber(n, 0, 2.55) * 100));
   for (const p of players) {
     v.setUint16(o, p.id);
-    number(o + 2, p.x, 32); number(o + 4, p.z, 32); number(o + 6, wireAngle(p.r), 10000);
+    number(o + 2, p.x, VAST); number(o + 4, p.z, VAST); number(o + 6, wireAngle(p.r), 10000);
     number(o + 8, p.vx, 300); number(o + 10, p.vz, 300); number(o + 12, p.kx, 300); number(o + 14, p.kz, 300);
     v.setUint16(o + 16, Math.round(wireNumber(p.hp, 0, 6500) * 10));
     v.setUint8(o + 18, Math.round(wireNumber(p.en, 0, 100)));
@@ -510,7 +510,7 @@ function encodeRoomState(tick, ack, players, bullets) {
   for (const q of bullets) {
     v.setUint32(o, q.id);
     v.setUint16(o + 4, q.owner);
-    number(o + 6, q.x, 32); number(o + 8, q.z, 32); number(o + 10, q.vx, 300); number(o + 12, q.vz, 300);
+    number(o + 6, q.x, VAST); number(o + 8, q.z, VAST); number(o + 10, q.vx, 300); number(o + 12, q.vz, 300);
     v.setUint8(o + 14, q.color || 0);
     v.setUint8(o + 15, q.fire || 0);
     v.setUint8(o + 16, q.frost || 0);
@@ -528,7 +528,7 @@ function decodeRoomState(buffer) {
   if (buffer.byteLength < 12) return null;
   const v = new DataView(buffer);
   if (v.getUint8(0) !== ROOM_STATE || v.getUint8(1) % WIDE_WORLD !== MEADOW_PROTOCOL) return null;
-  const steps = v.getUint8(1) > WIDE_WORLD ? 32 : 100; // The friend duel server still counts in centimetres.
+  const steps = v.getUint8(1) > WIDE_WORLD * 2 ? VAST : v.getUint8(1) > WIDE_WORLD ? 32 : 100; // The friend duel server still counts in centimetres.
   const players = [], bullets = [], count = v.getUint8(10), shots = v.getUint8(11);
   if (count > ROOM_CAP || shots > 120 || buffer.byteLength !== 12 + count * PLAYER_BYTES + shots * GLOB_BYTES) return null;
   let o = 12;
@@ -3474,12 +3474,14 @@ function updateLook(dt) {
 }
 // The houses of the city as boxes: the walls, and above them the wider roof. Tells how far the camera gets from your slime before it hits one.
 let cityBoxes = null;
+let saffraBoxes = null;
 function houseLimit(ax, ay, az, point) {
-  if (!inMeadow() || !WORLD.houses || Math.max(Math.abs(ax), Math.abs(az)) > WORLD.town.half + 4) return 1;
+  const far = globalThis.SlimoGiant?.near(ax, az) && WORLD.inTown(ax, az, 6); if (!inMeadow() || !WORLD.houses || !far && Math.max(Math.abs(ax), Math.abs(az)) > WORLD.town.half + 4) return 1;
+  if (far) saffraBoxes ||= SlimoGiant.boxes.map(h => ({ x: h.x, z: h.z, w: h.w / 2, d: h.d / 2, c: Math.cos(h.yaw || 0), s: Math.sin(h.yaw || 0), top: h.high, roof: h.high + 1 }));
   cityBoxes ||= [...WORLD.buildings.map(b => ({ b, x: b.x, z: b.z, w: b.w / 2, d: b.d / 2, c: Math.cos(b.yaw), s: Math.sin(b.yaw), top: 4.2, roof: 7.6 })), ...WORLD.houses.map(h => ({ x: h.x, z: h.z, w: h.w / 2, d: h.d / 2, c: Math.cos(h.yaw || 0), s: Math.sin(h.yaw || 0), top: .45 + 2.9 * h.floors, roof: 3 + 2.9 * h.floors })),
     ...WORLD.houses.concat(WORLD.buildings).filter(h => h.wing).map(h => ({ x: h.wing.x, z: h.wing.z, w: h.wing.w / 2, d: h.wing.d / 2, c: 1, s: 0, top: 3.6, roof: 5.6 }))];
   let first = 1; const dx = point.x - ax, dy = point.y - ay, dz = point.z - az;
-  for (const q of cityBoxes) {
+  for (const q of far ? saffraBoxes : cityBoxes) {
     if (Math.abs(q.x - ax) > 34 || Math.abs(q.z - az) > 34 || q.b?.inside(ax, az, 0)) continue; const ox = ax - q.x, oz = az - q.z, x = ox * q.c - oz * q.s, z = ox * q.s + oz * q.c, vx = dx * q.c - dz * q.s, vz = dx * q.s + dz * q.c;
     for (const [grow, low, high] of [[.3, -1, q.top], [1.15, q.top - .7, q.roof]]) {
       let a = 0, b = 1; for (const [o, v, l, h] of [[x, vx, -q.w - grow, q.w + grow], [ay, dy, low, high], [z, vz, -q.d - grow, q.d + grow]]) { if (Math.abs(v) < 1e-6) { if (o < l || o > h) a = 2; continue; } const m = (l - o) / v, n = (h - o) / v; a = Math.max(a, Math.min(m, n)); b = Math.min(b, Math.max(m, n)); }
@@ -6020,7 +6022,7 @@ async function openPublicConnection() {
     } else if (packet.t === 'fx' && Array.isArray(packet.events)) {
       for (const q of packet.events.slice(0, 90)) {
         if (!q || !Number.isFinite(q.x) || !Number.isFinite(q.z) || !Number.isInteger(q.id) ||
-            typeof q.type !== 'string' || Math.abs(q.x) > 1000 || Math.abs(q.z) > 1000) continue;
+            typeof q.type !== 'string' || Math.abs(q.x) > 1900 || Math.abs(q.z) > 1900) continue;
         if ((q.type === 'skill' || q.type === 'wave' || q.type === 'waveCue') &&
             (!Object.hasOwn(skills, q.skill) || ![1, 2, 3].includes(q.rank))) continue;
         room.events.push(q);

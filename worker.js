@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 // The Open Meadow room. server.js is what Cloudflare starts; it loads this file only when somebody opens a room.
-import './slimo-isles.js'; import './slimo-world.js';
+import './slimo-giant.js'; import './slimo-isles.js'; import './slimo-world.js';
 import './slimo-network.js';
 import './slimo-meadow-combat.js';
 import './slimo-isle-sets.js'; import './slimo-recipes.js'; import './slimo-gear.js';
@@ -155,11 +155,11 @@ export class GameRoom extends DurableObject {
     if(this.tickNumber%4!==0&&!bullets.length&&!this.combat.events.length&&!this.combat.rosterDirty&&
        players.every(p=>p.lastStateTick!==undefined&&!NETWORK.movingPlayer(p)))return;
     const data=new ArrayBuffer(12+players.length*PLAYER_BYTES+bullets.length*GLOB_BYTES),v=new DataView(data);
-    v.setUint8(0,STATE);v.setUint8(1,PROTOCOL);v.setUint32(2,this.tickNumber);v.setUint32(6,0);v.setUint8(10,players.length);v.setUint8(11,bullets.length);
+    v.setUint8(0,STATE);v.setUint8(1,PROTOCOL+200);v.setUint32(2,this.tickNumber);v.setUint32(6,0);v.setUint8(10,players.length);v.setUint8(11,bullets.length);
     let o=12;const num=(at,n,scale)=>v.setInt16(at,Math.round(bounded(n*scale,-32767,32767)));
     const timer=(at,n)=>v.setUint8(at,Math.round(bounded(n,0,2.55)*100));
     for(const p of players){
-      v.setUint16(o,p.id);num(o+2,p.x,100);num(o+4,p.z,100);num(o+6,wrap(p.r),10000);
+      v.setUint16(o,p.id);num(o+2,p.x,18);num(o+4,p.z,18);num(o+6,wrap(p.r),10000);
       num(o+8,p.vx,300);num(o+10,p.vz,300);num(o+12,p.kx,300);num(o+14,p.kz,300);
       v.setUint16(o+16,Math.round(p.hp*10));v.setUint8(o+18,Math.round(p.en));
       const guard=p.ranks.guard>0&&!p.guarded;
@@ -171,7 +171,7 @@ export class GameRoom extends DurableObject {
       v.setUint8(o+33,Math.round(p.mana));v.setUint8(o+34,p.airMove||0);v.setUint8(o+35,Math.round(bounded(p.airCharge,0,1.05)*200));num(o+36,p.vy||0,100);timer(o+38,p.suplexTime||0);timer(o+39,p.grabTime||0);o+=PLAYER_BYTES;
     }
     for(const q of bullets){
-      v.setUint32(o,q.id);v.setUint16(o+4,q.owner);num(o+6,q.x,100);num(o+8,q.z,100);num(o+10,q.vx,300);num(o+12,q.vz,300);
+      v.setUint32(o,q.id);v.setUint16(o+4,q.owner);num(o+6,q.x,18);num(o+8,q.z,18);num(o+10,q.vx,300);num(o+12,q.vz,300);
       for(const [i,key] of ['color','fire','frost','seeker','cannon','returns','fork'].entries())v.setUint8(o+14+i,q[key]||0);
       v.setUint8(o+21,(q.charged?1:0)|(q.rock?2:0));num(o+22,q.y??.83,100);num(o+24,q.vy||0,100);o+=GLOB_BYTES;
     }

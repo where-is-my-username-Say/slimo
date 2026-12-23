@@ -1,3 +1,7 @@
+# The giant island
+
+A new island with twice the space of the first one, far in the north. Its city, Saffra, has a harbour with three piers, canals with boats, a big bazaar, spice and lamp markets, a palace of stars, an inn, a bath house that heals you, a smith who merges, and its own people and music. Behind its walls lie eight lands you can walk through: Spice Terraces, Wreck Bay, White Mirror, Honey Hills, Echo Canyon, Lantern Grove, Thunder Plains and the Green Temple. Their masters are not at home yet. Three ways lead there, marked with buoys: the Rip (about 20 seconds, full of monsters, weak ships break), the Old Way, and the Lazy Way (long and quiet). A film plays when you land. The sea chart shows it all. The game also starts faster, and an empty boss bar on the screen is gone.
+
 # The sea bites
 
 Six sea monsters come to big ships far from land: Finlings that jump at the hull, Blowtoads that explode (shoot them next to their friends), crab pirates with one cannon, Inklings whose ink slows the ship, Storm lamps and Ramhorns. Three sea bosses with their own fights: the Old Kraken with arms that fall on the deck, the Storm Serpent that lunges and coils round the ship, and the Last Captain, a ghost galleon. Marks on the water show where a hit lands. Each boss leaves treasure and a trophy that you see on your ship and that makes it a little better. The camera looks down more from big ships, and the map shows where the three sleep.
