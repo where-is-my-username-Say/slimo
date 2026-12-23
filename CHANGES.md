@@ -1,3 +1,7 @@
+# 10.1.1: new faces in the films
+
+The leader of the old city and the little slime with the flower have real bodies now: a mantle with a fur collar, a chain and a white moustache; two pigtails and a dress of petals. They move their hands, brows and eyes. The rat is new too: brows, brown eyes, darker fur along the back, and furry arms with real fingers when you see through its eyes.
+
 # 10.1.0: a living sea
 
 Eight ships now sail between the islands: fishing boats, sloops, dhows, a brig and a galleon with cannons, all with a crew that waves at you. Dolphins swim along when you sail fast, a whale comes up to breathe, turtles swim off the beaches, gulls follow the ships and fish fly out of the waves. Crates, barrels and treasure chests drift by: sail into them for coins.

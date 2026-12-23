@@ -87,6 +87,18 @@
     if (kind === 'granny' && !a.do && a.g > .05) hand(K, 'R', at3(at(K, 'handR'), [.66, .62 + Math.max(0, S(a.p * 2)) * .08, .62 + C(a.p) * .14], a.g)); if (kind === 'granny' || kind === 'gent') K.rot('handR', (a.do === 'talk' || a.do === 'wave') ? 0 : -.05, 0, 0);
   };
 
+  // ------------------------------------------------------------ The two of the first film. They take the words of the films: stretch,
+  // spread, tilt, roll, twist, spin, gaze, eyes, lids, brow, mouth, open, arms. h: how high their hands go.
+  const player = (h, o) => (K, a) => {
+    const f = a.film || {}, [gx, gy] = f.gaze || [0, 0], st = f.stretch ?? 1, tilt = f.tilt || 0, v = f.arms || 0; if (f.twist) K.rot('root', 0, f.twist, 0);
+    drop(K, { ...a, press: st - 1 - (f.spread || 0) * .22, bow: tilt * 1.05 - gy * .10, tilt: (f.roll || 0) * .67, look: gx * .55, gaze: gx * .3, spin: f.spin || 0, mouth: f.mouth === 'open' ? .25 + (f.open ?? .6) * .75 : 0, still: true, up: Math.max(0, v) * .2 }, o);
+    if (K.can('iris')) K.move('iris', 0, gy * .045, 0); const lid = clamp(f.lids || 0), big = f.eyes || 1; if (lid > .02 || big !== 1) K.size('eyes', big, big * (1 - lid * .92), 1); if (f.mouth === 'pout') K.rot('smile', 0, 0, PI);
+    const b = f.brow || 0; each((s, e) => { if (K.can('brow' + s)) K.move('brow' + s, 0, b > 0 ? -.045 * b : .03 * -b, 0).rot('brow' + s, 0, 0, e * b * .42); });
+    if (v > .02) each((s, e) => hand(K, s, at3(at(K, 'hand' + s), [e * h[0] * (1 + S(a.t * 5 + e) * .03), h[1] + S(a.t * 7 + e * 2) * .03, h[2]], ease(v)), [e, -.2, -.8])); else if (v < 0) each((s, e) => K.rot('arm' + s, 0, 0, e * v * .4));
+    if (f.hold) each((s, e) => hand(K, s, at3(at(K, 'hand' + s), [e * .20, h[1] * .52, h[0] * 1.02], ease(f.hold)), [e, -.6, -.2]));
+  };
+  out['folk-lead'] = player([1.10, 1.78, .42], { breath: 1.6, roll: .7 }); out['folk-bud'] = player([.92, 1.30, .40], { breath: 2.6 });
+
   // ------------------------------------------------------------ the keepers. a.work: 1 at work, 0 busy with you.
   const keeper = (run, o = {}) => (K, a) => { a.work ??= 1; run(K, a, o); };
   const greet = (K, a, s = 'R') => { if (a.do === 'wave' && a.k > .01) { const e = s === 'R' ? 1 : -1, k = ease(a.k); hand(K, s, at3(at(K, 'hand' + s), [e * 1.0, 1.70 + S(a.t * 10) * .06, .34 + S(a.t * 10 + 1) * .12], k), [e, -.3, -.8]); } };
