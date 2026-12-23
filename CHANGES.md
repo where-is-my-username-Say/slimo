@@ -1,3 +1,7 @@
+# The whole trade
+
+Prices go up and down now, and one thing is always wanted. Take special orders: a piano, a cake with five floors, or something that must arrive in time. Send out caravans that travel while you sleep. Become more as a trader, get letters, and trade with Saffra and all eight lands around it.
+
 # 10.10.0: the Thunder Plains and the Green Temple
 
 The last two lands of the giant island are awake, so now all eight are. Thunder Plains: eight monsters and Great Grandmother Thunder on the biggest drum in the world. The Green Temple: eight monsters and the temple itself, which stands up. Six sets, four recipes, two camps, ten places with a name and two new tunes.

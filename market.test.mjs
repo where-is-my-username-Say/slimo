@@ -1,0 +1,28 @@
+// The big trade: prices, special orders, ranks, caravans, and the nine places on the giant island.
+import test from 'node:test'; import assert from 'node:assert/strict';
+import './slimo-bakery.js'; import './slimo-acting.js'; import './slimo-giant.js'; import './slimo-isles.js'; import './slimo-world.js'; import './slimo-isle-shape.js'; import './slimo-hills.js'; import './slimo-townlife.js'; import './slimo-network.js'; import './slimo-air-combat.js'; import './slimo-combat-core.js'; import './slimo-wilds-sets.js'; import './slimo-isle-sets.js'; import './slimo-recipes.js'; import './slimo-gear.js'; import './slimo-legend.js'; import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js'; import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-carnival.js'; import './slimo-clock.js'; import './slimo-sky.js'; import './slimo-dark.js'; import './slimo-wilds.js'; import './slimo-spice-wreck.js'; import './slimo-salt-honey.js'; import './slimo-canyon-bamboo.js'; import './slimo-thunder-temple.js'; import './slimo-seas.js'; import './slimo-market.js'; import './slimo-trade.js'; import './slimo-fleet.js'; import './slimo-seafoes.js'; import './slimo-boss.js'; import './slimo-ascend.js'; import './slimo-beasts.js'; import './slimo-realm.js'; import './slimo-solo.js';
+const W = globalThis.SlimoWorld, R = globalThis.SlimoRealm, K = globalThis.SlimoTrade, M = globalThis.SlimoMarket, far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+test('nine places on the giant island, each on free ground, with a board you can walk to', () => {
+  assert.equal(K.farLands.length, 8); for (const id of ['saffra', ...K.farLands]) { const q = K.places[id]; assert.ok(q, id); assert.ok(W.isPositionWalkable(q.at.x, q.at.z, 1.1), id); assert.ok(K.GOODS[id].length > 0); const w = W.nearestWalkable(q.board.x, q.board.z, .8); assert.ok(far(w, q.board) < 3, id + ' board'); }
+  assert.equal(new Set(K.allGoods).size, K.allGoods.length, 'no two goods with one name');
+});
+test('prices stay fair, move, and are the same for everybody', () => {
+  for (const g of K.allGoods) { const l = Array.from({ length: 60 }, (_, s) => M.price(g, s)); assert.ok(Math.min(...l) >= .65 && Math.max(...l) <= 1.4, g); assert.ok(Math.max(...l) - Math.min(...l) > .15, g + ' never moves'); assert.equal(M.price(g, 7), M.price(g, 7)); }
+});
+test('special orders come only later, and heavy ones are one piece', () => {
+  let seen = new Set(), all = 0, rare = 0; for (let s = 0; s < 400; s++) for (const from of ['city', 'port', 'saffra', 'spice']) { for (const o of K.orders(from, s, 70, [...K.isles, 'saffra'], 0, 6)) { all++; if (!o.rare) continue; rare++; seen.add(o.rare); assert.ok(o.pay > 0); if (o.rare === 'heavy') assert.equal(o.n, 1); if (o.rare === 'express') assert.ok(o.limit > 30); } for (const o of K.orders(from, s, 70, K.isles, 0, 0)) assert.ok(!o.rare); }
+  assert.equal(seen.size, 4); assert.ok(rare / all > .04 && rare / all < .25, String(rare / all));
+});
+test('ranks need more and more, and give more and more', () => { let need = -1; for (let i = 0; i < M.ranks.length; i++) { assert.ok(M.ranks[i].need > need); need = M.ranks[i].need; assert.equal(M.rankOf(need), i); if (i) assert.ok(M.bonus(i) >= M.bonus(i - 1) && M.caravans(i) >= M.caravans(i - 1)); } assert.equal(M.letters.length, M.ranks.length); });
+test('a caravan brings back the same thing each time you look, and usually more than it cost', () => {
+  for (const t of M.trips) { let got = 0, cost = 0; for (let i = 0; i < 300; i++) { const c = { t: t.id, good: 'bread', at: 1e12 + i * 7919, level: 60, guard: i % 2, slot: i }, a = M.home(c, 4); assert.deepEqual(a, M.home(c, 4)); assert.ok(a.n >= 0 && a.n <= a.of); got += a.coins; cost += M.wage(t, 60, i % 2); } assert.ok(got > cost * 1.2 && got < cost * 4, t.id + ' ' + got / cost); }
+});
+test('a trade book full of nonsense becomes a clean one', () => {
+  for (const x of [null, 5, 'a', [], { pts: 'x', cv: 7 }, { pts: -4, read: 99, cv: [{ t: 'moon' }, null, { t: 'short', good: 'bread', at: 5, level: 1e9, guard: 5, slot: 'x' }, ...Array(20).fill({ t: 'short', good: 'bread', at: 5, level: 3, guard: 0, slot: 2 })] }]) { const c = K.clean(x); assert.ok(c.pts >= 0 && Number.isFinite(c.pts)); assert.ok(Array.isArray(c.cv) && c.cv.length <= 4); assert.deepEqual(K.clean(c), c); }
+});
+test('from Saffra by road into a land: take the order, pull the cart, get paid with the bonus of your rank', () => {
+  let now = 1e6; const realm = new R.Realm(new Map(), () => .9), q = K.places.saffra, slot = K.slotAt(Date.now()); const hero = R.cleanHero({ level: 90, trader: 5, st: 63 }); assert.equal(hero.trader, 5); assert.ok(R.cleanHero({ level: 5, trader: 99 }).trader <= 9); assert.ok(K.reaches(hero)); assert.ok(!K.reaches(R.cleanHero({ level: 20 })));
+  const o = K.orders('saffra', slot, 90, ['saffra'], 6, 5).find(o => !o.sea); assert.ok(o); const p = { hero, gear: {}, x: 0, z: 0, id: 1 }, mail = [], fake = { time: 100, jobs(_, t, x) { mail.push({ t, ...x }); }, say() {} }; void q; void now;
+  const pay = (job, time = 100) => { fake.time = time; p.job = job; realm.constructor.prototype.pay.call(fake, p, false); return mail.at(-1); };
+  const sum = pay({ o, left: o.n, total: o.n }).coins; assert.equal(sum, Math.round(o.pay * o.n * 1.15 * (1 + M.bonus(5)))); if (o.n > 1) assert.ok(pay({ o, left: 1, total: o.n }).coins < sum); const x = { ...o, base: 10, pay: 18, n: 1, rare: 'express' }; assert.ok(pay({ o: x, left: 1, total: 1, till: 90 }).late); assert.equal(pay({ o: x, left: 1, total: 1, till: 90 }).coins, Math.round(10 * 1.15 * (1 + M.bonus(5)))); assert.ok(!pay({ o: x, left: 1, total: 1, till: 110 }).late);
+});

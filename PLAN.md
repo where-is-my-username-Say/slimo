@@ -154,4 +154,4 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 10.9, 10.8.0: the White Mirror and the Honey Hills.** Sixteen monsters, the White Queen and the Hive Queen, six sets, four recipes, camps, arenas, places with a name, two tunes.
 - [x] **Phase 10.10, 10.9.0: Echo Canyon and the Lantern Grove.** The same way.
 - [x] **Phase 10.11, 10.10.0: the Thunder Plains and the Green Temple.** The same way (8 bosses and 65 monsters in all).
-- [ ] **12, 10.11: the whole trade.** Prices that move, rare orders, ranks as a trader, the story of the second city.
+- [x] **Phase 10.12, 10.11.0: the whole trade.** Prices that move, rare orders, ranks as a trader, the story of the second city.
