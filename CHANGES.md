@@ -1,3 +1,7 @@
+# The chocolate falls
+
+In Candy Canyon the chocolate used to fall from a wall of lumps. Now it runs over a slice of a giant layer cake with icing, strawberries and sprinkles.
+
 # Inventory
 
 The new background covered your slime in the inventory. It is back on its stage. With a wall right behind you the camera shows you from above again, and the main menu is bigger on computers.
