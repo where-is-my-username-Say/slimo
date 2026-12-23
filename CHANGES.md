@@ -1,3 +1,7 @@
+# A new song for Slimo City
+
+Slimo City has a completely new song with a real beat. The storm song is four minutes long now, with new parts and a calm eye in the middle. The drops, spray and flashes on the screen are gone.
+
 # A new song for the storm
 
 An ocarina plays in the storm now, with real rain and thunder in the song. Rain runs down the glass, waves break over the bow, lightning lights up the screen and the horizon leans with the sea. The magma shore is free of the big rocks, and you no longer walk into hundreds of rocks and ruins on the islands.
