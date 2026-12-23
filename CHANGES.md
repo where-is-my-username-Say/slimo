@@ -1,3 +1,9 @@
+# 9.2: the castle and the islands
+
+- **Knight of the Door** now carries the door he guards as his shield. **The Lost Elf** has long hair, a dress of leaves and petals round her. **The Strongest Knight** is a giant in gold with a sword in each hand.
+- **The Royal Butcher and all six rulers of the islands** are sculpted anew too, not only polished: the Sand Worm opens its mouth like a flower, the Lantern Fish shows every tooth, the Gummy Giant is real jelly, the Ringmaster cracks a real whip, the Clock Titan's hands and wheels turn, the Storm Bird folds its wings.
+- The Ringmaster no longer vanishes during his own show.
+
 # 9.1: seven bosses with new bodies
 
 - **Shadow Brigand, Sewer Abomination, Necromancer, Renegade Commander, Corrupted Mage, Ironclad Warlord and Colossal Slime** are sculpted anew, each as one body with bones under it, not as a stack of balls. You can tell each from its shadow alone.

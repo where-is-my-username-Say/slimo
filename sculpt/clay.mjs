@@ -58,7 +58,7 @@ export class Model {
   // ------------------------------------------------------------ making it
   build() {
     this.groups = this.groups.filter(g => g.prims.length); for (const g of this.groups) for (const p of g.prims) if (!Number.isFinite(p.d(.123, .456, .789))) throw Error(this.kind + ': a soft part without a size, on ' + this.bones[p.bone].name);
-    { const k = this.tags.stretch; if (k) { this.stretch = k; } }
+    this.stretch = this.tags.stretch;
     const pos = [], nor = [], col = [], mat = [], own = [], solid = [], film = [], put = (p, n, c, m, w) => { pos.push(...p); nor.push(...n); col.push(...c); mat.push(m.rough, m.metal, m.glow); own.push(w); return pos.length / 3 - 1; };
     const all = (x, y, z) => { let d = 9; for (const g of this.groups) { const b = g.bounds; if (len(Math.max(b[0][0] - x, 0, x - b[1][0]), Math.max(b[0][1] - y, 0, y - b[1][1]), Math.max(b[0][2] - z, 0, z - b[1][2])) > .6) continue; d = Math.min(d, this.dist(g, x, y, z)); } return d; };
     const shade = (p, n, k = 1) => { let o = 0; for (const [d, w] of [[.07, .9], [.18, .55], [.4, .38]]) o += Math.max(0, d - all(p[0] + n[0] * d, p[1] + n[1] * d, p[2] + n[2] * d)) / d * w; return clamp(1 - o * .52 * k, .34, 1) * mix(.86, 1.04, clamp(p[1] / 1.6, 0, 1)); };
@@ -83,6 +83,7 @@ export class Model {
       h.faces.forEach((f, i) => { if (len(...FN[i]) < 1e-10) return; idx.push(...f.map(v => { const n = [0, 0, 0]; for (const j of at[v]) if (U[i][0] * U[j][0] + U[i][1] * U[j][1] + U[i][2] * U[j][2] >= limit) for (let q = 0; q < 3; q++) n[q] += FN[j][q]; const N = unit(n), key = v + ':' + N.map(q => q.toFixed(2)).join(); if (!done.has(key)) { const p = h.pts[v], c = h.hue ? (q => typeof q === 'number' ? tone(q) : q)(h.hue(v, p)) : T, A = h.mat.glow > .6 ? 1 : shade(p.map((q, j) => q + N[j] * .012), N, h.ao); done.set(key, put(p, N, c.map(q => q * A), h.mat, top(h.weigh ? h.weigh(v, p) : [[h.bone, 1]]))); } return done.get(key); })); });
     }
     const k = this.stretch; if (k) { for (let i = 0; i < pos.length; i += 3) { pos[i + 1] *= k; const n = [nor[i], nor[i + 1] / k, nor[i + 2]], l = len(...n) || 1; nor[i] = n[0] / l; nor[i + 1] = n[1] / l; nor[i + 2] = n[2] / l; } for (const b of this.bones) b.at[1] *= k; }
+    const z = this.tags.scale; if (z) { for (let i = 0; i < pos.length; i++) pos[i] *= z; for (const b of this.bones) b.at = b.at.map(v => v * z); if (this.tags.top) this.tags.top *= z; }
     return { pos, nor, col, mat, own, idx: solid.concat(film), film: film.length };
   }
   pack() {

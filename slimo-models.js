@@ -94,8 +94,8 @@ globalThis.SlimoModels = (() => {
   function act(m, b, t, dt, o = {}) {
     const e = m.act ||= { w: 0, tired: 0, dizzy: 0, mad: 0, was: 0, at: -9, born: t }, near = r => 1 - Math.exp(-r * dt), f = b.flags || 0, w = b.wind ? 1 : 0;
     if (dt > 0) { e.w += (w - e.w) * near(w ? 9 : 22); e.tired += ((f & 8192 ? 1 : 0) - e.tired) * near(6); e.dizzy += ((f & 16384 ? 1 : 0) - e.dizzy) * near(6); e.mad += ((b.angry ? 1 : 0) - e.mad) * near(4); e.hurt = Math.max(0, (e.hurt || 0) - dt * 4.5); if (m.flash > (e.fl || 0) + .2) e.hurt = 1; e.fl = m.flash; if (e.was && !w) { e.at = t; e.n = (e.n || 0) + 1; } e.was = w; }
-    const h = (t - e.at) / (o.time || .5); return { t: f & 2 ? m.id : t, id: m.id || 0, p: b.walk || 0, g: b.go || 0, rise: o.rise || 0, w: e.w, hit: h < 1 && h >= 0 ? h : 9, n: e.n || 0, hurt: e.hurt || 0, tired: e.tired, dizzy: e.dizzy, mad: e.mad, come: clamp((t - e.born) / 1.6, 0, 1), boss: m.rank === 'boss', flags: f, heat: 1 + e.w * 1.2 + e.mad * .5 };
+    const h = (t - e.at) / (o.time || .5); return { t: f & 2 ? m.id : t, id: m.id || 0, p: b.walk || 0, g: b.go || 0, rise: o.rise || 0, w: e.w, hit: h < 1 && h >= 0 ? h : 9, n: e.n || 0, hurt: e.hurt || 0, tired: e.tired, dizzy: e.dizzy, mad: e.mad, come: clamp((t - e.born) / 1.6, 0, 1), boss: m.rank === 'boss', flags: f, air: m.air || 0, empty: !!o.empty, heat: 1 + e.w * 1.2 + e.mad * .5 };
   }
-  const calm = o => ({ t: 0, id: 0, p: 0, g: 0, rise: 0, w: 0, hit: 9, n: 0, hurt: 0, tired: 0, dizzy: 0, mad: 0, come: 1, boss: false, flags: 0, heat: 1, ...o });
+  const calm = o => ({ t: 0, id: 0, p: 0, g: 0, rise: 0, w: 0, hit: 9, n: 0, hurt: 0, tired: 0, dizzy: 0, mad: 0, come: 1, boss: false, flags: 0, air: 0, empty: false, heat: 1, ...o });
   return { has, ready, want, begin, draw, act, calm, read, open, surface, Bones, store, pools, news, onload(f) { news.add(f); }, turn };
 })();

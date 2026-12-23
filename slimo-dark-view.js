@@ -16,6 +16,7 @@ globalThis.SlimoDarkView = (() => {
   });
   // ------------------------------------------------------------ effects
   const E = { cleavers: [], hooks: [], links: [], throws: [], rings: [], shades: [], shields: [], vines: [], suns: [], chops: [], booms: [] }, near = (q, r = 40) => Math.hypot(q.x - state.p[0].x, q.z - state.p[0].z) < r, body = id => VIEW.find(id), who = i => i === publicRoom.id ? fighters[0] : publicRoom.models.get(i);
+  V.empty = m => m.kind === 'butcher' && E.cleavers.some(q => q.m === m.id); // His hand is empty while the cleaver flies.
   function event(q, me) {
     const mine = q.i === me, sound = (n, o = q) => { if (near(o)) playSound(n, o.x, o.z); };
     switch (q.type) {

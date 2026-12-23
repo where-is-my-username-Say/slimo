@@ -14,7 +14,7 @@ globalThis.SlimoMoves = (() => {
   // ------------------------------------------------------------ two legs
   // step: half a stride. lift: how high a foot goes. wide: feet further apart. low: knees bent this much.
   function legs(K, a, o = {}) {
-    const g = a.g, step = o.step ?? .44, lift = o.lift ?? .24, low = o.low || 0; K.move('hips', 0, -low - (o.dip || 0), 0);
+    const g = a.g, step = o.step ?? .44, lift = o.lift ?? .24, low = o.low || 0; if (K.can('hips')) K.move('hips', 0, -low - (o.dip || 0), 0);
     for (const [s, e, off] of [['R', 1, 0], ['L', -1, PI]]) { const f = K.M.bones[K.id('foot' + s)], q = ((a.p + off) % TAU + TAU) % TAU, stance = q < PI, u = stance ? q / PI : (q - PI) / PI, z = stance ? step * (1 - 2 * u) : -step + 2 * step * ease(u), y = stance ? 0 : S(u * PI) * lift * (1 + .5 * (1 - u)), stand = o.stand?.[s] || [0, 0, 0], k = 1 - g, tip = stance ? (u > .72 ? (u - .72) / .28 * .5 : u < .12 ? -(1 - u / .12) * .35 : 0) : mix(.75, -.4, ease(u));
       const heel = stance && u > .72 ? (u - .72) / .28 * .09 : 0; K.reach('thigh' + s, 'shin' + s, 'foot' + s, [f.x + e * (o.wide || 0) + stand[0] * k, f.y + (y + heel) * g + stand[1] * k - a.rise, f.z + (z + (o.fore || 0)) * g + stand[2] * k], [e * (o.out ?? .22), 0, 1]).face('foot' + s, tip * g * (o.roll ?? 1), e * ((o.turn ?? .22) + (stand[3] || 0) * k), 0); }
   }
@@ -89,6 +89,70 @@ globalThis.SlimoMoves = (() => {
     K.rot('crown', .06 + S(t * 1.7 + i - 2) * .05, S(t * .4) * .1, -.1 + S(t * 1.1 + i - 2.2) * .06).move('crown', 0, A(h) * .12, 0); K.rot('jaw', .02 + A(S(t * 1.2 + i)) * .05 + w * .55 + k * .35 + a.hurt * .4 + a.tired * .3, 0, 0).move('jaw', 0, -w * .12, 0); blink(K, a); blink(K, { ...a, t: t + .9 }, 'eyes2'); K.rot('eyes', S(t * .8 + i) * .05, S(t * .6 + i) * .14, 0).rot('eyeC', S(t * 1.1) * .1, S(t * .9 + i) * .3, 0);
     for (const [s, e] of [['R', 1], ['L', -1]]) K.rot('arm' + s, three(a, S(t * 1.6 + i + e) * .08 + S(p + e) * .15 * g, -1.3, .25), three(a, 0, 0, -e * .7), e * three(a, S(t * 1.3 + i) * .05, .5, -.1)).size('hand' + s, 1 + w * .2 + k * .3);
     for (let j = 0; j < 4; j++) K.move('in' + j, S(t * .5 + j * 2) * .1, S(t * .7 + j * 1.6) * .1 + h * .04, C(t * .45 + j * 2.4) * .1).rot('in' + j, t * .12 * (j % 2 ? 1 : -1), t * .16, S(t * .4 + j) * .3); K.size('core', 1 + S(t * 3.4) * .06 + w * .4);
+  };
+  // The door stays between you and him: he peeps over it, lifts the sword behind it, strikes past it.
+  out.paladin = (K, a) => {
+    const { t, g, p } = a, w = ease(a.w), k = blow(a.hit), i = a.id, br = S(t * 1.9 + i) * .02, sway = C(p) * g * .1, odd = a.n % 2; body(K, a, { run: .1, lean: .05 + k * .25 - w * .06, twist: three(a, -.22, -.6, .4), swing: .08 }); legs(K, a, { step: .45, lift: .19, wide: .05, out: .3, low: .04 + w * .06 + k * .06, stand: { L: [-.04, 0, .2, .05], R: [.04, 0, -.18, .4] } });
+    hand(K, 'L', three(a, [-.42, 1.18 + br - a.tired * .25, .62], [-.36, 1.3, .66], [-.82, 1.12, .28]), [-1, -.7, .1]); K.face('shield', .04 + a.tired * .3 - w * .06, three(a, .06, .1, -.55), sway * .25);
+    hand(K, 'R', three(a, [.92, 1.12 + br - a.tired * .12, .22 - sway], [.78, 2.12, -.1], odd ? [-.05, 1.1, 1.05] : [.3, 1.3, 1.12]), [1, -.4, -.7]); K.face('sword', three(a, .75 + sway * .5 + a.tired * .85, -.8, odd ? 1.55 : 1.5), three(a, .1, .2, odd ? -.95 : -.05), three(a, -.1, -.3, odd ? .5 : 0));
+    stream(K, a, 'cape', 5, { run: .13, wave: .06, speed: 2.3 }); K.rot('tab0', -A(C(p)) * g * .3 - .02, 0, 0).rot('tab1', -A(C(p)) * g * .1 + S(t * 2 + i) * .04, 0, 0);
+  };
+  out.champion = (K, a) => {
+    const { t, g, p } = a, w = ease(a.w), k = blow(a.hit), i = a.id, br = S(t * 1.8 + i) * .03, sway = C(p) * g * .16, odd = a.n % 3; body(K, a, { run: .12, lean: k * .34 - w * .14, twist: three(a, 0, odd ? -.35 : 0, odd ? .45 : 0), swing: .16, hip: .18 }); legs(K, a, { step: .5, lift: .24, wide: .1, out: .35, low: .03 + w * .08 + k * .1, stand: { R: [.06, 0, -.16, .3], L: [-.06, 0, .18 + k * .16, .15] } });
+    for (const [s, e] of [['R', 1], ['L', -1]]) { const cross = odd === 0; hand(K, s, three(a, [e * 1.16, 1.08 + br - a.tired * .15, .42 - sway * e], cross ? [e * .86, 2.44, -.02] : e > 0 ? [1.1, 2.36, -.16] : [-1.2, 1.5, .1], cross ? [e * -.12, .98, 1.16 + e * .12] : e > 0 ? [-.1, 1.15, 1.15] : [-1.15, 1.7, -.2]), [e, -.3, -.6]); K.face('sword' + s, three(a, 1.02 - sway * e * .5 + a.tired * .7, -.9, cross ? 1.75 : e > 0 ? 1.55 : .3), three(a, e * .22, 0, cross ? e * -.5 : e > 0 ? -.9 : -.6), three(a, e * -.2, e * -.32, cross ? e * .35 : e > 0 ? .5 : .8)); }
+    stream(K, a, 'cape', 5, { run: .13, wave: .06, speed: 2.1 });
+  };
+  // Light on her feet, always a little sad. Petals go round her.
+  out.elf = (K, a) => {
+    const { t, g, p } = a, w = ease(a.w), k = blow(a.hit), i = a.id, br = S(t * 1.7 + i); body(K, a, { run: .16, lean: k * .16 - w * .12, nod: .06 - w * .16, twist: three(a, .1, -.35, .35), swing: .14, hip: .2 }); legs(K, a, { step: .43, lift: .18, wide: -.02, turn: .1, out: .1, low: w * .05, stand: { L: [.02, .0, .1, -.1], R: [0, 0, -.05, .3] } });
+    hand(K, 'R', three(a, [.56, 1.22 + br * .02 - a.tired * .2, .34 - C(p) * g * .06], [.5, 1.86, .08], [.3, 1.35, .72]), [1, -.7, -.5]); K.face('staff', three(a, .06 + g * .12 + a.tired * .35, -.4, .7), 0, three(a, -.1, -.25, .05)); K.rot('gem', 0, t * 1.2, 0).size('gem', 1 + w * .5 + S(t * 2.4) * .04);
+    hand(K, 'L', three(a, [-.4, 1.2 + br * .03 - a.tired * .2 + C(p) * g * .04, .26 + C(p) * g * .18], [-.62, 2, .16], [-.22, 1.45, .74]), [-1, -.8, -.2]); K.face('handL', three(a, -.6, -2.7, -1.2), 0, three(a, .1, .4, 0));
+    stream(K, a, 'hair', 4, { run: .2, hang: .02, wave: .07, speed: 2 }); stream(K, a, 'cape', 5, { run: .16, wave: .07, speed: 2.3 }); for (let j = 0; j < 4; j++) K.rot('leaf' + j, [-1, 0, 1, 0][j] * (.05 + A(C(p)) * g * .4 + br * .02), 0, [0, 1, 0, -1][j] * (.04 + A(C(p)) * g * .14));
+    for (let j = 0; j < 6; j++) { const n = 'petal' + j, b = K.M.bones[K.id(n)], an = t * .8 + j * TAU / 6, r = 1.15 + S(t * .9 + j) * .12 - w * .4 + k * .8; K.move(n, S(an) * r - b.x, S(t * 1.6 + j * 1.9) * .35 + w * .6, C(an) * r - b.z).rot(n, t * 1.3 + j, an, S(t + j)).size(n, 1 + w * .5); }
+  };
+  // All belly and arms. It shakes a moment later than the rest of him.
+  out.butcher = (K, a) => {
+    const { t, g, p } = a, fly = clamp(a.air * 1.2 - .6), w = Math.max(ease(a.w), fly), k = blow(a.hit), i = a.id, mad = a.flags & 131072 ? 1 : a.mad, br = S(t * (2.1 + mad * 1.6) + i); body(K, a, { run: .06, lean: k * .4 - w * .16 + .04, twist: three({ ...a, w }, .04, -.4, .4), swing: .14, hip: .14 }); legs(K, a, { step: .42, lift: .2, wide: .06, out: .5, turn: .35, low: .02 + w * .05 + k * .1, stand: { R: [.06, fly * .3, -.1 - fly * .3, .3], L: [-.06, fly * .5, .14 + k * .16, .2] } });
+    const jig = S(p * 2 - 1.1) * g * .06 + k * S(a.hit * 40) * .06; K.move('belly', 0, jig + br * .014, br * .02).size('belly', 1 + br * .02 + jig * .4, 1 - jig * .5, 1 + br * .025); K.rot('jaw', .02 + mad * .1 + w * .35 + k * .25 + a.hurt * .3 + a.tired * (.2 + S(t * 6) * .06), 0, 0).rot('hat', S(t * 1.7 + i) * .03 - g * .04, 0, S(p - .6) * g * .1 + S(t * 1.3 + i) * .03);
+    const sw = C(p) * g * .2, b = { ...a, w }; hand(K, 'R', three(b, [1.42, 1.06 + br * .02 - a.tired * .12, .42 - sw], [1, 2.75, -.02], [.42, .98, 1.4]), [1, -.2, -.5]); K.face('cleaver', three(b, .5 + sw * .4 + a.tired * .5, -.8, 1.75), three(b, .15, .05, -.2), three(b, -.3, -.12, 0)); if (a.empty) K.size('cleaver', .001);
+    hand(K, 'L', three(b, [-1.44, 1.04 + br * .02, .32 + sw * 1.6], [-1.3, 2.3, .4], [-1.46, 1.2, -.1]), [-1, -.2, -.5]); K.rot('hook', S(t * 1.9 + i) * .1 - sw, 0, S(t * 1.4) * .06); for (let j = 0; j < 4; j++) K.rot('saus' + j, C(p) * g * .12 + S(t * 2.2 - j * .6) * .05, 0, S(p - j * .5) * g * .1 + S(t * 1.6 - j * .6) * .05);
+  };
+  // The worm: a wave climbs it, it draws back like a snake, then the whole mouth falls on you.
+  out.sandworm = (K, a) => {
+    const { t, g } = a, w = ease(a.w), k = blow(a.hit), i = a.id, open = .12 + S(t * 2.3 + i) * .08 + w * .55 - k * .25 + a.hurt * .3; for (let j = 1; j < 11; j++) { const u = j / 10; K.rot('n' + j, S(t * 1.5 - j * .5 + i) * .035 - w * (j < 6 ? .1 : -.12) + k * (j < 7 ? .13 : .02) + a.tired * .07 * u + g * .02 - a.hurt * .06, S(t * .7 + i) * .03, S(t * 1.2 - j * .45 + i) * .05 * u + a.dizzy * S(t * 3 - j * .3) * .06).size('n' + j, 1 + S(t * 3 - j * .8) * .012, 1, 1 + S(t * 3 - j * .8) * .012); }
+    for (let j = 0; j < 4; j++) { const an = j / 4 * TAU + .785, o = open + S(t * 3.1 + j * 1.6) * .06; K.rot('lip' + j, C(an) * o, 0, -S(an) * o); } K.size('glow', 1 + w * .5 + S(t * 4) * .06); for (const [b, o] of [['loopA', 0], ['loopB', 2]]) K.move(b, S(t * .6 + o) * .2, S(t * 1.1 + o) * .16, S(t * .8 + o) * .15).rot(b, 0, S(t * .5 + o) * .1, 0);
+  };
+  // The fish hangs in the water. The lantern swings first, everything else follows.
+  out.lanternfish = (K, a) => {
+    const { t, g } = a, w = ease(a.w), k = blow(a.hit), i = a.id, sw = t * (1.7 + g * 2.2) + i, up = S(t * 1.2 + i) * .1; K.move('body', 0, up - a.tired * .35, k * .5 - w * .3).rot('body', -w * .22 + k * .2 + a.tired * .2 - a.hurt * .2, S(sw + 1) * .06, S(t * .9 + i) * .05 + a.dizzy * S(t * 3) * .25); K.rot('jaw', .08 + S(t * 1.8 + i) * .05 + w * .62 - k * .1 + a.dizzy * .2 + a.hurt * .3 + a.tired * .2, 0, 0);
+    K.rot('t1', 0, S(sw) * .14, 0).rot('t2', 0, S(sw - .7) * .24, 0).rot('t3', 0, S(sw - 1.4) * .34, 0); for (const [s, e] of [['R', 1], ['L', -1]]) K.rot('fin' + s, 0, e * (S(t * 2.6 + i) * .2 + .1), e * (S(t * 2.6 + i - .6) * .3 - w * .5 - .1)).rot('low' + s, 0, 0, e * S(t * 2.2 + i) * .2);
+    for (let j = 0; j < 6; j++) K.rot('rod' + j, S(t * 1.6 - j * .5 + i) * .05 + a.tired * .1 - w * .05, 0, S(t * 1.3 - j * .5 + i) * .07); K.size('lamp', 1 + w * .4 + S(t * 3) * .04).rot('lamp', S(t * 1.6 - 3 + i) * .2, 0, S(t * 1.3 - 3 + i) * .24); blink(K, a);
+  };
+  // Jelly: everything he does wobbles on for a while.
+  out.gummygiant = (K, a) => {
+    const { t, g, p } = a, w = ease(a.w), k = blow(a.hit), i = a.id, b = S(t * 2.2 + i), wob = S(p * 2 - .8) * g * .05 + (a.hit < 1 ? S(a.hit * 34) * (1 - a.hit) * .09 : 0) + a.hurt * S(t * 30) * .06; K.rot('hips', 0, C(p) * g * .12, S(p) * g * .05).size('belly', 1 + b * .015 + wob, 1 - b * .015 - wob, 1 + b * .015 + wob); K.rot('belly', g * .06 - w * .14 + k * .22 + a.tired * .15, 0, S(p) * g * -.06).rot('chest', -w * .12 + k * .2 + a.tired * .14, S(t * .7 + i) * .05, S(t * 1.1 + i) * .03 + a.dizzy * S(t * 3) * .12).rot('head', S(t * 1.4 + i) * .04 + a.tired * .3 - k * .2, S(t * .6 + i) * .16 * (1 - w), S(t * 1.2 + i) * .06 + S(p - 1) * g * .08);
+    legsBear(K, a, k); K.rot('jaw', w * .4 + k * .2 + a.hurt * .3, 0, 0).move('jaw', 0, -w * .06, 0); for (const [s, e] of [['R', 1], ['L', -1]]) { hand(K, s, three(a, [e * 1.78 * .8, (1.05 + b * .04 - a.tired * .1) * .8, (.55 + C(p) * -e * g * .35) * .8], [e * 1.05, 3.1, .1], [e * .5, .75, 1.3]), [e, -.2, -.4]); K.rot('ear' + s, S(t * 2 + i + e) * .08 + S(p * 2 - 1.5) * g * .12, 0, S(t * 1.7 + e) * .06); K.face('hand' + s, three(a, 0, -2, .4), 0, 0); }
+    K.size('heart', 1 + A(S(t * 2.6)) ** 6 * .3); blink(K, a); for (let j = 0; j < 3; j++) K.move('kid' + j, 0, A(S(t * 2.2 + j * 1.1)) * .05 + A(S(p * 2 + j)) * g * .1 + w * .06, 0).rot('kid' + j, 0, S(t * 1.1 + j * 2) * .5, S(t * 2.2 + j) * .1);
+  };
+  const legsBear = (K, a, k) => legs(K, a, { step: .4, lift: .22, wide: .03, out: .5, turn: .28, stand: { R: [0, 0, -.05, 0], L: [0, 0, .06 + k * .12, 0] } });
+  // He never stands still: a bow of the hat, a twirl of the whip.
+  out.ringmaster = (K, a) => {
+    const { t, g, p } = a, w = ease(a.w), k = blow(a.hit), i = a.id, show = a.flags & 524288 ? 1 : 0, br = S(t * 2.2 + i), pos = S(t * .9 + i) * .5 + .5; body(K, a, { run: .08, lean: k * .25 - w * .16 - show * .12, twist: three(a, .06 + S(t * .8 + i) * .1, -.5, .45), swing: .2, hip: .24, nod: -show * .15 }); legs(K, a, { step: .46, lift: .3, wide: .02, out: .25, turn: .42, low: w * .06 + a.tired * .08, stand: { R: [.02, 0, -.12, .3], L: [-.02, 0, .16, .2] } });
+    K.rot('hat', -.03 + S(t * 2.2 + i) * .02 - g * .05 + a.hurt * -.3, 0, S(t * 1.6 + i) * .04).move('hat', 0, a.hurt * .2 + show * .1, 0); K.rot('mouR', 0, 0, S(t * 3 + i) * .06 + w * .3).rot('mouL', 0, 0, S(t * 3 + i + 1) * -.06 - w * .3);
+    hand(K, 'R', three(a, [1.0, 1.36 + br * .03 - a.tired * .2 + show * .9, .44 - C(p) * g * .15], [.96, 2.72, -.35], [.3, 1.5, 1.05]), [1, -.4, -.5]); K.face('whip', three(a, .25 - show * 1.2 + S(t * 1.5) * .1, -2.3, .12), three(a, .2, .3, -.15), 0); for (let j = 0; j < 9; j++) K.rot('w' + j, three(a, j < 4 ? .32 : .16 - j * .05, .3, S(a.hit * 14 - j * .7) * .3) + S(t * 2.3 - j * .5) * .06, S(t * 1.9 - j * .6) * .12, 0);
+    hand(K, 'L', show ? [-1.05, 2.75, .2] : three(a, [-.92 - pos * .25, 1.42 + pos * .5 - a.tired * .5, .5], [-1.1, 1.9, .5], [-1.05, 1.5, -.2]), [-1, -.6, -.3]); K.face('handL', show ? -2.9 : three(a, -1.6 - pos * .6, -2.2, -.4), 0, -.3); for (const s of ['R', 'L']) stream(K, a, 'tail' + s, 4, { run: .14, wave: .06, speed: 2.4, off: s === 'R' ? 0 : 1 });
+  };
+  // Clockwork: it moves in ticks, each a little late.
+  out.clocktitan = (K, a) => {
+    const { t, g, p } = a, w = ease(a.w), k = blow(a.hit), i = a.id, n = Math.floor(t * 2), f = ease(clamp((t * 2 - n) * 5)), tick = (n + f) * .5236, jolt = S(clamp((t * 2 - n) * 4) * PI) * .012; body(K, a, { run: .05, lean: k * .3 - w * .12, twist: three(a, 0, -.12, .12), swing: .16, hip: .12 }); K.move('chest', 0, jolt - a.tired * .12, 0); legs(K, a, { step: .5, lift: .26, wide: .03, out: .15, turn: .12, stand: { R: [0, 0, -.05, 0], L: [0, 0, .06, 0] } });
+    K.rot('minute', 0, 0, -tick * (1 + w * 0) + a.dizzy * S(t * 9) * 2).rot('hour', 0, 0, -tick / 12 - 1 + a.dizzy * S(t * 5) * 2); K.rot('g0', 0, 0, t * 1.4).rot('g1', 0, 0, -t * 1.1).rot('g2', 0, 0, t * .8).rot('g3', 0, 0, -t * 1.4); K.rot('jaw', w * .4 + k * .3, 0, 0).move('jaw', 0, -w * .08 - A(S(t * 2)) * .02, 0);
+    for (const [s, e] of [['R', 1], ['L', -1]]) { const both = a.n % 2 === 0, on = both || e > 0; hand(K, s, on ? three(a, [e * 1.6, 1.42 + jolt - a.tired * .1, .5 + C(p) * -e * g * .3], [e * .95, 4.1, .1], [e * .5, .95, 1.5]) : three(a, [e * 1.6, 1.42, .5 + C(p) * -e * g * .3], [e * 1.5, 2, .7], [e * 1.5, 1.6, -.1]), [e, .1, -.5]); K.face('hand' + s, on ? three(a, .3, -.9, 1.3) : .3, 0, 0); }
+  };
+  // The bird folds its wings when it walks and throws them wide open before a storm.
+  out.stormbird = (K, a) => {
+    const { t, g, p } = a, w = ease(a.w), k = blow(a.hit), i = a.id, gale = a.flags & 131072 ? 1 : 0, fl = gale ? S(t * 13) * .75 : 0, open = Math.max(w, gale, k, clamp(a.air)), b = S(t * 2.2 + i), step = S(p); K.move('body', 0, -a.tired * .12 + b * .015, 0).rot('body', -.12 - open * .3 + k * .5 + g * .1 + a.tired * .2 - a.hurt * .25, 0, step * g * .06); K.rot('neck', open * .2 - k * .3 + S(p * 2) * g * .16 + b * .03 + a.tired * .35, S(t * .7 + i) * .3 * (1 - open), 0).rot('head', .1 + open * .1 - S(p * 2) * g * .14 + a.tired * .2 - k * .2, S(t * .7 + i - .5) * .3 * (1 - open), S(t * 1.1 + i) * .08 + a.dizzy * S(t * 3) * .4).rot('jaw', A(S(t * 1.5 + i)) ** 8 * .3 + w * .5 + k * .3, 0, 0).rot('tail', b * .05 + open * .2 + g * S(p * 2) * .06 - .1, 0, step * g * .1); blink(K, a);
+    for (const [s, e] of [['R', 1], ['L', -1]]) { K.rot('w1' + s, mix(-.25, 0, open) + k * .2, e * mix(.95, k * -.5, open), e * (mix(-.5, .5 + b * .04, open) + fl - k * .5)).rot('w2' + s, 0, e * mix(.7, 0, open), e * (mix(-.18, .25, open) + (gale ? S(t * 13 - .8) * .5 : b * .03))).rot('w3' + s, 0, e * mix(.55, 0, open), e * (mix(0, .2, open) + (gale ? S(t * 13 - 1.5) * .5 : 0))); }
+    legs(K, a, { step: .3, lift: .26, turn: .1, out: .1, stand: { R: [0, 0, 0, 0], L: [0, 0, 0, 0] } });
   };
   // Those that move in their own way when they walk, see slimo-gait.js.
   return out;
