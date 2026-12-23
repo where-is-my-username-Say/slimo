@@ -1,3 +1,7 @@
+# Cannons you can merge
+
+In the shipyard there is a table for cannons now. Pull one onto another that is the same and they become one that is better. Iron hits hard, Ember burns, Frost slows, Storm jumps on, and the Bell is just very loud. You find them in the sea or buy them from the foundry.
+
 # The whole trade
 
 Prices go up and down now, and one thing is always wanted. Take special orders: a piano, a cake with five floors, or something that must arrive in time. Send out caravans that travel while you sleep. Become more as a trader, get letters, and trade with Saffra and all eight lands around it.
