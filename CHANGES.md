@@ -1,3 +1,7 @@
+# Small phones
+
+On very small phones the settings button was off the screen and the skill map buttons lay over each other. Now everything fits.
+
 # The whole map
 
 On a phone held sideways the top of the map was cut off. Now all of it fits. Short messages appear at the bottom instead of in the middle of the fight.

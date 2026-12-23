@@ -107,3 +107,4 @@ Rules: known from its shadow alone; own idle, walk, attack, hurt and death; boss
 - [x] **Phase 7, 9.9.5: the chocolate falls.** They run over a giant layer cake now.
 - [x] **Phase 7, 9.9.6: camera in the boss places.** The wall behind you melts away instead of pushing the camera into you.
 - [x] **Phase 7, 9.9.7: the whole map on phones.** The top of the map is no longer cut off; messages stay out of the way.
+- [x] **Phase 7, 9.9.8: small phones.** The menu and the skill map fit on very small screens.
