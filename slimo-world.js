@@ -523,5 +523,5 @@ globalThis.SlimoWorld = (() => {
   }
   return Object.freeze({ x, z, wide: 2 * x + 342, deep: 2 * z + 342, isles, stacks, shore, ways, wayAt, onWay, stops, posts, trade, boathouse, land: id => zones.find(q => q.id === id) || isles.find(q => q.id === id), sea: (sea ||= ISLES.join({ x, z, castle })), castle, ring, rocks, trees, cover, structures, landmarks, town, zones, zoneAt, wildAt, landAt, roads, spurs, roadDistance, buildings, buildingAt, stands, houses, towers, gates, blocks, bridges, stream, lava, boards, fissures, ice, banks, npcs, props, lamps, ponds, walls, nodes, chests, totems, shrines, secrets, dens, checkpoints, plaza, home, inTown, coverNear, isPositionWalkable, nearestWalkable, grid: { width: GW, height: GH, at, kinds: { FREE, SOLID, WATER, ROAD, PLAZA, KEEP } }, spells, passives, stat, buildKeys, cleanBuild, insideRing, wallSegments,
     starterBuild: Object.freeze({power:2,swift:2,colossus:1,guard:1,fire:1,frost:1}),
-    spawn: Object.freeze({x: 0, z: 18.5}), protocol: 28, duelProtocol: 8, playerBytes: 40, buildPoints: 18 });
+    spawn: Object.freeze({x: 0, z: 18.5}), protocol: 29, duelProtocol: 8, playerBytes: 40, buildPoints: 18 });
 })();

@@ -106,9 +106,9 @@ globalThis.SlimoRealm = (() => {
   const BAKERY = globalThis.SlimoBakery, treats = BAKERY.food, taste = BAKERY.taste, TREAT_TIME = BAKERY.TIME, treatCost = level => BAKERY.cost('bun', level); // Food and drink: slimo-bakery.js.
   const RELIC_MAX = 5, relicCost = (id, owned) => Math.round(relics[id].cost * (owned + 1) ** 1.55 / 10) * 10, xpFor = level => Math.round(level <= 36 ? 52 * level ** 1.42 : 52 * 36 ** 1.42 + (level - 36) * 160);
   const age = { titan: 1, gale: 1, legend: 2 }, order = [...treeIds].sort((a, b) => (age[tree[a].branch] || 0) - (age[tree[b].branch] || 0) || tree[a].row - tree[b].row); // A tree comes after the two that open it.
-  const extra = hero => Math.floor(Math.min(30, hero.angler || 0) / 3);
+  const extra = hero => Math.floor(Math.min(30, hero.angler || 0) / 3) + Math.min(15, hero.friends || 0);
   function cleanHero(raw) {
-    const level = Math.round(clamp(raw?.level, 1, LEVELS)), hero = { level, skills: {}, relics: {}, look: {}, gear: GEAR.cleanSet(raw?.gear, level) }; if (raw?.angler) hero.angler = Math.floor(clamp(raw.angler, 0, 30)); let left = level + extra(hero); // Fishing gives points too: slimo-fishing.js.
+    const level = Math.round(clamp(raw?.level, 1, LEVELS)), hero = { level, skills: {}, relics: {}, look: {}, gear: GEAR.cleanSet(raw?.gear, level) }; if (raw?.angler) hero.angler = Math.floor(clamp(raw.angler, 0, 30)); if (raw?.friends) hero.friends = Math.floor(clamp(raw.friends, 0, 15)); let left = level + extra(hero); // Fishing gives points too, and so does every island that is your friend: slimo-fishing.js, slimo-games.js.
     // Points are spent row by row, so a made-up build keeps only what the tree allows.
     for (const id of order) { const want = Math.floor(clamp(raw?.skills?.[id], 0, MAX_RANK)); for (let i = 0; i < want && left > 0 && !blocked(hero, id); i++) { hero.skills[id] = (hero.skills[id] || 0) + 1; left--; } }
     for (const id of Object.keys(relics)) { const r = Math.floor(clamp(raw?.relics?.[id], 0, RELIC_MAX)); if (r) hero.relics[id] = r; }

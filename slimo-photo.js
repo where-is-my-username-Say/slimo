@@ -66,6 +66,7 @@ globalThis.SlimoPhoto = (() => {
     if (!settings.reduced) { flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go'); } playSound('ping'); vibrate('light'); collect(q, c); P.last = { canvas: c, name: q.name }; showPhoto(q);
   }
   function collect(q, picture) {
+    globalThis.SlimoLand?.goalStep('photo');
     const list = album(), s = save(), small = el('canvas'); small.width = 240; small.height = 150; const k = Math.max(240 / picture.width, 150 / picture.height), g = small.getContext('2d'); g.drawImage(picture, (240 - picture.width * k) / 2, (150 - picture.height * k) / 2, picture.width * k, picture.height * k); list[q.id] = small.toDataURL('image/jpeg', .72); try { localStorage.setItem(KEEP, JSON.stringify(list)); } catch {} // No room: the postcard still counts.
     P.prize = ''; if (!s.totals[q.key]) { s.coins += PAY; s.totals[q.key] = 1; P.prize = 'New postcard! +' + PAY + ' coins'; if (owned() === PLACES.length && !s.totals.cardAll) { s.totals.cardAll = 1; s.coins += ALL; P.prize = 'All ' + PLACES.length + ' postcards! +' + (PAY + ALL).toLocaleString('en') + ' coins'; playSound('victory'); } else playSound('upgrade'); globalThis.SlimoSave.store(); }
   }

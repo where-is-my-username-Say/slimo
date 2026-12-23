@@ -177,7 +177,10 @@ globalThis.SlimoPlays = (() => {
         if (this.out(p) && (p.airMove || p.dashTime > 0 || p.leap || p.beam)) this.pop(p, p, p.dashTime > 0 ? 1.9 : 3);
         this.tickLine(p); if (this.out(p)) this.tickLand(p); }
       tick(dt, now) { super.tick(dt, now); if (!(dt > 0)) return; const people = [...this.players.values()].filter(p => p.joined); this.tickCamps(people.filter(p => this.out(p))); this.tickGifts(people); this.tickRuns(dt); for (const q of this.bullets) { const p = this.players.get(q.owner); if (p?.joined) this.pop(p, q, 1.7); } }
-      receive(p, m) { if (m.t !== 'play') return super.receive(p, m); if (m.do === 'play') this.begin(p, String(m.id)); else if (m.do === 'pull') this.pull(p); else if (m.do === 'free') this.pop(p, p, 4.5); else if (m.do === 'stop') { const r = [...this.runs.values()].find(r => r.owner === p.id); if (r) this.finish(r, false); } return true; }
+      peace(p) { return p.truce > this.time || super.peace(p); }
+      // Whoever plays an island game is left alone, as long as they stand in its ring.
+      truce(p, on) { if (!on || !globalThis.SlimoGames?.near(p, 20)) { p.truce = 0; return; } if (!(p.truce > this.time)) for (const m of this.monsters) if (m.target === p.id && m.rank !== 'boss' && m.state !== 'return') { m.state = 'return'; m.wind = 0; m.target = 0; } p.truce = this.time + 5; }
+      receive(p, m) { if (m.t !== 'play') return super.receive(p, m); if (m.do === 'truce') { this.truce(p, m.on === true); return true; } if (m.do === 'play') this.begin(p, String(m.id)); else if (m.do === 'pull') this.pull(p); else if (m.do === 'free') this.pop(p, p, 4.5); else if (m.do === 'stop') { const r = [...this.runs.values()].find(r => r.owner === p.id); if (r) this.finish(r, false); } return true; }
       view(p) {
         const v = super.view(p), f = n => Math.round(n * 100) / 100, near = o => Math.abs(o.x - p.x) < 64 && Math.abs(o.z - p.z) < 64, r = [...this.runs.values()].find(r => r.owner === p.id) || [...this.runs.values()].find(r => near(plays[r.id].at));
         v.cp = this.camps.filter(near).map(c => [c.id, c.back > this.time ? 0 : 1]); v.gf = this.gifts.filter(near).map(g => [g.id, g.kind, f(g.x), f(g.z)]); if (this.call && near(this.call)) v.ca = [f(this.call.x), f(this.call.z), this.call.left];

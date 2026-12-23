@@ -3566,7 +3566,7 @@ function aimCamera(dt, realDt) {
     if (view.pinch > .01) { const ahead = 3.6 - 1.1 * Math.min(1, view.pinch); normalTarget.lerp(pinchTarget.set(view.anchorX + fx * ahead, .55 + own.air * .6, view.anchorZ + fz * ahead), Math.min(1, view.pinch * 1.9)); }
     cameraSpot.copy(normalSpot);
     cameraTarget.copy(normalTarget);
-    globalThis.SlimoFishingUI?.lens(cameraSpot, cameraTarget, realDt);
+    globalThis.SlimoFishingUI?.lens(cameraSpot, cameraTarget, realDt); globalThis.SlimoGamesUI?.lens(cameraSpot, cameraTarget, realDt);
     fov += racing * 4.4 + view.fov;
     if (state.phase === 'countdown' && !settings.reduced) fov += smooth(1, 2.8, state.wait) * 4;
 
@@ -3680,7 +3680,7 @@ function trigger(action) {
   if (mode === 'public') {
     if (!publicRoom.id || state.p[0].hp <= 0) return;
     if (globalThis.SlimoBossUI?.on) { if (action === 'slap') SlimoBossUI.slap(); return; }
-    if (globalThis.SlimoLand?.busy) return;
+    if (globalThis.SlimoLand?.busy || globalThis.SlimoGamesUI?.act(action)) return;
     if (!roomCanFight() && action === 'nova' && (globalThis.SlimoLand?.safe() ?? true)) { // Only the streets are peaceful. Out in the lands Nova always works.
       if (clock - lastSafeHint > 1.35) {
         lastSafeHint = clock;
@@ -3711,7 +3711,7 @@ function readInput() {
   const desired = view.lock && other.active ? Math.atan2(other.x - self.x, other.z - self.z) : view.yaw;
   const ready = gameReady(), free = ready && !globalThis.SlimoLand?.busy;
   const sx = free ? (-g * right + f * forward) / magnitude : 0, sz = free ? (f * right + g * forward) / magnitude : 0, deck = globalThis.SlimoFleetUI?.steer(sx, sz); // Walking on deck: the ship stays where it is.
-  const boards = ready && globalThis.SlimoFishingUI?.toBoards();
+  const boards = ready && (globalThis.SlimoFishingUI?.toBoards() || globalThis.SlimoGamesUI?.toStart());
   return {
     x: boards ? boards.x : deck ? 0 : sx,
     z: boards ? boards.z : deck ? 0 : sz,

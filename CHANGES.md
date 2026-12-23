@@ -1,3 +1,7 @@
+# 10.18.0: a game on every island
+
+Fifteen islands, fifteen different games: run from a hungry worm, stack a cake for a giant, steal balloons from a sleeping clown, herd cloud sheep, outrun your own echo. Look for something very big that does not belong there. Three stars each, and somebody who remembers you. Pick your own goal: fight, play or wander. Do all five things on an island and it becomes your friend: one more skill point. Fixed: fish, rods and fishing level were lost when you closed the game.
+
 # 10.17.1: cores for fish
 
 Sold fish give fusion cores too: a legend gives 12.
