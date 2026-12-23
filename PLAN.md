@@ -85,6 +85,6 @@ Read this before every phase. Tick a phase when it is live. Do not change the pl
 - [x] **Phase 3, 9.2: castle and islands.** Remake Knight of the Door, Lost Elf, Strongest Knight with real bodies, legs, armour. Polish Butcher and the six island bosses: faces, movement.
 - [x] **Phase 4, 9.3: 15 enemies.** Puffball, Thornback, Canyon Golem, Cursed Idol, Mummy, Frost Yeti, Drill Mole, Golden Slime, Bandit, Bandit Archer, Sludge, Cultist, Runaway Chest, Frost Shaman, Tomb Guard.
 - [x] **Phase 5, 9.4: 15 enemies.** Prism, Geode, Lava Imp, Obsidian Brute, Magma Hound, Renegade, Shield Guard, Apprentice, Haunted Armour, Forge Smith, Powder Bomber, Field Medic, Pikeman, War Dog, Bellows Imp.
-- [ ] **Phase 6, 9.5: the rest.** Small fixes for about 25 more (legs, faces, hands), new Index pictures, lag check.
+- [x] **Phase 6, 9.5: the rest.** Small fixes for about 25 more (legs, faces, hands), new Index pictures, lag check.
 
 Rules: known from its shadow alone; own idle, walk, attack, hurt and death; bosses also an entrance and a tired pose. Attacks keep timing and damage. Each is looked at from several sides and in a real fight, and adds no lag.

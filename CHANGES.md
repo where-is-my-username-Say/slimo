@@ -1,3 +1,10 @@
+# 9.5: the first ones you meet, and the animals
+
+- **27 more monsters have new bodies**, not only small fixes: Sproutling, Shroomy, Lantern Wisp, Night Hopper, Mud Crab, Bubbler, Mudfrog, Dust Bat, Shard Crawler, Cinderling, Ladybully, Grumblebee, Pumpkin Jack, Boo, Sir Snail, Zap Jelly, Scarab, Hot Head, Sewer Rat, Skeleton, Moss Druid, Bristle Boar, Mud Lurker, Marsh Heron, Little Mammoth, Blink Cat and Spark Drone. That makes 74 in all.
+- **New pictures in the Index** for all of them.
+- **Fixed: the Blink Cat** no longer turns the whole screen white when it jumps.
+- **No extra lag:** from further away a lighter version of each body is drawn, and a body is only loaded when you come near it.
+
 # 9.3 and 9.4: thirty monsters with new bodies
 
 - **Puffball, Thornback, Canyon Golem, Cursed Idol, Mummy, Frost Yeti, Drill Mole, Golden Slime, Bandit, Bandit Archer, Sludge, Cultist, Runaway Chest, Frost Shaman and Tomb Guard** have real bodies now: the archer draws her bow, the mole's nose turns, the yeti is all fur, the sludge shows what it ate.

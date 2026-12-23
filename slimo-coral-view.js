@@ -60,7 +60,7 @@ globalThis.SlimoCoralView = (() => {
       case 'drum': E.drums.push({ m: q.m, x: q.x, z: q.z, n: q.n, t0: 0 }); sound(q.n % 2 ? 'boom' : 'step'); return true;
       case 'school': E.fish.push({ x: q.x, z: q.z, a: q.a, l: q.l, time: q.t, t0: 0, s: rollFx() * 9 }); return true;
       case 'dark': SEA.state.dark = q.t + .6; sound('low'); sound('roar'); return true;
-      case 'blink': E.blinks.push({ m: q.m, t0: 0 }); sound('ping'); return true; case 'lunge2': E.lunges.push({ x: q.x, z: q.z, a: q.a, l: q.l, t0: 0 }); sound('roar'); sound('boom'); if (near(q, 26)) kickCamera(.5, .02); return true;
+      case 'blink': if (q.x2 !== undefined) return false; /* That one is the Blink Cat. */ E.blinks.push({ m: q.m, t0: 0 }); sound('ping'); return true; case 'lunge2': E.lunges.push({ x: q.x, z: q.z, a: q.a, l: q.l, t0: 0 }); sound('roar'); sound('boom'); if (near(q, 26)) kickCamera(.5, .02); return true;
       case 'blub': fizz(q.x + S(rollFx() * 6), 2.6, q.z + C(rollFx() * 6), 8, 4); sound('pop'); return true;
       case 'setglove': E.gloves.push({ x: q.x, z: q.z, a: q.a, t0: 0 }); setTimeout(() => { const x = q.x + S(q.a) * 5, z = q.z + C(q.a) * 5; shockRing(x, 1.1, z, .5, 4, 0xff8a6a, .35, 1, true); particles(x, 1, z, 26, 0xffd0b0, 9, 5, .5, 'line', q.a); sound('kapow'); if (mine) kickCamera(.32, .014); }, 170); return true;
       case 'setvolt': E.chains.push({ p: pairs(q.p), t0: 0 }); sound('bolt'); if (mine) kickCamera(.14, .006); { const l = pairs(q.p); for (const [x, z] of l.slice(1)) { particles(x, 1, z, 9, 0xf0d8ff, 5, 5, .4, 'drop'); globalThis.SlimoFlash?.(x, 1.4, z, 0xd0a0ff, 3); } } return true;
