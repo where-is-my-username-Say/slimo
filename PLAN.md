@@ -152,6 +152,6 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 10.7b, 10.6.1: they bite again.** Land monsters had stopped attacking because the sea monsters used the same names inside the rules. Fixed, with a test that keeps it from coming back.
 - [x] **Phase 10.8, 10.7.0: the Spice Terraces and Wreck Bay.** Sixteen new monsters and two bosses with bodies, attacks and movement of their own, six sets, four recipes, two camps, two arenas, ten places with a name, two tunes. Levels now go up to 90.
 - [x] **Phase 10.9, 10.8.0: the White Mirror and the Honey Hills.** Sixteen monsters, the White Queen and the Hive Queen, six sets, four recipes, camps, arenas, places with a name, two tunes.
-- [ ] **Phase 10.10, 10.9.0: Echo Canyon and the Lantern Grove.** The same way.
+- [x] **Phase 10.10, 10.9.0: Echo Canyon and the Lantern Grove.** The same way.
 - [ ] **Phase 10.11, 10.10.0: the Thunder Plains and the Green Temple.** The same way (8 bosses and 65 monsters in all).
 - [ ] **12, 10.11: the whole trade.** Prices that move, rare orders, ranks as a trader, the story of the second city.

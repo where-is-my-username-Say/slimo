@@ -1,3 +1,7 @@
+# 10.9.0: Echo Canyon and the Lantern Grove
+
+Two more lands of the giant island are awake. Echo Canyon: eight monsters and the First Rooster, who woke the sun once. The Lantern Grove: eight monsters of paper, ink and lacquer, and the Paper Dragon. Six sets, four recipes, two camps, ten places with a name and two new tunes.
+
 # 10.8.0: the White Mirror and the Honey Hills
 
 Two more lands of the giant island are awake. White Mirror: eight monsters and the White Queen on her throne of salt. Honey Hills: eight monsters and the Hive Queen in her hall of comb. Six sets, four recipes, two camps, ten places with a name and two new tunes.
