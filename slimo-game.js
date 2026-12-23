@@ -2446,7 +2446,7 @@ function advanceBullets(dt) {
       continue;
     }
     const bounds = arenaSize();
-    if (obstacle !== Infinity || glob.life <= 0 || Math.hypot(nx / bounds.x, nz / bounds.z) > 1.04) {
+    if (obstacle !== Infinity || glob.life <= 0 || !inMeadow() && Math.hypot(nx / bounds.x, nz / bounds.z) > 1.04) {
       const f = Number.isFinite(obstacle) ? obstacle : 1;
       event('splat', lerp(x, nx, f), lerp(z, nz, f), { color: glob.color, fire: glob.fire || 0, frost: glob.frost || 0 });
       state.bullets.splice(index, 1);
@@ -2457,13 +2457,12 @@ function advanceBullets(dt) {
   }
 }
 function contain(p) {
-  const bounds = arenaSize();
-  const edge = Math.hypot(p.x / bounds.x, p.z / bounds.z);
-  if (!(inMeadow() && WORLD.castle.hold(p)) && edge > 1) {
-    p.x /= edge;
-    p.z /= edge;
-    p.kx *= .45;
-    p.kz *= .45;
+  if (inMeadow()) {
+    // The same coast as in slimo-combat-core.js, bays and beaches and all. With another one the slime is thrown to and fro.
+    if (!WORLD.castle.hold(p) && WORLD.sea.keep(p)) { p.kx *= .45; p.kz *= .45; }
+  } else {
+    const bounds = arenaSize(), edge = Math.hypot(p.x / bounds.x, p.z / bounds.z);
+    if (edge > 1) { p.x /= edge; p.z /= edge; p.kx *= .45; p.kz *= .45; }
   }
   for (const o of runCover()) {
     if ((mode === 'public'||state.format==='rogue') && p.air > o.height + .2) continue;

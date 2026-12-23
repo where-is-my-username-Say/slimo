@@ -134,7 +134,7 @@ globalThis.SlimoHills = (() => {
   // Follows the height under you, a little softly, so small steps do not shake the picture.
   function follow(on, x, z, dt) { on = can && on; if (!on) { frame[0] = 0; fresh = true; return; } const to = at(x, z); frame[2] = fresh || Math.abs(to - frame[2]) > 5 ? to : frame[2] + (to - frame[2]) * (1 - Math.exp(-14 * dt)); frame[0] = 1; fresh = false; }
   // Keeps the camera out of the hills, also the ones between you and it, and looks a little up when the way goes up.
-  let raise = 0;
+  let close = 1, raise = 0;
   // In the castle the camera may end up behind a wall. Then everything from it up to the inside of that wall is cut away, like a
   // doll's house, so you always see yourself and who is hitting you.
   function clip(cam, x, z, on) {
@@ -146,8 +146,11 @@ globalThis.SlimoHills = (() => {
     if (Math.abs(cam.near - near) > .001) { cam.near = near; cam.updateProjectionMatrix(); }
   }
   function camera(spot, target, x, z, dt = .016) {
-    if (!frame[0]) { raise = 0; return; } let need = 0; for (let i = 2; i <= 6; i++) { const k = i / 6, px = x + (spot.x - x) * k, pz = z + (spot.z - z) * k, y = 1.1 + (spot.y - 1.1) * k; need = Math.max(need, (lift(px, pz) + (k > .7 ? 1.15 : .7) - y) / k); }
-    raise += (need - raise) * (1 - Math.exp(-(need > raise ? 16 : 5) * dt)); spot.y += raise; const ahead = (lift(x + (target.x - x) * .5, z + (target.z - z) * .5) + lift(target.x, target.z)) * .5; target.y += clamp(ahead * .62, -5, 3.4) + raise * .3;
+    if (!frame[0]) { raise = 0; close = 1; return; }
+    const over = s => { let need = 0; for (let i = 2; i <= 6; i++) { const k = i / 6, px = x + (spot.x - x) * k * s, pz = z + (spot.z - z) * k * s, y = 1.1 + (spot.y - 1.1) * k; need = Math.max(need, (lift(px, pz) + (k > .7 ? 1.15 : .7) - y) / k); } return need; };
+    // With a steep slope or a cliff behind you the camera comes nearer. Only climbing would put it so high that you lose sight of yourself.
+    let want = 1; while (want > .3 && over(want) > 2.2) want -= .1; close += (want - close) * (1 - Math.exp(-(want < close ? 14 : 3) * dt)); if (close < .995) { spot.x = x + (spot.x - x) * close; spot.z = z + (spot.z - z) * close; } const need = Math.min(over(1), 6);
+    raise += (need - raise) * (1 - Math.exp(-(need > raise ? 16 : 5) * dt)); spot.y += raise; const ahead = (lift(x + (target.x - x) * .5, z + (target.z - z) * .5) + lift(target.x, target.z)) * .5; target.y += clamp(ahead * .62, -5, 3.4) + raise * .3; { const t = clamp((raise - .8) / 3.2, 0, .8); if (t > 0) { target.x += (x - target.x) * t; target.z += (z - target.z) * t; target.y += (1 - target.y) * t; } } // From high up it looks at you, not out to sea.
   }
   // Living things stay whole on a slope. Their materials are marked with solid(), so the shader leaves them alone, and the game lifts
   // them itself: stand() puts a slime on the hill, leaning with it, and gives back a way to undo that after drawing.

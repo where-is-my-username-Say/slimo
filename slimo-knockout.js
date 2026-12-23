@@ -58,7 +58,7 @@ globalThis.SlimoKnockout = (() => {
     const ax = rag.x - camera.position.x, az = rag.z - camera.position.z, al = Math.hypot(ax, az) || 1;
     g.rotation.y = m.yaw; ko.hat = { g, x: rag.x, y: rag.y + 1.5 * m.jelly.scale.y, z: rag.z, vx: nx * 2.4 + ax / al * 2.2, vy: 7.6, vz: nz * 2.4 + az / al * 2.2, spin: 0, rest: false };
   }
-  function keepIn(o, margin = .9) { const b = arenaSize(), e = Math.hypot(o.x / (b.x - margin), o.z / (b.z - margin)); if (e > 1) { o.x /= e; o.z /= e; o.vx *= -.35; o.vz *= -.35; } }
+  function keepIn(o, margin = .9) { if (inMeadow()) return; /* the open world has its own coast */ const b = arenaSize(), e = Math.hypot(o.x / (b.x - margin), o.z / (b.z - margin)); if (e > 1) { o.x /= e; o.z /= e; o.vx *= -.35; o.vz *= -.35; } }
   const tint = q => palette[q.color] || palette[0];
 
   // Returns the moving record the rest of the game reads as m.rag.

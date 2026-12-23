@@ -1,3 +1,7 @@
+# The beaches are repaired
+
+On the beaches of the first island your slime got stuck and jumped back and forth. That is fixed. On steep shores the camera stays with you now.
+
 # A new song for Slimo City
 
 Slimo City has a completely new song with a real beat. The storm song is four minutes long now, with new parts and a calm eye in the middle. The drops, spray and flashes on the screen are gone.
