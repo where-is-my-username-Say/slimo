@@ -122,7 +122,7 @@ const SlimoGround = (() => {
           float h=dot(a,k),wide=dot(b,k),lit=clamp(dot(a-c,k)*${kind === 'town' ? '1.0' : '1.75'},-.50,.62)-clamp((dot(far4,k)-h-.06)*1.5,0.,.42);`}
           ${kind === 'land' ? `diffuseColor.rgb=texelColor.rgb;float green=clamp((texelColor.g-max(texelColor.r,texelColor.b))*9.,0.,1.),tone=dot(texelColor.rgb,vec3(.3,.6,.1));
           diffuseColor.rgb=mix(diffuseColor.rgb*mix(vec3(1.),mix(vec3(.80,1.10,.58),vec3(1.30,1.42,.74),h),green*k.x),tone*vec3(1.50,1.02,.60),k.y*green*.85);
-          diffuseColor.rgb*=mix(mix(.50,1.62,h),mix(.86,1.16,h),k.w)*mix(.82,1.20,wide)*(1.+lit*(1.-k.w*.5))*(1.+.28*k.x);${COAST}/*pool*/` : kind === 'road' ? `diffuseColor.rgb*=mix(.50,1.55,h)*mix(.80,1.22,wide)*(1.+lit*1.2);diffuseColor.a=smoothstep(.30,.62,diffuseColor.a+(h-.45)*.55);/*pool*/` : `
+          diffuseColor.rgb*=mix(mix(.50,1.62,h),mix(.86,1.16,h),k.w)*mix(.82,1.20,wide)*(1.+lit*(1.-k.w*.5))*(1.+.28*k.x);diffuseColor.rgb=mix(diffuseColor.rgb,min(diffuseColor.rgb*.74,vec3(.60,.66,.74)),clamp(k.w*1.2,0.,1.));/* Snow keeps its shapes in the sun. */${COAST}/*pool*/` : kind === 'road' ? `diffuseColor.rgb*=mix(.50,1.55,h)*mix(.80,1.22,wide)*(1.+lit*1.2);diffuseColor.a=smoothstep(.22,.78,diffuseColor.a+(h-.45)*.60+(wide-.5)*.55);/*pool*/` : `
           // The painted map only says where stone lies and how it is tinted. Stone is grey there, earth is brown.
           ${renderer.capabilities.isWebGL2 ? 'float market=' : 'float stone=smoothstep(.55,.70,texelColor.b/max(texelColor.r,.02)),market='}smoothstep(.25,-.25,max(abs(vAt.x)-25.6,abs(vAt.y)-25.2))*smoothstep(12.1,12.4,length(vAt));
           vec2 u1=vAt*${(1 / PAVE).toFixed(5)},toward=gfxSunTo*.0042;u1-=toEye.xz/max(toEye.y,away*.35)*.0016*near01;
@@ -174,7 +174,7 @@ const SlimoGround = (() => {
         vec3 transformed=vec3(at.x+side.x*position.x*w+bend.x*pow(t,1.7),tall*t*(1.-.30*over*t)-.012,at.y+side.y*position.x*w+bend.y*pow(t,1.7));
         // Colour: the ground it grows from, dark and cool at the root, fresh in the middle, paler at the tip. Some blades are dry.
         vec3 gr=pow(texture2D(gfxGround,vec2(at.x/${W.toFixed(1)}+.5,.5-at.y/${D.toFixed(1)})).rgb,vec3(2.2));float green=clamp((gr.g-max(gr.r,gr.b))*9.,0.,1.),tone=dot(gr,vec3(.3,.6,.1));
-        vec3 fresh=gr*mix(vec3(.86,1.34,.52),vec3(1.46,1.66,.60),more.y),dry=tone*mix(vec3(1.70,1.36,.50),vec3(2.05,1.76,.78),more.y);
+        vec3 fresh=gr*mix(vec3(.86,1.34,.52),vec3(1.46,1.66,.60),more.y),dry=mix(mix(gr*2.2,vec3(tone)*2.4,.30)*mix(vec3(1.,.96,1.04),vec3(1.22,1.02,1.12),more.y),tone*mix(vec3(1.70,1.36,.50),vec3(2.05,1.76,.78),more.y),max(green,clamp((gr.r-gr.b)*9.,0.,1.))); /* Dry tufts take the colour of their land: straw on clay, violet on violet, frost on snow. */
         float straw=mix(.35,max(step(.94,more.y)*.6,land.b*step(.6,more.y)*.6),green);fresh=mix(fresh,dry,straw*smoothstep(.1,.8,t+.2));
         vCol=mix(fresh*mix(vec3(.30,.36,.34),vec3(.62),1.-green),fresh*mix(1.1,1.75,t),smoothstep(0.,.62,t))*(.90+.20*smoothstep(.3,1.,swell)*t);
         // How the flat of the blade meets the sun, and how much sun comes through it toward you.

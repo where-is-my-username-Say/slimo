@@ -1,3 +1,7 @@
+# A walk round the world
+
+The camera no longer jumps up over your head when a lamp post stands behind you. Roads fade into the grass. Smoke is soft, snow is no longer blinding, dry grass takes the colour of its land. The Proud Potato has a real hull of planks, and the temple under water a real stone floor.
+
 # New townsfolk and remade films
 
 Twenty new people walk the city, each with an own body, walk and way to take a slap: some spin, some fall flat, some fly, and granny shakes her stick at you. The errand people got new bodies too. All seven films are remade with a sculpted chicken, a real yard with a coop, a campfire, a feast, a palm, a cage, the rat and his things, and the townsfolk as crowds. The chicken film has a new opening.

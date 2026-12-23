@@ -72,7 +72,7 @@ globalThis.SlimoStoryUI = (() => {
   function draw(dt, t, time) {
     if (!t.gem) return; const p = me(); F.draw(dt, t, time); if (F.on) return; const raw = t; t = F.wrap(t); gates(t, time, p); people(raw, time, p); friends(t, time, dt); bullets(t, time);
     // A land whose mind is still gone has thin black wisps in the air.
-    const z = W.zoneAt(p.x, p.z), here = z && !X.freed(st(), z.id) || C.near(p.x, p.z) && !X.has(st(), 9); S.gloom += ((here ? 1 : 0) - S.gloom) * Math.min(1, dt * .8); if (here && !settings.reduced && rollFx() < dt * 5) particles(p.x + (rollFx() - .5) * 26, .4 + rollFx() * 3, p.z + (rollFx() - .5) * 26, 1, rollFx() < .6 ? 0x1a0c28 : 0x7a3ac0, .5, 1.4, 2, 'dust'); if (z && !here && !settings.reduced && rollFx() < dt * 2) particles(p.x + (rollFx() - .5) * 22, 3 + rollFx() * 2, p.z + (rollFx() - .5) * 22, 1, [0xffb0d8, 0xfff0a0, 0xbff0c0][Math.floor(rollFx() * 3)], .4, .2, 2.4, 'dust');
+    const z = W.zoneAt(p.x, p.z), here = z && !X.freed(st(), z.id) || C.near(p.x, p.z) && !X.has(st(), 9); S.gloom += ((here ? 1 : 0) - S.gloom) * Math.min(1, dt * .8); if (here && !settings.reduced && rollFx() < dt * 5) particles(p.x + (rollFx() - .5) * 26, .4 + rollFx() * 3, p.z + (rollFx() - .5) * 26, 1, rollFx() < .6 ? 0x1a0c28 : 0x7a3ac0, .5, 1.1, 2.4, 'mote'); if (z && !here && !settings.reduced && rollFx() < dt * 2) particles(p.x + (rollFx() - .5) * 22, 3 + rollFx() * 2, p.z + (rollFx() - .5) * 22, 1, [0xffb0d8, 0xfff0a0, 0xbff0c0][Math.floor(rollFx() * 3)], .4, .2, 2.4, 'mote');
   }
   function event(q, id) {
     const close = r => Math.hypot(q.x - me().x, q.z - me().z) < r; switch (q.type) {

@@ -2699,8 +2699,8 @@ function particles(x, y, z, count, color, speed, lift, life, style, angle = 0) {
     Object.assign(p, {
       x: x + (rollFx() - .5) * .30, y: y + rollFx() * .16, z: z + (rollFx() - .5) * .30,
       vx: Math.sin(a) * v, vy: (.22 + rollFx() * .97) * lift, vz: Math.cos(a) * v,
-      life: t, total: t, size: (.045 + rollFx() * .10) * (style === 'dust' ? 1.35 : 1),
-      style, angle: a, color, gravity: style === 'line' ? 6.1 : style === 'dust' ? 3.3 : 10.3
+      life: t, total: t, size: (.045 + rollFx() * .10) * (style === 'dust' ? 1.35 : style === 'mote' ? .42 : 1),
+      style, angle: a, color, gravity: style === 'line' ? 6.1 : style === 'dust' ? 3.3 : style === 'mote' ? .5 : 10.3
     });
   }
 }
@@ -3493,14 +3493,15 @@ function cameraLimit(anchorX, anchorY, anchorZ, point) {
   let first = 1; cameraPinch = 0;
   for (const p of runCover()) {
     if (p.kind === 'wall' && meadowExpansion?.indoors) continue; // Shop walls fold down while you are inside.
-    const fraction = segmentCircle(anchorX, anchorZ, point.x, point.z, p.x, p.z, p.r + .40);
+    const thin = inMeadow() && p.r < 1.05 && p.kind !== 'wall' && p.kind !== 'house', fraction = segmentCircle(anchorX, anchorZ, point.x, point.z, p.x, p.z, p.r + (thin ? .10 : .40));
+    if (thin && Math.hypot(p.x - point.x, p.z - point.z) > p.r + .55) continue; // A post or a trunk is no wall: only if the camera would sit inside it.
     if (fraction < first && lerp(anchorY, point.y, fraction) < p.height + .30) first = fraction;
   }
   first = Math.min(first, houseLimit(anchorX, anchorY, anchorZ, point));
   if (first < 1) {
     const f = Math.max(inMeadow() ? .05 : .24, first - .081);
     point.set(lerp(anchorX, point.x, f), lerp(anchorY, point.y, f) + .12, lerp(anchorZ, point.z, f));
-    if (inMeadow() && f < .75) { cameraPinch = (.75 - f) / .7; point.y += cameraPinch * 4.6; const k = houseLimit(anchorX, anchorY, anchorZ, point); if (k < 1) point.set(lerp(anchorX, point.x, k * .92), lerp(anchorY, point.y, k * .92), lerp(anchorZ, point.z, k * .92)); } // A wall right behind you: look down over your slime instead of into its back.
+    if (inMeadow() && f < .62) { cameraPinch = (.62 - f) / .57; point.y += cameraPinch * 3.1; const k = houseLimit(anchorX, anchorY, anchorZ, point); if (k < 1) point.set(lerp(anchorX, point.x, k * .92), lerp(anchorY, point.y, k * .92), lerp(anchorZ, point.z, k * .92)); } // A wall right behind you: look down over your slime instead of into its back.
   }
   if (inMeadow() && WORLD.castle.inside(state.p[localSlot].x, state.p[localSlot].z)) return; // The walls are cut away: SlimoHills.clip.
   if (inMeadow()) { const q = { x: point.x, z: point.z, boat: !!state.p[localSlot].boat }; if (WORLD.castle.hold(q, .5)) { point.x = q.x; point.z = q.z; return; } } // Between the walls of the castle.
@@ -3558,7 +3559,7 @@ function aimCamera(dt, realDt) {
     lookFar(view.pitch, normalSpot, normalTarget, view.anchorX, 1.2 + own.air * .4, view.anchorZ);
     cameraLimit(view.anchorX, 1.16 + own.air * .35, view.anchorZ, normalSpot);
     view.pinch = lerp(view.pinch || 0, view.pitch > -.3 ? cameraPinch : 0, damp(6, dt)); // Slowly, so passing a tree never jerks.
-    if (view.pinch > .01) normalTarget.lerp(pinchTarget.set(view.anchorX + fx * 2.6, .7 + own.air * .6, view.anchorZ + fz * 2.6), Math.min(1, view.pinch * 1.15));
+    if (view.pinch > .01) normalTarget.lerp(pinchTarget.set(view.anchorX + fx * 6.5, .55 + own.air * .6, view.anchorZ + fz * 6.5), Math.min(1, view.pinch * 1.1));
     cameraSpot.copy(normalSpot);
     cameraTarget.copy(normalTarget);
     fov += racing * 4.4 + view.fov;

@@ -96,3 +96,4 @@ Rules: known from its shadow alone; own idle, walk, attack, hurt and death; boss
 # Slimo 9.7: the people in the street, and the films
 
 - [x] **Phase 7, 9.7: citizens and films remade.** Twenty new citizens with their own shape, walk and way to take a slap; the errand people too. All seven films with a sculpted chicken, rat, yard, fire, feast, palm, cage and crown, the new citizens as crowds, a new opening and better acting.
+- [x] **Phase 7, 9.7.1: a walk round the world.** Camera, roads, smoke, snow, dry grass, the wreck and the temple floor.
