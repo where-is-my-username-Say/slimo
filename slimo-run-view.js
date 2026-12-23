@@ -81,9 +81,9 @@ globalThis.SlimoRunView = (() => {
 
   // Turns what was just placed round a point: a whole body that leans, not each of its parts.
   const tilt = (x, y, z, q) => { tempObject.position.x -= x; tempObject.position.y -= y; tempObject.position.z -= z; tempObject.position.applyQuaternion(q); tempObject.position.x += x; tempObject.position.y += y; tempObject.position.z += z; tempObject.quaternion.premultiply(q); };
-  const tools = { hold, at, tilt, film: bank(low, new T.MeshStandardMaterial({ roughness: .04, transparent: true, opacity: .34, envMapIntensity: 1.8, depthWrite: false }), 150, 3), body, white, dark, ball, floor, rings, rod, aura, glow, spike, ice, hot, cube, gem, stick, bar, slime };
+  const tools = { hold, at, tilt, house: root, lift: (x, z) => SlimoHills.frame[0] ? lift({ x, z }) : 0, film: bank(low, new T.MeshStandardMaterial({ roughness: .04, transparent: true, opacity: .34, envMapIntensity: 1.8, depthWrite: false }), 150, 3), body, white, dark, ball, floor, rings, rod, aura, glow, spike, ice, hot, cube, gem, stick, bar, slime };
   function frame(dt) {
-    const R = RUN.world; time += dt; globalThis.SlimoSkillFx?.step(dt); for (const s of sets) s.n = 0;
+    const R = RUN.world; time += dt; globalThis.SlimoSkillFx?.step(dt); for (const s of sets) s.n = 0; globalThis.SlimoModels?.begin();
     if (R && mode === 'bot' && state.phase !== 'draft') {
       const p = state.p[0], b = state.p[1], m0 = fighters[0], px = m0.x ?? p.x, pz = m0.z ?? p.z, beat = time - tickAt > .12; if (beat) tickAt = time;
       for (const m of R.mobs) {

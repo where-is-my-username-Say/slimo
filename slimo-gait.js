@@ -5,10 +5,10 @@
 globalThis.SlimoGait = (() => {
   const S = Math.sin, C = Math.cos, TAU = Math.PI * 2, A = Math.abs, clamp = (v, a, b) => v < a ? a : v > b ? b : v, near = (rate, dt) => 1 - Math.exp(-rate * dt);
   const WAYS = {
-    hop: 'sprout shroom puff thorn hopper frog bubbler geode imp pumpkin golden sludge abomination raid bloat gulper gumdrop chocobunny toffeetoad jarling anchorite popper cupcaptain mimic teacup jackbox puffer bellows prickle target',
+    hop: 'sprout shroom puff thorn hopper frog bubbler geode imp pumpkin golden sludge raid bloat gulper gumdrop chocobunny toffeetoad jarling anchorite popper cupcaptain mimic teacup jackbox puffer bellows prickle target',
     walk: 'skeleton bandit archer soldier guard smith cultist apprentice nutling druid penguin bomber medic pikeman tombguard glassknight heron mummy brigand commander paladin elf champion carpet sunpriest canedancer silentmime balloonist stiltwalker dancebear ringmaster windup magnetron parasol featherdiva kitefox octodrum weathercock ratling ratking',
     trot: 'boar mammoth wardog hound blinker strider cottonsheep cloudram rat', stomp: 'golem brute yeti warlord furnace glassman pistonpal gummygiant clocktitan butcher',
-    scuttle: 'crab crawler ladybug scarab fusecrab skitter pincer repairspider mole', slither: 'snail lurker riftworm sandworm sockeel dunefin', wheel: 'cogling donutter tinduck urchin kettler cuckoo',
+    scuttle: 'crab crawler ladybug scarab fusecrab skitter pincer repairspider mole', slither: 'snail abomination lurker riftworm sandworm sockeel dunefin', wheel: 'cogling donutter tinduck urchin kettler cuckoo',
     fly: 'bat bee drone owl ashhawk paperace starmoth stormbird', glide: 'wisp idol prism cinder ghost jelly skull armor necromancer mage shaman stareye jellybell seaknight lanternfish lostghost tesla puffling'
   };
   const way = Object.create(null); for (const [w, list] of Object.entries(WAYS)) for (const k of list.split(' ')) way[k] = w;

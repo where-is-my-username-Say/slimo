@@ -1,3 +1,10 @@
+# 9.1: seven bosses with new bodies
+
+- **Shadow Brigand, Sewer Abomination, Necromancer, Renegade Commander, Corrupted Mage, Ironclad Warlord and Colossal Slime** are sculpted anew, each as one body with bones under it, not as a stack of balls. You can tell each from its shadow alone.
+- **They move like what they are:** feet stand where they step, knees and elbows follow, capes and scarves stream behind. Each has its own way to raise a weapon, strike, flinch, tire, and fall when it is beaten. When one sees you for the first time it roars at you.
+- Attacks take as long and hurt as much as before.
+- For whoever builds the game: the workshop is in `sculpt/`, run `node sculpt/build.mjs`. The bodies are in `models/`.
+
 # 9.0: a new walk
 
 - **Your slime** keeps its small quick bounce, but now there is weight in it: it leans the way it runs, gives a little when it lands, swings its arms, leans into bends, and wobbles to a stop. If you like the old one better: Settings, "Old walk".

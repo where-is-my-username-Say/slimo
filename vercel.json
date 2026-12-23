@@ -16,7 +16,7 @@
       ]
     },
     {
-      "source": "/(.*)\\.(js|css|mp3|html|json)",
+      "source": "/(.*)\\.(js|css|mp3|html|json|bin)",
       "headers": [
         {
           "key": "Access-Control-Allow-Origin",
