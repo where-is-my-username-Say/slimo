@@ -1,3 +1,9 @@
+# 9.3 and 9.4: thirty monsters with new bodies
+
+- **Puffball, Thornback, Canyon Golem, Cursed Idol, Mummy, Frost Yeti, Drill Mole, Golden Slime, Bandit, Bandit Archer, Sludge, Cultist, Runaway Chest, Frost Shaman and Tomb Guard** have real bodies now: the archer draws her bow, the mole's nose turns, the yeti is all fur, the sludge shows what it ate.
+- **Prism, Geode, Lava Imp, Obsidian Brute, Magma Hound, Renegade, Shield Guard, Apprentice, Haunted Armour, Forge Smith, Powder Bomber, Field Medic, Pikeman, War Dog and Bellows Imp** too: spears are lowered and thrust, bombs leave the hand, dogs gallop, the armour floats in pieces.
+- Beaten monsters fall over and crumble instead of only popping. Those without legs melt.
+
 # 9.2: the castle and the islands
 
 - **Knight of the Door** now carries the door he guards as his shield. **The Lost Elf** has long hair, a dress of leaves and petals round her. **The Strongest Knight** is a giant in gold with a sword in each hand.

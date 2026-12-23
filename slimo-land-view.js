@@ -123,7 +123,7 @@ globalThis.SlimoLandView = (() => {
 
   // A sculpted one, see slimo-models.js. A boss that sees you for the first time greets you with a raised weapon and a roar.
   function sculpted(m, t, G, boss) {
-    const dt = Math.min(.1, Math.max(0, t - (m.actT ?? t))), size = m.size || 1; m.actT = t; const a = MODEL.act(m, B, t, dt, { rise: G.y / size, empty: kit.empty?.(m) });
+    const dt = Math.min(.1, Math.max(0, t - (m.actT ?? t))), size = m.size || 1; m.actT = t; const a = MODEL.act(m, B, t, dt, { rise: G.y / size, empty: kit.empty?.(m), awake: m.kind !== 'mimic' || !!globalThis.SlimoSecretsUI?.awake(m.id) });
     if (boss && !m.met && B.go < .9 && Math.hypot(m.x - state.p[0].x, m.z - state.p[0].z) < 20) { m.met = t; playSound('roar', m.x, m.z); kickCamera(.16, .006); } if (m.met && t - m.met < 1.3) { const k = Math.sin((t - m.met) / 1.3 * Math.PI); a.w = Math.max(a.w, k); a.mad = Math.max(a.mad, k); }
     m.last = { x: B.x, y: B.y, z: B.z, yaw: B.yaw, s: B.s, wide: 1, tall: 1 }; m.pose = a; return MODEL.draw(m.kind, B, a, { house: T0.house, lift: T0.lift ? T0.lift(m.x, m.z) : 0, camera });
   }
