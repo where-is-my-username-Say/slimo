@@ -56,7 +56,7 @@ globalThis.SlimoSeas = (() => {
       // carries the boat to the next island and does not let go before. Say no, or nothing, and nothing happens for a good while.
       gale(p, to, dt) {
         const open = W.isles.filter(q => q === to || beat(this.st(p), q.id)), d = far(p, to.landing), home = W.sea.ring(p.x, p.z) < 1.3; if (home || d < (p.nearest ?? 1e9) - 12) { p.nearest = d; p.idle = 0; } else p.idle = (p.idle || 0) + dt;
-        const lost = !I.calm(p.x, p.z, W, open) || p.idle > 80 && !beat(this.st(p), to.id) && d > to.r; p.lost = lost && !p.swept ? p.lost + dt : 0; if (p.lost > 2.5 && this.time > (p.askAt || 0)) { p.askAt = this.time + 180; p.asked = this.time; this.tell(p, { t: 'tempest', s: 'ask', to: to.id }); }
+        const lost = !p.job && !p.ship?.s && !I.calm(p.x, p.z, W, open) || !p.job && !p.ship?.s && p.idle > 80 && !beat(this.st(p), to.id) && d > to.r; p.lost = lost && !p.swept ? p.lost + dt : 0; if (p.lost > 2.5 && this.time > (p.askAt || 0)) { p.askAt = this.time + 180; p.asked = this.time; this.tell(p, { t: 'tempest', s: 'ask', to: to.id }); }
         const want = p.swept ? 1 : 0; p.gloom += Math.sign(want - p.gloom) * Math.min(Math.abs(want - p.gloom), dt * .32);
         if (p.gloom > .35 && (p.boltAt || 0) < this.time) { p.boltAt = this.time + (p.swept ? .5 : 1.3) + this.random() * 1.5; const a = this.random() * TAU, r = 9 + this.random() * 34; this.say('seabolt', p.x + Math.sin(a) * r, p.z + Math.cos(a) * r, { i: p.id }); }
       }

@@ -113,7 +113,7 @@ globalThis.SlimoRealm = (() => {
     for (const id of Object.keys(relics)) { const r = Math.floor(clamp(raw?.relics?.[id], 0, RELIC_MAX)); if (r) hero.relics[id] = r; }
     if (BAKERY.is('meal', raw?.meal)) hero.meal = raw.meal; if (BAKERY.is('drink', raw?.drink)) hero.drink = raw.drink; { const n = Math.floor(clamp(raw?.cakes, 0, BAKERY.CAKES)); if (n) hero.cakes = n; } hero.muts = LEGEND.cleanMuts(raw?.muts, level); if (Object.hasOwn(LEGEND.souls, String(raw?.soul))) hero.soul = String(raw.soul); if (Object.hasOwn(LEGEND.pets, String(raw?.pet))) hero.pet = String(raw.pet);
     for (const [slot, id] of Object.entries(raw?.look || {}).slice(0, 10)) if (/^[a-z]{2,8}$/.test(slot) && (/^[a-z0-9]{1,16}$/.test(id) || Number.isInteger(id) && id >= 0 && id < 12)) hero.look[slot] = id;
-    hero.luck = GEAR.cleanLuck(raw?.luck); if (raw?.st) hero.st = Math.floor(clamp(raw.st, 0, 4194303)); if (Array.isArray(raw?.isles)) hero.isles = W.isles.map(q => q.id).filter(id => raw.isles.includes(id)); if (raw?.pieces) hero.pieces = GEAR.cleanFound(raw.pieces); if (raw?.pearls) hero.pearls = Math.floor(clamp(raw.pearls, 0, 511)); if (raw?.fair) hero.fair = Math.floor(clamp(raw.fair, 0, 1048575));
+    hero.luck = GEAR.cleanLuck(raw?.luck); if (raw?.st) hero.st = Math.floor(clamp(raw.st, 0, 4194303)); if (Array.isArray(raw?.isles)) hero.isles = W.isles.map(q => q.id).filter(id => raw.isles.includes(id)); if (raw?.pieces) hero.pieces = GEAR.cleanFound(raw.pieces); if (raw?.pearls) hero.pearls = Math.floor(clamp(raw.pearls, 0, 511)); if (raw?.ship && globalThis.SlimoFleet) hero.ship = globalThis.SlimoFleet.clean(raw.ship); if (raw?.fair) hero.fair = Math.floor(clamp(raw.fair, 0, 1048575));
     return hero;
   }
   // Damage and health that come from points alone.
@@ -541,6 +541,6 @@ u: [...this.players.values()].filter(q => q.joined && (q.beam || q.ward > 0 || q
     takeMail() { return this.mail.splice(0); }
   }
   const Whole = SEAS.extend(globalThis.SlimoBoss.extend(ASC.extend(STORY.extend(FIGHTS.extend(PLAYS.extend(SECRETS.extend(LEGEND.extend(BEASTS.extend(Realm, { kinds, ranks, tiers }), { tiers, ranks, kinds, roster, KINDS, GEAR, COMBO_WINDOW }), { tiers, roster, kinds }), { tiers, roster, kinds, KINDS }), { kinds }), { tiers }), { tree }), { kinds, ranks }), { kinds, ranks });
-  const Full = globalThis.SlimoTrade ? globalThis.SlimoTrade.extend(Whole) : Whole; // Orders and the cart.
+  const Traded = globalThis.SlimoTrade ? globalThis.SlimoTrade.extend(Whole) : Whole, Full = globalThis.SlimoFleet && globalThis.SlimoTrade ? globalThis.SlimoFleet.extend(Traded) : Traded; // Orders, the cart, and ships.
   return Object.freeze({ SWARM, Realm: Full, GROW, tree, treeIds, branches, ROW_NEEDS, MAX_RANK, skills, skillIds, combos, COMBO_WINDOW, kinds, kindIds, rankIds, ranks, tiers, roster, moves, KINDS, treats, TREAT_TIME, treatCost, relics, RELIC_MAX, relicCost, LEVELS, xpFor, cleanHero, gift, spent, points, blocked, comboWith, finalDamage });
 })();

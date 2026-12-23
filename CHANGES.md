@@ -1,3 +1,7 @@
+# 10.4.0: the shipyard and your ship
+
+A shipyard with seven workers stands on the beach next to the harbour. You can buy a sloop, a trader, a brig and a galleon and make the hull, the hold, the sails, the cannons and the crew of each better. Sail away from the beach and the big ship takes you up; near land you row the little boat. The slap button fires the cannons of the side you look at. You can walk about on deck, choose the colours of sails and flag, and you see every hole. A bigger hold brings bigger orders. A ship that breaks is towed home: you lose the cargo and pay for the repair, never the ship.
+
 # 10.3.0: orders and the cart
 
 A trading house stands outside the east gate, every land has a depot and the city has a harbour. Take an order from a board, wait until the workers have loaded the cart, and pull it there yourself. Go round corners slowly or packages fall off; you can pick them up again. Robbers may be waiting on the way. With a boat you can also take orders over the sea: hand the packages over at the shore, or pull them to the depot for twice the money. Workers unload and one of them pays you.

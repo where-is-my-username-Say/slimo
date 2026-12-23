@@ -3708,9 +3708,10 @@ function readInput() {
   const self = renderedPose(localSlot), other = renderedPose(1 - localSlot);
   const desired = view.lock && other.active ? Math.atan2(other.x - self.x, other.z - self.z) : view.yaw;
   const ready = gameReady(), free = ready && !globalThis.SlimoLand?.busy;
+  const sx = free ? (-g * right + f * forward) / magnitude : 0, sz = free ? (f * right + g * forward) / magnitude : 0, deck = globalThis.SlimoFleetUI?.steer(sx, sz); // Walking on deck: the ship stays where it is.
   return {
-    x: free ? (-g * right + f * forward) / magnitude : 0,
-    z: free ? (f * right + g * forward) / magnitude : 0,
+    x: deck ? 0 : sx,
+    z: deck ? 0 : sz,
     aim: desired, assist: view.lock ? 1 : settings.assist, a: { ...inputCounts }, ready, spitCharge, slapHeld
   };
 }
@@ -5811,7 +5812,7 @@ function disconnectRoom() {
   $('fieldChat').hidden = $('fieldQuickChat').hidden = $('fieldMic').hidden = $('fieldEmotes').hidden = $('publicHint').hidden = true;
   closeQuickChat();
   $('aSpit').disabled = $('aNova').disabled = false;
-  setText($('slapActionLabel'), 'Slap');
+  setText($('slapActionLabel'), globalThis.SlimoFleetUI?.fires ? 'Fire' : 'Slap');
   $('publicHud').hidden = true;
   $('playerLabels').replaceChildren();
 }
@@ -6354,7 +6355,7 @@ function updateSocialControls() {
   $('aNova').disabled = disabled;
   $('aNova').title = disabled ? 'Nova works outside town' : '';
   $('aSpit').title = disabled ? 'Playful spit · no damage in town' : 'Spit';
-  setText($('slapActionLabel'), disabled ? 'Play' : 'Slap');
+  setText($('slapActionLabel'), disabled ? 'Play' : globalThis.SlimoFleetUI?.fires ? 'Fire' : 'Slap');
   $('aSlap').setAttribute('aria-label', disabled ? 'Playful slap' : 'Slap');
   $('publicHint').hidden = !joined;
   if (joined) {
