@@ -1,3 +1,7 @@
+# Homes for the small bosses
+
+Every small boss on the islands now waits on a floor of its own with posts round it and something that belongs to it behind: a giant jug, a drum kit, a tower of doughnuts, a jack-in-the-box, a cuckoo clock, a steam engine and more.
+
 # New boss places
 
 Every boss has a new home, much bigger than before. A stockade between giant trees with a tree house, a drowned pit with a stone toad, a church of ice with a crowned skull, a real arena with seats, a circle of giant crystals, an anvil as big as a house. And on the islands a temple court, a hall of whale ribs, a bowl of wafers and candy canes, a circus tent with a roof, a clock face between gears and a storm court in the clouds.

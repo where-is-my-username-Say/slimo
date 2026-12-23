@@ -98,3 +98,4 @@ Rules: known from its shadow alone; own idle, walk, attack, hurt and death; boss
 - [x] **Phase 7, 9.7: citizens and films remade.** Twenty new citizens with their own shape, walk and way to take a slap; the errand people too. All seven films with a sculpted chicken, rat, yard, fire, feast, palm, cage and crown, the new citizens as crowds, a new opening and better acting.
 - [x] **Phase 7, 9.7.1: a walk round the world.** Camera, roads, smoke, snow, dry grass, the wreck and the temple floor.
 - [x] **Phase 7, 9.8: the boss places.** Twelve arenas bigger (22 to 26 m instead of 14 to 19) and remade: floor, wall, gate and a landmark for each.
+- [x] **Phase 7, 9.8.1: homes for the small bosses.** All 21 have a round floor, posts and a landmark of their own.
