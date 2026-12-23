@@ -1,3 +1,7 @@
+# New townsfolk and remade films
+
+Twenty new people walk the city, each with an own body, walk and way to take a slap: some spin, some fall flat, some fly, and granny shakes her stick at you. The errand people got new bodies too. All seven films are remade with a sculpted chicken, a real yard with a coop, a campfire, a feast, a palm, a cage, the rat and his things, and the townsfolk as crowds. The chicken film has a new opening.
+
 # 9.6.0: Boat, shore and people
 
 - **Boat:** new, bigger boat. You sit still in it while the boat turns, sails bends and leans. Friends sit in theirs too.

@@ -1,19 +1,19 @@
 'use strict';
 // How the people of the city move: the eight keepers at their work, and the citizens on their way through the day. Added to the
 // moves of the monsters in slimo-moves.js, with the same bones (K) and what somebody is doing (a), see act() in slimo-models.js.
-// Townsfolk are drops on three bones: base, mid, top. Whatever the bottom does, the middle does a moment later and the hat last.
+// Townsfolk are drops on three bones: base, mid, top (bodies: sculpt/make-folk.mjs). Whatever the bottom does, the middle does a moment later and the hat last.
 // Extra in a: do (sweep, garden, shop, sit, sleep, cheer, scared, wave, carry, listen ...), k how much of it (0 to 1), talk (0 to 1), look (which way the head
-// turns), spin (rolling), up (off the ground).
+// turns), spin (rolling), up (off the ground), slap, side, how (see slapped).
 (() => {
   const S = Math.sin, C = Math.cos, PI = Math.PI, TAU = PI * 2, A = Math.abs, clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, f) => a + (b - a) * f, ease = f => { f = clamp(f); return f * f * (3 - 2 * f); }, at3 = (a, b, f) => [mix(a[0], b[0], f), mix(a[1], b[1], f), mix(a[2], b[2], f)], out = {};
   const bump = (v, a, b) => { v = clamp((v - a) / (b - a)); return S(v * PI) ** 2; }, mod = (v, n) => (v % n + n) % n;
   // One hop. u 0 to 1: it lands and gives, gathers itself, flies, comes down. Gives height, stretch and how fast it rises.
   const GROUND = .38; function hop(p) { const u = mod(p / PI, 1), f = clamp((u - GROUND) / (1 - GROUND)); return u < GROUND ? { y: 0, s: -.17 * S(u / GROUND * PI) ** .8, v: 0, f: 0 } : { y: 4 * f * (1 - f), s: .10 * (1 - A(f * 2 - 1) ** 2) * (f < .5 ? 1.25 : .8), v: 1 - 2 * f, f }; }
   // Where a hand is now, measured from the feet, and
-  const at = (K, n) => { const v = K.place(n); return [v[0] - K.p[0], v[1] - K.p[1], v[2] - K.p[2]]; };
+  const at = (K, n) => { const v = K.place(n), f = K.M.tags.fit || [1, 1]; return [(v[0] - K.p[0]) / f[0], (v[1] - K.p[1]) / f[1], (v[2] - K.p[2]) / f[0]]; };
   // A hand goes somewhere. For something in front of the belly the shoulder comes round, and an arm of jelly may stretch a little.
   const hand = (K, s, to, pole) => {
-    to = [to[0] + K.p[0], to[1] + K.p[1], to[2] + K.p[2]]; const e = s === 'R' ? 1 : -1, A0 = K.id('arm' + s), F = K.id('fore' + s), H = K.id('hand' + s), L = K.M.bones; const f = clamp((to[2] - K.p[2] - .45) * 1.5) * clamp(1.7 - Math.abs(to[0]) * 1.1); K.move('arm' + s, -e * .13 * f, 0, .42 * f);
+    { const f = K.M.tags.fit; to = f ? [to[0] * f[0] + K.p[0], to[1] * f[1] + K.p[1], to[2] * f[0] + K.p[2]] : [to[0] + K.p[0], to[1] + K.p[1], to[2] + K.p[2]]; } const e = s === 'R' ? 1 : -1, A0 = K.id('arm' + s), F = K.id('fore' + s), H = K.id('hand' + s), L = K.M.bones; const f = clamp((to[2] - K.p[2] - .45) * 1.5) * clamp(1.7 - Math.abs(to[0]) * 1.1); K.move('arm' + s, -e * .13 * f, 0, .42 * f);
     const o = K.place('arm' + s), e0 = [L[F].x - L[A0].x, L[F].y - L[A0].y, L[F].z - L[A0].z], f0 = [L[H].x - L[F].x, L[H].y - L[F].y, L[H].z - L[F].z], long = Math.hypot(...e0) + Math.hypot(...f0), d = Math.min(1.6, Math.hypot(to[0] - o[0], to[1] - o[1], to[2] - o[2]) / long) - 1; if (d > 0) K.move('fore' + s, e0[0] * d, e0[1] * d, e0[2] * d).move('hand' + s, f0[0] * d, f0[1] * d, f0[2] * d);
     return K.reach('arm' + s, 'fore' + s, 'hand' + s, to, pole || [e, -.6, -.4]);
   };
@@ -21,9 +21,20 @@
   // A chain that hangs and follows late: beards, plaits, plumes, scarves.
   const trail = (K, a, names, o = {}) => names.forEach((n, j) => { if (K.can(n)) K.rot(n, (o.x || 0) + S(a.t * (o.speed || 2.6) - j * .8 + a.id) * (o.wave ?? .05) * (1 + j * .5) - a.vy * (o.lift ?? .22) + a.g * (o.run || 0), 0, S(a.t * 1.9 - j * .7 + a.id * 2) * (o.wave ?? .05) * 1.2 - a.roll0 * (o.side ?? .8)); });
 
+  // What your hand does to them. a.slap: seconds since then. a.side: from which side. a.how: spin (a top), flop (flat on the back),
+  // bounce (off it flies), brave (does not even move, and has something to say).
+  const FLOP = 2.3; function slapped(K, a, i) {
+    if (!K.can('ouch')) return; const q = a.slap ?? 99, e = a.side || 1; K.size('print', q < 9 ? ease(q * 14) * (1 - ease((q - 7) / 2)) + .001 : .001); const sore = q < (a.how === 'flop' ? 1.7 : a.how === 'brave' ? .45 : 1.05); K.size('ouch', sore ? 1 + .12 * S(q * 30) * Math.exp(-q * 4) : .001); if (sore) K.size('eyes', .001); if (q > 4) return;
+    const d = Math.exp(-q * 3.1), w = S(q * 21) * d, w1 = S(q * 21 - 1.1) * d, w2 = S(q * 21 - 2.1) * Math.exp(-q * 2.4), hit = Math.exp(-q * 9), much = a.how === 'brave' ? .75 : 1; K.size('base', 1 + w * .15 * much, 1 - w * .16 * much - hit * .10, 1 - w * .06).size('mid', 1 - w1 * .10 * much, 1 + w1 * .08 * much, 1 + w1 * .10 * much); K.rot('mid', 0, 0, e * (w1 * .26 + hit * .35) * much).rot('top', -hit * .2, -e * (hit * 1.1 + w2 * .35) * much, e * (w2 * .42 + hit * .4) * much); each((s, f) => K.rot('arm' + s, w1 * .8, 0, f * (hit * 1.4 + Math.max(0, w2) * .9)));
+    if (K.can('hat') && a.how !== 'brave') { const u = clamp((q - .03) / .95); K.move('hat', e * -S(u * PI) * .22, 4 * u * (1 - u) * 1.05, 0).rot('hat', u < 1 ? ease(u) * TAU : 0, 0, e * S(u * PI) * .5); }
+    if (a.how === 'spin' && q < 1.7) { const u = 1 - (1 - q / 1.7) ** 2; K.rot('root', 0, -e * TAU * 4 * u, S(q * 9) * .10 * (1 - q / 1.7)); each((s, f) => K.rot('arm' + s, 0, 0, f * 1.1 * (1 - q / 1.7))); }
+    if (a.how === 'flop' && q < FLOP) { const f = q < .34 ? (q / .34) ** 2 : q < 1.75 ? 1 - Math.exp(-(q - .34) * 7) * A(S((q - .34) * 14)) * .16 : 1 - ease((q - 1.75) / .4) - .10 * S(clamp((q - 2.0) / .3) * PI); K.rot('root', -1.28 * f, 0, 0).move('root', 0, .78 * f + (q > 1.75 ? S(clamp((q - 1.75) / .45) * PI) * .45 : 0), .55 * f); if (q > .3 && q < 1.8) each((s, g) => K.rot('arm' + s, -.4, 0, g * (.9 + S(q * 3 + g) * .1))); }
+    if (a.how === 'brave' && q > .5) { const f = ease((q - .5) * 5) * (1 - ease((q - 3.2) / .5)); hand(K, 'R', at3(at(K, 'handR'), [.78, 1.52 + S(a.t * 17) * .11, .62 + C(a.t * 17) * .10], f)); hand(K, 'L', at3(at(K, 'handL'), [-.98, .62, .22], f), [-1, .2, -.9]); if (K.can('brow')) K.move('brow', 0, -.055 * f, .01); }
+  }
+
   // Everything they all share. o.hop: how high, o.stiff: how little the jelly gives, o.fat: slower and heavier.
   function drop(K, a, o = {}) {
-    const { t, g } = a, i = a.id * 1.37, q = hop(a.p), k = a.k ?? 1, calm = 1 - g, soft = 1 - (o.stiff || 0); a.vy = q.v * g; a.roll0 = S(a.p) * g * .10;
+    const { t, g } = a, i = a.id * 1.37, q = hop(a.p), k = a.k ?? 1, calm = 1 - g, soft = 1 - (o.stiff || 0); a.vy = q.v * g; a.roll0 = S(a.p) * g * .10 * (o.roll ?? 1); if (o.glide) { const u = S(a.p * 2); q.y = 0; q.s = u * .10 * o.glide; q.v = C(a.p * 2) * .45 * o.glide; }
     const br = S(t * (o.breath || 2.1) + i), shift = S(t * .62 + i) * calm * (a.still ? .3 : 1), up = a.up || 0;
     K.move('root', 0, q.y * g * (o.hop ?? .30), 0); if (a.spin) K.move('root', 0, .8 * (1 - C(a.spin)), -.8 * S(a.spin)).rot('root', a.spin, 0, 0);
     const s = (q.s * g * soft + br * .018 + (a.press || 0) + clamp(up * .06, 0, .1)); K.size('base', 1 - s * .55, 1 + s, 1 - s * .55);
@@ -38,7 +49,11 @@
     // Arms: they hang a little away from the belly, swing against each other when it hops, and fly up on the way down.
     if (o.arms !== false) each((s, e) => K.rot('arm' + s, -C(a.p) * e * g * .65 + S(t * 1.4 + i + e) * .05 - a.hurt * .5, 0, e * (-.16 + Math.max(0, -q.v) * g * .55 + br * .03 + clamp(up * .25, 0, .9) + a.dizzy * .35)).rot('fore' + s, -g * .22 - A(S(t * .5 + i)) * .06, 0, 0));
     trail(K, a, ['beard', 'beard1'], { lift: .16, wave: .03 }); trail(K, a, ['plait', 'plait1'], { lift: .3 }); trail(K, a, ['plaitR'], { lift: .55, wave: .08 }); trail(K, a, ['plaitL'], { lift: .55, wave: .08 }); trail(K, a, ['tassel'], { wave: .14, lift: .5 }); trail(K, a, ['scarf'], { wave: .06, run: .2 }); trail(K, a, ['band', 'band1'], { wave: .14, speed: 4, run: -.25, x: .05 }); trail(K, a, ['plume', 'plume1'], { wave: .06, lift: .25 }); trail(K, a, ['puff'], { wave: .025, lift: .12 }); trail(K, a, ['whistle'], { wave: .04, lift: .4 }); trail(K, a, ['bag'], { wave: .03, lift: .35 }); trail(K, a, ['pack'], { wave: .015, lift: .08, side: .3 }); trail(K, a, ['cape0', 'cape1', 'cape2'], { wave: .05, run: .22, x: .02 }); if (K.can('tash1')) for (const e of [1, -1]) K.rot('tash' + e, S(t * 1.5 + e + i) * .05, 0, e * S(t * 1.2 + i) * .06);
-    if (K.can('prop')) K.rot('prop', 0, t * (3 + g * 16 + up * 12), 0); if (K.can('hat1')) K.rot('hat1', S(t * 1.8 + i) * .05 - q.v * g * .2, 0, S(t * 1.4 + i) * .07).rot('hat2', S(t * 1.8 + i - .8) * .08 - q.v * g * .35, 0, S(t * 1.4 + i - .8) * .12); return q;
+    if (K.can('iris')) { const w = (S(t * .57 + i * 3) > .2 ? S(t * .31 + i) : 0) * .5, x = clamp((a.look ?? w) * 1.2 + (a.gaze || 0), -1, 1); K.move('iris', x * .042, (S(t * .43 + i) * .012 + (a.wide ? .01 : 0) - (a.shut ? .02 : 0)) + (a.do === 'garden' || a.do === 'sweep' ? -.035 * k : 0), -A(x) * .010); }
+    if (K.can('eyes2')) K.size('eyes2', 1, mod(t * .31 + a.id * .61, 1) < .035 ? .08 : 1, 1).move('eyes2', S(t * .8 + i) * .018, S(t * .53 + i) * .012, 0);
+    if (K.can('baby')) K.move('baby', 0, Math.max(0, -q.v) * g * .10 + S(t * 2.6 + i) * .012, 0).rot('baby', 0, S(t * .5 + i) * .35, S(t * 1.6 + i) * .08); if (K.can('duck')) K.rot('duck', q.v * g * .3, 0, S(t * 1.8 + i) * .08 + a.roll0);
+    for (let j = 0; j < 4; j++) if (K.can('tail' + j)) K.rot('tail' + j, S(t * 1.9 - j * .8 + i) * .10 - q.v * g * .15, S(t * 1.5 - j * .8 + i) * (.16 + g * .10), 0);
+    slapped(K, a, i); if (K.can('prop')) K.rot('prop', 0, t * (3 + g * 16 + up * 12), 0); if (K.can('hat1')) K.rot('hat1', S(t * 1.8 + i) * .05 - q.v * g * .2, 0, S(t * 1.4 + i) * .07).rot('hat2', S(t * 1.8 + i - .8) * .08 - q.v * g * .35, 0, S(t * 1.4 + i - .8) * .12); return q;
   }
 
   // ------------------------------------------------------------ what a citizen can be doing
@@ -62,8 +77,14 @@
     sit: a => ({ press: -.05, still: true }), sleep: a => ({ press: -.10 + S(a.t * 1.5 + a.id) * .045, shut: true, mouth: Math.max(0, S(a.t * 1.5 + a.id)) * .35, still: true }), cheer: a => ({ mouth: .9, wide: true }), scared: a => ({ mouth: .8, wide: true, tilt: S(a.t * 15) * .04 }), listen: () => ({}), talk: () => ({}), wave: () => ({ mouth: .35, wide: true }), carry: () => ({})
   };
   function citizen(K, a, o) { const k = ease(a.k ?? 0), f = a.do && k > .01 ? BODY[a.do]?.(a) : null; if (f) { a = { ...a }; for (const [n, v] of Object.entries(f)) a[n] = typeof v === 'number' ? n === 'look' && a.look !== undefined ? a.look : (n === 'press' || n === 'bow' || n === 'tilt' ? (a[n] || 0) : 0) + v * k : v; } drop(K, a, o); if (a.do && k > .01) DO[a.do]?.(K, a, k); else if (a.talk > .1) DO.talk(K, a, ease(a.talk)); if (a.hold && !(a.do && k > .01)) DO.carry(K, a, 1); }
-  for (const [kind, o] of Object.entries({ farmer: { hop: .26, lean: .06 }, granny: { hop: .15, lean: .16, breath: 1.7 }, kid: { hop: .46, lean: .14, breath: 2.8 }, gent: { hop: .24, lean: .03, stiff: .25 }, lady: { hop: .26, lean: .05 }, post: { hop: .36, lean: .16 }, artist: { hop: .30, lean: .04 }, fisher: { hop: .20, lean: .08 }, scholar: { hop: .22, lean: .10, stiff: .15 }, bloom: { hop: .42, lean: .08, breath: 2.6 } })) out['folk-' + kind] = (K, a) => {
-    citizen(K, a, o); if (kind === 'granny' && !a.do && a.g > .05) hand(K, 'R', at3(at(K, 'handR'), [.66, .62 + Math.max(0, S(a.p * 2)) * .08, .62 + C(a.p) * .14], a.g)); if (kind === 'granny' || kind === 'gent') K.rot('handR', (a.do === 'talk' || a.do === 'wave') ? 0 : -.05, 0, 0);
+  for (const [kind, o] of Object.entries({
+    gent: { hop: .13, lean: .02, stiff: .25, roll: .8 }, lady: { hop: .05, lean: .05, glide: .8, roll: .7 }, farmer: { hop: .16, lean: .05, roll: 2.1 }, post: { hop: .34, lean: .20 }, granny: { hop: .07, lean: .08, breath: 1.7, roll: 1.3 }, scholar: { hop: .04, lean: .08, glide: .6, roll: .5 }, bloom: { hop: .44, lean: .06, breath: 2.6, roll: 1.5 }, artist: { hop: .22, lean: -.03, roll: 1.8 }, fisher: { hop: .12, lean: .06, roll: 2.3 }, kid: { hop: .50, lean: .14, breath: 2.8 },
+    guard: { hop: .10, lean: .02, stiff: .5, roll: 1.4, breath: 1.7 }, stack: { hop: .14, lean: .03, roll: 2.4 }, bard: { hop: .36, lean: .02, roll: 1.6 }, cook: { hop: .14, lean: .04, roll: 2.2 }, miner: { hop: .17, lean: .12, roll: 1.7 }, sleepy: { hop: .05, lean: .12, glide: .9, roll: 1.2, breath: 1.4 }, mum: { hop: .15, lean: .05, roll: 1.0 }, strong: { hop: .15, lean: -.05, stiff: .2, roll: 1.9 }, punk: { hop: .26, lean: .06, roll: 1.2 }, cat: { hop: .48, lean: .10, breath: 2.7 } })) out['folk-' + kind] = (K, a) => {
+    citizen(K, a, o); const { t, g } = a, id = a.id * 1.3, busy = a.do || a.talk > .1 || a.hold || a.slap < 4; // Their own habits, when their hands are free.
+    if (kind === 'stack') { K.rot('mid', 0, 0, S(t * 1.1 + id) * .05 + S(a.p - 1.2) * g * .12).rot('top', 0, 0, S(t * 1.1 + id - 1.4) * .10 + S(a.p - 2.2) * g * .20); } if (kind === 'punk' && !a.dizzy) { const u = A(S(t * 4.4 + id)) ** 2 * (1 - g * .6); K.rot('top', u * .16, 0, 0).rot('mid', u * .05, 0, 0); } if (kind === 'sleepy' && !busy) { const u = mod(t * .16 + id, 1), n = u < .7 ? ease(u / .7) : 1 - ease((u - .7) / .07); K.rot('top', n * .22, 0, n * .14).rot('mid', n * .08, 0, 0); K.size('eyes', 1, 1 - n * .55, 1); if (u > .72 && u < .80) K.move('hat', 0, .06, 0); }
+    if (kind === 'bard' && !busy) { const u = S(t * 7 + id); hand(K, 'L', [-.62, .78, .74]); hand(K, 'R', [-.02 + u * .05, .74 + u * .12, 1.06]); K.rot('top', 0, 0, S(t * 1.75 + id) * .10); } if (kind === 'strong' && !busy) { const u = mod(t * .45 + id * .2, 1), c = (1 - g) * ease(S(u * PI) * 1.2); hand(K, 'R', at3(at(K, 'handR'), [1.10, 1.50, .52], c)); K.size('mid', 1 + c * .03, 1, 1 + c * .03); } if (kind === 'cat' && !busy && g < .2) { const u = bump(mod(t * .13 + id * .3, 1), .55, .95); if (u > .02) { hand(K, 'R', at3(at(K, 'handR'), [.34, 1.06 + S(t * 9) * .07, .98], ease(u * 2))); K.rot('top', .10 * u, -.15 * u, .12 * u); } }
+    if (kind === 'artist' && !busy && g < .2) { const u = bump(mod(t * .11 + id * .3, 1), .4, .9); hand(K, 'R', at3(at(K, 'handR'), [.55 + S(t * 3) * .14, 1.22 + C(t * 4.1) * .14, 1.02], ease(u * 2))); hand(K, 'L', at3(at(K, 'handL'), [-.62, .84, .82], ease(u * 2))); } if (kind === 'mum' && !busy) K.rot('mid', 0, 0, S(t * 1.6 + id) * .035); if (kind === 'guard') K.face('handR', .02, 0, -.03);
+    if (kind === 'granny' && !a.do && a.g > .05) hand(K, 'R', at3(at(K, 'handR'), [.66, .62 + Math.max(0, S(a.p * 2)) * .08, .62 + C(a.p) * .14], a.g)); if (kind === 'granny' || kind === 'gent') K.rot('handR', (a.do === 'talk' || a.do === 'wave') ? 0 : -.05, 0, 0);
   };
 
   // ------------------------------------------------------------ the keepers. a.work: 1 at work, 0 busy with you.
