@@ -239,7 +239,9 @@ flame(x, y, z, s = 1, c = 0xff7a26, c2 = 0xffe89a) { const m = '#' + new T.Color
   }
   // The six on the big island are built one at a time, when you come near the first time.
   const lands = new Map();
-  function near(ctx, root, x, z) { for (const q of ctx.W.zones) { const a = q.arena, d = Math.hypot(a.x - x, a.z - z), have = lands.get(q.id); if (d < 230 && !have) { const m = make(q.id, a, a.r, ctx); m.forEach(o => root.add(o)); lands.set(q.id, m); return; } if (have) for (const o of have) o.visible = d < 260; } }
+  function near(ctx, root, x, z) {
+    // The snow mountains of the Frozen Peaks are cut like the ones on the islands.
+    { const q = ctx.W.zones.find(q => q.id === 'lake'), d = Math.hypot(q.x - x, q.z - z), have = lands.get('peaks'); if (d < 300 && !have && globalThis.SlimoIsleThings?.mount) { const k = ctx.maker(); for (const o of ctx.W.structures) if (o.kind === 'mountain') { SlimoIsleThings.mount(k.part, { ...o, height: o.height * 1.05 }, { k, H: ctx.H, q }); k.at(); } const m = ctx.solidMesh(k.done()); root.add(m); lands.set('peaks', [m]); return; } if (have) have[0].visible = d < 330; } for (const q of ctx.W.zones) { const a = q.arena, d = Math.hypot(a.x - x, a.z - z), have = lands.get(q.id); if (d < 230 && !have) { const m = make(q.id, a, a.r, ctx); m.forEach(o => root.add(o)); lands.set(q.id, m); return; } if (have) for (const o of have) o.visible = d < 260; } }
   function isle(q, g, ctx) { if (BUILD[q.id]) for (const m of make(q.id, q.arena, q.arena.r, ctx)) g.add(m); for (const m of camps(q, ctx)) g.add(m); }
   globalThis.SlimoBossland = Object.freeze({ near, isle, make, has: id => !!BUILD[id] });
 })();

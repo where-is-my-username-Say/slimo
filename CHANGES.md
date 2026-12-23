@@ -1,3 +1,7 @@
+# Mountains and ice
+
+The striped cones are gone. Mountains on all islands and in the Frozen Peaks have ridges, gullies, ledges and snow now. The Mirror Lake shows its ice instead of a white glare.
+
 # A new look
 
 The main menu is new: your slime sits on a cliff over the sea in the last light of the day. Every panel, button and word has a new calm glass look. The skill map is drawn in one go now instead of sixty moving buttons on a huge layer, and the world rests while it is open, so it no longer crashes or lags on phones.
