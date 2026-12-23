@@ -50,7 +50,7 @@ globalThis.SlimoStoryUI = (() => {
 
   // ------------------------------------------------------------ the next thing to do, for the goal box and the trail
   function goal() {
-    { const s = globalThis.SlimoSeaUI?.goal(); if (s) return s; }
+    { const s = globalThis.SlimoTradeUI?.goal() || globalThis.SlimoSeaUI?.goal(); if (s) return s; }
     if ((hero().done || 0) < 6 && !X.has(st(), 0)) return null; const n = X.next(hero()); if (!n.ready) return null; const z = n.land && W.zones.find(z => z.id === n.land);
     if (n.k === 'mind') return { text: 'Free ' + z.name + ': beat the ' + R.kinds[n.id].name, spot: () => ({ x: z.arena.x, z: z.arena.z, near: 8, name: R.kinds[n.id].name, color: z.color }), zone: z.id };
     if (n.k === 'bench') { const h = W.houses[X.HOUSE - 1]; return { text: tale().house ? 'Put the two halves together at the workbench' : 'Find the door that fits your key', spot: () => ({ x: h.door.x, z: h.door.z, near: 2, name: 'House ' + X.HOUSE, color: 0xffd45c }), zone: 'town', hint: tale().house ? '' : 'A slime in town says: try house ' + X.HOUSE + '.' }; } if (n.k === 'mix') return { text: 'Mix the final spit', run: bench };

@@ -72,6 +72,7 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-boat.js`: the boat, its sail, and the waves it leaves in the water (`slimo-sea.js` reads them). Steering is `steer` in `slimo-isles.js`.
 - `slimo-bossland.js` - the twelve boss places: floors, walls, gates and the big thing behind the boss. What is solid there is `bossrim` in `slimo-world.js` and `slimo-isles.js`.
 - `slimo-beach.js` The coast of the big island: granite, palms, bushes, straw huts, the jungle mountain. The outline itself is in `slimo-isles.js` (`join`).
+- `slimo-trade.js` - orders, the cart and its packages, robbers, pay. Rules only. `slimo-trade-ui.js` - the trading house, the harbour, the depots, their workers, the boards and everything you see while you carry an order. Where they stand is in `slimo-world.js` (`trade`).
 - `slimo-recipes.js` - the pairs of swords, shields, helmets and armour that merge into something new, with a riddle for each. Rules only.
 - `slimo-recipe-armory.js` - the shapes of the 24 merged things. `slimo-merge-ui.js` - the Merge page at the blacksmith, the book of finds and the reveal.
 - `slimo-ship.js` - builds every ship in the game, from the fishing boat to the galleon: hull, decks, masts, sails, cannons, cargo.

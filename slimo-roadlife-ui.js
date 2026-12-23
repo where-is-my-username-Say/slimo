@@ -98,5 +98,5 @@ globalThis.SlimoRoadLifeUI = (() => {
       const f = q.world(-.1, .5), t = time * 6 + q.x; for (let i = 0; i < 3; i++) { const u = (time * 1.5 + i / 3) % 1; tools.at(f.x + S(t + i * 2) * .10 * u, .18 + u * .42, f.z + C(t * 1.1 + i) * .10 * u, .20 * (1 - u) + .03, .26 * (1 - u) + .04, .20 * (1 - u) + .03); tools.hot.put(u < .35 ? 0xffe08a : u < .7 ? 0xffa03c : 0xff6a2a); } }
     if (!W.inTown(me.x, me.z, 45)) SlimoCity.slapped(me, guests);
   }
-  return { near, draw, cart, haul, get kit() { return kit; }, get parties() { return parties; }, carts };
+  return { show, body, near, draw, cart, haul, get kit() { return kit; }, get parties() { return parties; }, carts };
 })();

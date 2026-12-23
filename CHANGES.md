@@ -1,3 +1,7 @@
+# 10.3.0: orders and the cart
+
+A trading house stands outside the east gate, every land has a depot and the city has a harbour. Take an order from a board, wait until the workers have loaded the cart, and pull it there yourself. Go round corners slowly or packages fall off; you can pick them up again. Robbers may be waiting on the way. With a boat you can also take orders over the sea: hand the packages over at the shore, or pull them to the depot for twice the money. Workers unload and one of them pays you.
+
 # 10.2.0: merging
 
 The blacksmith has a new page: Merge. Put two things together that belong together and they become one new thing that looks like both, does what both could do and counts for both of their sets. There are 24 to find: 12 swords, 4 shields, 4 helmets and 4 suits of armour. The book of finds shows a shadow and a riddle for each one you have not found, and the first time you find one you get your coins back and more.

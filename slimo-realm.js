@@ -457,7 +457,7 @@ globalThis.SlimoRealm = (() => {
       const k = kinds[m.kind], R = ranks[m.rank], home = far(m, m.node);
       if (k.move === 'flee') { const p = people.filter(q => this.alive(q)).sort((a, b) => far(a, m) - far(b, m))[0], d = p ? far(p, m) : 99; if (this.time > m.gone) { this.say('poof', m.x, m.z, {}); this.say('news', m.x, m.z, { text: 'The golden slime got away.' }); this.monsters = this.monsters.filter(o => o !== m); return; } m.state = 'chase'; if (d < 13) { const a = Math.atan2(m.x - p.x, m.z - p.z) + Math.sin(this.time * 1.7 + m.id) * .9, back = home > 24 ? Math.atan2(m.node.x - m.x, m.node.z - m.z) : a; this.walk(m, m.x + Math.sin(back) * 3, m.z + Math.cos(back) * 3, m.speed * (d < 5 ? 1.08 : .8) * (this.time % 7 < 1.6 ? .45 : 1), dt); } return; }
       if (m.state === 'return') { m.hp = Math.min(m.maxHp, m.hp + m.maxHp * .22 * dt); if (this.walk(m, m.node.x, m.node.z, m.speed * 1.9, dt) < 1.2) { m.state = 'idle'; m.hp = m.maxHp; m.phase = 0; m.hitBy.clear(); if (m.rank === 'boss') this.monsters = this.monsters.filter(o => o.summoned !== m.id); } return; }
-      const wakes = p => this.alive(p) && !W.inTown(p.x, p.z) && !(m.rank !== 'boss' && !m.swarm && this.peace(p));
+      const wakes = p => this.alive(p) && !W.inTown(p.x, p.z) && !(m.rank !== 'boss' && !m.swarm && !m.rob && this.peace(p));
       if (m.state === 'idle') {
         const p = people.filter(p => wakes(p) && far(p, m) < R.aggro && far(p, m.node) < R.leash).sort((a, b) => far(a, m) - far(b, m))[0]; if (p) { m.state = 'chase'; m.target = p.id; m.cool = Math.max(m.cool, .5); this.say('aggro', m.x, m.z, { m: m.id }); return; }
         if (!m.roam || m.roam.wait > 0) { if (m.roam) m.roam.wait -= dt; if (!m.roam || m.roam.wait <= 0) { const a = this.random() * 6.28, d = 1.5 + this.random() * (m.rank === 'boss' ? 2 : 5), x = m.node.x + Math.sin(a) * d, z = m.node.z + Math.cos(a) * d; if (W.isPositionWalkable(x, z, m.size)) m.roam = { x, z, wait: 0 }; } return; }
@@ -540,6 +540,7 @@ u: [...this.players.values()].filter(q => q.joined && (q.beam || q.ward > 0 || q
     takeFx() { return this.fx.splice(0); }
     takeMail() { return this.mail.splice(0); }
   }
-  const Full = SEAS.extend(globalThis.SlimoBoss.extend(ASC.extend(STORY.extend(FIGHTS.extend(PLAYS.extend(SECRETS.extend(LEGEND.extend(BEASTS.extend(Realm, { kinds, ranks, tiers }), { tiers, ranks, kinds, roster, KINDS, GEAR, COMBO_WINDOW }), { tiers, roster, kinds }), { tiers, roster, kinds, KINDS }), { kinds }), { tiers }), { tree }), { kinds, ranks }), { kinds, ranks });
+  const Whole = SEAS.extend(globalThis.SlimoBoss.extend(ASC.extend(STORY.extend(FIGHTS.extend(PLAYS.extend(SECRETS.extend(LEGEND.extend(BEASTS.extend(Realm, { kinds, ranks, tiers }), { tiers, ranks, kinds, roster, KINDS, GEAR, COMBO_WINDOW }), { tiers, roster, kinds }), { tiers, roster, kinds, KINDS }), { kinds }), { tiers }), { tree }), { kinds, ranks }), { kinds, ranks });
+  const Full = globalThis.SlimoTrade ? globalThis.SlimoTrade.extend(Whole) : Whole; // Orders and the cart.
   return Object.freeze({ SWARM, Realm: Full, GROW, tree, treeIds, branches, ROW_NEEDS, MAX_RANK, skills, skillIds, combos, COMBO_WINDOW, kinds, kindIds, rankIds, ranks, tiers, roster, moves, KINDS, treats, TREAT_TIME, treatCost, relics, RELIC_MAX, relicCost, LEVELS, xpFor, cleanHero, gift, spent, points, blocked, comboWith, finalDamage });
 })();
