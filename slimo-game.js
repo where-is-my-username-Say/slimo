@@ -3501,7 +3501,7 @@ function cameraLimit(anchorX, anchorY, anchorZ, point) {
   if (first < 1) {
     const f = Math.max(inMeadow() ? .05 : .24, first - .081);
     point.set(lerp(anchorX, point.x, f), lerp(anchorY, point.y, f) + .12, lerp(anchorZ, point.z, f));
-    if (inMeadow() && f < .62) { cameraPinch = (.62 - f) / .57; point.y += cameraPinch * 3.1; const k = houseLimit(anchorX, anchorY, anchorZ, point); if (k < 1) point.set(lerp(anchorX, point.x, k * .92), lerp(anchorY, point.y, k * .92), lerp(anchorZ, point.z, k * .92)); } // A wall right behind you: look down over your slime instead of into its back.
+    if (inMeadow() && f < .62) { cameraPinch = (.62 - f) / .57; point.y += cameraPinch * (2.9 + 1.7 * cameraPinch ** 3); /* With a wall right behind you the camera looks down on you, else it only leans. */ const k = houseLimit(anchorX, anchorY, anchorZ, point); if (k < 1) point.set(lerp(anchorX, point.x, k * .92), lerp(anchorY, point.y, k * .92), lerp(anchorZ, point.z, k * .92)); } // A wall right behind you: look down over your slime instead of into its back.
   }
   if (inMeadow() && WORLD.castle.inside(state.p[localSlot].x, state.p[localSlot].z)) return; // The walls are cut away: SlimoHills.clip.
   if (inMeadow()) { const q = { x: point.x, z: point.z, boat: !!state.p[localSlot].boat }; if (WORLD.castle.hold(q, .5)) { point.x = q.x; point.z = q.z; return; } } // Between the walls of the castle.
@@ -3561,7 +3561,7 @@ function aimCamera(dt, realDt) {
     lookFar(view.pitch, normalSpot, normalTarget, view.anchorX, 1.2 + own.air * .4, view.anchorZ);
     cameraLimit(view.anchorX, 1.16 + own.air * .35, view.anchorZ, normalSpot);
     view.pinch = lerp(view.pinch || 0, view.pitch > -.3 ? cameraPinch : 0, damp(6, dt)); // Slowly, so passing a tree never jerks.
-    if (view.pinch > .01) normalTarget.lerp(pinchTarget.set(view.anchorX + fx * 6.5, .55 + own.air * .6, view.anchorZ + fz * 6.5), Math.min(1, view.pinch * 1.1));
+    if (view.pinch > .01) { const ahead = 6.5 - 4 * Math.min(1, view.pinch) ** 3; normalTarget.lerp(pinchTarget.set(view.anchorX + fx * ahead, .55 + own.air * .6, view.anchorZ + fz * ahead), Math.min(1, view.pinch * 1.1)); }
     cameraSpot.copy(normalSpot);
     cameraTarget.copy(normalTarget);
     fov += racing * 4.4 + view.fov;

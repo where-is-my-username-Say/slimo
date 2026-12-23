@@ -21,7 +21,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 button:not(:disabled):active{scale:.97;translate:0 0}
 
 /* ---- things that hold things */
-.overlay,#boardPanel,#mutPanel{background:#070c1ab8!important} #treePanel,#bagPanel{background:radial-gradient(120% 90% at 50% 0,#17224a,#0b1226 60%,#080d1c)!important}
+.overlay,#boardPanel,#mutPanel{background:#070c1ab8!important} #treePanel{background:radial-gradient(120% 90% at 50% 0,#17224a,#0b1226 60%,#080d1c)!important}
 .bar,.hp,.energy{background:#cfe0ff26!important;box-shadow:none!important} .hp{height:9px!important} .hp i{background:linear-gradient(90deg,#ff7a7a,#ffab8f)!important} .energy{height:4px!important} .energy i,.energy.full i{background:linear-gradient(90deg,#7cc7ff,#a8dcff)!important} .energy.full{box-shadow:0 0 10px #7cc7ff90!important}
 #landXp,.bar i{background:var(--glow)!important} #goalBar{background:linear-gradient(90deg,#ffd58a,#ffe9bd)!important} #landTarget .bar i{background:linear-gradient(90deg,#ff7a7a,#ffab8f)!important}
 .fighter-name,.fighter-name *{font-weight:600!important}
@@ -65,3 +65,5 @@ button.mode-card.road,button.mode-card.gauntlet,button.mode-card.online{min-heig
 #duelMenu,#mutPanel,#draftPanel,#film,.draft{--b-btn:var(--b-violet)} #mutLater,#draftExit,#draftNext,#film button,#duelMenu button{border-image-source:var(--b-violet)!important}
 @media(prefers-reduced-motion:no-preference){#homeView .home-cards>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) backwards} #homeView .home-cards>:nth-child(2){animation-delay:.06s} #homeView .home-cards>:nth-child(3){animation-delay:.1s} #homeView .home-cards>:nth-child(4){animation-delay:.15s} #homeView .home-cards>:nth-child(5){animation-delay:.2s} @keyframes rise{from{opacity:0;transform:translateY(14px)}}}
 body.reduced #homeView .home-cards>*{animation:none}
+@media(min-width:1100px) and (min-height:620px) and (orientation:landscape){.home-cards{max-width:600px} button.mode-card.world{min-height:128px!important;padding-left:28px!important} .mode-card.world strong{font-size:32px!important} .mode-card strong,.mode-card.road strong{font-size:20px!important} button.mode-card{font-size:16px!important} button.mode-card.road,button.mode-card.gauntlet{min-height:100px!important} .road .card-text{font-size:16px} .home-tools button,.join-world input,.join-world button{min-height:52px!important;font-size:16px!important} .home-bar .chip,.home-bar button{min-height:48px;font-size:16px} .wordmark{font-size:38px!important} #versionTag{top:calc(env(safe-area-inset-top) + 66px)} .mode-card.world::after{width:52px;height:52px;margin-top:-26px;right:26px}}
+.gear-cell[aria-pressed="true"],.gear-cell[aria-pressed="true"] *,.gear-cell.at *{color:#fff!important} .gear-cell .up{background:#8ff5d6!important;color:#06182a!important} .gear-cell .up *{color:#06182a!important}

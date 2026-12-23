@@ -103,3 +103,4 @@ Rules: known from its shadow alone; own idle, walk, attack, hurt and death; boss
 - [x] **Phase 7, 9.9.1: mountains and ice.** Every mountain cut anew with ridges, ledges and snow; the frozen lake is no longer blinding.
 - [x] **Phase 7, 9.9.2: camps and small things.** Real tents in the monster camps, calmer buttons in duels.
 - [x] **Phase 7, 9.9.3: puddles and lighter arenas.** Medium graphics no longer shows noise in puddles; the boss places cost a phone less.
+- [x] **Phase 7, 9.9.4: your slime is back in the inventory.** Camera in tight places, bigger menu on computers.
