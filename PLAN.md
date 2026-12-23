@@ -110,33 +110,38 @@ Rules: known from its shadow alone; own idle, walk, attack, hurt and death; boss
 - [x] **Phase 7, 9.9.8: small phones.** The menu and the skill map fit on very small screens.
 - [x] **Phase 7, 9.10.0: the coast of the big island.** Capes, bays, wide beaches, a sandbar with an islet, a green mountain, clear shallow water.
 
-# Slimo 10: the Deep (a plan, waiting for the owner's yes; written 23 December 2026)
+# Slimo 10: the living sea and the giant island (a plan, waiting for the owner's yes; written 23 December 2026)
 
-Two aims: more people stay after the first minute, and there is a reason to come back every day. Research: Poki and CrazyGames guides, roguelite design (Hades, Archero, Survivor.io, Megabonk, Spelunky), and why Torghast in World of Warcraft was disliked.
+The owner's words: the game is about 5% finished. It is not to be launched anywhere. The aim is a game that is fun to play, not a famous one. He loves the soundtracks and merging swords and armour. (The older plan "the Deep" is put aside; it may come back as caves under the new city.)
 
-## What was measured in the game itself
-- A new player who does not press Skip watches about 95 seconds of film before the first step.
-- 4.1 MB until the menu, about 13 MB with the world and its music. The portals want less than 20 MB: good.
-- The page has no description and no picture for shared links, and its title still says "Circuit de Rome".
-- Already built, used only in Champion Road: 29 power cards, 12 fusions, 5 reactions, 5 small enemies, 8 elite kinds (`slimo-powers.js`, `slimo-run.js`). Also 37 finished monster bodies nobody has seen (`later/models`).
+## What the owner asked for
+- A more active sea and a more active world. Some paths have no enemies at all; slimes walk there, go back and forth, do random things and trade.
+- After all small islands: a new island as big as the first one. 8 different bosses, 65 more monsters, and a second city with people, in a completely different theme.
+- The two cities trade. You take orders, load packages, sail them over and are paid well.
+- A really big shipyard with many workers. The small boat becomes a real ship: bigger, more packages, stronger hull, cannons.
+- Three sea routes. Fast: about 20 seconds, so many creatures that a weak ship breaks, and then you die. Medium: medium monsters. Long: only a few small ones you beat by spitting from the ship.
+- Damage at sea destroys packages. You are paid for what survived.
+- At the port: hand the packages over, or pull a wooden horse cart yourself to the trading post in the city for double pay. Workers unload it, one comes and pays you.
 
-## The Deep (working name)
-- A stair under the city. A run is 4 floors, each 3 to 4 minutes: about 5 small rooms, then a boss. After every boss: go home with everything, or go deeper.
-- Rooms are put together anew each time from a seed. Kinds: fight, elite, treasure, shop, risk shrine, quiet room, secret.
-- After a room 2 or 3 doors show what waits behind them. After a fight: one card of three. Two right cards become a fusion.
-- Everybody starts a run equally strong. Gear changes looks and gives one small start bonus, so a new player and a level 60 friend can play together.
-- Death: the cards are gone, 60% of the shards stay. Going home: 100%.
-- Shards unlock MORE CHOICE (new cards, start kits, rooms, looks), hardly any plain strength.
-- Never needed for the story or for the best gear. That was the mistake of Torghast.
-- Every card must change how you play. No "+5% damage" cards.
+## Added by Claude (the owner may strike these)
+- The ship is never lost for good. A wreck costs the cargo, the walk back and a repair.
+- A fully upgraded ship with a good captain CAN win the fast route. It is the goal of the shipyard.
+- Not only packages: fragile glass, ice that melts, a live animal, a secret box. Each is carried differently.
+- Recipe merging: two certain weapons or armours become a new named one that looks like both. Ship cannons can be merged too.
+- Each route, the new city and each new boss gets its own music in the style the owner likes.
+- The new island lies on a sea of its own, because the present sea is full (1.9 km wide is the limit of the network format). The three routes are the way between the two.
 
-## Phases
-- [ ] **Phase 1, 10.0: the first minute.** New players walk and slap within 10 seconds, cannot die for 3 minutes, first card after 60 seconds. The opening film comes after the first small boss and stays in the menu. Title, description, picture for shared links. Counting without names: how many reach minute 1, 3, 10 and come back the next day.
-- [ ] **Phase 2, 10.1: floor one of the Deep.** Rooms, doors, cards, shrine, shop, one boss, going home. Alone only. This must already be fun, or the rest waits.
-- [ ] **Phase 3, 10.2: all four floors.** The 37 new monsters, four bosses, elites, about 25 new cards, secret rooms.
-- [ ] **Phase 4, 10.3: a reason for tomorrow.** Shards and unlocks, the Daily Deep (the same rooms for everyone, one try that counts, a list of the best), harder levels after the first win.
-- [ ] **Phase 5, 10.4: together.** Up to 4 friends by one link, straight into the run, no account. Own cards for each, picking each other up, enemies grow with the group.
-- [ ] **Phase 6, 10.5: cracks in the open world.** After an elite a crack may open: one room, one minute, one card for the next run.
-- [ ] **Phase 7, 10.6: letting people know.** Basic Launch on CrazyGames, a 15 to 20 second video, a "save this moment" button that makes an upright clip, small events.
+## Left out or later
+- Launch, portals, adverts, player counting, the Deep.
+- Ships of other players fighting each other.
 
-Measure after phases 1 to 3: 80% reach one minute, 10 minutes average, 10 to 15% come back the next day (the CrazyGames marks).
+## Phases. Each one is finished, tested and live before the next
+- [ ] **1, 10.0: a living world.** Safe roads without enemies, travelling slimes, carts, traders who meet and swap goods, small random events.
+- [ ] **2, 10.1: a living sea.** Trade ships, fishing boats, dolphins, whales, gulls, jumping fish, floating crates, weather that changes sailing.
+- [ ] **3, 10.2: recipe merging** for swords and armour, with a book of what was found.
+- [ ] **4, 10.3: orders and the cart.** Order board, loading, pulling the cart, workers, pay, first between the city and the small islands, so it is fun before the new island exists.
+- [ ] **5, 10.4: the shipyard and the real ship.** Four sizes, hull, hold, sails, cannons; walking on deck; damage you can see.
+- [ ] **6, 10.5: three routes** with their sea monsters and three sea bosses.
+- [ ] **7, 10.6: the giant island, its shape and its city.** Port, trading post, streets, people, shops, prices of its own.
+- [ ] **8 to 11, 10.7 to 10.10: its lands.** Two lands each time: 2 bosses, about 16 monsters, sets, recipes and music (8 bosses and 65 monsters in all).
+- [ ] **12, 10.11: the whole trade.** Prices that move, rare orders, ranks as a trader, the story of the second city.
