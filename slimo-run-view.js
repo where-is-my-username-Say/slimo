@@ -79,7 +79,9 @@ globalThis.SlimoRunView = (() => {
   const A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3(), Z = new T.Vector3(0, 0, 1);
   function stick(a, b, w, color) { C.subVectors(b, a); const len = C.length(); if (len < .001) return; tempObject.position.addVectors(a, b).multiplyScalar(.5); tempObject.quaternion.setFromUnitVectors(Z, C.divideScalar(len)); tempObject.scale.set(w, w, len * 1.04); rod.put(0xf4fbff); tempObject.scale.set(w * 4.2, w * 4.2, len * 1.04); aura.put(color); }
 
-  const tools = { hold, at, film: bank(low, new T.MeshStandardMaterial({ roughness: .04, transparent: true, opacity: .34, envMapIntensity: 1.8, depthWrite: false }), 150, 3), body, white, dark, ball, floor, rings, rod, aura, glow, spike, ice, hot, cube, gem, stick, bar, slime };
+  // Turns what was just placed round a point: a whole body that leans, not each of its parts.
+  const tilt = (x, y, z, q) => { tempObject.position.x -= x; tempObject.position.y -= y; tempObject.position.z -= z; tempObject.position.applyQuaternion(q); tempObject.position.x += x; tempObject.position.y += y; tempObject.position.z += z; tempObject.quaternion.premultiply(q); };
+  const tools = { hold, at, tilt, film: bank(low, new T.MeshStandardMaterial({ roughness: .04, transparent: true, opacity: .34, envMapIntensity: 1.8, depthWrite: false }), 150, 3), body, white, dark, ball, floor, rings, rod, aura, glow, spike, ice, hot, cube, gem, stick, bar, slime };
   function frame(dt) {
     const R = RUN.world; time += dt; globalThis.SlimoSkillFx?.step(dt); for (const s of sets) s.n = 0;
     if (R && mode === 'bot' && state.phase !== 'draft') {

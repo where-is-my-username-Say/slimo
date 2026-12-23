@@ -69,11 +69,18 @@ globalThis.SlimoActing = (() => {
   // ------------------------------------------------------------ all of it together, for one slime
   // m keeps the memory between frames, p is where it is and what it does. calm: reduced motion.
   function body(m, p, dt, time, seed, calm, posed) {
-    const a = m.acting ||= { phase: 0, bob: 0, still: 0, flip: false, was: 0, name: '', at: 0, spin: 0, land: -9, hard: 0, took: -9, dashed: false, ball: 0 }, flat = Math.hypot(p.vx || 0, p.vz || 0), dash = p.dashTime > 0, busy = !!p.attack || p.stun > .03 || dash || p.air > .02 || !!p.emote, speed = clamp(flat / 7.5, 0, 1.25), out = { ...rest(), wave: 0, rollAngle: 0, ball: 0 };
+    const a = m.acting ||= { phase: 0, bob: 0, still: 0, flip: false, was: 0, name: '', at: 0, spin: 0, land: -9, hard: 0, took: -9, dashed: false, ball: 0 }, flat = Math.hypot(p.vx || 0, p.vz || 0), dash = p.dashTime > 0, busy = !!p.attack || p.stun > .03 || dash || p.air > .02 || !!p.emote, speed = clamp(flat / 7.5, 0, 1.25), out = { ...rest(), wave: 0, rollAngle: 0, ball: 0, swing: 0 }, classic = globalThis.SlimoOldWalk === true;
     if (posed) { Object.assign(out, hold(posed, time)); if (calm) out.y = Math.min(out.y, .4); return out; }
     a.still = busy || speed > .06 ? 0 : a.still + dt;
     // Walking: the small quick bounce slimes have always had. It leans back a touch and gets a little taller at the top of each bounce.
-    const grounded = !(p.air > .02) && !dash, near = (rate) => 1 - Math.exp(-dt * rate); a.phase += dt * (5 + speed * 9); a.bob += ((grounded ? Math.abs(Math.sin(a.phase)) * .155 * speed : 0) - a.bob) * near(15); out.y = a.bob; out.stretch = 1 + a.bob * .63; out.pitch = grounded ? speed * -.04 : 0;
+    const grounded = !(p.air > .02) && !dash, near = (rate) => 1 - Math.exp(-dt * rate); a.phase += dt * (5 + speed * 9); a.bob += ((grounded ? Math.abs(Math.sin(a.phase)) * .155 * speed : 0) - a.bob) * near(15); out.y = a.bob;
+    if (classic || calm) { out.stretch = 1 + a.bob * .63; out.pitch = grounded ? speed * -.04 : 0; }
+    else { // The same small quick bounce, but with weight in it: it gives a little when it lands, leans the way it goes, puts down one side and then the other, swings its arms, and leans into bends, starts and stops.
+      const go = a.go = (a.go || 0) + ((grounded ? Math.min(1, speed * 1.15) : 0) - (a.go || 0)) * near(12), up = Math.abs(Math.sin(a.phase)), down = (1 - up) ** 2.2, side = Math.sin(a.phase), yaw = m.yaw || 0, spin = dt > 0 ? clamp(Math.atan2(Math.sin(yaw - (a.yaw ?? yaw)), Math.cos(yaw - (a.yaw ?? yaw))) / dt, -9, 9) : 0; a.yaw = yaw; a.spun = (a.spun || 0) + (spin - (a.spun || 0)) * near(9);
+      const pace = flat / 7.5, push = dt > 0 ? clamp((pace - (a.pace ?? pace)) / dt, -9, 9) : 0; a.pace = pace; a.push = (a.push || 0) + (push - (a.push || 0)) * near(10);
+      out.stretch = 1 + go * (.105 * up - .085 * down); out.spread += go * (.15 * down - .09 * up); out.pitch = go * (.10 + .05 * Math.cos(a.phase * 2)) + (grounded ? a.push * .034 : 0); out.roll = go * side * .06 - (grounded ? a.spun * .024 * Math.min(1, speed + .1) : 0); out.yaw = go * side * -.07; out.swing = go * side; out.arms += go * .1 * up;
+      if (speed < .08 && a.quick > .5 && grounded) { a.stop = time; a.quick = 0; } a.quick = grounded && speed > .5 ? speed : speed < .08 ? 0 : a.quick || 0; const since = time - (a.stop ?? -9); if (since >= 0 && since < 1.2) { out.stretch *= 1 + ring(-.09, since, 2.7, 5.5); out.spread += ring(.13, since, 2.7, 5.5); } // It stops, and the jelly comes after.
+    }
     // Jumps.
     if (p.air > .02 && a.was <= .02) a.flip = speed > .55 && (p.vy || 0) > JUMP * .6 && !dash; if (!(p.air > .02) || p.airMove || p.suplexTime > 0 || p.attack || p.stun > 0) a.flip = false;
     if (p.air > .02 && a.was <= .02) a.took = time; if (!(p.air > .02) && a.was > .02) { a.land = time; a.hard = clamp(-(a.fall || 0) / JUMP, .35, 1.1); } if (p.air > .02) a.fall = p.vy || 0; a.was = p.air || 0;

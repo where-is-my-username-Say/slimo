@@ -77,3 +77,14 @@ Read this before every phase. Tick a phase when it is live. Do not change the pl
 - `SlimoHills.clip` moves the near plane of the camera to the inside of the castle wall. The Old Mine (`slimo-mine.js`) is set down last in `slimo-world.js`, so nothing else moves for it.
 - **Server, since 8.6.1:** Cloudflare builds `main` by itself (Workers Builds, `npm run deploy:worker`). It starts `server.js`, which must never import the world: a server gets one second to start. `worker.js` and `accounts.mjs` are loaded when needed. After raising `protocol` in `slimo-world.js`, raise it in `server.js` too (tested).
 - After every push check two things: `app-version.json` on the site, and `/health` of the server (its `protocol` must be the one in `slimo-world.js`). If Cloudflare did not build, start the trigger "Deploy main" by hand.
+
+# Slimo 9: new bodies, new walk (approved by the owner on 23 December 2026: "start all the phases go one by one but don't stop")
+
+- [x] **Phase 1, 9.0: the walk.** The player's slime keeps its small quick bounce (the owner asked for that once) but leans, squashes on landing, swings its arms, tilts in turns, settles when it stops; a setting brings the old one back. Every enemy gets a walk of its type: two legs, four legs, hop, fly, slither, roll, stomp.
+- [ ] **Phase 2, 9.1: old land bosses.** Shadow Brigand (thin fast thief, hood, long scarf, two curved knives), Sewer Abomination (tall, many eyes, pipes and trash inside), Necromancer (floating skeleton, torn robe, skulls round him), Renegade Commander (big general, real armour, cape, war flag), Corrupted Mage (half crystal, floating spell book), Ironclad Warlord (huge walking furnace in armour, fire inside), Colossal Slime (see-through, swallowed things inside).
+- [ ] **Phase 3, 9.2: castle and islands.** Remake Knight of the Door, Lost Elf, Strongest Knight with real bodies, legs, armour. Polish Butcher and the six island bosses: faces, movement.
+- [ ] **Phase 4, 9.3: 15 enemies.** Puffball, Thornback, Canyon Golem, Cursed Idol, Mummy, Frost Yeti, Drill Mole, Golden Slime, Bandit, Bandit Archer, Sludge, Cultist, Runaway Chest, Frost Shaman, Tomb Guard.
+- [ ] **Phase 5, 9.4: 15 enemies.** Prism, Geode, Lava Imp, Obsidian Brute, Magma Hound, Renegade, Shield Guard, Apprentice, Haunted Armour, Forge Smith, Powder Bomber, Field Medic, Pikeman, War Dog, Bellows Imp.
+- [ ] **Phase 6, 9.5: the rest.** Small fixes for about 25 more (legs, faces, hands), new Index pictures, lag check.
+
+Rules: known from its shadow alone; own idle, walk, attack, hurt and death; bosses also an entrance and a tired pose. Attacks keep timing and damage. Each is looked at from several sides and in a real fight, and adds no lag.

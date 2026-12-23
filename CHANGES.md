@@ -1,3 +1,8 @@
+# 9.0: a new walk
+
+- **Your slime** keeps its small quick bounce, but now there is weight in it: it leans the way it runs, gives a little when it lands, swings its arms, leans into bends, and wobbles to a stop. If you like the old one better: Settings, "Old walk".
+- **Every monster gets about in its own way:** some hop, some walk on two legs, some trot, stomp, scuttle, slither, roll, fly or glide. Their feet follow the ground, so nobody paddles on the spot any more. They lean into bends, and the biggest make the ground shake.
+
 # 8.6.1
 
 - **The game loads faster:** the world is made in about half the time, and it is exactly the same world.

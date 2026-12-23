@@ -56,7 +56,7 @@ const config = [
   ]],
   ['Camera', [
     ['fov', 'Field of view', 45, 85, 1], ['dist', 'Camera distance', 3, 18, .25], ['shake', 'Screen shake', 0, 1.5, .1],
-    ['cinema', 'Cinematic knockouts'], ['frames', 'Impact frames (black-and-white flashes)'], ['jiggle', 'Jelly wobble'], ['reduced', 'Reduce motion']
+    ['cinema', 'Cinematic knockouts'], ['frames', 'Impact frames (black-and-white flashes)'], ['jiggle', 'Jelly wobble'], ['oldwalk', 'Old walk (as before version 9)'], ['reduced', 'Reduce motion']
   ]],
   ['Audio & vibration', [['vol', 'Master volume', 0, 1, .05], ['music', 'Background music', 0, 1, .05], ['sfx', 'Combat sounds', 0, 1, .05], ['amb', 'Nature and town', 0, 1, .05], ['alerts', 'Charge, Nova and low-health sound cues'], ['haptic', 'Mobile vibration']]],
   ['Graphics', [
@@ -68,7 +68,7 @@ const config = [
 const defaults = {
   sens: 1, sensY: 1, dyn: .35, smooth: .24, inv: false, floating: true, stickSize: 1, dead: .1, btn: 1, btnOp: 1,
   assist: .32, hold: true, autoLock: coarse, fov: 56, dist: 7.25, shake: prefersReduced ? .25 : .85,
-  cinema: !prefersReduced, frames: !prefersReduced, reduced: false, jiggle: true, vol: .85, music: .25, sfx: .90, amb: .7, alerts: true, haptic: true,
+  cinema: !prefersReduced, frames: !prefersReduced, reduced: false, jiggle: true, oldwalk: false, vol: .85, music: .25, sfx: .90, amb: .7, alerts: true, haptic: true,
   quality: coarse ? 1 : 2, parts: 1, crowd: true, adaptive: true, dmg: true, vig: true, cross: true, fps: false, bot: 1, weather: 0
 };
 function readStore(key, fallback) {
@@ -2007,7 +2007,7 @@ function animateFighter(m, p, i, dt, time) {
       arm.shoulder.scale.set(.69 + power * .36, .76 + power * .37, .78 + power * .32);
       arm.shoulder.position.y = .57 + (strike ? anticipation * (1 - settle) * (heavy ? .54 : .34) : 0) + flex * .34;
       arm.shoulder.position.z = .035 + power * .40;
-      arm.shoulder.rotation.set(flex * -.56-airPose.arms*.7, arm.side * (swing + .09), arm.side * (.14 + ready + cheer * .82 + power * (heavy ? .47 : .24) - (dash ? .43 : 0) + (knock ? 0 : act.arms * .8 + (arm.side > 0 ? act.wave : 0))));
+      arm.shoulder.rotation.set(flex * -.56-airPose.arms*.7, arm.side * (swing + .09) + (knock || p.attack ? 0 : (act.swing || 0) * .62), arm.side * (.14 + ready + cheer * .82 + power * (heavy ? .47 : .24) - (dash ? .43 : 0) + (knock ? 0 : act.arms * .8 + (arm.side > 0 ? act.wave : 0))));
       if (!knock) arm.shoulder.position.y += Math.max(0, act.arms + (arm.side > 0 ? act.wave : 0)) * .22;
       arm.palm.scale.setScalar(1 + power * ((heavy ? .88 : .55) + skillRank(p, 'power') * .16));
       arm.palm.position.x = arm.side * (.56 + power * skillValue(p, 'reach', 'reach') * .68);
@@ -3397,7 +3397,7 @@ function animateRoomFighter(m, p, dt, time, selected) {
     const side = i ? 1 : -1;
     const swing = (p.combo === 1 ? i === 0 : i === 1) ? strike : 0;
     const gesture = social.arm + airPose.arms + act.arms * .6 + (side > 0 ? social.wave : 0);
-    arm.position.set(side * (1.11 + swing * .48 + gesture * .17), .59 + swing * .31 + gesture * .64, swing * 1.05 + gesture * .19);
+    arm.position.set(side * (1.11 + swing * .48 + gesture * .17), .59 + swing * .31 + gesture * .64, swing * 1.05 + gesture * .19 - (p.attack ? 0 : side * (act.swing || 0) * .34));
     arm.rotation.z = side * gesture * .35;
     arm.scale.set(.28 + swing * .22, .21 + swing * .16, .27 + swing * .34);
   }
@@ -3890,6 +3890,7 @@ function resizeView() {
   camera.updateProjectionMatrix();
 }
 function applySettings(key) {
+  globalThis.SlimoOldWalk = settings.oldwalk === true;
   if (key === 'quality' || key === 'adaptive' || !key) {
     resolutionScale = 1;
     if (typeof SlimoGraphics === 'object') SlimoGraphics.reset();
