@@ -476,7 +476,7 @@ function decodeRoomInput(buffer) {
 globalThis.SlimoSeaState = () => state;
 // How you move right now: how fast, in a boat or not, how much grip. The world says it; every guess of where you are uses it.
 const moveKind = { pace: 1, boat: false, grip: 1, swept: false }; globalThis.SlimoMoveKind = moveKind; globalThis.SlimoSeaView = () => view;
-const WIDE_WORLD = 100, VAST = 18; // Added to the protocol number when places are in steps of 1/32 m; added twice for steps of 1/18 m, for a world 3.6 km wide.
+const WIDE_WORLD = 100, VAST = 12; // Added to the protocol number when places are in steps of 1/32 m; added twice for steps of 1/12 m, for a world 5.4 km wide.
 function encodeRoomState(tick, ack, players, bullets) {
   const v = new DataView(new ArrayBuffer(12 + players.length * PLAYER_BYTES + bullets.length * GLOB_BYTES));
   v.setUint8(0, ROOM_STATE);

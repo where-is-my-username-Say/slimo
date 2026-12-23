@@ -54,7 +54,7 @@ globalThis.SlimoLand = (() => {
     if (q.t === 'special' && globalThis.SlimoGear.bases[q.b]) { callout('Boss item!', globalThis.SlimoGear.bases[q.b].name, 3); playSound('victory'); vibrate('heavy'); return true; }
     if (q.t === 'cool') { G.cool[q.key] = { until: performance.now() + q.wait * 1000, wait: q.wait * 1000 }; return true; }
     if (q.t === 'chest') { goalStep('chest'); return true; } if (q.t === 'swarm') { goalStep('swarm'); return true; }
-    if (q.t === 'moved') { view.yaw = view.targetYaw = q.aim; G.place = ''; G.moved = performance.now(); closeShop(true); return true; }
+    if (q.t === 'moved') { if (!q.ship) view.yaw = view.targetYaw = q.aim; G.place = ''; G.moved = performance.now(); closeShop(true); return true; }
     if (q.t === 'combo') { goalStep('combo'); save().totals.combos = (save().totals.combos || 0) + 1; return true; } if (q.t === 'nope') { toast(q.why); return true; } return false;
   }
   function gain(q) {

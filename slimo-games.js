@@ -7,21 +7,21 @@ globalThis.SlimoGames = (() => {
   // stars: what you need for one, two and three. unit: what is counted. lives: how often you may go wrong, 0 if there is nothing to lose.
   const D = (id, land, name, x, z, yaw, time, lives, stars, unit, how, more = {}) => ({ id, land, name, x, z, yaw, time, lives, stars, unit, how, ...more });
   const list = [
-    D('worm', 'desert', 'The Worm Is Hungry', -530, -94, 0.13, 45, 3, [8, 15, 23], 'dates', 'Eat the dates. The worm wants to eat you.'),
-    D('clams', 'coral', 'Shy Clams', -794, 343, 0, 45, 0, [20, 40, 62], 'pearls', 'Pearls grow while a clam is open. Slap to take one before it shuts.'),
-    D('cake', 'candy', 'Cake For A Giant', -253, 588, 3.93, 0, 1, [6, 11, 17], 'layers', 'Slap to drop the cake. What hangs over falls off.', { view: 'side' }),
-    D('clown', 'carnival', 'Do Not Wake The Clown', 249, 508, 0, 55, 3, [8, 15, 23], 'balloons', 'Steal his balloons and carry them out. When he looks, do not move.'),
-    D('hands', 'clock', 'Late Again', 783, 794, .52, 60, 3, [20, 38, 60], 'seconds', 'Jump over the hands of the clock.'),
-    D('sheep', 'sky', 'Cloud Sheep', 620, -164, 2.88, 60, 0, [4, 6, 8], 'sheep', 'They run away from you. Push them into the pen.'),
-    D('path', 'dark', 'The Path That Was', -616, -796, 1.44, 0, 3, [2, 4, 7], 'paths', 'Look at the light. Remember it. Walk it in the dark.'),
-    D('soup', 'spice', 'Soup For Forty', 222, -978, .39, 55, 0, [2, 4, 6], 'soups', 'Fetch the spices in the right order and throw them in the pot.'),
-    D('dig', 'wreck', 'Warm, Warmer', 622, -923, 3.14, 60, 0, [3, 6, 9], 'chests', 'The ring gets redder when you are close. Slap to dig.'),
-    D('mirror', 'salt', 'The Other One', 137, -1223, 0, 50, 3, [12, 24, 38], 'stars', 'Blue stars are for you, red ones for your reflection. Mind the thorns, both of you.'),
-    D('bears', 'honey', 'Bears Like Honey', 727, -1158, 0, 50, 3, [12, 22, 34], 'bears', 'Slap the bears before they reach the jars.'),
-    D('echo', 'canyon', 'Your Echo', 452, -1248, .39, 50, 3, [5, 10, 16], 'crystals', 'Everything you do comes back. Do not run into yourself.'),
-    D('lanterns2', 'bamboo', 'Falling Wishes', 157, -1433, 0, 50, 5, [12, 22, 32], 'wishes', 'Stand under the lanterns before they touch the ground.'),
-    D('drum', 'thunder', 'The Big Drum', 497, -1423, 0, 42, 0, [45, 75, 100], 'points', 'Red: slap. Blue: jump. When it reaches the ring!', { view: 'side' }),
-    D('heads', 'temple', 'Which Head Blinked', 717, -1353, 0, 0, 3, [3, 6, 9], 'times right', 'One stone head winks. Do not lose it. Then slap it.')
+    D('worm', 'desert', 'The Worm Is Hungry', -755, -133, 0.13, 45, 3, [8, 15, 23], 'dates', 'Eat the dates. The worm wants to eat you.'),
+    D('clams', 'coral', 'Shy Clams', -1394, 634, 0, 45, 0, [20, 40, 62], 'pearls', 'Pearls grow while a clam is open. Slap to take one before it shuts.'),
+    D('cake', 'candy', 'Cake For A Giant', -445, 780, 3.93, 0, 1, [6, 11, 17], 'layers', 'Slap to drop the cake. What hangs over falls off.', { view: 'side' }),
+    D('clown', 'carnival', 'Do Not Wake The Clown', 474, 670, 0, 55, 3, [8, 15, 23], 'balloons', 'Steal his balloons and carry them out. When he looks, do not move.'),
+    D('hands', 'clock', 'Late Again', 1200, 1235, .52, 60, 3, [20, 38, 60], 'seconds', 'Jump over the hands of the clock.'),
+    D('sheep', 'sky', 'Cloud Sheep', 980, -293, 2.88, 60, 0, [4, 6, 8], 'sheep', 'They run away from you. Push them into the pen.'),
+    D('path', 'dark', 'The Path That Was', -1225, -1450, 1.44, 0, 3, [2, 4, 7], 'paths', 'Look at the light. Remember it. Walk it in the dark.'),
+    D('soup', 'spice', 'Soup For Forty', 492, -1857, .39, 55, 0, [2, 4, 6], 'soups', 'Fetch the spices in the right order and throw them in the pot.'),
+    D('dig', 'wreck', 'Warm, Warmer', 892, -1802, 3.14, 60, 0, [3, 6, 9], 'chests', 'The ring gets redder when you are close. Slap to dig.'),
+    D('mirror', 'salt', 'The Other One', 407, -2102, 0, 50, 3, [12, 24, 38], 'stars', 'Blue stars are for you, red ones for your reflection. Mind the thorns, both of you.'),
+    D('bears', 'honey', 'Bears Like Honey', 997, -2037, 0, 50, 3, [12, 22, 34], 'bears', 'Slap the bears before they reach the jars.'),
+    D('echo', 'canyon', 'Your Echo', 722, -2127, .39, 50, 3, [5, 10, 16], 'crystals', 'Everything you do comes back. Do not run into yourself.'),
+    D('lanterns2', 'bamboo', 'Falling Wishes', 427, -2312, 0, 50, 5, [12, 22, 32], 'wishes', 'Stand under the lanterns before they touch the ground.'),
+    D('drum', 'thunder', 'The Big Drum', 767, -2302, 0, 42, 0, [45, 75, 100], 'points', 'Red: slap. Blue: jump. When it reaches the ring!', { view: 'side' }),
+    D('heads', 'temple', 'Which Head Blinked', 987, -2232, 0, 0, 3, [3, 6, 9], 'times right', 'One stone head winks. Do not lose it. Then slap it.')
   ];
   const byId = Object.fromEntries(list.map(q => [q.id, q])), byLand = Object.fromEntries(list.map(q => [q.land, q]));
   const starsOf = (q, score) => q.stars.filter(n => score >= n).length, near = (p, pad = 16) => list.find(q => hyp(q.x - p.x, q.z - p.z) < pad) || null;

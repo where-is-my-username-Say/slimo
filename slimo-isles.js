@@ -2,7 +2,7 @@
 // The sea and the islands in it: where they lie, where their shores are, who may be where, how a boat moves and where the sea
 // wind blows. Data and rules only, no drawing. Loads before slimo-world.js, which adds the islands to the map.
 globalThis.SlimoIsles = (() => {
-  const GI = globalThis.SlimoGiant, SEA = -1.3, EDGE = GI ? GI.FAR : 960, TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+  const GI = globalThis.SlimoGiant, SEA = -1.3, EDGE = GI ? GI.FAR : 1680, TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
   // base: the camp of the guards, arena: the main boss, areas: named places, chiefs: smaller bosses. All in metres from the middle of the world.
   const list = [
     { id: 'desert', name: 'Sunken Desert', isle: true, tier: 6, level: 25, x: -640, z: 60, r: 158, color: 0xf0c070, trees: 0, wob: [.055, 3, .4, .035, 7, 1.7],
@@ -95,8 +95,10 @@ globalThis.SlimoIsles = (() => {
   ];
   // Where the islands really lie. The numbers above were drawn on an older map, where they stood in a ring; here every one is carried,
   // with all that is on it, to a place of its own: some near the old land, some far out. dx and dz say how far it was carried.
-  const PLACE = { desert: [-572, -96], coral: [-742, 470], candy: [-138, 648], carnival: [336, 500], clock: [764, 690], sky: [612, -222] };
-  const carry0 = (q, [X, Z]) => { const { x: x0, z: z0 } = q, dx = X - x0, dz = Z - z0, R0 = q.r * 1.32, near = (x, z) => typeof x === 'number' && typeof z === 'number' && Math.abs(x - x0) < R0 && Math.abs(z - z0) < R0; const go = o => { if (Array.isArray(o)) { const at = typeof o[0] === 'string' ? (typeof o[1] === 'string' ? 2 : 1) : 0; if (near(o[at], o[at + 1])) { o[at] += dx; o[at + 1] += dz; } else o.forEach(v => v && typeof v === 'object' && go(v)); } else { if (near(o.x, o.z)) { o.x += dx; o.z += dz; } for (const v of Object.values(o)) if (v && typeof v === 'object') go(v); } }; go(q); q.dx = dx; q.dz = dz; };
+  // That second map was too close as well, so each was carried once more, straight out, to three times the open water between two shores. The step
+  // is a whole number of squares of the ground, and mx, mz remember it, so hills look the same as before (slimo-hills.js).
+  const WAS = { desert: [-572, -96], coral: [-742, 470], candy: [-138, 648], carnival: [336, 500], clock: [764, 690], sky: [612, -222], dark: [-690, -740] }, PLACE = { desert: [-797, -135], coral: [-1342, 761], candy: [-330, 840], carnival: [561, 662], clock: [1181, 1131], sky: [972, -351], dark: [-1299, -1394] };
+  const carry0 = (q, [X, Z]) => { const { x: x0, z: z0 } = q, dx = X - x0, dz = Z - z0, R0 = q.r * 1.32, near = (x, z) => typeof x === 'number' && typeof z === 'number' && Math.abs(x - x0) < R0 && Math.abs(z - z0) < R0; const go = o => { if (Array.isArray(o)) { const at = typeof o[0] === 'string' ? (typeof o[1] === 'string' ? 2 : 1) : 0; if (near(o[at], o[at + 1])) { o[at] += dx; o[at + 1] += dz; } else o.forEach(v => v && typeof v === 'object' && go(v)); } else { if (near(o.x, o.z)) { o.x += dx; o.z += dz; } for (const v of Object.values(o)) if (v && typeof v === 'object') go(v); } }; go(q); q.dx = dx; q.dz = dz; q.mx = X - WAS[q.id][0]; q.mz = Z - WAS[q.id][1]; };
   for (const q of list) if (PLACE[q.id]) carry0(q, PLACE[q.id]); else q.dx = q.dz = 0;
   const wobble = (q, a) => 1 + q.wob[0] * Math.sin(a * q.wob[1] + q.wob[2]) + q.wob[3] * Math.sin(a * q.wob[4] + q.wob[5]), shore = (q, x, z) => q.r * wobble(q, Math.atan2(x - q.x, z - q.z));
   // Under water: in the hollow of an island that has one, but not inside a dome of air. Where the ground lies is in slimo-isle-shape.js.
@@ -130,8 +132,31 @@ globalThis.SlimoIsles = (() => {
   // Candy Canyon: what your feet stand in, and where the jelly throws you up. The page asks the same questions, so both agree.
   const sweet = list[2], inCandy = (x, z) => Math.abs(x - sweet.x) < sweet.r && Math.abs(z - sweet.z) < sweet.r;
   const sticky = (x, z) => { if (!inCandy(x, z)) return ''; if (sweet.syrup.some(s => Math.hypot(x - s[0], z - s[1]) < s[2])) return 'syrup'; for (let i = 1; i < sweet.river.length; i++) if (along(x, z, sweet.river[i - 1], sweet.river[i]).d < 3.3) return 'river'; return ''; }, bounce = (x, z) => inCandy(x, z) && sweet.pads.some(p => Math.hypot(x - p[0], z - p[1]) < 2.1) || inSky(x, z) && (SKY.pads.some(p => Math.hypot(x - p[0], z - p[1]) < 2.1) || SKY.clouds.some(q => q.k === 'j' && Math.hypot(x - q.x, z - q.z) < q.r + .3));
+  // ------------------------------------------------------------ what people built over the water, and hulls
+  // A floor is a box you can walk on although there is water under it: a pier, a gangplank, the deck of a ship that lies there for good.
+  // x, z, yaw: where it begins and where it goes. a is across, b along: from b0 to b1, half metres to each side, y0 high at b0 and y1 at b1 (over
+  // the sea). of: the island it belongs to, '' for the old land. rise: over how many metres it climbs from the beach.
+  const floors = [], cells = new Map(), hullsFixed = []; let dry = 0, hullsNow = [];
+  function floor(o) { o.s = Math.sin(o.yaw); o.c = Math.cos(o.yaw); floors.push(o); const R = Math.max(Math.abs(o.b0), Math.abs(o.b1)) + o.half + 4, m = (o.b0 + o.b1) / 2, cx = o.x + o.s * m, cz = o.z + o.c * m, h = (o.b1 - o.b0) / 2 + o.half + 5; void R; for (let i = Math.floor((cx - h) / 32); i <= Math.floor((cx + h) / 32); i++) for (let j = Math.floor((cz - h) / 32); j <= Math.floor((cz + h) / 32); j++) { const k = i * 4096 + j; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(o); } return o; }
+  // How far inside a floor a point is, the best of all floors there. Less than nothing: outside.
+  const hit = { o: null, d: -1e9, a: 0, b: 0 }; function floorAt(x, z) { hit.o = null; hit.d = -1e9; if (dry) return hit; const l = cells.get(Math.floor(x / 32) * 4096 + Math.floor(z / 32)); if (!l) return hit; for (const o of l) { const dx = x - o.x, dz = z - o.z, a = dx * o.c - dz * o.s, b = dx * o.s + dz * o.c, d = Math.min(o.half - Math.abs(a), b - o.b0, o.b1 - b); if (d > hit.d) { hit.o = o; hit.d = d; hit.a = a; hit.b = b; } } return hit; }
+  // How high it is there, or nothing. ground: how high the land under it is. Where two overlap the higher one counts.
+  function floorHigh(x, z, ground) { if (dry) return ground; const l = cells.get(Math.floor(x / 32) * 4096 + Math.floor(z / 32)); if (!l) return ground; let y = ground; for (const o of l) { const dx = x - o.x, dz = z - o.z, a = dx * o.c - dz * o.s, b = dx * o.s + dz * o.c; if (Math.abs(a) > o.half || b < o.b0 || b > o.b1) continue; let h = SEA + o.y0 + (o.y1 - o.y0) * (b - o.b0) / (o.b1 - o.b0); if (o.rise) { const u = smooth(0, 1, (b - o.b0) / o.rise); h = ground + (h - ground) * u; } if (h > y) y = h; } return y; }
+  // The nearest place on a floor, half a metre from its edge.
+  function toFloor(p, pad) { const l = cells.get(Math.floor(p.x / 32) * 4096 + Math.floor(p.z / 32)); let best = null; if (l) for (const o of l) { const dx = p.x - o.x, dz = p.z - o.z, a = dx * o.c - dz * o.s, b = dx * o.s + dz * o.c, a1 = clamp(a, -o.half + pad, o.half - pad), b1 = clamp(b, o.b0 + pad, o.b1 - pad), d = Math.hypot(a - a1, b - b1); if (!best || d < best.d) best = { d, x: o.x + a1 * o.c + b1 * o.s, z: o.z + b1 * o.c - a1 * o.s }; } return best; }
+  // A hull: x, z, yaw, L and B, half its length and half its width. Nothing on the water goes through one. Other ships change all the time: whoever
+  // moves something says first which ones there are. who: whose it is.
+  const setHulls = list => { hullsNow = list || []; };
+  function offHulls(p) {
+    const K = p.keel, r = K ? K.B * .82 : 1.5, h = p.head ?? 0, s = Math.sin(h), c = Math.cos(h); let out = false;
+    for (const t of K ? [0, .62, -.62] : [0]) { const L = K ? K.L * t : 0, rr = t ? r * .7 : r;
+      for (const list of [hullsFixed, hullsNow]) for (const q of list) { if (K && q.who === p.id && q.who !== undefined) continue; let x = p.x + s * L, z = p.z + c * L; const dx = x - q.x, dz = z - q.z; if (Math.abs(dx) > q.L + rr || Math.abs(dz) > q.L + rr) continue; const S = Math.sin(q.yaw), C = Math.cos(q.yaw), a = dx * C - dz * S, b = dx * S + dz * C, A = q.B + rr, B = q.L + rr, u = b / B, v = a / A; if (u * u + v * v >= 1) continue; let a1 = a, b1 = b; if (Math.abs(u) < .94) a1 = (a < 0 ? -1 : 1) * A * Math.sqrt(1 - u * u); else b1 = (b < 0 ? -1 : 1) * B * Math.sqrt(Math.max(0, 1 - v * v)); const da = a1 - a, db = b1 - b; p.x += da * C + db * S; p.z += db * C - da * S; out = true; }
+      const f = floorAt(p.x + s * L, p.z + c * L); if (f.o && !f.o.deck && f.d > -rr) { const o = f.o, w = f.a < 0 ? -1 : 1, da = o.b1 - f.b < o.half - Math.abs(f.a) ? 0 : w * (o.half + rr + .02) - f.a, db = da ? 0 : o.b1 + rr + .02 - f.b; p.x += da * o.c + db * o.s; p.z += db * o.c - da * o.s; out = true; } }
+    if (out && p.kx !== undefined) { p.kx *= .6; p.kz *= .6; } return out;
+  }
+
   // How far inside the shore of an island a point is. Below nothing: in the water.
-  const depth = (q, x, z) => q.whole ? GI.open(x, z) : q.giant ? GI.depth(q, x, z) : shore(q, x, z) - Math.hypot(x - q.x, z - q.z), all = GI ? [...list, ...GI.lands] : list, isleAt = (x, z, pad = 0) => GI && z < -700 && GI.near(x, z, pad) ? GI.landAt(x, z, pad) : list.find(q => Math.abs(x - q.x) < q.r * 1.2 + pad && Math.abs(z - q.z) < q.r * 1.2 + pad && depth(q, x, z) > -pad) || null;
+  const land = (q, x, z) => q.whole ? GI.open(x, z) : q.giant ? GI.depth(q, x, z) : shore(q, x, z) - Math.hypot(x - q.x, z - q.z), depth = (q, x, z) => { const d = land(q, x, z); if (d > 8 || dry) return d; const f = floorAt(x, z); return f.o && f.o.of === q.id && f.d > d && f.d > 0 ? f.d : d; }, all = GI ? [...list, ...GI.lands] : list, onFloor = (x, z, pad) => { const f = floorAt(x, z); return f.o && f.o.of && f.d > -pad ? all.find(q => q.id === f.o.of) : null; }, isleAt = (x, z, pad = 0) => onFloor(x, z, Math.min(pad, 0)) || (GI && z < GI.TOP && GI.near(x, z, pad) ? GI.landAt(x, z, pad) : list.find(q => Math.abs(x - q.x) < q.r * 1.2 + pad && Math.abs(z - q.z) < q.r * 1.2 + pad && depth(q, x, z) > -pad) || null);
 
   // ------------------------------------------------------------ rules that need the map. world is the unfinished map.
   function join(W) {
@@ -148,9 +173,9 @@ globalThis.SlimoIsles = (() => {
       S[k] = s + 1.6 * Math.sin(x * .13 + 2 * Math.sin(z * .07)) * Math.sin(z * .11 + 1); R[k] = rock;
     }
     const read = (F, x, z) => { const u = clamp((x + HALF) / C, 0, CN - 1.001), v = clamp((z + HALF) / C, 0, CN - 1.001), i = u | 0, j = v | 0, f = u - i, g = v - j, k = j * CN + i; return (F[k] * (1 - f) + F[k + 1] * f) * (1 - g) + (F[k + CN] * (1 - f) + F[k + CN + 1] * f) * g; };
-    const coast = (x, z) => Math.abs(x) >= HALF || Math.abs(z) >= HALF ? (1 - Math.hypot(x / X0, z / Z0)) * M0 : read(S, x, z), rocky = (x, z) => read(R, x, z), ring = (x, z) => 1 - coast(x, z) / M0, cape = () => 99;
+    const shoreline = (x, z) => Math.abs(x) >= HALF || Math.abs(z) >= HALF ? (1 - Math.hypot(x / X0, z / Z0)) * M0 : read(S, x, z), coast = (x, z) => { const s = shoreline(x, z); if (s > 6) return s; const f = floorAt(x, z); return f.o && !f.o.of && f.d > s && f.d > 0 ? f.d : s; }, rocky = (x, z) => read(R, x, z), ring = (x, z) => 1 - coast(x, z) / M0, cape = () => 99;
     // Brings something that went over the edge back to it. True when it did.
-    const keep = (p, c = 0) => { let out = false; for (let i = 0; i < 4; i++) { const s = coast(p.x, p.z) - c; if (s >= 0) break; out = true; const gx = coast(p.x + 1.5, p.z) - coast(p.x - 1.5, p.z), gz = coast(p.x, p.z + 1.5) - coast(p.x, p.z - 1.5), l = Math.hypot(gx, gz) || 1; p.x += gx / l * (.03 - s); p.z += gz / l * (.03 - s); } return out; };
+    const keep = (p, c = 0) => { let out = false; { const s = shoreline(p.x, p.z) - c; if (s < 0) { const f = floorAt(p.x, p.z); if (f.o && !f.o.of && f.d > -6) { if (f.d >= .5) return false; const g = toFloor(p, .5); if (g && g.d < -s + .4) { p.x = g.x; p.z = g.z; return true; } } } } for (let i = 0; i < 4; i++) { const s = coast(p.x, p.z) - c; if (s >= 0) break; out = true; const gx = coast(p.x + 1.5, p.z) - coast(p.x - 1.5, p.z), gz = coast(p.x, p.z + 1.5) - coast(p.x, p.z - 1.5), l = Math.hypot(gx, gz) || 1; p.x += gx / l * (.03 - s); p.z += gz / l * (.03 - s); } return out; };
     // The green mountain at the end of the first cape. Nobody can walk up there.
     const [PX, PZ] = dirOf(2.70, 1.22), PEAK = { x: PX, z: PZ, r: 45, foot: 33, high: 74 };
     // In the open water: past the edge of the main land, not on an island, not at the castle.
@@ -159,10 +184,10 @@ globalThis.SlimoIsles = (() => {
     // On foot you may go to where the water begins. In the city of the giant island a railing or a kerb is in between.
     function hold(p, near) {
       const c = near ?? .9, gap = near !== undefined ? 1.5 + near : GI && GI.near(p.x, p.z) && GI.inCity(p.x, p.z, 4) ? 1.05 : .06;
-      if (ring(p.x, p.z) <= 1) return false; if (p.boat && inSky(p.x, p.z) && depth(SKY, p.x, p.z) > -2 && (tread(p.x, p.z) > 0 || gone(p.x, p.z, 1.5))) { /* A boat cannot climb these cliffs: out to sea, or back to the beach. */ const dx = p.x - SKY.x, dz = p.z - SKY.z, r = Math.hypot(dx, dz) || 1; if (depth(SKY, p.x, p.z) < 14) { const k = (shore(SKY, p.x, p.z) + 2.4) / r; p.x = SKY.x + dx * k; p.z = SKY.z + dz * k; } else p.z = SKY.z + CUTS[0](dx) + CUTS[1](dx) + 1.6; p.kx *= .4; p.kz *= .4; return true; } if (p.boat) { const e = EDGE - 6; if (Math.abs(p.x) > e || Math.abs(p.z) > e) { p.x = clamp(p.x, -e, e); p.z = clamp(p.z, -e, e); p.kx *= .4; p.kz *= .4; } return true; }
-      const q = isleAt(p.x, p.z, 26); if (!q) return false; if (q.castle && W.castle.wall(p, c)) return true; if (q.giant) { for (let i = 0; i < 5; i++) { const s = GI.coast(p.x, p.z) - gap; if (s >= 0) break; const gx = GI.coast(p.x + .8, p.z) - GI.coast(p.x - .8, p.z), gz = GI.coast(p.x, p.z + .8) - GI.coast(p.x, p.z - .8), l = Math.hypot(gx, gz); if (l < .1) { p.x += .7; p.z += .4; continue; } p.x -= gx / l * (s - .05); p.z -= gz / l * (s - .05); if (i === 0 && p.kx !== undefined) { p.kx *= .5; p.kz *= .5; } } return true; } const d = depth(q, p.x, p.z) - gap; if (d < 0) { const r = Math.hypot(p.x - q.x, p.z - q.z) || 1, k = (r + d) / r; p.x = q.x + (p.x - q.x) * k; p.z = q.z + (p.z - q.z) * k; if (p.kx !== undefined) { p.kx *= .5; p.kz *= .5; } } return true;
+      if (ring(p.x, p.z) <= 1) { if (p.boat && shoreline(p.x, p.z) < 0) offHulls(p); return false; } if (p.boat && inSky(p.x, p.z) && depth(SKY, p.x, p.z) > -2 && (tread(p.x, p.z) > 0 || gone(p.x, p.z, 1.5))) { /* A boat cannot climb these cliffs: out to sea, or back to the beach. */ const dx = p.x - SKY.x, dz = p.z - SKY.z, r = Math.hypot(dx, dz) || 1; if (depth(SKY, p.x, p.z) < 14) { const k = (shore(SKY, p.x, p.z) + 2.4) / r; p.x = SKY.x + dx * k; p.z = SKY.z + dz * k; } else p.z = SKY.z + CUTS[0](dx) + CUTS[1](dx) + 1.6; p.kx *= .4; p.kz *= .4; return true; } if (p.boat) { offHulls(p); const e = EDGE - 6; if (Math.abs(p.x) > e || Math.abs(p.z) > e) { p.x = clamp(p.x, -e, e); p.z = clamp(p.z, -e, e); p.kx *= .4; p.kz *= .4; } return true; }
+      const q = isleAt(p.x, p.z, 26); if (!q) return false; if (!p.boat) { const f = floorAt(p.x, p.z); if (f.o && f.o.of && f.d > -6 && land(q, p.x, p.z) < gap) { if (f.d >= .5) return true; const g = toFloor(p, .5); if (g && g.d < gap - land(q, p.x, p.z) + .4) { p.x = g.x; p.z = g.z; return true; } } } if (q.castle && W.castle.wall(p, c)) return true; if (q.giant) { for (let i = 0; i < 5; i++) { const s = GI.coast(p.x, p.z) - gap; if (s >= 0) break; const gx = GI.coast(p.x + .8, p.z) - GI.coast(p.x - .8, p.z), gz = GI.coast(p.x, p.z + .8) - GI.coast(p.x, p.z - .8), l = Math.hypot(gx, gz); if (l < .1) { p.x += .7; p.z += .4; continue; } p.x -= gx / l * (s - .05); p.z -= gz / l * (s - .05); if (i === 0 && p.kx !== undefined) { p.kx *= .5; p.kz *= .5; } } return true; } const d = depth(q, p.x, p.z) - gap; if (d < 0) { const r = Math.hypot(p.x - q.x, p.z - q.z) || 1, k = (r + d) / r; p.x = q.x + (p.x - q.x) * k; p.z = q.z + (p.z - q.z) * k; if (p.kx !== undefined) { p.kx *= .5; p.kz *= .5; } } return true;
     }
-    return { atSea, hold, cape, ring, coast, rocky, keep, peak: PEAK, at: dirOf };
+    return { atSea, hold, cape, ring, coast, shoreline, rocky, keep, peak: PEAK, at: dirOf };
   }
   // ------------------------------------------------------------ the boat. The page and the world both call this right before a step, so they agree.
   // On water it is fast and drifts, on land it is slow.
@@ -176,26 +201,26 @@ globalThis.SlimoIsles = (() => {
   const LEAD = 1.02;
   function steer(p, x, z) {
     if (!p.boat || p.swept) return { x, z }; const v = Math.hypot(p.vx || 0, p.vz || 0), s = Math.hypot(x, z); if (s < .05 || v < 1.4) return { x, z };
-    const way = Math.atan2(p.vx, p.vz), d = Math.atan2(Math.sin(Math.atan2(x, z) - way), Math.cos(Math.atan2(x, z) - way)), a = way + clamp(d, -LEAD, LEAD), k = s * (1 - .3 * Math.min(1, Math.abs(d) / Math.PI)); return { x: Math.sin(a) * k, z: Math.cos(a) * k };
+    const lead = LEAD * (p.keel ? 1 - Math.min(.5, p.keel.L / 95) : 1) /* a long ship comes round slowly */, way = Math.atan2(p.vx, p.vz), d = Math.atan2(Math.sin(Math.atan2(x, z) - way), Math.cos(Math.atan2(x, z) - way)), a = way + clamp(d, -lead, lead), k = s * (1 - .3 * Math.min(1, Math.abs(d) / Math.PI)); return { x: Math.sin(a) * k, z: Math.cos(a) * k };
   }
   // The sea wind blows to the next island whose boss still stands. beaten: a function that knows.
   function next(beaten, boss) { return list.find(q => !beaten(boss(q.id))) || list.at(-1); }
   function windAt(x, z, to) { if (!to) return { x: 0, z: 0 }; const g = to.landing || to, dx = g.x - x, dz = g.z - z, d = Math.hypot(dx, dz) || 1, k = smooth(6, 60, d); return { x: dx / d * k, z: dz / d * k }; }
   // Where the sea is calm: along the old shore, round every island that is open to you, and on the way between them. Anywhere else you are
   // lost, or on your way to an island whose turn has not come. open: islands you have beaten, and the next one.
-  const CALM = 105, WAY = 125;
+  const CALM = 150, WAY = 170;
   function calm(x, z, W, open) {
     if (Math.hypot(x, z) < Math.hypot(W.x * x, W.z * z) / (Math.hypot(x, z) || 1) + CALM + 40 || W.castle.near(x, z, 40) || GI && GI.near(x, z, 60) && GI.coast(x, z) > -90) return true; let from = { x: 0, z: 0 };
     for (const q of open) { if (Math.hypot(x - q.x, z - q.z) < q.r + CALM) return true; const dx = q.x - from.x, dz = q.z - from.z, u = clamp(((x - from.x) * dx + (z - from.z) * dz) / (dx * dx + dz * dz), 0, 1); if (Math.hypot(from.x + dx * u - x, from.z + dz * u - z) < WAY) return true; from = q; } return false;
   }
   // The current of the storm: straight to the landing of the island, or round the old land when that is in the way.
-  const ROUND = 432; // Outside every cape.
+  const ROUND = 486; // Outside every cape.
   function currentAt(x, z, to) {
     const g = to.landing || to, dx = g.x - x, dz = g.z - z, d = Math.hypot(dx, dz) || 1, u = clamp(-(x * dx + z * dz) / (d * d), 0, 1), r = Math.hypot(x, z) || 1; let vx = dx / d, vz = dz / d;
     if (Math.hypot(x + dx * u, z + dz * u) < ROUND - 14 && d > 60) { const side = x * dz - z * dx > 0 ? 1 : -1, push = clamp((ROUND + 12 - r) / 60, -1, 1); vx = -z / r * side + x / r * push; vz = x / r * side + z / r * push; const l = Math.hypot(vx, vz) || 1; vx /= l; vz /= l; }
     // Other islands in the way: round them, on the side that is nearer to where it goes.
     for (const q of list) { if (q === to) continue; const ox = x - q.x, oz = z - q.z, l = Math.hypot(ox, oz) || 1, k = clamp((q.r * 1.09 + 52 - l) / 46, 0, 1); if (k <= 0 || vx * ox + vz * oz > l * .35) continue; const s = vx * -oz + vz * ox > 0 ? 1 : -1; vx = vx * (1 - k) + (-oz / l * s + ox / l * (k * .9)) * k; vz = vz * (1 - k) + (ox / l * s + oz / l * (k * .9)) * k; const n = Math.hypot(vx, vz) || 1; vx /= n; vz /= n; }
-    return { x: vx, z: vz, fast: 7.5 + 2 * smooth(8, 90, d) };
+    return { x: vx, z: vz, fast: 7.5 + 6 * smooth(8, 120, d) };
   }
   // Waves, the same sums as in the shader of slimo-sea.js. Low near a shore.
   const WAVES = [[.9, .45, .052, .30, .9], [-.35, .94, .083, .19, 1.25], [.72, -.69, .131, .10, 1.7], [-.97, -.26, .21, .05, 2.3]];
@@ -337,5 +362,5 @@ globalThis.SlimoIsles = (() => {
   // What a belt and a floating plate do to whoever stands on them. The page uses it too, so that it feels the same before the answer comes.
   const carry = (p, dt, time) => { if (inSky(p.x, p.z)) { ride(p, dt, time); return; } if (!inClock(p.x, p.z) || p.boat || p.air > .06) return; const b = belt(p.x, p.z); if (b) { p.kx += b.x * 46 * dt; p.kz += b.z * 46 * dt; } if (inPit(p.x, p.z)) { const q = plates(time).find(q => Math.hypot(q.x - p.x, q.z - p.z) < 2.3); if (q) { p.x += q.vx * dt; p.z += q.vz * dt; } } };
   const ride = (p, dt, time) => { if (p.boat || p.leap) return; const g = gustAt(time); if (g.k > 0 && windy(p.x, p.z)) { const f = (p.air > .06 ? 11 : 42) * g.k * dt; p.kx += g.x * f; p.kz += g.z * f; } if (p.air > .06 || !gone(p.x, p.z)) return; const q = cloudAt(p.x, p.z, time); if (q && (q.vx || q.vz)) { p.x += q.vx * dt; p.z += q.vz * dt; } };
-  return Object.freeze({ gone, tread, plumeSpot, clouds, cloudAt, firm, airy, gustAt, windy, boltIn, inSky, GUST, CUTS, ride, carry, GALE, gale, furnish, ground, SEA, EDGE, BOAT, WAVES, list, all, shore, depth, isleAt, wet, flow, sticky, bounce, belt, plates, inPit, beamAngles, join, sail, steer, next, windAt, calm, currentAt, wave });
+  return Object.freeze({ floor, floorAt, floorHigh, floors, setHulls, offHulls, hullsFixed, land, dry(v) { dry = v; }, gone, tread, plumeSpot, clouds, cloudAt, firm, airy, gustAt, windy, boltIn, inSky, GUST, CUTS, ride, carry, GALE, gale, furnish, ground, SEA, EDGE, BOAT, WAVES, list, all, shore, depth, isleAt, wet, flow, sticky, bounce, belt, plates, inPit, beamAngles, join, sail, steer, next, windAt, calm, currentAt, wave });
 })();

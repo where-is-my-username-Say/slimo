@@ -10,18 +10,21 @@ globalThis.SlimoSeaLifeUI = (() => {
 
   // ------------------------------------------------------------ ships
   function sail(tools, dt, time, me, yard) {
-    ships ||= L.FLEET.map((_, i) => L.make(i)); const few = [4, 7, 8][settings.quality] ?? 8, you = { x: me.x, z: me.z, r: me.boat ? 8 : 3 }; for (const [n, s] of ships.entries()) {
-      if (n >= few) { if (s.ship) { s.ship.drop(); s.ship = null; } continue; } const list = [you]; for (const o of ships) if (o !== s && Math.abs(o.x - s.x) < 40 && Math.abs(o.z - s.z) < 40) list.push({ x: o.x, z: o.z, r: yard.YARD[o.id].L }); L.step(s, dt, list);
-      const gap = Math.hypot(s.x - me.x, s.z - me.z), see = me.boat || W.sea.coast(me.x, me.z) < 130 || I.isleAt(me.x, me.z, 30) ? 340 : 120; if (gap > see + 30 && s.ship) { s.ship.drop(); s.ship = null; } if (gap > see) continue; if (!s.ship) { if (made) continue; made = true; s.ship = yard.make(s.id, { flag: [0xd8553f, 0x3f8f96, 0xf0b03c, 0x7a4fc0][n % 4] }); s.ship.load(s.load || 1); }
-      const p = s.ship; yard.ride(p, s.x, s.z, s.yaw, s.home ? s.v * 2.5 : s.v * 2, dt); const close = gap < 105; if (p.close !== close) { p.close = close; p.detail(close); } if (!close) continue;
+    ships ||= L.FLEET.map((_, i) => L.make(i)); const few = [5, 8, 8][settings.quality] ?? 8; for (const [n, s] of ships.entries()) {
+      // The world says where each one is, a few times a second. In between it sails on.
+      if (n >= few || !s.at || time - s.at > 4) { if (s.ship) { s.ship.drop(); s.ship = null; } if (!s.at || time - s.at > 4) s.on = false; continue; } if (!s.on) { s.on = true; s.x = s.tx; s.z = s.tz; s.yaw = s.ty; } { const k = 1 - Math.exp(-dt * 2.5); s.tx += S(s.ty) * s.v * dt; s.tz += C(s.ty) * s.v * dt; s.x += S(s.yaw) * s.v * dt + (s.tx - s.x) * k; s.z += C(s.yaw) * s.v * dt + (s.tz - s.z) * k; s.yaw += angleDiff(s.yaw, s.ty) * k; if (Math.hypot(s.tx - s.x, s.tz - s.z) > 40) s.on = false; }
+      const gap = Math.hypot(s.x - me.x, s.z - me.z), see = me.boat || W.sea.coast(me.x, me.z) < 130 || I.isleAt(me.x, me.z, 30) ? 380 : 170; if (gap > see + 30 && s.ship) { s.ship.drop(); s.ship = null; } if (gap > see) continue; if (!s.ship) { if (made) continue; made = true; s.ship = yard.make(s.id, { flag: [0xd8553f, 0x3f8f96, 0xf0b03c, 0x7a4fc0][n % 4] }); s.ship.load(s.load || 1); }
+      const p = s.ship; yard.ride(p, s.x, s.z, s.yaw, s.home ? s.v * 2.5 : s.v * 2, dt); const close = gap < 150; if (p.close !== close) { p.close = close; p.detail(close); } if (!close) continue;
       // The crew. One steers, the others walk about, look out, or wave at you.
-      const b = p.book, Q = p.Q, D = b.decks, crew = CREW[n], hail = gap < 26 && me.boat; crew.forEach((kind, i) => { const t = i === 0 && b.wheelAt ? (b.wheelAt.z - .75) / Q.L : -.30 + i * .19 + S(time * .11 + i * 2 + n) * .10, w = Math.max(.15, D.wide(t) - .55), x = i === 0 && b.wheelAt ? 0 : S(time * .07 + i * 2.6 + n) * w * .85, y = D.floor(t) + .05, [X, Y, Z] = yard.out(p, x, y, t * Q.L), moving = i && Math.abs(C(time * .11 + i * 2 + n)) > .5 && !hail, face = hail && (i || S(time) > 0) ? Math.atan2(me.x - X, me.z - Z) : i === 0 ? s.yaw : s.yaw + (moving ? (C(time * .11 + i * 2 + n) > 0 ? 0 : Math.PI) : S(i * 5 + n) * 2);
-        SlimoCity.person(tools, kind.slice(5), { x: X, y: Y - at(X, Z), z: Z, yaw: face, s: .66, hue: n * 3 + i, id: n * 10 + i, t: time, p: moving ? time * 6 : 0, g: moving ? .7 : 0, do: hail && i !== 0 ? 'wave' : i === 0 && b.wheelAt ? 'carry' : Q.open ? 'garden' : '', near: gap < 16 }); });
-      if (hail && time > (s.said || 0)) { s.said = time + 24; const [X, , Z] = yard.out(p, 0, 0, 0); globalThis.SlimoTalk?.say('ship' + n, { get x() { return s.x; }, get z() { return s.z; }, y: 3.4 }, (s.home ? FISH : HAIL)[Math.floor(rollFx() * (s.home ? 3 : HAIL.length))], 2.6, true); playSound('bell', X, Z); }
-      if (!s.home && s.v > 2 && gap < 70 && !settings.reduced && rollFx() < dt * 9) { const e = rollFx() < .5 ? -1 : 1, [X, , Z] = yard.out(p, e * Q.B * .35, 0, Q.L * .86); splash(X, Z, 1, .55); }
+      const b = p.book, Q = p.Q, D = b.decks, crew = CREW[n], hail = gap < 62 && me.boat; crew.forEach((kind, i) => { const t = i === 0 && b.wheelAt ? (b.wheelAt.z - .75) / Q.L : -.30 + i * .19 + S(time * .11 + i * 2 + n) * .10, w = Math.max(.15, D.wide(t) - .55), x = i === 0 && b.wheelAt ? 0 : S(time * .07 + i * 2.6 + n) * w * .85, y = D.floor(t) + .05, [X, Y, Z] = yard.out(p, x, y, t * Q.L), moving = i && Math.abs(C(time * .11 + i * 2 + n)) > .5 && !hail, face = hail && (i || S(time) > 0) ? Math.atan2(me.x - X, me.z - Z) : i === 0 ? s.yaw : s.yaw + (moving ? (C(time * .11 + i * 2 + n) > 0 ? 0 : Math.PI) : S(i * 5 + n) * 2);
+        SlimoCity.person(tools, kind.slice(5), { x: X, y: Y - at(X, Z), z: Z, yaw: face, s: 1, hue: n * 3 + i, id: n * 10 + i, t: time, p: moving ? time * 6 : 0, g: moving ? .7 : 0, do: hail && i !== 0 ? 'wave' : i === 0 && b.wheelAt ? 'carry' : Q.open ? 'garden' : '', near: gap < 34 }); });
+      if (hail && time > (s.said || 0)) { s.said = time + 24; const [X, , Z] = yard.out(p, 0, 0, 0); globalThis.SlimoTalk?.say('ship' + n, { get x() { return s.x; }, get z() { return s.z; }, y: 9 }, (s.home ? FISH : HAIL)[Math.floor(rollFx() * (s.home ? 3 : HAIL.length))], 2.6, true); playSound('bell', X, Z); }
+      if (!s.home && s.v > 2 && gap < 110 && !settings.reduced && rollFx() < dt * 9) { const e = rollFx() < .5 ? -1 : 1, [X, , Z] = yard.out(p, e * Q.B * .35, 0, Q.L * .86); splash(X, Z, 1, .55); }
     } made = false;
   }
   let made = false;
+  function traffic(rows) { ships ||= L.FLEET.map((_, i) => L.make(i)); for (const [n, x, z, yaw, v] of rows) { const s = ships[n]; if (s) Object.assign(s, { tx: x, tz: z, ty: yaw, v, at: clock }); } }
+  const hulls = () => { const F = globalThis.SlimoFleet, out = []; if (ships) for (const s of ships) if (s.on) { const k = F.sizes.find(o => o.id === s.id) || { L: 8.4, B: 3.2 }; out.push({ x: s.x, z: s.z, yaw: s.yaw, L: k.L, B: k.B }); } return out; };
 
   // ------------------------------------------------------------ animals
   const deep = (x, z) => W.sea.atSea(x, z) && L.room(x, z) > 9;
@@ -65,5 +68,5 @@ globalThis.SlimoSeaLifeUI = (() => {
     const yard = yardOf(); if (!yard || !H.frame[0] || !tools.house) return; if (dt > .1) dt = .1; clock = time; yard.frame(); const out = me.boat || W.sea.ring(me.x, me.z) > .62; if (!out) { if (ships) for (const s of ships) if (s.ship) { s.ship.drop(); s.ship = null; } return; }
     sail(tools, dt, time, me, yard); if (!settings.reduced) { dolphins(tools, dt, time, me); flyers(tools, dt, time, me); } bigOne(tools, dt, time, me); shoreLife(tools, dt, time, me); if (flot.size || meshes.size) drift(dt, time, me, yard);
   }
-  return { draw, receive, get ships() { return ships; }, pods, whale, flot, dolphins, flyers, gulls, turtles };
+  return { draw, receive, traffic, hulls, get ships() { return ships; }, pods, whale, flot, dolphins, flyers, gulls, turtles };
 })();

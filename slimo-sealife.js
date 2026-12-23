@@ -5,7 +5,7 @@
 globalThis.SlimoSeaLife = (() => {
   const W = globalThis.SlimoWorld, I = globalThis.SlimoIsles, TAU = Math.PI * 2, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
   // Metres of open water round a place: to the coast of the old land or of any island, whichever is nearer.
-  const room = (x, z) => { let d = -W.sea.coast(x, z); if (I.all !== I.list && z < -700) d = Math.min(d, -globalThis.SlimoGiant.coast(x, z)); for (const q of I.list) { const e = Math.hypot(x - q.x, z - q.z) - q.r * 1.12; if (e < d) d = e; } return Math.min(d, I.EDGE - 30 - Math.max(Math.abs(x), Math.abs(z))); };
+  const room = (x, z) => { let d = -W.sea.coast(x, z); if (I.all !== I.list && z < globalThis.SlimoGiant.TOP) d = Math.min(d, -globalThis.SlimoGiant.coast(x, z)); for (const q of I.list) { const e = Math.hypot(x - q.x, z - q.z) - q.r * 1.12; if (e < d) d = e; } return Math.min(d, I.EDGE - 30 - Math.max(Math.abs(x), Math.abs(z))); };
   const FLEET = [
     { id: 'trader', speed: 5.2, turn: .30, want: 62, way: 1, load: 12, from: .6, name: 'The Fat Dolphin' }, { id: 'fisher', speed: 2.4, turn: .5, home: [0, 1.36] , from: 0 }, { id: 'galleon', speed: 4.6, turn: .16, want: 105, way: -1, load: 30, from: 2.4, name: 'The Golden Belly' }, { id: 'fisher', speed: 2.2, turn: .5, home: [1.72, 1.30], from: 1 },
     { id: 'sloop', speed: 6.4, turn: .42, want: 48, way: -1, load: 4, from: 4.3, name: 'The Quick Drop' }, { id: 'fisher', speed: 2.3, turn: .5, home: [-1.0, 1.42], from: 2 }, { id: 'brig', speed: 5.4, turn: .22, want: 85, way: 1, load: 20, from: 3.7, name: 'The Sour Lemon' }, { id: 'trader', speed: 5.0, turn: .28, want: 74, way: -1, load: 16, from: 5.4, name: 'The Slow Uncle' }

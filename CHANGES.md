@@ -1,3 +1,7 @@
+# Real ships, real piers, a wide sea
+
+Ships are four times as long and as solid as wood: nobody walks or sails through one. Every island has a long pier you can walk on. Board your ship from the pier, tie it up again, or drop anchor and row ashore; it stays where you left it. A trader lies in the harbour of Slimo City and you can go on board. The islands lie three times as far from each other. Houses stand on foundations. The monsters of the sea grew with the ships.
+
 # 10.18.0: a game on every island
 
 Fifteen islands, fifteen different games: run from a hungry worm, stack a cake for a giant, steal balloons from a sleeping clown, herd cloud sheep, outrun your own echo. Look for something very big that does not belong there. Three stars each, and somebody who remembers you. Pick your own goal: fight, play or wander. Do all five things on an island and it becomes your friend: one more skill point. Fixed: fish, rods and fishing level were lost when you closed the game.

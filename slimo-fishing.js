@@ -94,17 +94,17 @@ globalThis.SlimoFishing = (() => {
     ['crystals', 295.3, 133.6, 1.12, 6.5],
     ['hollow', 85.5, 157.8, -0.61, 7.4, 1],
     ['obsidian', -166.4, -40.1, 4.45, 3.4, 1],
-    ['desert', -432.5, -67.1, 1.33, 6.5],
-    ['coral', -744.7, 315.6, -2.99, 6.5],
-    ['candy', -253.8, 541.3, -2.17, 6.5],
-    ['carnival', 192.8, 541.8, -1.36, 6.5],
-    ['clock', 717.2, 826.3, -0.30, 6.5],
-    ['sky', 674.7, -89.1, 0.70, 6.5],
-    ['dark', -578.9, -638.5, 1.11, 6.5],
-    ['wreck', 769.1, -979.7, -0.06, 6.5],
-    ['saffra', 482.0, -813.6, 0.00, 6.5],
-    ['bamboo', 118.0, -1470.5, 3.14, 5.5, 1],
-    ['temple', 690.0, -1398.5, 3.14, 5.0, 1]
+    ['desert', -657.5, -106.1, 1.33, 6.5],
+    ['coral', -1344.7, 606.6, -2.99, 6.5],
+    ['candy', -445.8, 733.3, -2.17, 6.5],
+    ['carnival', 417.8, 703.8, -1.36, 6.5],
+    ['clock', 1134.2, 1267.3, -0.30, 6.5],
+    ['sky', 1034.7, -218.1, 0.70, 6.5],
+    ['dark', -1187.9, -1292.5, 1.11, 6.5],
+    ['wreck', 1039.1, -1858.7, -0.06, 6.5],
+    ['saffra', 752.0, -1692.6, 0.00, 6.5],
+    ['bamboo', 388.0, -2349.5, 3.14, 5.5, 1],
+    ['temple', 960.0, -2277.5, 3.14, 5.0, 1]
   ].map(([id, x, z, yaw, cast, pond]) => ({ ...byId[id], id, x, z, yaw, cast, pond: !!pond }));
   return Object.freeze({ MAX, EVERY, need, points, levelOf, rarity, rods, baits, baitIds, tricks, places, byId, all, junk, bite, price, xpOf, wanted, fight, clean, spots, room, count, cratesFor, BUCKET, cores });
 })();
