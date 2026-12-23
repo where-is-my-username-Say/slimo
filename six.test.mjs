@@ -6,7 +6,7 @@ import { MeadowCombat } from './slimo-meadow-combat.js';
 import './slimo-bakery.js'; import './slimo-network.js';
 import './slimo-wilds-sets.js'; import './slimo-isle-sets.js'; import './slimo-recipes.js'; import './slimo-gear.js';
 import './slimo-legend.js';
-import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-carnival.js'; import './slimo-clock.js'; import './slimo-sky.js'; import './slimo-dark.js'; import './slimo-wilds.js'; import './slimo-spice-wreck.js'; import './slimo-salt-honey.js'; import './slimo-canyon-bamboo.js'; import './slimo-seas.js'; import './slimo-boss.js';import './slimo-ascend.js';
+import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-carnival.js'; import './slimo-clock.js'; import './slimo-sky.js'; import './slimo-dark.js'; import './slimo-wilds.js'; import './slimo-spice-wreck.js'; import './slimo-salt-honey.js'; import './slimo-canyon-bamboo.js'; import './slimo-thunder-temple.js'; import './slimo-seas.js'; import './slimo-boss.js';import './slimo-ascend.js';
 import './slimo-beasts.js';
 import './slimo-realm.js';
 import './slimo-weather.js';
@@ -28,7 +28,7 @@ test('every weapon has a level it needs; nobody can wear one too early, and it w
   assert.ok(high >= 20); assert.equal(GEAR.minLevel({ b: Object.keys(GEAR.bases).find(id => GEAR.bases[id].slot === 'armor'), r: 2, l: 1 }) > 1, false); assert.equal(GEAR.BAG, 96);
 });
 test('the arsenal: 30 new weapons, six land sets of four and standalone pieces, each with its own model', () => {
-  const art = read('./slimo-armory.js') + read('./slimo-arsenal.js') + read('./slimo-bossgear.js') + read('./slimo-isle-armory.js') + read('./slimo-coral-armory.js') + read('./slimo-candy-armory.js') + read('./slimo-carnival-armory.js') + read('./slimo-clock-armory.js') + read('./slimo-sky-armory.js') + read('./slimo-dark-armory.js') + read('./slimo-wilds-armory.js') + read('./slimo-salt-honey-armory.js') + read('./slimo-canyon-bamboo-armory.js') + read('./slimo-recipe-armory.js'); for (const id of Object.keys(GEAR.bases)) assert.match(art, new RegExp('\\b' + id + '\\b'), id);
+  const art = read('./slimo-armory.js') + read('./slimo-arsenal.js') + read('./slimo-bossgear.js') + read('./slimo-isle-armory.js') + read('./slimo-coral-armory.js') + read('./slimo-candy-armory.js') + read('./slimo-carnival-armory.js') + read('./slimo-clock-armory.js') + read('./slimo-sky-armory.js') + read('./slimo-dark-armory.js') + read('./slimo-wilds-armory.js') + read('./slimo-salt-honey-armory.js') + read('./slimo-canyon-bamboo-armory.js') + read('./slimo-thunder-temple-armory.js') + read('./slimo-recipe-armory.js'); for (const id of Object.keys(GEAR.bases)) assert.match(art, new RegExp('\\b' + id + '\\b'), id);
   for (const set of ['grove', 'bog', 'glacier', 'legion', 'arcane', 'magma']) { const own = Object.values(GEAR.bases).filter(b => b.set === set); assert.equal(own.length, 4, set); assert.equal(new Set(own.map(b => b.slot)).size, 4); assert.ok(GEAR.sets[set]); }
 });
 test('a swarm pays coins and only coins, and more of them than nine ordinary monsters', () => {

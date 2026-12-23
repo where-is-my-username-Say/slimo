@@ -40,7 +40,11 @@ globalThis.SlimoRecipes = (() => {
     Q('sunbrush', 'weapon', 'Painter Of Mornings', 'dawnspur', 'fireworkstaff', 'One of them wakes the sun. The other one celebrates it.', 'It paints a morning. It paints it on people.', { reach: 1.2, crit: .23, might: .10 }),
     Q('moonfan', 'shield', 'Moon With Feathers', 'tailfan', 'papermoon', 'Hang the moon where everybody can admire it.', 'It is night behind it and morning in front.', { block: .37 }),
     Q('dragoncomb', 'helm', 'The Loud Dragon', 'redcomb', 'dragonmask', 'Give the dragon a reason to shout.', 'He does not need to be woken. He needs to be stopped.', { might: .19, crit: .09, haste: .06 }),
-    Q('thorngarden', 'armor', 'Garden Of No Hugs', 'cactusplate', 'koiplate', 'A fish asks a cactus how it keeps its peace.', 'Water inside. Needles outside. Very quiet.', { guard: .105, might: .08, life: 560 })
+    Q('thorngarden', 'armor', 'Garden Of No Hugs', 'cactusplate', 'koiplate', 'A fish asks a cactus how it keeps its peace.', 'Water inside. Needles outside. Very quiet.', { guard: .105, might: .08, life: 560 }),
+    Q('firststorm', 'weapon', 'The First Storm', 'tuskblade', 'ageblade', 'What was here before the thunder, and what was here before that.', 'It does not swing. The sky moves.', { reach: 1.3, crit: .29, might: .13 }),
+    Q('drumgate', 'shield', 'The Gate That Beats', 'firstdrum', 'templedoor', 'Knock on the oldest door with the oldest drum.', 'Something behind it knocks back.', { block: .43 }),
+    Q('stormtemple', 'helm', 'Temple In The Clouds', 'cloudears', 'pyramidcrown', 'Four steps up. Then a little more up.', 'It rains on the top floor. Only there.', { might: .23, crit: .10, haste: .08 }),
+    Q('sleepingjungle', 'armor', 'The Sleeping Jungle', 'jaguarhide', 'mossplate', 'The cat lay down in the moss. The moss did not mind.', 'Soft. Until it opens one eye.', { guard: .125, might: .12, life: 800 })
   ], byId = Object.fromEntries(list.map(q => [q.id, q])), key = (a, b) => [a, b].sort().join('+'), pairs = Object.fromEntries(list.map(q => [key(q.a, q.b), q]));
   // Both parents give what they have: their effect, and a place in both of their sets.
   function bases(all) {

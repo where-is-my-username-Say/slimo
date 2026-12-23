@@ -1,3 +1,7 @@
+# 10.10.0: the Thunder Plains and the Green Temple
+
+The last two lands of the giant island are awake, so now all eight are. Thunder Plains: eight monsters and Great Grandmother Thunder on the biggest drum in the world. The Green Temple: eight monsters and the temple itself, which stands up. Six sets, four recipes, two camps, ten places with a name and two new tunes.
+
 # 10.9.0: Echo Canyon and the Lantern Grove
 
 Two more lands of the giant island are awake. Echo Canyon: eight monsters and the First Rooster, who woke the sun once. The Lantern Grove: eight monsters of paper, ink and lacquer, and the Paper Dragon. Six sets, four recipes, two camps, ten places with a name and two new tunes.

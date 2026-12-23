@@ -10,7 +10,7 @@ import './slimo-secrets.js';
 import './slimo-plays.js';
 import './slimo-fights.js';
 import './slimo-story.js';
-import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-carnival.js'; import './slimo-clock.js'; import './slimo-sky.js'; import './slimo-dark.js'; import './slimo-wilds.js'; import './slimo-spice-wreck.js'; import './slimo-salt-honey.js'; import './slimo-canyon-bamboo.js'; import './slimo-seas.js'; import './slimo-trade.js'; import './slimo-fleet.js'; import './slimo-seafoes.js'; import './slimo-boss.js';
+import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-carnival.js'; import './slimo-clock.js'; import './slimo-sky.js'; import './slimo-dark.js'; import './slimo-wilds.js'; import './slimo-spice-wreck.js'; import './slimo-salt-honey.js'; import './slimo-canyon-bamboo.js'; import './slimo-thunder-temple.js'; import './slimo-seas.js'; import './slimo-trade.js'; import './slimo-fleet.js'; import './slimo-seafoes.js'; import './slimo-boss.js';
 import './slimo-ascend.js';
 import './slimo-beasts.js';
 import './slimo-realm.js';

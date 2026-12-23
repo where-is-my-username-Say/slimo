@@ -21,9 +21,9 @@ globalThis.SlimoGiant = (() => {
       mounts: [[332, -1176, 17, 34], [312, -1240, 16, 38], [398, -1168, 11, 28], [470, -1262, 11, 30], [560, -1244, 17, 38], [556, -1178, 15, 32], [546, -1346, 16, 36], [474, -1344, 13, 34], [330, -1356, 16, 36], [398, -1318, 9, 26], [398, -1262, 9, 28], [302, -1308, 14, 34], [540, -1130, 12, 26], [350, -1128, 12, 24], [424, -1372, 9, 26]] }),
     land('bamboo', 'Lantern Grove', 185, -1490, 75, 0x6fc06a, { live: true, chiefs: [{ kind: 'bamboobear', name: 'Second Breakfast', x: 154, z: -1506 }, { kind: 'mantisaint', name: 'The Last Student', x: 224, z: -1476 }], landing: { x: 136, z: -1384 }, arena: { name: 'The Paper Moon', x: 158, z: -1572, yaw: .3, r: 25 }, base: { name: 'House Of The Quiet Brush', x: 254, z: -1430, yaw: -2.2, r: 19 },
       areas: [['pond', 'Carp Pond', 118, -1480, 16], ['gates', 'A Hundred Gates', 230, -1528, 15], ['bridge', 'Moon Bridge', 82, -1530, 14], ['shrine', 'Lantern Steps', 190, -1420, 13], ['kites', 'Paper Hill', 268, -1572, 13]], mounts: [[60, -1470, 14, 30], [298, -1486, 13, 30], [98, -1590, 13, 28], [220, -1610, 13, 26], [38, -1540, 12, 26]] }),
-    land('thunder', 'Thunder Plains', 445, -1530, 78, 0xc8b04a, { landing: { x: 440, z: -1406 }, arena: { name: 'The Drum', x: 446, z: -1624, yaw: 0, r: 27 }, base: { name: 'Horn Camp', x: 376, z: -1462, yaw: .9, r: 19 },
+    land('thunder', 'Thunder Plains', 445, -1530, 78, 0xc8b04a, { live: true, chiefs: [{ kind: 'mudhippo', name: 'The Late Admiral', x: 420, z: -1500 }, { kind: 'baobub', name: 'Tree Of The First Word', x: 482, z: -1604 }], landing: { x: 440, z: -1406 }, arena: { name: 'The Drum', x: 446, z: -1624, yaw: 0, r: 27 }, base: { name: 'Horn Camp', x: 376, z: -1462, yaw: .9, r: 19 },
       areas: [['herd', 'Where The Herd Sleeps', 520, -1560, 18], ['tree', 'The Upside Down Tree', 384, -1572, 15], ['stones', 'Standing Drums', 516, -1476, 14], ['mud', 'Mud Bath', 350, -1563, 13], ['kopje', 'Lookout Rock', 560, -1510, 13]], mounts: [[332, -1602, 13, 24], [574, -1450, 13, 26], [388, -1642, 12, 22], [542, -1628, 13, 24]] }),
-    land('temple', 'The Green Temple', 700, -1490, 82, 0x3f9a5a, { landing: { x: 772, z: -1392 }, arena: { name: 'Mouth Of The Temple', x: 700, z: -1552, yaw: .1, r: 27 }, base: { name: 'Vine Court', x: 640, z: -1430, yaw: 1.3, r: 19 },
+    land('temple', 'The Green Temple', 700, -1490, 82, 0x3f9a5a, { live: true, chiefs: [{ kind: 'mossgiant', name: 'Uncle Meadow', x: 664, z: -1474 }, { kind: 'jaguard', name: 'Night With Teeth', x: 778, z: -1464 }], landing: { x: 772, z: -1392 }, arena: { name: 'Mouth Of The Temple', x: 700, z: -1552, yaw: .1, r: 27 }, base: { name: 'Vine Court', x: 640, z: -1430, yaw: 1.3, r: 19 },
       areas: [['steps', 'The Long Stairs', 628, -1528, 15], ['heads', 'Seven Stone Faces', 760, -1510, 15], ['pool', 'Frog Pool', 690, -1408, 14], ['roots', 'Walking Roots', 812, -1452, 14], ['idol', 'The Idol That Winks', 622, -1580, 12]], mounts: [[590, -1470, 14, 30], [800, -1498, 12, 30], [752, -1540, 11, 28], [730, -1432, 9, 22], [652, -1622, 12, 26]] })
   ];
   for (const [i, q] of lands.entries()) { q.tier = 12 + i; q.areas = q.areas.map(([look, name, x, z, r]) => ({ look, name, x, z, r, zone: q.id })); } const byId = Object.fromEntries(lands.map(q => [q.id, q])), city = lands[0];
@@ -149,6 +149,22 @@ globalThis.SlimoGiant = (() => {
       { const o = t.at('bridge'); t.put('moonbridge', o.x, o.z, 0, 0, { yaw: .5 }); for (const e of [-1, 1]) t.put('redgate', o.x + S(.5) * e * 11.5, o.z + C(.5) * e * 11.5, 0, 0, { yaw: .5, n: 0 }); }
       { const o = t.at('shrine'); for (let i = 0; i < 5; i++) for (const e of [-1, 1]) { const x = o.x + e * 3.2, z = o.z - 8 + i * 4; if (roadAt(x, z) > 3.6) t.put('lampsteps', x, z, .7, 3, { n: i }); } t.put('redgate', o.x, o.z + 10, 0, 0, { n: 3 }); }
       { const o = t.at('kites'); for (let i = 0; i < 9; i++) { const a = i * 2.4, d = 1.5 + Math.sqrt(i) * 4; t.put('paperpost', o.x + S(a) * d, o.z + C(a) * d, .3, 6, { yaw: a * .3, n: i }); } }
+    },
+    thunder: (t, q) => {
+      const b = camp(t, q, 'horncamp'); b('wall', 0, -11.6, 4, 8); for (const e of [-1, 1]) { b('wall', e * 9.2, -8, 3, 6); b('wall', e * 12.4, .4, 2.6, 5); b('horncairn', e * 8, 10.5, .9, 3, { n: e + 1 }); } b('wall', 0, 2, 3, 2);
+      { const o = t.at('herd'); for (let i = 0; i < 11; i++) { const a = i * 2.4, d = 1 + Math.sqrt(i) * 4.4, x = o.x + S(a) * d, z = o.z + C(a) * d; if (roadAt(x, z) > 5) t.put('sleepbison', x, z, 1.5, 1.8, { yaw: a * 1.7, n: i }); } }
+      { const o = t.at('tree'); t.put('wrongtree', o.x, o.z, 5, 20, { yaw: .4 }); round(o, 12, 5, (x, z, a, i) => t.put('horncairn', x, z, .9, 3, { yaw: a, n: i }), .5); }
+      { const o = t.at('stones'); round(o, 9, 8, (x, z, a, i) => t.put('standingdrum', x, z, 1.7, 5, { yaw: a + Math.PI, n: i }), .2); t.put('standingdrum', o.x, o.z, 1.7, 5, { n: 3 }); }
+      { const o = t.at('mud'); t.put('mudbath', o.x, o.z, 0, 0, { yaw: .3 }); }
+      { const o = t.at('kopje'); t.put('lookoutrock', o.x, o.z, 5.6, 7, { yaw: .5 }); round(o, 10, 4, (x, z, a, i) => t.put('horncairn', x, z, .9, 3, { yaw: a, n: i })); }
+    },
+    temple: (t, q) => {
+      const b = camp(t, q, 'vinecourt'); b('wall', 0, -11.6, 5, 9); for (const e of [-1, 1]) { b('wall', e * 6, -11.6, 3.6, 6); b('brokencolumn', e * 9.5, -1, 1.2, 4, { n: e + 1 }); b('brokencolumn', e * 9.5, 7, 1.2, 4, { n: e + 2 }); } b('dripstone', 0, 3, 2.3, 4);
+      { const o = t.at('steps'); t.put('longstairs', o.x, o.z, 0, 0, { yaw: .6 }); for (let i = 0; i < 4; i++) { const d = 3 - i * 3; t.put('wall', o.x + S(.6) * d, o.z + C(.6) * d, 6.2 - i * .7, 2 + i * 2.4); } }
+      { const o = t.at('heads'); round(o, 9, 7, (x, z, a, i) => t.put('stoneface', x, z, 2.2, 5, { yaw: a + Math.PI, n: i }), .3); }
+      { const o = t.at('pool'); t.put('frogpool', o.x, o.z, 0, 0, { yaw: .2 }); t.put('wall', o.x, o.z, 1.5, 4); round(o, 12, 4, (x, z, a, i) => t.put('brokencolumn', x, z, 1.2, 4, { yaw: a, n: i }), .6); }
+      { const o = t.at('roots'); for (let i = 0; i < 5; i++) { const a = i * 2.4 + .3, d = 2 + Math.sqrt(i) * 5.6, x = o.x + S(a) * d, z = o.z + C(a) * d; if (roadAt(x, z) > 6) t.put('walkroots', x, z, 1.5, 11, { yaw: a, n: i }); } }
+      { const o = t.at('idol'); t.put('winkidol', o.x, o.z, 5.2, 10, { yaw: .7 }); round(o, 10, 5, (x, z, a, i) => t.put('brokencolumn', x, z, 1.2, 4, { yaw: a, n: i }), .2); }
     }
   };
   function build(q, t) {
