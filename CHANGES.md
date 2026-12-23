@@ -1,3 +1,7 @@
+# 10.2.0: merging
+
+The blacksmith has a new page: Merge. Put two things together that belong together and they become one new thing that looks like both, does what both could do and counts for both of their sets. There are 24 to find: 12 swords, 4 shields, 4 helmets and 4 suits of armour. The book of finds shows a shadow and a riddle for each one you have not found, and the first time you find one you get your coins back and more.
+
 # 10.1.1: new faces in the films
 
 The leader of the old city and the little slime with the flower have real bodies now: a mantle with a fur collar, a chain and a white moustache; two pigtails and a dress of petals. They move their hands, brows and eyes. The rat is new too: brows, brown eyes, darker fur along the back, and furry arms with real fingers when you see through its eyes.

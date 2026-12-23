@@ -1,0 +1,40 @@
+'use strict';
+// Two things that belong together become one new thing with a name of its own. Which pairs, what comes out, and the riddle in the
+// book of finds. How they look: slimo-recipe-armory.js. Loads before slimo-gear.js.
+globalThis.SlimoRecipes = (() => {
+  const Q = (id, slot, name, a, b, hint, text, extra = {}) => ({ id, slot, name, a, b, hint, text, ...extra });
+  const list = [
+    Q('breakfast', 'weapon', 'Full Breakfast', 'pan', 'baguette', 'What the cook wants before anybody is awake.', 'Two eggs, one loaf, no mercy.'),
+    Q('buzzcutlass', 'weapon', 'Buccaneer Bee', 'cutlass', 'stinger', 'A pirate and a bee agree on one thing: it has to be sharp.', 'Yellow, black and wanted in every port.', { reach: .5 }),
+    Q('sourfish', 'weapon', 'The Sour Fish', 'candycane', 'smackerel', 'Something from the sweet shop meets something from the harbour.', 'Tastes terrible. Works very well.'),
+    Q('harvestmoon', 'weapon', 'Harvest Moon', 'scythe', 'waraxe', 'One cuts corn, one cuts shields. Both are round at the top.', 'Shines brightest in autumn.', { reach: .6 }),
+    Q('steamfang', 'weapon', 'Steamfang', 'frostfang', 'emberbrand', 'Put the coldest fang beside the hottest brand and listen to it hiss.', 'One side burns, the other side freezes.'),
+    Q('moonneedle', 'weapon', 'Moon Needle', 'katana', 'rapier', 'The thinnest blade wants a piece of the night.', 'You only see it when it is already over.', { reach: .8, crit: .14 }),
+    Q('powerchord', 'weapon', 'Power Chord', 'guitar', 'chainsaw', 'Two very loud things, played at the same time.', 'It goes up to eleven. Then it cuts.'),
+    Q('mountainbreaker', 'weapon', 'Mountain Breaker', 'colossus', 'warhammer', 'The giant lost his toothpick. Give him something to hit it with.', 'Leaves no mountain behind.', { reach: .8 }),
+    Q('eclipse', 'weapon', 'Eclipse', 'sunsabre', 'moonslab', 'They meet in the sky once in many years.', 'Day on one side, night on the other.', { crit: .08 }),
+    Q('thunderfall', 'weapon', 'Thunderfall', 'odachi', 'starblade', 'A storm so big that a star fell into it.', 'The sky does not forget where you point it.', { crit: .08, reach: .5 }),
+    Q('lastevening', 'weapon', 'The Last Evening', 'voidreaver', 'dawnbreaker', 'Where the void ends, morning starts.', 'Half of it has never seen the sun.', { crit: .05 }),
+    Q('worldforge', 'weapon', 'World Forge', 'worldender', 'magmahammer', 'One ends worlds. The other could make a new one.', 'Still warm from the last world.'),
+    Q('sirshell', 'shield', 'Sir Shell', 'turtle', 'kite', 'A knight asks an animal to stand in front of him.', 'The turtle was made a knight. It is very proud.', { block: .11 }),
+    Q('flyinghive', 'shield', 'The Flying Hive', 'wheel', 'honeycomb', 'Steer a ship that is full of bees.', 'Turn it left and they fly left.', { block: .09 }),
+    Q('rainbowsun', 'shield', 'Rainbow Sun', 'aegis', 'sunguard', 'Hold a crystal up to the light.', 'Every colour there is, and one nobody has named.', { block: .15 }),
+    Q('winterclock', 'shield', 'Winter Clock', 'snowflake', 'clockface', 'It is always the same time in the coldest place.', 'Five to spring.', { block: .12, haste: .05 }),
+    Q('festivalcone', 'helm', 'Festival Cone', 'conehat', 'flowerband', 'Road work, but it is spring.', 'Drive slowly, there are flowers.', { greed: .1 }),
+    Q('piratekinghat', 'helm', 'Pirate King’s Hat', 'tricorn', 'goldcrown', 'A captain found the thing every captain looks for.', 'He took the crown and kept the hat.', { greed: .2 }),
+    Q('crystaldragon', 'helm', 'Crystal Dragon', 'crystalhelm', 'dragonhelm', 'It hatched deep under the glowing mine.', 'It breathes light instead of fire.', { might: .06, haste: .05 }),
+    Q('spellknight', 'helm', 'Spell Knight', 'knighthelm', 'witchhat', 'He could not decide between the sword and the broom.', 'Visor down, hat on.', { haste: .06 }),
+    Q('ironbarrel', 'armor', 'Iron Barrel', 'barrel', 'chain', 'Wear the cellar, but make it safe.', 'Empty barrels are loud. This one is not empty.', { guard: .02 }),
+    Q('blacktieronin', 'armor', 'Black Tie Ronin', 'tuxedo', 'samuraiplate', 'Dinner is at eight. The duel is at nine.', 'Always overdressed, never late.', { crit: .07 }),
+    Q('stardragon', 'armor', 'Dragon of the Stars', 'dragonplate', 'galaxycoat', 'Its scales are gone. You can see right through to the sky.', 'Every scale is a small night.', { might: .1 }),
+    Q('greatmachine', 'armor', 'The Great Machine', 'robotsuit', 'brasssuit', 'The new one and the old one, back to back.', 'Two hundred years of screws.', { haste: .07 })
+  ], byId = Object.fromEntries(list.map(q => [q.id, q])), key = (a, b) => [a, b].sort().join('+'), pairs = Object.fromEntries(list.map(q => [key(q.a, q.b), q]));
+  // Both parents give what they have: their effect, and a place in both of their sets.
+  function bases(all) {
+    const out = {}; for (const q of list) { const a = all[q.a], b = all[q.b], { id, slot, name, text } = q, one = {}; for (const k of ['block', 'crit', 'haste', 'greed', 'guard', 'might', 'reach', 'reap', 'pace']) { const v = Math.max(q[k] || 0, a[k] || 0, b[k] || 0); if (v) one[k] = v; } const fx = [a.fx, b.fx].filter((f, i, l) => f && l.indexOf(f) === i), sets = [a.set, b.set].filter((s, i, l) => s && l.indexOf(s) === i);
+      out[id] = { slot, name, tier: Math.max(a.tier, b.tier), least: 3, k: +(Math.max(a.k, b.k) * 1.16).toFixed(3), minLevel: Math.max(a.minLevel || 1, b.minLevel || 1), text, ...one, ...(fx[0] ? { fx: fx[0] } : {}), ...(fx[1] ? { fx2: fx[1] } : {}), ...(sets.length ? { both: sets } : {}), made: [q.a, q.b] }; }
+    return out;
+  }
+  const find = (a, b) => pairs[key(a, b)] || null, of = id => list.filter(q => q.a === id || q.b === id), clean = raw => [...new Set(Array.isArray(raw) ? raw.filter(id => Object.hasOwn(byId, id)) : [])], COST = [0, 0, 400, 1200, 3500, 9000];
+  return Object.freeze({ list, byId, bases, find, of, clean, cost: r => COST[r] ?? 400, LEAST: 2 });
+})();

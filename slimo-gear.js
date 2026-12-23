@@ -215,7 +215,7 @@
   }, baseIds = Object.keys(bases);
   // The hero level a sword asks for. Until then it waits in the bag.
   const NEEDS = { twig: 1, shortsword: 1, candycane: 2, cutlass: 3, stinger: 4, cleaver: 5, smackerel: 5, rapier: 6, waraxe: 7, scythe: 7, swordfish: 8, frostfang: 10, katana: 12, emberbrand: 13, kunai: 13, khopesh: 14, lollipop: 15, stormpiercer: 17, colossus: 18, laser: 20, icicle: 22, voidreaver: 24, halberd: 26, nightfall: 28, starblade: 30, pencil: 1, mallet: 2, pan: 2, pitchfork: 3, baguette: 4, banana: 5, plunger: 5, bonecleaver: 6, trident: 7, scimitar: 8, tideblade: 9, claymore: 10, pike: 12, guitar: 12, skullmace: 13, warhammer: 14, sakura: 15, bellhammer: 16, galeblade: 16, amethyst: 17, chainsaw: 18, glaive: 19, moonslab: 20, sunsabre: 21, odachi: 22, pistonblade: 24, prismblade: 26, buster: 29, dawnbreaker: 32, worldender: 36, thornblade: 4, venomfang: 7, glacierblade: 11, legionblade: 15, runeblade: 20, magmahammer: 27, clockhand: 23, comet: 34, nightfang: 5, sewerking: 9, soulreaper: 13, warbanner: 17, voidscepter: 22, ironverdict: 28, kingslime: 18 };
-  for (const id of baseIds) bases[id].minLevel ||= NEEDS[id] || 1;
+  for (const id of baseIds) bases[id].minLevel ||= NEEDS[id] || 1; { const R = globalThis.SlimoRecipes; Object.assign(bases, R.bases(bases)); baseIds.push(...R.list.map(q => q.id)); } // Made of two others: slimo-recipes.js.
   const minLevel = item => bases[item?.b]?.minLevel || 1, locked = (item, level) => minLevel(item) > level;
   // Wear two pieces of a set for the first bonus and all four (sword, shield, helmet, armour) for the second.
   const sets = {
@@ -271,19 +271,19 @@
     const charm = b.slot === 'charm' ? rarities[i.r].mult * (1 + .12 * i.u) : 1 + .08 * i.u; for (const k of ['might', 'crit', 'haste', 'greed', 'guard', 'block', 'reach', 'reap', 'pace']) if (b[k]) s[k] += b[k] * (k === 'reach' ? 1 : charm); if (b.life) s.life += Math.round(b.life * charm * (1 + i.l * .05));
     for (const id of i.a) { const x = affixes[id]; s[x.stat] += x.flat ? Math.round(x.value * (1 + i.r * .3) * (1 + i.l * .05)) : x.value * (1 + i.r * .25); } if (i.p) s[perks[i.p].stat] += perks[i.p].value; return s;
   }
-  const worn = set => { const n = {}; for (const slot of slotIds) { const id = set?.[slot] && bases[set[slot].b].set; if (id) n[id] = (n[id] || 0) + 1; } return n; };
-  function total(set) { const t = { attack: 0, defence: 0, life: 0, might: 0, crit: 0, haste: 0, greed: 0, guard: 0, block: 0, reach: 0, reap: 0, pace: 0, fxs: [] }; for (const slot of slotIds) if (set?.[slot]) for (const [k, v] of Object.entries(stats(set[slot]))) t[k] += v; if (set?.weapon && bases[set.weapon.b].fx) t.fxs.push(bases[set.weapon.b].fx); for (const [id, n] of Object.entries(worn(set))) { const q = sets[id]; for (const bonus of [n > 1 && q.two, n > 3 && q.four, n > 5 && q.six]) for (const [k, v] of Object.entries(bonus || {})) t[k] += v; if (n > (q.six ? 5 : 3) && q.fx && !t.fxs.includes(q.fx)) t.fxs.push(q.fx); if (n > 3 && q.fx4 && !t.fxs.includes(q.fx4)) t.fxs.push(q.fx4); } t.crit = Math.min(.4, t.crit); t.haste = Math.min(.3, t.haste); t.block = Math.min(.25, t.block); t.guard = Math.min(.2, t.guard); t.might = Math.min(.8, t.might); t.life = Math.min(900, t.life); t.pace = Math.min(.14, t.pace); return t; }
+  const worn = set => { const n = {}; for (const slot of slotIds) { const b = set?.[slot] && bases[set[slot].b]; if (b) for (const id of b.both || [b.set]) if (id) n[id] = (n[id] || 0) + 1; } return n; };
+  function total(set) { const t = { attack: 0, defence: 0, life: 0, might: 0, crit: 0, haste: 0, greed: 0, guard: 0, block: 0, reach: 0, reap: 0, pace: 0, fxs: [] }; for (const slot of slotIds) if (set?.[slot]) for (const [k, v] of Object.entries(stats(set[slot]))) t[k] += v; if (set?.weapon && bases[set.weapon.b].fx) t.fxs.push(bases[set.weapon.b].fx); if (set?.weapon && bases[set.weapon.b].fx2) t.fxs.push(bases[set.weapon.b].fx2); for (const [id, n] of Object.entries(worn(set))) { const q = sets[id]; for (const bonus of [n > 1 && q.two, n > 3 && q.four, n > 5 && q.six]) for (const [k, v] of Object.entries(bonus || {})) t[k] += v; if (n > (q.six ? 5 : 3) && q.fx && !t.fxs.includes(q.fx)) t.fxs.push(q.fx); if (n > 3 && q.fx4 && !t.fxs.includes(q.fx4)) t.fxs.push(q.fx4); } t.crit = Math.min(.4, t.crit); t.haste = Math.min(.3, t.haste); t.block = Math.min(.25, t.block); t.guard = Math.min(.2, t.guard); t.might = Math.min(.8, t.might); t.life = Math.min(900, t.life); t.pace = Math.min(.14, t.pace); return t; }
   // Share of damage that defence takes away from an attacker of this hero level. Never more than half.
   const soak = (defence, level) => Math.min(.5, defence / (defence + 55 + level * 11));
   // One number to compare items in the same slot.
-  function score(i) { const s = stats(i); return Math.round(s.attack * 1.5 + s.defence * 1.8 + s.life * .5 + (s.might * 1.2 + s.crit + s.haste + s.guard * 1.6 + s.block * 1.6 + s.greed * .5 + s.reap * .5 + s.pace * 2 + s.reach * .12 + (bases[i.b].fx ? .12 : 0)) * (60 + i.l * 8)); }
+  function score(i) { const s = stats(i); return Math.round(s.attack * 1.5 + s.defence * 1.8 + s.life * .5 + (s.might * 1.2 + s.crit + s.haste + s.guard * 1.6 + s.block * 1.6 + s.greed * .5 + s.reap * .5 + s.pace * 2 + s.reach * .12 + (bases[i.b].fx ? .12 : 0) + (bases[i.b].fx2 ? .12 : 0)) * (60 + i.l * 8)); }
   const worth = i => (6 + i.l * 3.2) * [1, 2, 4.5, 11, 28, 70][i.r] * (1 + .35 * i.u), value = i => Math.max(1, Math.round(worth(i) * .35)), price = i => Math.round(worth(i) * 4.2 / 5) * 5, /* what you get, what it costs */ upgradeCost = i => Math.round((18 + i.l * 7) * [1, 1.4, 2, 3, 4.5, 7][i.r] * (1 + i.u * .9) / 5) * 5;
   const chances = { normal: [67, 25.4, 6.7, .82, .08], elite: [38, 39, 18.5, 4, .5], boss: [0, 26, 52, 18, 4], shop: [38, 40, 18, 3.6, .4] };
   const lines = (random, r) => { const a = [], left = [...affixIds]; for (let i = 0; i < AFFIX_COUNT[r]; i++) a.push(left.splice(Math.floor(random() * left.length), 1)[0]); return a; };
   // Swords more than three levels above you do not drop. Each land gives its own things more often.
   function roll(random, tier, level, source = 'normal', slot = '', land = '', ahead = 3) {
     const list = chances[source], sum = list.reduce((a, b) => a + b); let n = random() * sum, r = 0; while (r < 4 && (n -= list[r]) >= 0) r++;
-    let pool = baseIds.filter(id => !bases[id].boss && !bases[id].from && bases[id].tier <= tier && bases[id].least <= r && bases[id].minLevel <= level + ahead && id !== 'twig' && id !== 'potlid' && (!slot || bases[id].slot === slot)); if (!slot) { const s = slotIds[Math.floor(random() * slotIds.length)], own = pool.filter(id => bases[id].slot === s); if (own.length) pool = own; }
+    let pool = baseIds.filter(id => !bases[id].boss && !bases[id].from && !bases[id].made && bases[id].tier <= tier && bases[id].least <= r && bases[id].minLevel <= level + ahead && id !== 'twig' && id !== 'potlid' && (!slot || bases[id].slot === slot)); if (!slot) { const s = slotIds[Math.floor(random() * slotIds.length)], own = pool.filter(id => bases[id].slot === s); if (own.length) pool = own; }
     // Newer finds are more likely than old ones.
     const weights = pool.map(id => (1 + bases[id].tier * .6 + bases[id].least * .5) * (land && bases[id].land === land ? 5 : 1)); let w = random() * weights.reduce((a, b) => a + b, 0), at = 0; while (at < pool.length - 1 && (w -= weights[at]) >= 0) at++;
     const a = lines(random, r);
@@ -317,6 +317,12 @@
     const r = three[0].r + 1, from = three[Math.floor(random() * 3)], old = [...new Set(three.flatMap(i => i.a))], rest = affixIds.filter(id => !old.includes(id)), a = []; while (a.length < AFFIX_COUNT[r]) { const list = old.length ? old : rest; a.push(list.splice(Math.floor(random() * list.length), 1)[0]); } // Extra lines you already had come first.
     return clean({ b: from.b, r, l: Math.max(...three.map(i => i.l)), u: 0, a, ...(r === MYTHIC ? { p: perkIds[Math.floor(random() * perkIds.length)] } : {}) });
   }
+  // Two things that belong together become one with a name of its own. It keeps the better level, rarity and upgrades of the two and
+  // the best of their extra lines. Null when they do not belong together.
+  function merge(x, y) {
+    const a = clean(x), b = clean(y), R = globalThis.SlimoRecipes; if (!a || !b || x === y || a.r < R.LEAST || b.r < R.LEAST) return null; const q = R.find(a.b, b.b); if (!q) return null; const r = Math.max(3, a.r, b.r);
+    return clean({ b: q.id, r, l: Math.max(a.l, b.l, bases[q.id].minLevel), u: Math.max(a.u, b.u), a: [...new Set([...a.a, ...b.a, ...affixIds])], ...(r === MYTHIC ? { p: a.p || b.p } : {}) });
+  }
   const DROP = { normal: .07, elite: .45, boss: 1 };
   // A boss's own four things. Each kill has this chance for one of them, and after three kills without one the next is certain.
   const SPECIAL = { weapon: .09, shield: .07, helm: .07, armor: .07, boots: .07, charm: .06 }, SURE = 4, bossItems = Object.fromEntries([...new Set(baseIds.map(id => bases[id].boss).filter(Boolean))].map(k => [k, baseIds.filter(id => bases[id].boss === k)])), specialChance = Object.values(SPECIAL).reduce((a, b) => a + b);
@@ -337,5 +343,5 @@
   }
   // What the Index shows for a monster: its own things.
   const carries = kind => pieces[kind] || bossItems[kind] || (homeOf(kind) ? [...new Set(loot[homeOf(kind)][kind])] : []);
-  globalThis.SlimoGear = Object.freeze({ pieces, piece, cleanFound, carries, sets, worn, slots, slotIds, rarities, bases, baseIds, affixes, MAX_UP, BAG, DROP, clean, cleanSet, minLevel, locked, stats, total, soak, score, value, price, upgradeCost, roll, chances, loot, lootOf, rollKind, cleanLuck, special, SPECIAL, SURE, specialChance, bossItems, MYTHIC, perks, perkIds, fuseCost, fuse });
+  globalThis.SlimoGear = Object.freeze({ pieces, piece, cleanFound, carries, sets, worn, slots, slotIds, rarities, bases, baseIds, affixes, MAX_UP, BAG, DROP, clean, cleanSet, minLevel, locked, stats, total, soak, score, value, price, upgradeCost, roll, chances, loot, lootOf, rollKind, cleanLuck, special, SPECIAL, SURE, specialChance, bossItems, MYTHIC, perks, perkIds, fuseCost, fuse, merge });
 })();

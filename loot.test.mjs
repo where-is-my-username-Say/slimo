@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import './slimo-bakery.js'; import './slimo-meadow-combat.js';
 import './slimo-network.js';
-import './slimo-isle-sets.js'; import './slimo-gear.js';
+import './slimo-isle-sets.js'; import './slimo-recipes.js'; import './slimo-gear.js';
 import './slimo-legend.js';
 import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-carnival.js'; import './slimo-clock.js'; import './slimo-sky.js'; import './slimo-dark.js'; import './slimo-seas.js'; import './slimo-boss.js';import './slimo-ascend.js';
 import './slimo-beasts.js';

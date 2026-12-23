@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import './slimo-bakery.js'; import './slimo-isle-sets.js'; import './slimo-gear.js';
+import './slimo-bakery.js'; import './slimo-isle-sets.js'; import './slimo-recipes.js'; import './slimo-gear.js';
 const read = f => readFileSync(new URL(f, import.meta.url), 'utf8'), G = globalThis.SlimoGear;
 // The layout file runs in the page; here only its plain rules are taken out and tried on many screens.
 function pads(w, h, store = null) {

@@ -3,7 +3,7 @@ import { DurableObject } from 'cloudflare:workers';
 import './slimo-isles.js'; import './slimo-world.js';
 import './slimo-network.js';
 import './slimo-meadow-combat.js';
-import './slimo-isle-sets.js'; import './slimo-gear.js';
+import './slimo-isle-sets.js'; import './slimo-recipes.js'; import './slimo-gear.js';
 import './slimo-bakery.js';
 import './slimo-legend.js';
 import './slimo-secrets.js';

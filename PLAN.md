@@ -144,7 +144,7 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 10.1, 10.0.0: a living world.** Safe roads without enemies, travelling slimes, carts, traders who meet and swap goods, small random events.
 - [x] **Phase 10.2, 10.1.0: a living sea.** Trade ships, fishing boats, dolphins, whales, gulls, jumping fish, floating crates, weather that changes sailing.
 - [x] **Phase 10.2b, 10.1.1: the films again.** New bodies for the rat and the slimes of the story, new movements, better places. Length and camera stay.
-- [ ] **3, 10.2: recipe merging** for swords and armour, with a book of what was found.
+- [x] **Phase 10.3, 10.2.0: recipe merging** for swords and armour, with a book of what was found.
 - [ ] **4, 10.3: orders and the cart.** Order board, loading, pulling the cart, workers, pay, first between the city and the small islands, so it is fun before the new island exists.
 - [ ] **5, 10.4: the shipyard and the real ship.** Four sizes, hull, hold, sails, cannons; walking on deck; damage you can see.
 - [ ] **6, 10.5: three routes** with their sea monsters and three sea bosses.

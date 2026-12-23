@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import './slimo-bakery.js'; import './slimo-meadow-combat.js';
 import './slimo-network.js';
-import './slimo-isle-sets.js'; import './slimo-gear.js';
+import './slimo-isle-sets.js'; import './slimo-recipes.js'; import './slimo-gear.js';
 import './slimo-legend.js';
 import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-carnival.js'; import './slimo-clock.js'; import './slimo-sky.js'; import './slimo-dark.js'; import './slimo-seas.js'; import './slimo-boss.js';import './slimo-ascend.js';
 import './slimo-beasts.js';
@@ -128,7 +128,7 @@ test('the catalogue holds the promised items, all with a 3D builder, and drops j
 // ------------------------------------------------------------ swords and armour
 const G = globalThis.SlimoGear;
 test('every piece of gear has numbers, a 3D model and a place in the bag, and nothing else has', () => {
-  const art = read('./slimo-armory.js') + read('./slimo-arsenal.js') + read('./slimo-bossgear.js') + read('./slimo-isle-armory.js') + read('./slimo-coral-armory.js') + read('./slimo-candy-armory.js') + read('./slimo-carnival-armory.js') + read('./slimo-clock-armory.js') + read('./slimo-sky-armory.js') + read('./slimo-dark-armory.js'); assert.ok(G.baseIds.length >= 36); for (const slot of G.slotIds) assert.ok(G.baseIds.filter(id => G.bases[id].slot === slot).length >= 6, slot);
+  const art = read('./slimo-armory.js') + read('./slimo-arsenal.js') + read('./slimo-bossgear.js') + read('./slimo-isle-armory.js') + read('./slimo-coral-armory.js') + read('./slimo-candy-armory.js') + read('./slimo-carnival-armory.js') + read('./slimo-clock-armory.js') + read('./slimo-sky-armory.js') + read('./slimo-dark-armory.js') + read('./slimo-recipe-armory.js'); assert.ok(G.baseIds.length >= 36); for (const slot of G.slotIds) assert.ok(G.baseIds.filter(id => G.bases[id].slot === slot).length >= 6, slot);
   for (const id of G.baseIds) { assert.match(id, /^[a-z]{2,16}$/); assert.match(art, new RegExp('\\n    ' + id + '\\('), id); const i = G.clean({ b: id, r: 4, l: 20 }), s = G.stats(i); assert.ok(Object.values(s).some(v => v > 0), id); assert.ok(G.score(i) > 0 && G.value(i) > 0 && G.price(i) > G.value(i) * 2); }
 });
 test('better rarity, higher level and every upgrade always improve an item', () => {
