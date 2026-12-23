@@ -1,3 +1,7 @@
+# The whole map
+
+On a phone held sideways the top of the map was cut off. Now all of it fits. Short messages appear at the bottom instead of in the middle of the fight.
+
 # Camera in boss fights
 
 With your back to the wall of a boss place the camera used to push into you. Now the wall between you and the camera melts away, so you always see yourself and the boss.
