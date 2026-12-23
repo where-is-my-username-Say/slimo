@@ -1,3 +1,7 @@
+# 10.8.0: the White Mirror and the Honey Hills
+
+Two more lands of the giant island are awake. White Mirror: eight monsters and the White Queen on her throne of salt. Honey Hills: eight monsters and the Hive Queen in her hall of comb. Six sets, four recipes, two camps, ten places with a name and two new tunes.
+
 # 10.7.0: the pot and the fleet
 
 The first two lands of the giant island are awake. In the Spice Terraces live Pepperlings, Old Mortars, dancing Saffronas, spitting camels, Cinnasnakes, Nutmeg Rollers, Tea Genies and Ragcrows, and in the middle of it all the Grand Boil, a soup three hundred years old. In Wreck Bay you meet Barnaclads, Bell Buoys, Netters, Gull Robbers, Keelhounds, Figureheads, storms in bottles and kegs with short fuses, and the Fleet Eater, a hermit crab that wears a warship. Every one of them has its own body, its own way to move and its own attack. New: six sets, four recipes, two tunes, two camps, two arenas and ten places with a name. Levels now go up to 90.

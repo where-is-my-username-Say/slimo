@@ -32,7 +32,11 @@ globalThis.SlimoRecipes = (() => {
     Q('fishsoup', 'weapon', 'Soup Of The Seven Seas', 'theladle', 'anchorblade', 'The cook and the captain argue about dinner. Both are right.', 'Stir once, sink twice.', { reach: .9, crit: .15, might: .06 }),
     Q('dutchoven', 'shield', 'The Flying Oven', 'potlidgreat', 'bowshield', 'A ship that is always warm inside, and a lid that wants to travel.', 'Bread is ready when you see land.', { block: .27 }),
     Q('crowsnest', 'helm', 'The Real Crow’s Nest', 'crowhat', 'mastcrown', 'Every mast has a place for them. Now somebody lives in it.', 'Three of them. They all want the top bunk.', { might: .10, crit: .09, life: 140 }),
-    Q('bisque', 'armor', 'Crab Bisque', 'cauldronplate', 'crabplate', 'He should not have walked past the kitchen.', 'Still snaps when it is hot.', { guard: .07, might: .06, life: 260 })
+    Q('bisque', 'armor', 'Crab Bisque', 'cauldronplate', 'crabplate', 'He should not have walked past the kitchen.', 'Still snaps when it is hot.', { guard: .07, might: .06, life: 260 }),
+    Q('coldsting', 'weapon', 'The Cold Sting', 'whitescepter', 'royalsting', 'Two queens meet. Neither of them says hello first.', 'It hurts, and then it does not, and that is worse.', { reach: 1.2, crit: .19, might: .08 }),
+    Q('tworoyals', 'shield', 'Window With Frost', 'throneback', 'hallwindow', 'Put a window into the back of a chair nobody may sit in.', 'You can see winter through it, and summer behind that.', { block: .33 }),
+    Q('beestag', 'helm', 'The Hive Stag', 'staghelm', 'hivecrown', 'Something with antlers lay down in the clover and slept too long.', 'They have moved in. He does not mind.', { might: .15, crit: .08, haste: .05 }),
+    Q('snowbear', 'armor', 'Snow Bear', 'saltplate', 'bearhide', 'What the bear wears when he goes to the white place.', 'Very soft. Very hard under that.', { guard: .09, might: .07, life: 420 })
   ], byId = Object.fromEntries(list.map(q => [q.id, q])), key = (a, b) => [a, b].sort().join('+'), pairs = Object.fromEntries(list.map(q => [key(q.a, q.b), q]));
   // Both parents give what they have: their effect, and a place in both of their sets.
   function bases(all) {

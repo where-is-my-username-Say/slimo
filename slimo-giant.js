@@ -12,9 +12,9 @@ globalThis.SlimoGiant = (() => {
       areas: [['fields', 'Saffron Steps', 158, -978, 17], ['mill', 'Pepper Mill Hill', 96, -1092, 15], ['drying', 'Drying Yards', 232, -1024, 14], ['tea', 'Tea Stairs', 38, -1072, 14], ['cinnamon', 'Cinnamon Rows', 160, -1148, 13]], mounts: [[12, -1028, 15, 26], [118, -920, 14, 24], [288, -1080, 13, 24], [44, -1132, 14, 28], [196, -912, 12, 20]] }),
     land('wreck', 'Wreck Bay', 715, -1040, 63, 0x5fb0c8, { live: true, chiefs: [{ kind: 'bellbuoy', name: 'Last Orders', x: 668, z: -1002 }, { kind: 'keelhound', name: 'Admiral Good Boy', x: 806, z: -1086 }], landing: { x: 598, z: -968 }, arena: { name: 'The Broken Fleet', x: 772, z: -1030, yaw: -1.3, r: 26 }, base: { name: 'Fort Barnacle', x: 646, z: -1096, yaw: .6, r: 19 },
       areas: [['graveyard', 'Ship Graveyard', 712, -976, 14], ['lamp', 'The Wrong Lighthouse', 838, -1060, 14], ['nets', 'Net Forest', 768, -1104, 14], ['holes', 'Treasure Holes', 632, -1022, 14], ['bones', 'The Big Fish That Was', 704, -1130, 14]], mounts: [[860, -1106, 15, 28], [588, -1068, 13, 26], [660, -926, 13, 22], [842, -1026, 12, 24]] }),
-    land('salt', 'White Mirror', 45, -1270, 66, 0xe8eef4, { landing: { x: 104, z: -1168 }, arena: { name: 'The Salt Throne', x: -16, z: -1318, yaw: .9, r: 26 }, base: { name: 'Crystal Pans', x: 118, z: -1312, yaw: -1.4, r: 19 },
+    land('salt', 'White Mirror', 45, -1270, 66, 0xe8eef4, { live: true, chiefs: [{ kind: 'dustdevil', name: 'The Lost Wind', x: 28, z: -1190 }, { kind: 'saltgolem', name: 'Pillar Of The Community', x: 38, z: -1320 }], landing: { x: 104, z: -1168 }, arena: { name: 'The Salt Throne', x: -16, z: -1318, yaw: .9, r: 26 }, base: { name: 'Crystal Pans', x: 118, z: -1312, yaw: -1.4, r: 19 },
       areas: [['mirror', 'Where The Sky Lies Down', 2, -1236, 20], ['pillars', 'Salt Pillars', 72, -1356, 14], ['pans', 'The Coloured Pans', 114, -1240, 15], ['rib', 'White Ribs', -22, -1266, 9], ['geysers', 'Whistling Holes', 30, -1384, 13]], mounts: [[-52, -1352, 14, 26], [170, -1260, 13, 24], [-26, -1206, 13, 22], [138, -1376, 12, 22]] }),
-    land('honey', 'Honey Hills', 815, -1265, 69, 0xf0b428, { landing: { x: 766, z: -1164 }, arena: { name: 'The Queen’s Hall', x: 876, z: -1318, yaw: -.9, r: 26 }, base: { name: 'The Comb', x: 736, z: -1300, yaw: 1.4, r: 19 },
+    land('honey', 'Honey Hills', 815, -1265, 69, 0xf0b428, { live: true, chiefs: [{ kind: 'honeybear', name: 'Papa Pot', x: 834, z: -1262 }, { kind: 'bumblebomb', name: 'Madame Thunder', x: 768, z: -1254 }], landing: { x: 766, z: -1164 }, arena: { name: 'The Queen’s Hall', x: 876, z: -1318, yaw: -.9, r: 26 }, base: { name: 'The Comb', x: 736, z: -1300, yaw: 1.4, r: 19 },
       areas: [['flowers', 'Flowers As Big As Houses', 868, -1232, 18], ['drip', 'Honey Falls', 772, -1362, 14], ['wax', 'Candle Woods', 730, -1220, 14], ['meadow', 'Humming Meadow', 838, -1186, 14], ['nursery', 'The Nursery', 884, -1262, 11]], mounts: [[926, -1262, 14, 26], [700, -1262, 13, 26], [836, -1382, 14, 28], [912, -1196, 12, 22]] }),
     land('canyon', 'Echo Canyon', 430, -1255, 72, 0xd8703c, { landing: { x: 430, z: -1118 }, arena: { name: 'The Loudest Place', x: 354, z: -1296, yaw: 1.5, r: 26 }, base: { name: 'Bandit Shelf', x: 506, z: -1212, yaw: -1.5, r: 19 },
       areas: [['arches', 'Three Arches', 372, -1206, 15], ['rope', 'Rope Village', 512, -1300, 15], ['paint', 'Painted Walls', 356, -1236, 11], ['well', 'The Dry Well', 484, -1156, 13], ['nests', 'Vulture Needles', 384, -1362, 14]],
@@ -117,6 +117,22 @@ globalThis.SlimoGiant = (() => {
       { const o = t.at('nets'); for (let i = 0; i < 11; i++) { const a = i * 2.4, d = 2.5 + Math.sqrt(i) * 3.1; t.put('netpole', o.x + S(a) * d, o.z + C(a) * d, .4, 6, { yaw: a, n: i }); } }
       { const o = t.at('holes'); round(o, 6.5, 6, (x, z, a, i) => t.put('digsite', x, z, 0, 0, { yaw: a, n: i }), .3); t.put('digsign', o.x, o.z, .5, 2.4, { yaw: .4 }); }
       { const o = t.at('bones'); t.put('bigfish', o.x, o.z, 0, 0, { yaw: 1 }); t.put('wall', o.x + S(1) * 9.6, o.z + C(1) * 9.6, 3, 5); for (let i = 0; i < 7; i++) for (const e of [-1, 1]) { const d = 4.6 - i * 2.1, w = 3.6 * Math.sqrt(1 - ((i - 2) / 6.5) ** 2); t.put('wall', o.x + S(1) * d + C(1) * e * w, o.z + C(1) * d - S(1) * e * w, .5, 5); } }
+    },
+    salt: (t, q) => {
+      const b = camp(t, q, 'crystalpans'); b('wall', 0, -11, 5, 9); for (const e of [-1, 1]) { b('wall', e * 8.6, -9, 2.6, 8); b('saltheap', e * 10.4, 4, 1.9, 2.6, { n: e + 1 }); } b('saltscale', 0, 3, 1.5, 3);
+      { const o = t.at('mirror'); t.put('skymirror', o.x, o.z, 0, 0, { yaw: .3 }); round(o, 17, 9, (x, z, a, i) => t.put('mirrorstone', x, z, .8, 5, { yaw: a, n: i }), .2); }
+      { const o = t.at('pillars'); for (let i = 0; i < 9; i++) { const a = i * 2.4, d = Math.sqrt(i) * 4.4; t.put('saltpillar', o.x + S(a) * d, o.z + C(a) * d, 1.5, 9, { yaw: a, n: i }); } }
+      { const o = t.at('pans'); for (let i = 0; i < 9; i++) { const x = o.x - 9 + i % 3 * 9, z = o.z - 9 + Math.floor(i / 3) * 9; if (roadAt(x, z) > 6) t.put('colourpan', x, z, 0, 0, { yaw: 0, n: i }); } t.put('saltheap', o.x + 4.5, o.z - 4.5, 1.7, 2.4, { n: 4 }); }
+      { const o = t.at('rib'); for (let i = 0; i < 6; i++) for (const e of [-1, 1]) t.put('whiterib', o.x + e * 3.4, o.z - 6 + i * 2.4, .5, 6, { yaw: e > 0 ? 0 : Math.PI, n: i }); }
+      { const o = t.at('geysers'); round(o, 7, 5, (x, z, a, i) => t.put('whistlehole', x, z, 1.2, 1, { yaw: a, n: i })); t.put('whistlehole', o.x, o.z, 1.6, 1.4, { n: 7 }); }
+    },
+    honey: (t, q) => {
+      const b = camp(t, q, 'thecomb'); b('wall', 0, -10.5, 5.4, 9); for (const e of [-1, 1]) { b('wall', e * 7.5, -11, 2.8, 8); b('honeyjar', e * 10.5, 2, 1.7, 3.4, { n: e + 1 }); b('hivebox', e * 9, 9.5, 1.2, 2.2, { n: e + 2 }); } b('honeyfount', 0, 2.5, 2.2, 3);
+      { const o = t.at('flowers'); for (let i = 0; i < 8; i++) { const a = i * 2.4 + .4, d = 3 + Math.sqrt(i) * 5; t.put('hugeflower', o.x + S(a) * d, o.z + C(a) * d, .9, 13, { yaw: a, n: i }); } }
+      { const o = t.at('drip'); t.put('honeyfalls', o.x, o.z - 4, 5, 12, { yaw: .2 }); for (const [x, z] of [[-8, 5], [9, 3]]) t.put('honeyjar', o.x + x, o.z + z, 1.6, 3.2, { yaw: x, n: 1 }); }
+      { const o = t.at('wax'); for (let i = 0; i < 13; i++) { const a = i * 2.4, d = 2 + Math.sqrt(i) * 3.4, x = o.x + S(a) * d, z = o.z + C(a) * d; if (roadAt(x, z) > 4) t.put('bigcandle', x, z, 1, 7, { yaw: a, n: i }); } }
+      { const o = t.at('meadow'); for (let i = 0; i < 8; i++) { const x = o.x - 7.5 + i % 4 * 5, z = o.z - 3 + Math.floor(i / 4) * 7; if (roadAt(x, z) > 4) t.put('hivebox', x, z, 1.2, 2.2, { yaw: i % 3 * .2 - .2, n: i }); } }
+      { const o = t.at('nursery'); round(o, 7, 7, (x, z, a, i) => t.put('cradle', x, z, 1.3, 2, { yaw: a + Math.PI, n: i }), .3); t.put('milkpot', o.x, o.z, 1.5, 2.6); }
     }
   };
   function build(q, t) {
