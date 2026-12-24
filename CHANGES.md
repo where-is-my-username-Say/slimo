@@ -1,3 +1,7 @@
+# Taken out again
+
+Bosses no longer get weaker when they beat you. The slap chain, the watch that ran after you and the WANTED posters are gone.
+
 # The watch of Saffra
 
 Saffra has a watch too, and it runs after slappers.

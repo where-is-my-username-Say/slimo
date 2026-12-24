@@ -99,8 +99,6 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-glass.css` - the look of the whole interface: fonts, colours, frames, the first screen. Loaded last.
 - `slimo-home.js` - where your slime sits behind the main menu, and in what light.
 - `slimo-treasure.js`: treasure maps. Where a treasure lies, how the map is drawn, digging it up, what is in the chest.
-- `slimo-wanted.js`: the WANTED posters with your face on the lamp posts, after a good slap chain.
-- `slimo-chain.js`: the slap chain. Slap people one after the other, the watch runs after you, coins at the end.
 - `slimo-town-moves.js`: how shopkeepers and citizens move, and how they take a slap. The shopkeepers' bodies are in `sculpt/make-town.mjs`, the twenty citizens in `sculpt/make-folk.mjs` (workshop: `sculpt/folk.mjs`), who does what is in `slimo-city.js`.
 - `slimo-film-moves.js`: how the cast and the sets of the films move: the chicken, the rat, flames, a palm. Bodies: `sculpt/make-films.mjs`.
 - `slimo-models.js`, `slimo-moves.js`: draws the sculpted monsters in `models/` and moves their bones (`models.test.mjs`). `sculpt/` makes those files: `node sculpt/build.mjs [kind]`. A monster without a file uses its simple body in `slimo-land-view.js`.

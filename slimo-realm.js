@@ -170,7 +170,6 @@ globalThis.SlimoRealm = (() => {
       const flow = p.flow, chain = this.time < flow.until ? flow.n : 0, crit = this.random() < .05 + .04 * (p.hero.relics.luck || 0) + .05 * this.has(p, 'eye') + p.gear.crit + taste(p.hero, 'crit'), held = m.slow > 0 || m.frozen > 0 || m.stun > 0;
       const g = this.has(p, 'sticky'); if (o.basic) { if (g && o.slap) o = { ...o, slow: 1.2 }; if (p.mega > this.time) power *= skills.mega.levels[(this.has(p, 'mega') || 1) - 1].mult; }
       else power *= 1 + .1 * this.has(p, 'focus'); if (held) power *= 1 + .08 * g; if (o.pal) power *= 1 + .25 * this.has(p, 'spirit'); if (m.hp < m.maxHp * .4) power *= 1 + .2 * this.has(p, 'doom') + p.gear.reap;
-      if (m.rank === 'boss' && p.lost) power *= 1 + .12 * this.ease(p, m.kind);
       let n = finalDamage(power * this.might(p) * (crit ? 1.6 : 1) * (m.frozen > 0 ? 1.2 : 1), 1 + chain * .06, m.def, this.random());
       n = Math.min(n, Math.max(1, Math.floor(m.maxHp / (m.rank === 'boss' ? tiers[m.tier].cap || ranks.boss.cap : m.rank === 'elite' ? Math.min(24, 12 + m.tier) : m.tier > 5 ? 5 : 4)))); m.hp -= n; m.flash = .15; m.hitBy.set(p.id, (m.hitBy.get(p.id) || 0) + n);
       if (m.state !== 'chase' || !this.alive(this.players.get(m.target))) { m.state = 'chase'; m.target = p.id; }
@@ -190,7 +189,7 @@ globalThis.SlimoRealm = (() => {
     slay(m, by) {
       const t = tiers[m.tier], r = ranks[m.rank]; m.hp = 0; m.deadAt = this.time; m.state = 'dead'; this.say('mdie', m.x, m.z, { m: m.id, i: by.id, kind: m.kind, size: +m.size.toFixed(2), rank: m.rank });
       for (const [id, n] of m.hitBy) {
-        const p = this.players.get(id); if (p?.lost?.kind === m.kind) p.lost = null; if (!p?.joined || n < m.maxHp * .04 || far(p, m) > 60) continue; // Everyone who helped gets full credit and their own coins.
+        const p = this.players.get(id); if (!p?.joined || n < m.maxHp * .04 || far(p, m) > 60) continue; // Everyone who helped gets full credit and their own coins.
         const eat = this.has(p, 'helping'); if (eat && this.alive(p)) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * .04 * eat * (m.rank === 'normal' ? 1 : 2));
         const greed = 1 + .1 * (p.hero.relics.greed || 0) + p.gear.greed + taste(p.hero, 'coins'), bonus = this.time < (p.bonusUntil || 0) ? 1.5 : 1;
         if (m.kind === 'golden') { for (let i = 0; i < 5; i++) this.drop(p, m.x, m.z, Math.round(t.coins[1] * 5), 'elite'); this.giveGear(p, m, m.tier, 'elite', 2); }
@@ -231,12 +230,8 @@ globalThis.SlimoRealm = (() => {
     drop(p, x, z, coins, rank = 'normal') { if (coins < 1) return; const piles = rank === 'boss' ? 9 : rank === 'elite' ? 4 : 1; for (let i = 0; i < piles; i++) { const a = this.random() * 6.28, d = piles > 1 ? 1 + this.random() * 2.4 : .4, at = W.nearestWalkable(x + Math.sin(a) * d, z + Math.cos(a) * d, .3); this.drops.push({ id: ++this.uid, to: p.id, x: at.x, z: at.z, coins: Math.max(1, Math.round(coins / piles)), until: this.time + 40, born: this.time }); } if (this.drops.length > 160) this.drops.splice(0, this.drops.length - 160); }
 
     // -------------------------------------------------------- hurting players
-    // A boss who beats you again and again gets careless: from the second defeat on he hits softer and guards himself less.
-    // It ends when you beat him. ease() is 0 for a fair fight and grows to 4.
-    ease(p, kind) { return p.lost?.kind === kind ? clamp(p.lost.n - 1, 0, 4) : 0; }
-    lostTo(p) { const m = this.monsters.filter(m => m.rank === 'boss' && m.hp > 0 && m.state === 'chase' && far(m, p) < 40).sort((a, b) => far(a, p) - far(b, p))[0]; if (!m) return; p.lost = { kind: m.kind, n: p.lost?.kind === m.kind ? p.lost.n + 1 : 1 }; const e = this.ease(p, m.kind); if (e) this.tell(p, { t: 'ease', kind: m.kind, n: e }); }
     wound(p, amount, from, o = {}) {
-      if (!this.alive(p) || this.safe(p)) return false; if (p.lost?.n > 1 && this.monsters.some(m => m.kind === p.lost.kind && m.rank === 'boss' && m.hp > 0 && far(m, p) < 40)) amount *= 1 - .1 * this.ease(p, p.lost.kind);
+      if (!this.alive(p) || this.safe(p)) return false;
       if (p.inv > 0 || p.leap) { if (p.dashTime > 0 && .268 - p.dashTime < .154 && p.counterUntil <= this.time) { p.counterUntil = this.time + 1.65; this.emit('perfect', p.x, p.z, { i: p.id, color: p.color }); } return false; }
       if (p.gear.block && this.random() < p.gear.block) { p.inv = .25; this.say('block', p.x, p.z, { i: p.id }); return false; }
       const iron = p.ward > 0 && p.wardUntil > this.time, tough = (1 - .06 * this.has(p, 'skin')) * (p.mega > this.time ? .7 : 1) * (p.beam?.kind === 'roll' ? .5 : 1);
@@ -246,7 +241,7 @@ globalThis.SlimoRealm = (() => {
       this.emit('hit', p.x, p.z, { i: p.id, j: 0, color: p.color, nx: dx / d, nz: dz / d, damage: n, source: 'mob', chain: 0, heavy: !!o.launch, height: p.air || 0 });
       const last = tree.gasp.levels[this.has(p, 'gasp') - 1]; if (p.hp <= 0 && last && p.gasp <= this.time) { p.gasp = this.time + last.wait; p.hp = p.maxHp * last.life; p.inv = 1.4; this.blast(p, p.x, p.z, 4.5, 20, { push: 14, stun: .6, heavy: true }); this.say('gasp', p.x, p.z, { i: p.id }); }
       if (p.hp <= 0 && p.hero.cakes > 0) { p.hero.cakes--; p.hp = p.maxHp * .6; p.inv = 2; p.stun = 0; this.blast(p, p.x, p.z, 4, 12, { push: 12, stun: .6, heavy: true }); this.say('gasp', p.x, p.z, { i: p.id }); this.tell(p, { t: 'cake' }); } // The cupcake in your pocket.
-      if (p.hp <= 0) { this.lostTo(p); p.respawnAt = this.time + 3.6; p.attack = ''; p.attackTime = 0; p.beam = null; this.emit('ko', p.x, p.z, { i: p.id, j: 0, color: p.color, nx: dx / d, nz: dz / d, source: 'nova', height: p.air || 0 }); }
+      if (p.hp <= 0) { p.respawnAt = this.time + 3.6; p.attack = ''; p.attackTime = 0; p.beam = null; this.emit('ko', p.x, p.z, { i: p.id, j: 0, color: p.color, nx: dx / d, nz: dz / d, source: 'nova', height: p.air || 0 }); }
       return true;
     }
 

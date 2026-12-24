@@ -5244,7 +5244,7 @@ const clipMap = {
   return: 'perfect-fx', chargeNova: 'dodge', nova: 'nova-fx', ko: 'knockout', bounce: 'landing',
   upgrade: 'upgrade-fx', wave: 'nova-fx', start: 'start-fx', tick: 'tick-fx'
 };
-const generatedCues = new Set(['splash', 'gull', 'chirp', 'spout', 'coin', 'cannon', 'implode', 'blast', 'swoosh', 'smash', 'kapow', 'boing', 'squish', 'levelup', 'roar', 'chestopen', 'tweet', 'hoot', 'flap', 'rustle', 'cluck', 'clang', 'snore', 'giggle', 'whistle', 'creak', 'jump', 'chargeSpit', 'chargeNova', 'charged', 'ready', 'victory', 'defeat',
+const generatedCues = new Set(['splash', 'gull', 'chirp', 'spout', 'coin', 'cannon', 'implode', 'blast', 'swoosh', 'smash', 'kapow', 'boing', 'squish', 'levelup', 'roar', 'chestopen', 'tweet', 'hoot', 'flap', 'rustle', 'cluck', 'clang', 'snore', 'giggle', 'creak', 'jump', 'chargeSpit', 'chargeNova', 'charged', 'ready', 'victory', 'defeat',
   'draw', 'lowHealth', 'heal', 'ui', 'back', 'spawn', 'combo']);
 const centeredCues = new Set(['levelup', 'start', 'tick', 'charged', 'ready', 'victory', 'defeat', 'draw', 'lowHealth', 'ui', 'back']);
 let savedMasterVolume = settings.vol || .85;
@@ -5496,7 +5496,7 @@ function playSound(kind, x = null, z = null, heavy = false) {
     dash: .53, perfect: .65, return: .63, chargeNova: .39, nova: .93, ko: .83,
     bounce: .56, upgrade: .64, wave: .57, start: .71, tick: .38,
     jump: .64, charged: .46, ready: .52, victory: .64, defeat: .55, draw: .48,
-    lowHealth: .42, heal: .56, swoosh: .34, smash: .58, kapow: .6, boing: .2, squish: .34, roar: .95, chestopen: .6, levelup: .6, rustle: .1, flap: .4, tweet: .2, snore: .25, giggle: .3, whistle: .3, cluck: .35, ui: .44, back: .38, spawn: .54, combo: .54
+    lowHealth: .42, heal: .56, swoosh: .34, smash: .58, kapow: .6, boing: .2, squish: .34, roar: .95, chestopen: .6, levelup: .6, rustle: .1, flap: .4, tweet: .2, snore: .25, giggle: .3, cluck: .35, ui: .44, back: .38, spawn: .54, combo: .54
   }[kind] ?? .54;
   source.buffer = buffer;
   source.playbackRate.value = kind === 'smack' ? (heavy ? .88 : .97) + Math.random() * .09 :

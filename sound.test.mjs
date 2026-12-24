@@ -16,5 +16,5 @@ test('the mix follows the place and the hour', () => {
 });
 test('the game knows every new sound, and each one can be made', () => {
   const c = harness(), game = read('slimo-game.js'), set = game.match(/const generatedCues = new Set\(\[([^\]]+)\]/)[1]; c.ctx = { createBuffer: (n, l) => { const d = new Float32Array(l); return { length: l, getChannelData: () => d }; } };
-  for (const id of ['swoosh', 'smash', 'kapow', 'boing', 'squish', 'levelup', 'roar', 'chestopen', 'tweet', 'hoot', 'flap', 'rustle', 'cluck', 'clang', 'snore', 'giggle', 'whistle', 'creak']) { assert.ok(set.includes(`'${id}'`), id); c.id = id; const d = vm.runInContext('SlimoAudioSynth.createBank(ctx).get(id).getChannelData(0)', c); let top = 0; for (const v of d) { assert.ok(Number.isFinite(v)); top = Math.max(top, Math.abs(v)); } assert.ok(top > .04 && top <= .851, id + ' ' + top); }
+  for (const id of ['swoosh', 'smash', 'kapow', 'boing', 'squish', 'levelup', 'roar', 'chestopen', 'tweet', 'hoot', 'flap', 'rustle', 'cluck', 'clang', 'snore', 'giggle', 'creak']) { assert.ok(set.includes(`'${id}'`), id); c.id = id; const d = vm.runInContext('SlimoAudioSynth.createBank(ctx).get(id).getChannelData(0)', c); let top = 0; for (const v of d) { assert.ok(Number.isFinite(v)); top = Math.max(top, Math.abs(v)); } assert.ok(top > .04 && top <= .851, id + ' ' + top); }
 });
