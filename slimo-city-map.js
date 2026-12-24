@@ -2,7 +2,7 @@
 // A map of Slimo City: the wall, the four gates, the blocks with every house, the shops and stands, and what there is to
 // do. Painted from slimo-world.js, so it always shows the real town. Loads after slimo-meadow-ui.js.
 globalThis.SlimoCityMap = (() => {
-  const W = globalThis.SlimoWorld, H = W.town.half, FONT = '"Slimo Sans", Roboto, sans-serif', M = { open: false, base: null, pick: null }, reach = H + 7;
+  const W = globalThis.SlimoWorld, H = W.town.half, FONT = '"Slimo Wide",Georgia,serif', M = { open: false, base: null, pick: null }, reach = H + 7;
   const place = c => { const k = Math.min(c.width, c.height) / 2 / reach; return { k, x: x => c.width / 2 + x * k, z: z => c.height / 2 + z * k, back: { x: x => (x - c.width / 2) / k, z: z => (z - c.height / 2) / k } }; };
   const SHOPS = { forge: ['Blacksmith', '#8fa3c8'], bakery: ['Bakery', '#ffcf7a'], alchemist: ['Apothecary', '#c79bff'], tailor: ['General Store', '#7fe0c0'], arena: ['Tavern', '#ff9a7a'], armoury: ['Armoury', '#b8c4dc'], dojo: ['Skill Dojo', '#ff7f7f'], curios: ['Curio Cart', '#8fe0d8'] };
   // Everything you can walk to, with the name on its sign.

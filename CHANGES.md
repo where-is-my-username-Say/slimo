@@ -1,3 +1,7 @@
+# Letters on the map
+
+The maps use the same letters as the rest of the game, in ivory with a thin edge.
+
 # Wanted
 
 After a slap chain of six your face hangs on the lamp posts of Slimo City, with your hat and your colour. The longer your best chain, the bigger the reward on your head.
