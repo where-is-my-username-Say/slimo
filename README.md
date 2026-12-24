@@ -86,7 +86,7 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-games.js` - the fifteen island games: places, rules, stars, the mad day. Rules only, robots play them in `games.test.mjs`. `slimo-games-ui.js` - the giants, the hosts, everything that moves, the card, friendship with an island. `slimo-games.css` - its look.
 - `slimo-fishing.js` - fishing: places, fish, tricks, rods, bait, the fight, levels, how many fish your ship holds. Rules only. `slimo-fishing-ui.js` - the places, all fish, the rod, the fight on the screen, the fish book, the market stall. The cart that takes them there is in `slimo-trade.js`. `slimo-fishing.css` - its look.
 - `slimo-guns.js` - cannons you merge: kinds, steps, what each does, what the sea gives. Rules only. `slimo-guns-ui.js` - how they look and the table in the shipyard.
-- `slimo-fleet.js` - your own ship: four sizes, five parts to improve, cannons, damage, the wreck and repairs. Rules only. `slimo-fleet-ui.js` - the shipyard, the ship under you, cannon fire, walking on deck and the page where you buy ships.
+- `slimo-fleet.js` - your own ship: four sizes, five parts to improve, cannons, damage and the wreck. Rules only. `slimo-fleet-ui.js` - the shipyard, the ship under you, cannon fire, walking on deck and the page where you buy ships.
 - `slimo-recipes.js` - the pairs of swords, shields, helmets and armour that merge into something new, with a riddle for each. Rules only.
 - `slimo-recipe-armory.js` - the shapes of the 24 merged things. `slimo-merge-ui.js` - the Merge page at the blacksmith, the book of finds and the reveal.
 - `slimo-ship.js` - builds every ship in the game, from the fishing boat to the galleon: hull, decks, masts, sails, cannons, cargo.

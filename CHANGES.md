@@ -1,3 +1,7 @@
+# No more repairs
+
+A ship that breaks loses its cargo and waits in the harbour as good as new. It mends by itself whenever it lies still.
+
 # Out of the pond
 
 Who jumps into lava or a pond slides out by himself. Two big ships part softly. Found with 300 walking bots.
