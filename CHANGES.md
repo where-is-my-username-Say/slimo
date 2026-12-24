@@ -1,3 +1,7 @@
+# Saffra grows up
+
+Tall houses, 34 shops with sellers and customers, a board with trade requests at every port, and monsters at sea only on the three ways to the giant island.
+
 # The old boat house
 
 You can walk on its little pier, and buy and improve ships at its door, not only at the big shipyard in the harbour.

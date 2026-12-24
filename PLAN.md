@@ -174,3 +174,4 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 10.29, 10.25.0: people on the islands.** Every village, bazaar, midway and landing has its own people who work, talk, carry, run from monsters and sleep at night; the shops of the city are busier.
 - [x] **Phase 10.30, 10.26.0: buy at every counter.** The eighteen street shops sell to you too, each from a shelf that fits it, and the map shows them when you zoom into the city.
 - [x] **Phase 10.31, 10.27.0: people at the harbour and on the beaches.** Dockers, fishers and bathers on the big island, by the same rules as on the seven islands.
+- [x] **Phase 10.32, 10.28.0: Saffra grows up.** Tall houses wall to wall, 34 shops on their ground floors with sellers and customers, a board with trade requests at every port, and a calm sea: creatures only in the three ways to the giant island.

@@ -10,7 +10,7 @@ function world(hero = { level: 30, st: 63 | 1 << X.BOAT }, seed = 5) {
 const walk = (a, pts, t, near = 2) => { let i = 0; return a.run(t, () => { a.p.inv = 9; a.p.hp = a.p.maxHp; while (i < pts.length && far(a.p, pts[i]) < near) i++; if (i >= pts.length || !a.p.job) { a.p.ix = a.p.iz = 0; return true; } const g = pts[i], d = far(a.p, g) || 1; a.p.ix = (g.x - a.p.x) / d; a.p.iz = (g.z - a.p.z) / d; }); };
 const way = (to, s0, s1) => { const w = W.ways.find(w => w.to === to), out = []; for (let s = s0; s0 < s1 ? s < s1 : s > s1; s += s0 < s1 ? 2 : -2) out.push(W.wayAt(w, s)); return out; };
 test('every board and every place to hand things over stands on free ground, and the road to the harbour is wide enough', () => {
-  for (const q of Object.values(K.places)) { assert.ok(W.isPositionWalkable(q.at.x, q.at.z, 1.1), q.id + ' at'); assert.ok(W.isPositionWalkable(W.nearestWalkable(q.board.x, q.board.z, .8).x, W.nearestWalkable(q.board.x, q.board.z, .8).z, .8)); assert.ok(far(q.board, W.nearestWalkable(q.board.x, q.board.z, .8)) < 2.5, q.id + ' board'); if (q.quay) assert.ok(I.isleAt(q.quay.x, q.quay.z, 6)?.id === q.id && far(q.quay, q.at) > 12, q.id); }
+  for (const q of Object.values(K.places)) { assert.ok(W.isPositionWalkable(q.at.x, q.at.z, 1.1), q.id + ' at'); assert.ok(W.isPositionWalkable(W.nearestWalkable(q.board.x, q.board.z, .8).x, W.nearestWalkable(q.board.x, q.board.z, .8).z, .8)); assert.ok(far(q.board, W.nearestWalkable(q.board.x, q.board.z, .8)) < 2.5, q.id + ' board'); if (q.quay && !q.pier) assert.ok(I.isleAt(q.quay.x, q.quay.z, 6)?.id === q.id && far(q.quay, q.at) > 12, q.id); }
   assert.equal(K.lands.length, 6); assert.equal(K.isles.length, 7); for (const p of W.trade.track) { assert.ok(W.isPositionWalkable(p.x, p.z, 1), 'track ' + p.x + ',' + p.z); assert.ok(W.onWay(p.x, p.z)); } assert.ok(W.sea.atSea(...Object.values(W.trade.harbour.world(12, 30)).slice(0, 2))); assert.ok(!W.sea.atSea(W.trade.harbour.x, W.trade.harbour.z));
 });
 test('orders are the same for everyone, fit your level and pay more for more', () => {
@@ -30,4 +30,9 @@ test('zigzag makes packages fall, and you can pick them up again; robbers knock 
 });
 test('one order at a time, only from near the board, and no travelling with it', () => {
   const a = world(); a.say({ t: 'order', do: 'take', from: 'city', i: 0, slot: slot() }); assert.equal(a.p.job, null); const c = K.places.city; Object.assign(a.p, { x: c.at.x, z: c.at.z }); a.say({ t: 'order', do: 'take', from: 'city', i: 0, slot: slot() - 9 }); assert.equal(a.p.job, null); a.say({ t: 'order', do: 'take', from: 'city', i: 0, slot: slot() }); const j = a.p.job; assert.ok(j); a.say({ t: 'order', do: 'take', from: 'city', i: 1, slot: slot() }); assert.equal(a.p.job, j); const x = a.p.x; a.say({ t: 'travel', to: 'meadow' }); assert.equal(a.p.x, x); a.say({ t: 'order', do: 'quit' }); assert.equal(a.p.job, null);
+});
+
+test('every port has its own board: requests for home and for other islands, loaded straight into the ship', () => {
+  const K = globalThis.SlimoTrade, W = globalThis.SlimoWorld, open = [...K.isles, 'saffra'], slot = K.slotAt(Date.now()); for (const d of W.trade.docks) if (d.id !== 'port' && d.id !== 'saffra') assert.ok(K.piers.includes(d.id + '-pier'), d.id);
+  for (const id of K.piers) { const q = K.places[id], l = K.orders(id, slot, 40, open, 20, 0); assert.ok(l.length >= 3, id); assert.ok(l.every(o => o.sea && o.to !== q.pier && o.pay > 0 && K.places[o.to])); assert.ok(new Set(l.map(o => o.to)).size >= 2, id); assert.ok(W.isPositionWalkable(...Object.values(W.nearestWalkable(q.board.x, q.board.z, .8)), .7)); assert.ok(Math.hypot(q.board.x - q.x, q.board.z - q.z) < 12, id); }
 });
