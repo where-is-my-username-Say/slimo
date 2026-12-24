@@ -66,3 +66,7 @@ test('where a rock meets the water you stop like at a wall, and are never thrown
 test('who lands in the lava or a pond comes out by himself, also where two of them overlap', () => {
   for (const [x, z] of [[-248.3, -39], [-246, -36.5], [65.7, 183.4], [43.7, 178.2], [36.1, 183.1]]) { const a = world(); Object.assign(a.p, { x, z, boat: false }); a.run(4, () => { a.p.inv = 9; a.p.hp = a.p.maxHp; a.p.ix = 1; a.p.iz = 0; }); assert.ok(W.coverNear(a.p.x, a.p.z, 1).every(c => Math.hypot(c.x - a.p.x, c.z - a.p.z) > c.r + .4), x + ',' + z); }
 });
+test('the little pier at the old boat house: you walk out to its end and back, and no boat goes through it', () => {
+  const B = W.boathouse, at = (a, b) => ({ x: B.x + Math.cos(B.yaw) * a + Math.sin(B.yaw) * b, z: B.z + Math.cos(B.yaw) * b - Math.sin(B.yaw) * a }), a = world(sailor(1)); Object.assign(a.p, at(4, -4.8)); const goal = [at(0, -6), at(0, -23.5), at(0, -6)]; let g = 0;
+  a.run(20, () => { const q = goal[g], d = far(q, a.p); if (d < .8 && ++g > 2) { a.p.ix = a.p.iz = 0; return true; } a.p.ix = (q.x - a.p.x) / d; a.p.iz = (q.z - a.p.z) / d; }); assert.equal(g, 3); const boat = { ...at(.4, -18), head: 0, boat: true, kx: 0, kz: 0 }; assert.equal(globalThis.SlimoIsles.offHulls(boat), true);
+});

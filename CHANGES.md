@@ -1,3 +1,7 @@
+# The old boat house
+
+You can walk on its little pier, and buy and improve ships at its door, not only at the big shipyard in the harbour.
+
 # No more repairs
 
 A ship that breaks loses its cargo and waits in the harbour as good as new. It mends by itself whenever it lies still.

@@ -114,7 +114,7 @@ globalThis.SlimoFleetUI = (() => {
   const door = Y.world(1.6, -13.2); let prompt = null; const ask = {}, act = (id, text, what) => { const o = ask[text] ||= { id: 'ship-' + id + text.length, run: () => send({ t: 'ship', do: what }) }; o.text = text; return o; };
   function reach() {
     const p = me(); if (p.hp <= 0) return null; if (U.out) return U.tie && !U.deck ? act('tie', 'Tie up at the pier', 'tie') : null; const a = U.an.get(publicRoom.id); if (a) { const z = F.sizes[a[1]], c = C(a[4]), s = S(a[4]), dx = p.x - a[2], dz = p.z - a[3], over = Math.abs(dx * c - dz * s) - z.B, along = Math.abs(dx * s + dz * c) - z.L; if (over < 6.5 && along < 1) return act('climb', p.boat ? 'Climb aboard' : 'Board your ' + z.name, 'climb'); }
-    if (p.boat || Math.hypot(door.x - p.x, door.z - p.z) > 4.4) return null; return prompt ||= { id: 'shipyard', text: 'Look at the ships', run: open }; }
+    const old = W.boathouse?.door; if (p.boat || Math.hypot(door.x - p.x, door.z - p.z) > 4.4 && !(old && Math.hypot(old.x - p.x, old.z - p.z) < 4.4 && globalThis.SlimoStory.clean(hero().story).boat)) return null; /* at the shipyard, and at the old boat house on the other shore */ return prompt ||= { id: 'shipyard', text: 'Look at the ships', run: open }; }
 
   // ------------------------------------------------------------ the page of the shipyard
   const page = el('section'); page.id = 'shipPage'; page.hidden = true; page.setAttribute('role', 'dialog'); page.setAttribute('aria-label', 'Shipyard'); document.body.append(page); let look = 1, studio = null;
