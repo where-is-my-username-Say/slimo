@@ -1,3 +1,7 @@
+# New players find their way
+
+There is no tutorial. Arrows lead to the first fight, and a small tip shows beside a button only when you did not find it yourself. Each tip is gone for good once you did it. Settings, Game, Small tips turns them off. How to play is short now and also in the menu of the world.
+
 # The world, remade like the rivers
 
 - Every mountain and cliff has its own shape now: layered buttes, basalt columns, crystal cliffs, snowy peaks.

@@ -56,7 +56,7 @@ const config = [
   ]],
   ['Camera', [
     ['fov', 'Field of view', 45, 85, 1], ['dist', 'Camera distance', 3, 18, .25], ['shake', 'Screen shake', 0, 1.5, .1],
-    ['cinema', 'Cinematic knockouts'], ['frames', 'Impact frames (black-and-white flashes)'], ['jiggle', 'Jelly wobble'], ['oldwalk', 'Old walk (as before version 9)'], ['reduced', 'Reduce motion']
+    ['cinema', 'Cinematic knockouts'], ['frames', 'Impact frames (black-and-white flashes)'], ['jiggle', 'Jelly wobble'], ['oldwalk', 'Old walk (as before version 9)'], ['reduced', 'Reduce motion'], ['hints', 'Small tips for new players']
   ]],
   ['Audio & vibration', [['vol', 'Master volume', 0, 1, .05], ['music', 'Background music', 0, 1, .05], ['sfx', 'Combat sounds', 0, 1, .05], ['amb', 'Nature and town', 0, 1, .05], ['alerts', 'Charge, Nova and low-health sound cues'], ['haptic', 'Mobile vibration']]],
   ['Graphics', [
@@ -68,7 +68,7 @@ const config = [
 const defaults = {
   sens: 1, sensY: 1, dyn: .35, smooth: .24, inv: false, floating: true, stickSize: 1, dead: .1, btn: 1, btnOp: 1,
   assist: .32, hold: true, autoLock: coarse, fov: 56, dist: 7.25, shake: prefersReduced ? .25 : .85,
-  cinema: !prefersReduced, frames: !prefersReduced, reduced: false, jiggle: true, oldwalk: false, vol: .85, music: .25, sfx: .90, amb: .7, alerts: true, haptic: true,
+  cinema: !prefersReduced, frames: !prefersReduced, reduced: false, jiggle: true, oldwalk: false, hints: true, vol: .85, music: .25, sfx: .90, amb: .7, alerts: true, haptic: true,
   quality: coarse ? 1 : 2, parts: 1, crowd: true, adaptive: true, dmg: true, vig: true, cross: true, fps: false, bot: 1, weather: 0
 };
 function readStore(key, fallback) {
@@ -7011,7 +7011,7 @@ $('joinForm').onsubmit = event => {
   if (!code) return setStatus('Paste an invite link or a room code starting with rome-.');
   requestEnter('guest', code);
 };
-$('openGuide').onclick = () => openOverlay('guideOverlay');
+$('openGuide').onclick = $('worldGuide').onclick = () => openOverlay('guideOverlay');
 $('openSet').onclick = $('setBtn').onclick = () => {
   unlockAudio();
   buildSettings();

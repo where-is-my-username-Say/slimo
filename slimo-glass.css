@@ -126,3 +126,16 @@ html #tmapButton::after{content:'Y'}body.touch #tmapButton::after{content:none}
 @media(orientation:portrait){#tmapButton{right:max(12px,var(--pad-right));top:calc(max(10px,env(safe-area-inset-top)) + 142px)}}
 .tmap{display:grid;justify-items:center}.tmap canvas{width:min(100%,calc(47vh*1.513));height:auto;filter:drop-shadow(0 6px 16px #0009)}
 @media(orientation:portrait){html .in-land #landTop>#landFull{display:none!important}} /* The health bar needs the room. The button is in the menu too. */
+/* Tips for new players (slimo-hints.js): a small label beside a button. It never takes a tap. */
+#hint{position:fixed;z-index:40;margin:0;padding:8px 13px;width:max-content;max-width:min(300px,80vw);transform:translate(-50%,-50%);pointer-events:none;color:#fbf3df;background:#16232ce6;border:1px solid #e2b86699;border-radius:8px;font:600 15px/1.25 var(--body,inherit);text-align:center;animation:hintin .28s ease-out}
+#hint[hidden]{display:none}
+#hint::after{content:'';position:absolute;width:9px;height:9px;background:inherit;border:solid #e2b86699;border-width:0 1px 1px 0;left:calc(50% + var(--tip,0px) - 5px);bottom:-5.5px;transform:rotate(45deg)}
+#hint[data-side=""]::after{content:none}
+#hint[data-side="down"]::after{bottom:auto;top:-5.5px;transform:rotate(225deg)}
+#hint[data-side="left"]::after{left:auto;right:-5.5px;bottom:calc(50% - 5px);transform:rotate(-45deg)}
+#hint[data-side="right"]::after{left:-5.5px;bottom:calc(50% - 5px);transform:rotate(135deg)}
+#hint.ok{opacity:0;transition:opacity .45s .15s}
+#hintRing{position:fixed;z-index:39;pointer-events:none;box-sizing:border-box;border:2px solid #f2c46b;border-radius:10px}#hintRing.round{border-radius:50%}#hintRing[hidden]{display:none}
+@keyframes hintin{from{opacity:0}}
+@media(prefers-reduced-motion:no-preference){#hintRing{animation:hinted 1.5s ease-in-out infinite}@keyframes hinted{50%{transform:scale(1.06);opacity:.4}}}
+.touch .guide kbd{display:none}

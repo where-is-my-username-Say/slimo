@@ -1054,7 +1054,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
     <button id="invite">Invite</button><button id="addFriend">Save rival</button>
     <button id="fieldChat" hidden title="View room chat (T)">Chat</button><button id="fieldMic" hidden title="Hold to talk to your friends" aria-label="Hold to talk">Mic</button><button id="fieldQuickChat" hidden title="Type a message (Enter)">Type</button>
     <button id="fieldEmotes" hidden title="Emotes (B)">Emotes</button><button id="photoOpen" type="button" title="Photo (P)">Photo</button>
-    <button id="fieldBuild" hidden>Build</button><button id="fieldMap" hidden>Map</button><button id="practiceAdjust" hidden>Practice setup</button><button id="battleSkills" hidden>Skills</button><button id="setBtn">Settings</button><button id="battleSound" type="button" aria-pressed="true" aria-label="Mute game audio">Sound on</button><button id="fs" title="Toggle fullscreen">Fullscreen</button><button id="quit">Leave</button>
+    <button id="fieldBuild" hidden>Build</button><button id="fieldMap" hidden>Map</button><button id="practiceAdjust" hidden>Practice setup</button><button id="battleSkills" hidden>Skills</button><button id="setBtn">Settings</button><button id="worldGuide" type="button">How to play</button><button id="battleSound" type="button" aria-pressed="true" aria-label="Mute game audio">Sound on</button><button id="fs" title="Toggle fullscreen">Fullscreen</button><button id="quit">Leave</button>
   </nav>
   <form id="quickChatBar" class="quick-chat-bar" hidden autocomplete="off">
     <label class="sr-only" for="quickChatInput">Quick room message</label>
@@ -1103,16 +1103,17 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
 <div id="guideOverlay" class="overlay" hidden>
   <section class="modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
     <h2 id="guideTitle">How to play</h2>
-    <p>In Roguelike Run, win the most bouts and draft a skill after each one. You have 30 seconds, and the next bout starts when both players lock in. The first card is picked automatically at zero. Classic Duel is first to three wins. Lock-on keeps your rival in view. Drag to aim manually.</p>
-    <p>In solo fights you collect powers instead. Two powers that belong together unlock a gold fusion card. Fire, ice, storm and toxic react when they meet on one enemy. Rivals bring small slimes, and the coloured rings under a rival show its modifiers.</p>
-    <p>In the world, the city is safe. Walk out of a gate to find monsters. The box at the top left always shows your next goal and what it pays; tap it and an arrow shows the way. Open treasure chests, chase the golden slime and survive swarms. Every level gives more health, more damage and one point for the <b>skill tree</b>. Use two matching skills within 2.5 seconds for a combo finisher. Monsters drop swords and armour: walk over them, then tap <b>Bag</b> (<kbd>I</kbd>). Four pieces of the same set give a strong bonus. Open the <b>Map</b> to travel home or to any zone you have visited. Tap <b>Invite</b> to get a code, and friends who enter it join your world.</p>
-    <p>Players can only hurt each other inside the gold ring in town. View chat with <kbd>T</kbd>, or type instantly with <kbd>Enter</kbd>, and open emotes with <kbd>B</kbd>.</p>
+    <p>The rat took your chicken. Get strong, then bring it back. You can go anywhere and do things in any order.</p>
     <dl class="guide">
-      <div><dt>Move <kbd>WASD</kbd></dt><dd>Strafe or close the gap. Use the left joystick on touch. On a computer the mouse looks around: left slaps, right spits, Space jumps. On touch use Jump; tap Slap in the air to dive, or hold then release for a charged slam. Spits can hit you in the air.</dd></div>
-      <div><dt>Slap <kbd>J</kbd> or click</dt><dd>Chain three close-range slaps to launch your rival. Time a slap to send their spit back.</dd></div>
-      <div><dt>Spit <kbd>E</kbd> or right-click</dt><dd>Hold and release for a larger, faster glob. At full charge it tracks rivals. Dodge or slap it back.</dd></div>
-      <div><dt>Dodge <kbd>Shift</kbd></dt><dd>Slip past a hit at the last second to power up your next slap. Perfectly dodge or slap an incoming jump attack for a Suplex City counter.</dd></div>
-      <div><dt>Nova <kbd>Q</kbd></dt><dd>When the gold meter fills, unleash a shockwave up close.</dd></div>
+      <div><dt>Walk <kbd>WASD</kbd></dt><dd>Drag on the left side of the screen. On a computer the mouse looks around.</dd></div>
+      <div><dt>Slap <kbd>click or J</kbd></dt><dd>The third slap in a row hits hardest. Hold it for a big one.</dd></div>
+      <div><dt>Dodge <kbd>Shift</kbd></dt><dd>Red ground means a hit is coming. Dodge at the last moment and your next slap is stronger.</dd></div>
+      <div><dt>Jump <kbd>Space</kbd></dt><dd>Slap in the air to dive on somebody.</dd></div>
+      <div><dt>Where to go</dt><dd>Your goal is at the top left. Tap it and arrows show the way. The city is safe, monsters live outside the gates.</dd></div>
+      <div><dt>Get stronger</dt><dd>Every level gives a skill point: tap the flower <kbd>K</kbd>. Put on what monsters drop: tap the bag <kbd>I</kbd>. Sell and buy in the city.</dd></div>
+      <div><dt>Hurt?</dt><dd>Step back for five seconds and you heal. In the city you heal fast.</dd></div>
+      <div><dt>Travel <kbd>M</kbd></dt><dd>The map takes you to places you know. Later you get a boat, and the islands.</dd></div>
+      <div><dt>Duels</dt><dd>In one-on-one fights you pick a new skill after each round. Slap a spit and it flies back.</dd></div>
     </dl>
     <button class="primary" data-close="guideOverlay">Got it</button>
   </section>
@@ -1420,6 +1421,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
 <script src="./slimo-tree-ui.js"></script>
 <script src="./slimo-land.js"></script>
 <script src="./slimo-guide.js"></script>
+<script src="./slimo-hints.js"></script>
 <script src="./slimo-bag.js"></script>
 <script src="./slimo-friends.js"></script>
 <script src="./slimo-legend-ui.js"></script>
