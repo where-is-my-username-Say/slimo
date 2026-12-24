@@ -259,6 +259,9 @@ const SlimoMeadowMap = (() => {
       for (const [i, k] of keepers.entries()) { if (!k.g.visible) continue; const own = SlimoCity.sculpted(k.b.id); if (k.own !== own) { k.own = own; for (const c of k.simple) c.visible = !own; } /* The sculpted ones are drawn by slimo-city.js. */ const close = Math.hypot(player.x - k.b.npc.x, player.z - k.b.npc.z) < 7, want = close ? Math.atan2(player.x - k.b.npc.x, player.z - k.b.npc.z) : k.b.yaw, turn = Math.atan2(Math.sin(want - k.g.rotation.y), Math.cos(want - k.g.rotation.y)); k.g.rotation.y += turn * .08; act(k, i, seconds, close, player, settings); }
       city.update(seconds, settings.reduced); lands.update(seconds, settings.reduced, player); M.crystal.emissiveIntensity = settings.reduced ? .42 : .42 + Math.sin(seconds * 1.8) * .1; M.ember.emissiveIntensity = settings.reduced ? .9 : .9 + Math.sin(seconds * 2.6) * .25;
     };
+    // Rivers, swamps, lava and ice have shaders of their own. They fade into the mist like everything else, so nothing shines through from far out at sea.
+    { const fog = () => typeof meadowFog === 'object' ? meadowFog : null, white = new T.Color(1, 1, 1), tone = { get value() { return fog()?.color || white; }, set value(v) {} }, thick = { get value() { return fog()?.density || 0; }, set value(v) {} }, done = new Set();
+      root.traverse(o => { const m = o.material; if (!m?.isShaderMaterial || done.has(m) || !/varying vec3 vW;/.test(m.fragmentShader) || !m.fragmentShader.includes('void main(){')) return; done.add(m); m.uniforms.uMistC = tone; m.uniforms.uMistD = thick; m.fragmentShader = m.fragmentShader.replace('void main(){', 'uniform vec3 uMistC;uniform float uMistD;void liquid(){') + '\nvoid main(){liquid();float away=uMistD*distance(vW.xz,cameraPosition.xz);gl_FragColor.rgb=mix(gl_FragColor.rgb,uMistC,1.-exp(-away*away));}'; }); }
     root.userData.landmarkCount = world.zones.length; return root;
   }
   return Object.freeze({ create });
