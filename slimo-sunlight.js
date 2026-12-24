@@ -36,9 +36,8 @@ globalThis.SlimoSunlight=(()=>{
         vec2 cell=mod(floor(gl_FragCoord.xy),4.),fine=mod(cell,2.),wide=floor(cell*.5);float jitter=(4.*(2.*wide.x+3.*wide.y-4.*wide.x*wide.y)+2.*fine.x+3.*fine.y-4.*fine.x*fine.y+.5)/16.;
         vec2 pace=go*most*uDensity/float(uSamples),at=vUv+pace*jitter;float decay=pow(uDecay,32./float(uSamples)),keep=1.,light=0.,total=0.;
         for(int i=0;i<32;i++){if(i>=uSamples)break;light+=texture2D(tOcclusion,at).r*keep;total+=keep;keep*=decay;at+=pace;}
-        light=light/total*uWeight;float open=texture2D(tOcclusion,vUv).r;
-        // The sky is bright already. Rays belong in front of darker things.
-        light*=1.-.72*step(.1,open);light=smoothstep(.02,.62,light)*light;
+        // This small picture does not ask what is sky: the last pass does, with the sharp depth. Asked here, light ran out over every edge in blocks.
+        light=light/total*uWeight;light=smoothstep(.02,.62,light)*light;
         gl_FragColor=vec4(sqrt(max(uLightColor*(light*uExposure*uIntensity),vec3(0.))),1.);
       }
     `);

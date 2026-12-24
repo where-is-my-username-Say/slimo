@@ -58,6 +58,9 @@ globalThis.SlimoHills = (() => {
     const pads = level.filter(p => !p.soft); for (let n = 0; n < 4; n++) { ease(); ease(); flatten(pads, true); }
     water(); each((k, x, z) => { if (z > 90 && road[k] < 9) H[k] *= 1 - (1 - smooth(4, 10, road[k])) * smooth(90, 108, z) * (1 - smooth(78, 100, Math.hypot(x, z - 190))); /* boardwalks lie level */ const o = Math.max(Math.abs(x), Math.abs(z)); if (o <= town + 4) H[k] = 0; }); for (let n = 0; n < 3; n++) { ease(); flatten(pads, true); }
     { const h = W.boathouse; if (h) flatten([{ x: h.x + Math.sin(h.yaw) * 2.6, z: h.z + Math.cos(h.yaw) * 2.6, r: 7.4, to: at0(h.x, h.z) + .3, fade: 9 }]); } // The boat house stands on a terrace, so the hill behind it does not swallow its door.
+    { const y = W.trade?.yard; if (y) { // The shipyard stands on level sand cut into the slope behind it. In front the beach runs down to the water as before.
+      const o = y.world(0, -2.5), to = clamp(at0(y.x, y.z), .3, 1.6), R = 15, FADE = 13, n = Math.ceil((R + FADE) / CELL), ci = Math.round((o.x + WIDE / 2) / CELL), cj = Math.round((o.z + DEEP / 2) / CELL);
+      for (let j = Math.max(0, cj - n); j <= Math.min(NZ - 1, cj + n); j++) for (let i = Math.max(0, ci - n); i <= Math.min(NX - 1, ci + n); i++) { const k = j * NX + i, d = Math.hypot(X(i) - o.x, Z(j) - o.z), w = 1 - smooth(R, R + (H[k] > to ? FADE : 4), d); if (w > 0 && !pads.some(p => Math.hypot(X(i) - p.x, Z(j) - p.z) <= p.r - 1.6)) H[k] = mix(H[k], to, w); } } }
   }
   build();
   // Now the whole sea with everything in it. HOME is the piece made above. Under water the map holds the level of the sea, so what floats

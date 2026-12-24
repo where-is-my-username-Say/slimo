@@ -144,6 +144,14 @@ class MeadowCombat {
     const q=this.bullets[this.bullets.length-1],target=[...this.players.values()].filter(t=>t!==p&&this.alive(t)).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];
     AIR.aimSpit(q,p,target);
   }
+  // On the land, and out of everything solid.
+  contain(p) {
+    if(!W.castle.hold(p)&&W.sea.keep(p)){p.kx*=.45;p.kz*=.45;}
+    for(const c of this.coverNear(p.x,p.z,W.insideRing(p.x,p.z))){
+      if(p.air>c.height+.2)continue;const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),limit=c.r+.83*p.size;
+      if(d<limit){p.x=c.x+(d>0?dx/d:1)*limit;p.z=c.z+(d>0?dz/d:0)*limit;p.kx*=.72;p.kz*=.72;}
+    }
+  }
   resolve(p) {
     if (!p.attack || p.struck || p.duration-p.attackTime+1e-6 < p.contactTime) return;
     p.struck = true;
@@ -327,13 +335,9 @@ class MeadowCombat {
       const air=p.air>0||p.vy>0,base=p.stun>0?1.15:p.airLand>0?3.4:p.air>0?7.35:p.attack?(p.attack==='nova'?.5:3.9):p.dashTime>0?.54:7.35;
       const speed=base*(p.chill>0?1-p.chillAmount:1)*(p.pace||1),factor=1-Math.exp(-(p.dashTime>0?28:19)*(p.grip??1)*dt);
       p.vx+=(ix/len*speed-p.vx)*factor;p.vz+=(iz/len*speed-p.vz)*factor;
-      p.x+=(p.vx+p.kx)*dt;p.z+=(p.vz+p.kz)*dt;
+      const x0=p.x,z0=p.z;p.x+=(p.vx+p.kx)*dt;p.z+=(p.vz+p.kz)*dt;
       const drag=Math.exp(-dt*(p.dashTime>0?2.4:air?4.1:12.5));p.kx*=drag;p.kz*=drag;
-      if(!W.castle.hold(p)&&W.sea.keep(p)){p.kx*=.45;p.kz*=.45;}
-      for(const c of this.coverNear(p.x,p.z,W.insideRing(p.x,p.z))){
-        if(p.air>c.height+.2)continue;const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),limit=c.r+.83*p.size;
-        if(d<limit){p.x=c.x+(d>0?dx/d:1)*limit;p.z=c.z+(d>0?dz/d:0)*limit;p.kx*=.72;p.kz*=.72;}
-      }
+      globalThis.SlimoIsles.settle(p,x0,z0,dt,q=>this.contain(q));
       if(p.ready&&!p.attack)p.r=p.aim||0;
       if(p.emote){p.emoteAge+=dt;if((p.emoteUntil&&now>=p.emoteUntil)||Math.hypot(ix,iz)>.1){p.emote=0;p.emoteAge=0;}}
     }

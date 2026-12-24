@@ -158,6 +158,17 @@ globalThis.SlimoIsles = (() => {
     if (out && p.kx !== undefined) { p.kx *= .6; p.kz *= .6; } return out;
   }
 
+  // Where two things push against each other (the water's edge and a rock, two ponds, a wall and a cart), one step could end metres away, inside
+  // one of them, or in the sea. Then you stay where you stood, like in a corner. fix: puts someone where they may be. x0, z0: where this step
+  // began. Used by the page and by the world, so both say the same.
+  const probe = { x: 0, z: 0, kx: 0, kz: 0, vx: 0, vz: 0, air: 0, vy: 0, size: 1, boat: false };
+  function settle(p, x0, z0, dt, fix) {
+    const x = p.x, z = p.z; fix(p); if (p.boat || p.air > 0 || p.x === x && p.z === z) return; const x1 = p.x, z1 = p.z, sea = globalThis.SlimoWorld.sea; let bad = Math.hypot(x1 - x, z1 - z) > .9 || sea.atSea(x1, z1) && !sea.atSea(x0, z0);
+    if (!bad) { fix(p); bad = Math.hypot(p.x - x1, p.z - z1) > .12; if (!bad) return; }
+    const q = probe; q.x = x0; q.z = z0; q.kx = q.kz = 0; q.size = p.size; fix(q); if (Math.hypot(q.x - x0, q.z - z0) <= .2) { p.x = x0; p.z = z0; p.kx *= .3; p.kz *= .3; return; }
+    const dx = p.x - x0, dz = p.z - z0, d = Math.hypot(dx, dz), k = Math.min(1, 12 * dt / (d || 1)); p.x = x0 + dx * k; p.z = z0 + dz * k; // Already in the wrong place: out of it, but walking, not jumping.
+  }
+
   // How far inside the shore of an island a point is. Below nothing: in the water.
   const land = (q, x, z) => q.whole ? GI.open(x, z) : q.giant ? GI.depth(q, x, z) : shore(q, x, z) - Math.hypot(x - q.x, z - q.z), depth = (q, x, z) => { const d = land(q, x, z); if (d > 8 || dry) return d; const f = floorAt(x, z); return f.o && f.o.of === q.id && f.d > d && f.d > 0 ? f.d : d; }, all = GI ? [...list, ...GI.lands] : list, onFloor = (x, z, pad) => { const f = floorAt(x, z); return f.o && f.o.of && f.d > -pad ? all.find(q => q.id === f.o.of) : null; }, isleAt = (x, z, pad = 0) => onFloor(x, z, Math.min(pad, 0)) || (GI && z < GI.TOP && GI.near(x, z, pad) ? GI.landAt(x, z, pad) : list.find(q => Math.abs(x - q.x) < q.r * 1.2 + pad && Math.abs(z - q.z) < q.r * 1.2 + pad && depth(q, x, z) > -pad) || null);
 
@@ -367,5 +378,5 @@ globalThis.SlimoIsles = (() => {
   // What a belt and a floating plate do to whoever stands on them. The page uses it too, so that it feels the same before the answer comes.
   const carry = (p, dt, time) => { if (inSky(p.x, p.z)) { ride(p, dt, time); return; } if (!inClock(p.x, p.z) || p.boat || p.air > .06) return; const b = belt(p.x, p.z); if (b) { p.kx += b.x * 46 * dt; p.kz += b.z * 46 * dt; } if (inPit(p.x, p.z)) { const q = plates(time).find(q => Math.hypot(q.x - p.x, q.z - p.z) < 2.3); if (q) { p.x += q.vx * dt; p.z += q.vz * dt; } } };
   const ride = (p, dt, time) => { if (p.boat || p.leap) return; const g = gustAt(time); if (g.k > 0 && windy(p.x, p.z)) { const f = (p.air > .06 ? 11 : 42) * g.k * dt; p.kx += g.x * f; p.kz += g.z * f; } if (p.air > .06 || !gone(p.x, p.z)) return; const q = cloudAt(p.x, p.z, time); if (q && (q.vx || q.vz)) { p.x += q.vx * dt; p.z += q.vz * dt; } };
-  return Object.freeze({ floor, floorAt, floorHigh, floors, setHulls, offHulls, hullsFixed, land, dry(v) { dry = v; }, gone, tread, plumeSpot, clouds, cloudAt, firm, airy, gustAt, windy, boltIn, inSky, GUST, CUTS, ride, carry, GALE, gale, furnish, ground, SEA, EDGE, BOAT, WAVES, list, all, shore, depth, isleAt, wet, flow, sticky, bounce, belt, plates, inPit, beamAngles, join, sail, steer, bow, next, windAt, calm, currentAt, wave });
+  return Object.freeze({ floor, floorAt, floorHigh, floors, setHulls, offHulls, settle, hullsFixed, land, dry(v) { dry = v; }, gone, tread, plumeSpot, clouds, cloudAt, firm, airy, gustAt, windy, boltIn, inSky, GUST, CUTS, ride, carry, GALE, gale, furnish, ground, SEA, EDGE, BOAT, WAVES, list, all, shore, depth, isleAt, wet, flow, sticky, bounce, belt, plates, inPit, beamAngles, join, sail, steer, bow, next, windAt, calm, currentAt, wave });
 })();

@@ -2488,12 +2488,13 @@ function drivePlayer(p, input, dt, air = p.air > 0 || p.vy > 0) {
   const turn = damp((p.dashTime > 0 ? 28 : 19) * traction, dt);
   p.vx = lerp(p.vx, input.x / len * speed * control, turn);
   p.vz = lerp(p.vz, input.z / len * speed * control, turn);
+  const x0 = p.x, z0 = p.z;
   p.x += (p.vx + p.kx) * dt;
   p.z += (p.vz + p.kz) * dt;
   const drag = Math.exp(-dt * (p.dashTime > 0 ? 2.4 : air ? 4.1 : 12.5) * (p.grip < 1 ? 1 : traction));
   p.kx *= drag;
   p.kz *= drag;
-  contain(p);
+  if (mode === 'public') SlimoIsles.settle(p, x0, z0, dt, contain); else contain(p);
 }
 
 function advancePlayer(i, dt) {

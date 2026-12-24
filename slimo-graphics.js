@@ -260,7 +260,9 @@ const SlimoGraphics = (() => {
       if(split>0.){s.r=texture2D(src,uv+c*split).r;s.b=texture2D(src,uv-c*split).b;}
       vec3 l=pow(max(s,0.),vec3(2.2));float y0=dot(l,vec3(.2126,.7152,.0722));
       if(use.x>0.){vec3 o=texture2D(ao,uv).rgb;l*=mix(1.,o.r,use.x*(1.-smoothstep(.55,1.,y0)))*mix(vec3(1.),vec3(.52,.60,.80),o.b);}
-      if(use.y>0.){vec2 q=raysPx;vec3 r=(texture2D(rays,uv+vec2(-q.x,-q.y)).rgb+texture2D(rays,uv+vec2(q.x,-q.y)).rgb+texture2D(rays,uv+vec2(-q.x,q.y)).rgb+texture2D(rays,uv+q).rgb)*.25;l+=r*r*use.y;}
+      if(use.y>0.){vec2 q=raysPx;vec3 r=(texture2D(rays,uv+vec2(-q.x,-q.y)).rgb+texture2D(rays,uv+vec2(q.x,-q.y)).rgb+texture2D(rays,uv+vec2(-q.x,q.y)).rgb+texture2D(rays,uv+q).rgb)*.25;
+        // The sky is bright already. In front of things there is more light the more air lies between: what stands near keeps its colours.
+        float z=1./max(near(uv),1e-5);l+=r*r*use.y*mix(mix(.22,.72,smoothstep(5.,80.,z)),.05,step(230.,z));}
       l+=texture2D(glow,uv).rgb*use.z;
       l*=lift;float y=dot(l,vec3(.2126,.7152,.0722));
       l=mix(vec3(y),l,sat);l*=mix(shadow,light,smoothstep(.02,.5,y))*2.;

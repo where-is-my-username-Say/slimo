@@ -48,3 +48,13 @@ test('the trade ships are really out there: the world moves them, says where the
   const s = a.realm.traffic[0], p = { x: s.x, z: s.z + .5, head: 0, boat: true, kx: 0, kz: 0 }, before = I.setHulls(a.realm.hulls()); assert.equal(I.offHulls(p), true); I.setHulls(before); assert.ok(Math.hypot(p.x - s.x, p.z - s.z) > s.size.B);
   Object.assign(a.p, { x: s.x + 60, z: s.z, tfAt: -9 }); assert.ok(a.realm.view(a.p).tf.some(r => r[0] === 0));
 });
+test('the shipyard stands beside the pier, on level ground, and its slipway is clear of the ship that lies there', () => {
+  const Y = W.trade.yard, P = W.trade.harbour, H = globalThis.SlimoHills; assert.ok(Math.hypot(Y.x - P.x, Y.z - P.z) < 60);
+  const at = [[-7.6, -9], [7.6, -9], [0, 0], [-7.6, 4], [7.6, 4]].map(([a, b]) => { const q = Y.world(a, b); return H.at(q.x, q.z); }); assert.ok(Math.max(...at) - Math.min(...at) < .8, at.join());
+  for (let b = 16; b < 40; b += 3) { const q = Y.world(0, b), g = W.trade.guest, dx = q.x - g.x, dz = q.z - g.z; assert.ok(Math.abs(dx * Math.cos(g.yaw) - dz * Math.sin(g.yaw)) > 11 || Math.abs(dx * Math.sin(g.yaw) + dz * Math.cos(g.yaw)) > 28); }
+});
+test('where a rock meets the water you stop like at a wall, and are never thrown inland', () => {
+  const a = world(); let most = 0; for (const [x, z] of [[-954.6, -113.4], [-672.2, -27.4], [-1441.5, -1442.9], [682.5, 748.1], [1282.5, 1246.3]]) for (let k = 0; k < 8; k++) {
+    Object.assign(a.p, W.nearestWalkable(x, z, .9), { vx: 0, vz: 0, kx: 0, kz: 0, boat: false, out: false }); let old = null; a.run(3, () => { a.p.ix = Math.sin(k * .785); a.p.iz = Math.cos(k * .785); if (old && !a.p.air) most = Math.max(most, Math.hypot(a.p.x - old[0], a.p.z - old[1])); old = [a.p.x, a.p.z]; }); }
+  assert.ok(most < 1.5, String(most));
+});

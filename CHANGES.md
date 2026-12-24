@@ -1,3 +1,7 @@
+# The shipyard moved to the harbour
+
+It floated over a lava beach on the wrong side of the island. Sun rays no longer bleach the buildings or leave blocks around edges, and rocks by the water no longer throw you metres inland. Found with 300 walking bots.
+
 # Ships sail smoothly
 
 Your ship no longer shakes or jumps back, trade ships really sail out there and are solid, and the picture glides when you land.
