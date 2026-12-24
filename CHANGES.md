@@ -2,6 +2,10 @@
 
 x
 
+# x
+
+x
+
 # Buy at every counter
 
 All eighteen street shops in Slimo City sell to you too: hats, food, drinks, trails, colours and more. Zoom into the city on the map to see where they are.

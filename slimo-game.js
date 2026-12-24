@@ -2466,9 +2466,9 @@ function contain(p) {
   }
   for (const o of runCover()) {
     if ((mode === 'public'||state.format==='rogue') && p.air > o.height + .2) continue;
-    const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz);
-    const min = o.r + .83 * p.size;
-    if (d >= min) continue;
+    const dx = p.x - o.x, dz = p.z - o.z, min = o.r + .83 * p.size;
+    if (dx >= min || dx <= -min || dz >= min || dz <= -min) continue;
+    const d = Math.sqrt(dx * dx + dz * dz); if (d >= min) continue;
     p.x = o.x + (d > 0 ? dx / d : 1) * min;
     p.z = o.z + (d > 0 ? dz / d : 0) * min;
     p.kx *= .72;
@@ -3491,8 +3491,9 @@ function houseLimit(ax, ay, az, point) {
 }
 let cameraPinch = 0; // 0 free, 1 with a wall right behind you.
 function cameraLimit(anchorX, anchorY, anchorZ, point) {
-  let first = 1; cameraPinch = 0;
+  let first = 1; cameraPinch = 0; const left = Math.min(anchorX, point.x), right = Math.max(anchorX, point.x), back = Math.min(anchorZ, point.z), front = Math.max(anchorZ, point.z);
   for (const p of runCover()) {
+    { const reach = p.r + .6; if (p.x < left - reach || p.x > right + reach || p.z < back - reach || p.z > front + reach) continue; } // Not between you and the lens.
     if (p.kind === 'wall' && meadowExpansion?.indoors) continue; // Shop walls fold down while you are inside.
     if (p.kind === 'bossrim' && globalThis.SlimoBossland?.inside) continue; // It melts away instead, see slimo-bossland.js.
     const thin = inMeadow() && p.r < 1.05 && p.kind !== 'wall' && p.kind !== 'house', fraction = segmentCircle(anchorX, anchorZ, point.x, point.z, p.x, p.z, p.r + (thin ? .10 : .40));

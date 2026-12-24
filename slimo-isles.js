@@ -1,4 +1,7 @@
 'use strict';
+// The built-in Math.hypot takes any number of values and is slow and wasteful for two or three. The whole game asks it millions of times,
+// so client and server both get a plain one. The same file on both sides, so the worlds stay the same to the last bit.
+if (!Math.hypot.plain) { const all = Math.hypot; Math.hypot = function (a, b, c) { const n = arguments.length; return n === 2 ? Math.sqrt(a * a + b * b) : n === 3 ? Math.sqrt(a * a + b * b + c * c) : all.apply(Math, arguments); }; Math.hypot.plain = true; }
 // The sea and the islands in it: where they lie, where their shores are, who may be where, how a boat moves and where the sea
 // wind blows. Data and rules only, no drawing. Loads before slimo-world.js, which adds the islands to the map.
 globalThis.SlimoIsles = (() => {
