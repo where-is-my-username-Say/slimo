@@ -1,3 +1,7 @@
+# Harbour and beach life
+
+Dockers carry crates at the harbour, somebody always works at the shipyard, and people sunbathe and play on five beaches of the big island.
+
 # x
 
 x
