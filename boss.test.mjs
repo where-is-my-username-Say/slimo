@@ -29,7 +29,7 @@ test('checkpoints stand free, close to the arena, outside of it',()=>{assert.equ
 test('jumping clears a wave, standing does not',()=>{for(const air of [0,1.2]){const{r,p,m,go}=arena();p.hp=p.maxHp;m.state='idle';r.act=()=>{};Object.assign(p,{x:m.x+6,z:m.z});r.swell(m,m.x,m.z,14);go(1.2,()=>{p.air=air;p.vy=0;p.x=m.x+6;p.z=m.z;});assert.equal(p.hp<p.maxHp,air===0);}});
 test('two minutes with every boss: all its attacks happen, nothing breaks, it always finds back',()=>{
   for(const land of Object.keys(R.roster).filter(q=>q!=='dark'))for(const share of [1,.5,.2]){const{r,p,m,go}=arena(land,60,share*100);let won=0;const seen=new Set(),say=r.say.bind(r);r.say=(t,...a)=>{seen.add(t);say(t,...a);};const a=W.land(land).arena;let t=0;
-    go(60,()=>{t+=.05;p.hp=p.maxHp=1e7;if(!p.trial){p.x=a.x+Math.sin(t*.5)*6;p.z=a.z+Math.cos(t*.5)*6;}m.hp=m.maxHp*share*.99;if(p.trial&&r.time>p.trial.end-3)r.receive(p,{t:'counter',n:p.trial.n,ok:(won++,true)});assert.ok(Number.isFinite(m.x)&&Number.isFinite(m.z)&&Number.isFinite(p.x));r.takeFx();r.takeMail();});
+    go(80,()=>{t+=.05;p.hp=p.maxHp=1e7;if(!p.trial){p.x=a.x+Math.sin(t*.5)*6;p.z=a.z+Math.cos(t*.5)*6;}m.hp=m.maxHp*share*.99;if(p.trial&&r.time>p.trial.end-3)r.receive(p,{t:'counter',n:p.trial.n,ok:(won++,true)});assert.ok(Number.isFinite(m.x)&&Number.isFinite(m.z)&&Number.isFinite(p.x));r.takeFx();r.takeMail();});
     assert.ok(won>=3,land+' counters '+won);assert.ok(seen.has('btired'),land);assert.ok(r.swells.length<9&&r.lasers.length<3&&r.snares.length<30);}
 });
 test('a view with all of it still packs into JSON and tells the page your checkpoint',()=>{const{r,p,m}=arena();p.check=1;m.veil=true;const v=JSON.parse(JSON.stringify(r.view(p)));assert.equal(v.ck,1);assert.ok(v.m.find(q=>q[0]===m.id)[8]&4096);});

@@ -6378,7 +6378,7 @@ function updateSocialControls() {
   $('aNova').disabled = disabled;
   $('aNova').title = disabled ? 'Nova works outside town' : '';
   $('aSpit').title = disabled ? 'Playful spit · no damage in town' : 'Spit';
-  setText($('slapActionLabel'), disabled ? 'Play' : globalThis.SlimoFishingUI?.armed ? 'Cast' : globalThis.SlimoFleetUI?.fires ? 'Fire' : 'Slap');
+  setText($('slapActionLabel'), globalThis.SlimoFishingUI?.armed ? 'Cast' : globalThis.SlimoFleetUI?.fires ? 'Fire' : 'Slap');
   $('aSlap').setAttribute('aria-label', disabled ? 'Playful slap' : 'Slap');
   $('publicHint').hidden = !joined;
   if (joined) {

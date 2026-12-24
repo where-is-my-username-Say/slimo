@@ -1,3 +1,7 @@
+# 10.29.0: the first minutes, and the slap chain
+
+Slap people one after the other and a chain begins: every slap counts up, the clock gets shorter, and from five on the watch runs after you. Slap the guard too, or run. When the chain ends you are paid for it, and your best one is kept. A new game starts at once now: one film instead of two (the other one is told later), no skill screen in front of your nose, a first goal right where you stand, and monsters just outside the east gate. The first boss waits until you are level 6, and nobody bites you while somebody talks to you.
+
 # Hold Alt for the mouse
 
 On a computer, holding Alt frees the mouse. Letting it go catches it again.

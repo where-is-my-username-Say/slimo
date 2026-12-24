@@ -52,6 +52,8 @@ globalThis.SlimoStoryUI = (() => {
   function goal() {
     { const s = globalThis.SlimoTradeUI?.goal() || globalThis.SlimoSeaUI?.goal(); if (s) return s; }
     if ((hero().done || 0) < 6 && !X.has(st(), 0)) return null; const n = X.next(hero()); if (!n.ready) return null; const z = n.land && W.zones.find(z => z.id === n.land);
+    // Not strong enough yet: say so, and lead to the small goal instead of into a boss who is far too big.
+    if (n.k === 'mind' && z && hero().level < z.level + 5) return { text: 'Level ' + (z.level + 5) + ' first, then face the ' + R.kinds[n.id].name, run: () => LAND.goalGuide(true) };
     if (n.k === 'mind') return { text: 'Free ' + z.name + ': beat the ' + R.kinds[n.id].name, spot: () => ({ x: z.arena.x, z: z.arena.z, near: 8, name: R.kinds[n.id].name, color: z.color }), zone: z.id };
     if (n.k === 'bench') { const h = W.houses[X.HOUSE - 1]; return { text: tale().house ? 'Put the two halves together at the workbench' : 'Find the door that fits your key', spot: () => ({ x: h.door.x, z: h.door.z, near: 2, name: 'House ' + X.HOUSE, color: 0xffd45c }), zone: 'town', hint: tale().house ? '' : 'A slime in town says: try house ' + X.HOUSE + '.' }; } if (n.k === 'mix') return { text: 'Mix the final spit', run: bench };
     if (n.k === 'castle') { const s = C.stages[n.i], at = C.at(n.i ? C.gates[n.i] - 3 : 268); return { text: n.i < 3 ? 'Castle: beat the ' + R.kinds[n.id].name.replace(/^The /, '') : 'Save your chicken!', spot: () => ({ ...(C.near(me().x, me().z) ? { x: s.x, z: s.z } : C.at(268)), near: 6, name: s.name, color: 0xb070ff }), zone: 'castle' }; } if (n.k === 'end') return { text: 'You have your chicken. What now?', run: choice }; return null;
@@ -83,14 +85,16 @@ globalThis.SlimoStoryUI = (() => {
     } return false;
   }
   function view(q) { S.friends = q.fr || []; }
-  // Once per save, before anything else: the two films.
+  // Once per save, before anything else: the film with the chicken.
   function frame(dt) {
+    document.body.classList.toggle('in-mind', !!S.mind); { const quiet = !!(S.talk || S.mind || F.on); if (quiet || S.held) { if (quiet) LAND.pause(true); else if (!LAND.busy) LAND.pause(false); S.held = quiet || LAND.busy && S.held; } } // Nobody bites you while somebody talks to you.
     const t = S.talk; if (t) { t.chars += dt * 46; setText(line, t.lines[t.at].slice(0, Math.floor(t.chars))); more.style.opacity = t.chars >= t.lines[t.at].length ? 1 : 0; }
     if (S.mind) { const m = S.mind; m.t += dt; F.F.t += dt; F.clear(); F.mind(m.t / m.long, true); if (m.t >= m.long) { S.mind = null; $('film').hidden = true; $('film').classList.remove('light'); m.then(); } }
     const q = S.queue[0]; if (q && !F.on && !S.talk && !S.mind && !globalThis.SlimoLegendUI?.open && (q.wait -= dt) <= 0) { S.queue.shift(); q.run(); }
-    if (mode !== 'public' || !publicRoom.id) { S.queue.length = 0; if (F.on) F.finish(); if (t) { S.talk = null; box.hidden = true; document.body.classList.remove('in-talk'); } return; } if (!seen('films') && !F.on && !LAND.busy && me().hp > 0 && W.home(me().x, me().z) && performance.now() - (S.since ||= performance.now()) > 700) { mark('films'); intro(); }
+    if (mode !== 'public' || !publicRoom.id) { S.queue.length = 0; if (F.on) F.finish(); if (t) { S.talk = null; box.hidden = true; document.body.classList.remove('in-talk'); } return; } if (!seen('films') && !F.on && !LAND.busy && me().hp > 0 && W.home(me().x, me().z) && performance.now() - (S.since ||= performance.now()) > 700) { mark('films'); intro(); } else if (seen('talelater') && !seen('taletold') && !F.on && !S.mind && !S.queue.length && !LAND.busy && LAND.G && SAVE.get().world.level > 3 && me().hp > 0 && W.home(me().x, me().z)) { mark('taletold'); F.play('world'); }
   }
-  function intro(done) { F.play('world', () => F.play('chicken', () => { callout('Save your chicken!', 'The castle is far. First get stronger.', 3.6); done?.(); })); }
+  // The game starts with one film. How the city came to be is told later, when you know the place and come home from your first adventures.
+  function intro(done) { mark('talelater'); F.play('chicken', () => { callout('Save your chicken!', 'The castle is far. First get stronger.', 3.6); done?.(); }); }
   function map(c, to, unit) { // A flag on every land that is free.
     const s = st(), w = c.canvas.width, flag = (x, y, color) => { c.strokeStyle = '#1a1408'; c.lineWidth = unit * 1.5; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 13 * unit); c.stroke(); c.fillStyle = color; c.beginPath(); c.moveTo(x, y - 13 * unit); c.lineTo(x + 10 * unit, y - 9.500 * unit); c.lineTo(x, y - 6 * unit); c.closePath(); c.fill(); c.stroke(); }; X.lands.forEach((id, i) => { if (X.has(s, i)) { const a = W.zones.find(z => z.id === id).arena; flag(to.x(a.x) + 6 * unit, to.z(a.z) - 4 * unit, '#7fe08a'); } });
   }
