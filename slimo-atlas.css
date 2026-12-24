@@ -5,16 +5,16 @@
 #atlas > canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; outline: none; }
 #atlas > canvas:active { cursor: grabbing; }
 .atlas-top { position: absolute; left: max(16px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)); pointer-events: none; }
-.atlas-where { margin: 0; padding: 9px 15px; border-radius: 12px; background: #10212ce0; font-size: 15px; font-weight: 600; }
+.atlas-where { margin: 0; padding: 9px 15px; border-radius: 12px; background: #182428e0; font-size: 15px; font-weight: 600; }
 .atlas-side { position: absolute; right: max(14px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); display: grid; gap: 9px; }
-#atlas .atlas-tool { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 14px; background: #10212ce0; color: #f2f8fb; }
+#atlas .atlas-tool { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 14px; background: #182428e0; color: #f2f8fb; }
 #atlas .atlas-tool svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 #atlas .atlas-tool:active { background: #24414f; }
-.atlas-card { position: absolute; left: max(16px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom)); width: min(330px, calc(100vw - 32px)); max-height: calc(100vh - 90px); overflow: auto; box-sizing: border-box; display: grid; gap: 9px; padding: 13px 15px 15px; border-radius: 16px; background: #10212cf2; font-size: 14.5px; line-height: 1.4; animation: atlas-up .2s ease-out; }
+.atlas-card { position: absolute; left: max(16px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom)); width: min(330px, calc(100vw - 32px)); max-height: calc(100vh - 90px); overflow: auto; box-sizing: border-box; display: grid; gap: 9px; padding: 13px 15px 15px; border-radius: 16px; background: #182428f2; font-size: 14.5px; line-height: 1.4; animation: atlas-up .2s ease-out; }
 .atlas-card[hidden] { display: none; }
 @keyframes atlas-up { from { transform: translateY(14px); opacity: 0; } }
 .atlas-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .atlas-head b { font-size: 18px; font-weight: 700; }
-.atlas-card > span { color: #c4d5de; }
+.atlas-card > span { color: #e8d7b0; }
 #atlas .atlas-shut { width: 34px; height: 34px; padding: 0; border: 0; border-radius: 10px; background: #ffffff14; color: #fff; font-size: 21px; line-height: 1; }
 .atlas-row { display: flex; gap: 8px; } #atlas .atlas-row button { flex: 1; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; font-size: 14.5px; font-weight: 600; }
 #atlas .atlas-go { background: #ffd76a; color: #2a1f08; } #atlas .atlas-go:disabled { background: #ffffff12; color: #a9bbc5; } #atlas .atlas-way { background: #ffffff1c; color: #fff; }
@@ -23,7 +23,7 @@
 @media (prefers-reduced-motion: reduce) { #atlas, .atlas-card { animation: none; } }
 @media (orientation: portrait) { .atlas-card { left: 16px; right: 16px; width: auto; } }
 /* What you can do here: a small dark tag near the thumb, with a round sign in front. It never covers the middle of the picture. */
-html body #landPrompt { left: 50% !important; bottom: max(58px, calc(env(safe-area-inset-bottom) + 50px)) !important; min-height: 44px !important; padding: 0 18px 0 8px !important; display: flex; align-items: center; gap: 10px; border: 0 !important; border-image: none !important; border-radius: 22px !important; background: #12222df0 !important; color: #f4fafc !important; font-size: 15px !important; font-weight: 600 !important; letter-spacing: 0 !important; box-shadow: 0 0 0 1.5px #ffd76a !important; text-shadow: none !important; animation: prompt-in .18s ease-out; }
-html body #landPrompt[hidden] { display: none !important; } html body #landPrompt::before { content: ''; flex: none; width: 30px; height: 30px; border-radius: 50%; background: #ffd76a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c1606' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12h11M12.500 7l5 5-5 5'/%3E%3C/svg%3E") center / 19px no-repeat; } html body #landPrompt:active { background: #22394a !important; } html body #landPrompt kbd { margin: 0; order: -1; }
+html body #landPrompt { left: 50% !important; bottom: max(58px, calc(env(safe-area-inset-bottom) + 50px)) !important; min-height: 44px !important; padding: 0 18px 0 8px !important; display: flex; align-items: center; gap: 10px; border: 0 !important; border-image: none !important; border-radius: 22px !important; background: #19252af0 !important; color: #f4fafc !important; font-size: 15px !important; font-weight: 600 !important; letter-spacing: 0 !important; box-shadow: 0 0 0 1.5px #ffd76a !important; text-shadow: none !important; animation: prompt-in .18s ease-out; }
+html body #landPrompt[hidden] { display: none !important; } html body #landPrompt::before { content: ''; flex: none; width: 30px; height: 30px; border-radius: 50%; background: #ffd76a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c1606' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12h11M12.500 7l5 5-5 5'/%3E%3C/svg%3E") center / 19px no-repeat; } html body #landPrompt:active { background: #2a3f47 !important; } html body #landPrompt kbd { margin: 0; order: -1; }
 body:not(.touch) #landPrompt::before { display: none; } @keyframes prompt-in { from { opacity: 0; transform: translate(-50%, 8px); } }
 @media (orientation: portrait) { html body #landPrompt { bottom: 33% !important; } }

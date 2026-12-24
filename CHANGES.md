@@ -1,3 +1,7 @@
+# Ink and brass
+
+Every button, bar and panel has a new look: dark plates with cut corners, ivory words and brass for what matters. The screen is quieter while you play.
+
 # A tall city full of shops
 
 The houses are three to five floors high now, with balconies, bays and shutters. Eighteen new shops line the streets, each with its own keeper and goods, and the people of the city queue, buy and carry it home.

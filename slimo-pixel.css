@@ -27,7 +27,7 @@ input:not([type=range]):not([type=checkbox]),select,textarea{border:1px solid #0
 .shop-item[aria-pressed="true"] *,.shop-row[aria-pressed="true"] *,.wear[aria-pressed="true"] *,.road-node[aria-pressed="true"] *,.draft-card[aria-pressed="true"] *{color:#101519!important}
 #landHud .coin-dot,.coin-dot{border-radius:10px;background:#f0c46a;box-shadow:inset 0 0 0 3px #b98a3a,0 0 0 2px #101519}
 .bar,.hp,.energy{border-radius:99px!important;overflow:hidden;background:#101519!important;box-shadow:0 0 0 2px #101519} .bar i,.hp i,.energy i,.hp u{border-radius:99px!important}
-.hp{height:13px} .hp i{background:#d4574b!important} .energy{height:6px} .energy i,.energy.full i{background:#7fb4cf!important} .energy.full{box-shadow:0 0 0 2px #fff}
+.hp{height:13px} .hp i{background:#d4574b!important} .energy{height:6px} .energy i,.energy.full i{background:#b5ad99!important} .energy.full{box-shadow:0 0 0 2px #fff}
 .fighter{padding:8px 13px 11px!important} .fighter-name,.fighter-name *{font-family:var(--body)!important;font-weight:400} .fighter-name{margin-bottom:6px}
 #landXp,.bar i{background:#5fb79a} #goalBar{background:#f0c46a!important} #landTarget .bar i{background:#d95c50!important}
 #landHud>span{padding:0 12px!important;height:32px!important} #landGoal{padding:9px 13px 10px!important;min-height:42px!important} #landTarget{padding:8px 13px 10px!important}
