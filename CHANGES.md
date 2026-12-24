@@ -1,3 +1,7 @@
+# Goals that fit your level
+
+Small goals no longer send you into a land that is too hard for you. In Saffra the bath house, the palace, the trade post and the star smith have windows on every side, the arches under the bridges fit together, and a corner behind the palace where you could get stuck is closed. 300 robots walked Saffra and the whole giant island for half an hour of game time.
+
 # 10.29.0: the first minutes, and the slap chain
 
 Slap people one after the other and a chain begins: every slap counts up, the clock gets shorter, and from five on the watch runs after you. Slap the guard too, or run. When the chain ends you are paid for it, and your best one is kept. A new game starts at once now: one film instead of two (the other one is told later), no skill screen in front of your nose, a first goal right where you stand, and monsters just outside the east gate. The first boss waits until you are level 6, and nobody bites you while somebody talks to you.
