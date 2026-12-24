@@ -1,3 +1,7 @@
+# 10.30.0: treasure maps
+
+Your next chest has a map at the bottom. It is a drawn piece of the real world: coast, river, hills, roads, trees, houses, and a red cross. A line on top says how far it is from a place with a name, and the map button turns from cool to warm to hot while you come nearer. A red rag on a stick marks the spot. Slap the ground three times and a chest jumps out with coins, fusion cores and something to wear. More maps are in chests, on elites, and in every bottle you fish out of the water. Every fifth one is golden and pays three times as much. On a computer the key is Y.
+
 # Goals that fit your level
 
 Small goals no longer send you into a land that is too hard for you. In Saffra the bath house, the palace, the trade post and the star smith have windows on every side, the arches under the bridges fit together, and a corner behind the palace where you could get stuck is closed. 300 robots walked Saffra and the whole giant island for half an hour of game time.

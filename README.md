@@ -98,6 +98,7 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-roadlife-ui.js` - draws them, their carts, the lanterns and the rest stops. `cart()` and `haul()` are also for the cart you pull yourself.
 - `slimo-glass.css` - the look of the whole interface: fonts, colours, frames, the first screen. Loaded last.
 - `slimo-home.js` - where your slime sits behind the main menu, and in what light.
+- `slimo-treasure.js`: treasure maps. Where a treasure lies, how the map is drawn, digging it up, what is in the chest.
 - `slimo-chain.js`: the slap chain. Slap people one after the other, the watch runs after you, coins at the end.
 - `slimo-town-moves.js`: how shopkeepers and citizens move, and how they take a slap. The shopkeepers' bodies are in `sculpt/make-town.mjs`, the twenty citizens in `sculpt/make-folk.mjs` (workshop: `sculpt/folk.mjs`), who does what is in `slimo-city.js`.
 - `slimo-film-moves.js`: how the cast and the sets of the films move: the chicken, the rat, flames, a palm. Bodies: `sculpt/make-films.mjs`.

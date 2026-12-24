@@ -126,3 +126,11 @@ html body #landPrompt{border-radius:6px!important} html body #landPrompt::before
 #slapChain.hunted u{background:#e8604a}
 @media(prefers-reduced-motion:no-preference){#slapChain.pop b{animation:chainpop .22s cubic-bezier(.2,1.5,.4,1)}@keyframes chainpop{from{transform:scale(1.32)}}}
 body.in-tree #slapChain,body.shopping #slapChain,body.in-film #slapChain{display:none}
+/* The treasure map: a button beside the rod, and the sheet itself. */
+#tmapButton{right:calc(max(12px,var(--pad-right)) + 140px)}
+#tmapButton span:empty{display:none}
+#tmapButton span{font:600 13px/1 var(--body,inherit)}
+#tmapButton[data-heat="Cool"]{color:#bfe0ea!important}#tmapButton[data-heat="Warm"]{color:#f2c46b!important}#tmapButton[data-heat="Hot"]{color:#f0834a!important}#tmapButton[data-heat="Here!"]{color:#fff!important;background:#b03a28!important}
+html #tmapButton::after{content:'Y'}body.touch #tmapButton::after{content:none}
+#tmapButton.call{box-shadow:0 0 0 1.5px rgba(242,196,107,.9),0 0 14px rgba(242,196,107,.35)!important}
+.tmap{display:grid;justify-items:center}.tmap canvas{width:min(100%,calc(47vh*1.513));height:auto;filter:drop-shadow(0 6px 16px #0009)}
