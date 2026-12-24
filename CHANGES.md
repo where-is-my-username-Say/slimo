@@ -6,25 +6,9 @@ Your ship no longer shakes or jumps back, trade ships really sail out there and 
 
 Dockers carry crates at the harbour, somebody always works at the shipyard, and people sunbathe and play on five beaches of the big island.
 
-# x
-
-x
-
-# x
-
-x
-
 # Buy at every counter
 
 All eighteen street shops in Slimo City sell to you too: hats, food, drinks, trails, colours and more. Zoom into the city on the map to see where they are.
-
-# x
-
-x
-
-# x
-
-x
 
 # People on every island
 
