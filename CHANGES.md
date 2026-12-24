@@ -1,3 +1,7 @@
+# Hold Alt for the mouse
+
+On a computer, holding Alt frees the mouse. Letting it go catches it again.
+
 # Slimo as an app
 
 Install it from the home screen of the game, on phones and computers. A button brings the full screen back whenever it is gone. After F11 or Esc the mouse is caught again by itself.
