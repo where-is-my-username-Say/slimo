@@ -1,6 +1,6 @@
-# x
+# Ships sail smoothly
 
-x
+Your ship no longer shakes or jumps back, trade ships really sail out there and are solid, and the picture glides when you land.
 
 # Harbour and beach life
 
