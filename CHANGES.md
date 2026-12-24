@@ -1,3 +1,7 @@
+# Wanted
+
+After a slap chain of six your face hangs on the lamp posts of Slimo City, with your hat and your colour. The longer your best chain, the bigger the reward on your head.
+
 # Careless bosses
 
 A boss who beats you again and again gets careless: from the second defeat on he hits softer and guards himself less, a little more each time, until you beat him. The watch has a whistle now.

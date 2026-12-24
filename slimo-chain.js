@@ -21,7 +21,7 @@ globalThis.SlimoChain = (() => {
   }
   function over(caught) {
     const n = C.n, h = hero(), best = h.chain || 0; for (const g of C.guards) { g.chase = 0; if (!caught) globalThis.SlimoTalk?.say(g, g.head, any(PUFF), 0, true); } C.guards = []; C.hit.clear(); C.n = 0; C.left = 0; if (box) box.hidden = true; shown = -1; if (n < 3) return;
-    const got = Math.round(pay(n, tier()) * (caught ? .5 : 1)); globalThis.SlimoSave.get().coins += got; if (n > best) h.chain = n; globalThis.SlimoSave.store(); globalThis.SlimoLand?.drawHero();
+    const got = Math.round(pay(n, tier()) * (caught ? .5 : 1)); globalThis.SlimoSave.get().coins += got; if (n > best) { h.chain = n; const W = globalThis.SlimoWanted; if (W && n >= W.FROM && W.rewardOf(n) !== W.rewardOf(best)) setTimeout(() => toast('Your face is on the lamp posts now. Reward: ' + W.rewardOf(n)[1].toLowerCase() + '.'), 2600); } globalThis.SlimoSave.store(); globalThis.SlimoLand?.drawHero();
     callout(caught ? 'Caught!' : title(n) + '!', (caught ? 'The watch keeps half. ' : '') + n + ' slaps, +' + got + ' coins' + (n > best && best ? '. Your best chain' : ''), 2.4); if (!caught && n > 5) particles(state.p[0].x, 1.2, state.p[0].z, 24, 0xffd45c, 3, 6, .8, 'drop');
   }
   function frame(dt, me) {
