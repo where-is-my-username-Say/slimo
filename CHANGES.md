@@ -1,3 +1,7 @@
+# Much smoother
+
+The city is drawn in far fewer steps, things behind houses are not drawn at all, and on slow phones the picture is drawn smaller and made sharp again, so it stays smooth and still looks good.
+
 # Ink and brass
 
 Every button, bar and panel has a new look: dark plates with cut corners, ivory words and brass for what matters. The screen is quieter while you play.

@@ -60,7 +60,10 @@ const SlimoCity = (() => {
       const group = section(0, 0, 200), k = kit(group); Object.assign(last(), { x: q.x, z: q.z });
       // Shutters, beams and goods are a mesh of their own for every two or three houses, and only there when you are near.
       const parts = new Map(); for (const h of q.houses) { const id = Math.round(h.z / 26) + ':' + Math.round(h.x / 26); if (!parts.has(id)) parts.set(id, []); parts.get(id).push(h); }
-      for (const list of HOUSE ? parts.values() : []) { const x = list.reduce((a, h) => a + h.x, 0) / list.length, z = list.reduce((a, h) => a + h.z, 0) / list.length, fine = kit(section(x, z, 58)); for (const h of list) HOUSE.house(at(k, h), at((g, m, X, y, Z, ...more) => fine(g, m, X - x, y, Z - z, ...more), h), h); fine.done().traverse(o => { o.castShadow = false; }); }
+      // The walls and roofs: one mesh for every house, so a house that stands behind another is not drawn at all.
+      const shell = new Map(q.houses.map(h => [h, kit(section(h.x, h.z, 230))])), hull = h => at((g, m, X, y, Z, ...more) => shell.get(h)(g, m, X - h.x, y, Z - h.z, ...more), h);
+      for (const list of HOUSE ? parts.values() : []) { const x = list.reduce((a, h) => a + h.x, 0) / list.length, z = list.reduce((a, h) => a + h.z, 0) / list.length, fine = kit(section(x, z, 58)); for (const h of list) HOUSE.house(hull(h), at((g, m, X, y, Z, ...more) => fine(g, m, X - x, y, Z - z, ...more), h), h); fine.done().traverse(o => { o.castShadow = false; }); }
+      for (const s of shell.values()) s.done();
       for (const [i, s] of q.sheds.entries()) shed(at(k, s), s, i + q.houses[0].n); for (const g of q.gardens) garden(k, g); fences(k, q.fences);
       for (const o of world.props) if (o.district === q.id && park[o.kind]) park[o.kind](at(k, o), o, styleOf(Math.abs(Math.round(o.x))));
       k.done(); label(q.name, '', q.x, 9, q.z, 5.6);

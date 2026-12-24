@@ -3896,7 +3896,9 @@ for (const button of abilityButtons) {
   });
 }
 
-let resolutionScale = 1;
+// How large the world is drawn: slimo-pace.js decides. With effects on, the last step makes it sharp at full size again.
+let resolutionScale = 1; const pace = SlimoPace.make({ start: (() => { try { return +localStorage.slimoPace || 1; } catch { return 1; } })() }); resolutionScale = pace.scale;
+function fitScale() { const own = typeof SlimoGraphics === 'object' && SlimoGraphics.sharpens && settings.quality > 0; if (typeof SlimoGraphics === 'object') SlimoGraphics.scale = own ? resolutionScale : 1; return own ? 1 : resolutionScale; }
 function resizeView() {
   renderer.setSize(innerWidth, innerHeight, false);
   camera.aspect = innerWidth / Math.max(1, innerHeight);
@@ -3905,7 +3907,7 @@ function resizeView() {
 function applySettings(key) {
   globalThis.SlimoOldWalk = settings.oldwalk === true;
   if (key === 'quality' || key === 'adaptive' || !key) {
-    resolutionScale = 1;
+    if (key || !settings.adaptive) { pace.reset(1); resolutionScale = 1; }
     if (typeof SlimoGraphics === 'object') SlimoGraphics.reset();
     updateQuality();
   }
@@ -3922,7 +3924,7 @@ function applySettings(key) {
 }
 function updateQuality() {
   const q = settings.quality;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, [1, 1.25, coarse ? 1.5 : 1.8][q]) * resolutionScale);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, [1, 1.25, coarse ? 1.5 : 1.8][q]) * fitScale());
   renderer.shadowMap.enabled = sun.castShadow = q > 0; // Without castShadow, low quality kept showing the last shadows, frozen in place.
   const size = q === 2 ? 2048 : 1536;
   if (sun.shadow.mapSize.x !== size) {
@@ -3937,15 +3939,13 @@ function updateQuality() {
 let perfTime = 0, perfFrames = 0;
 function samplePerformance(dt) {
   if (document.hidden || dt <= 0) return;
+  if (settings.adaptive && mode !== 'lobby' && !state.paused && !globalThis.SlimoCinema?.on && pace.sample(dt * 1000)) { resolutionScale = pace.scale; if (settings.quality > 0 && typeof SlimoGraphics === 'object' && SlimoGraphics.sharpens) fitScale(); else updateQuality(); try { localStorage.slimoPace = resolutionScale.toFixed(2); } catch {} }
+  if (pace.ease) { pace.state.ease = false; if (settings.adaptive && mode !== 'lobby' && typeof SlimoGraphics === 'object') SlimoGraphics.ease(); }
   perfTime += dt;
   perfFrames++;
   if (perfTime < 2.25) return;
   const fps = perfFrames / perfTime;
   if (settings.fps) $('fps').textContent = Math.round(fps) + ' FPS';
-  if (settings.adaptive && mode !== 'lobby' && !state.paused && fps < (coarse ? 33 : 40) && resolutionScale > .72) {
-    resolutionScale = Math.max(.71, resolutionScale - .095);
-    updateQuality();
-  } else if (settings.adaptive && mode !== 'lobby' && !state.paused && fps < 30 && typeof SlimoGraphics === 'object') SlimoGraphics.ease();
   perfTime = 0;
   perfFrames = 0;
 }

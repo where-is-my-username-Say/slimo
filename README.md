@@ -60,6 +60,7 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-realm-net.js` hosts a world: it steps on its own 50 ms timer, apart from drawing, and seats up to 8 players. `worker.js` uses the same `Realm` class. `server.js` is what Cloudflare starts; it loads `worker.js` and `accounts.mjs` only when needed.
 - `slimo-world.js` places everything; `slimo-places.js`, `slimo-lands.js`, `slimo-trees.js` and `slimo-flora.js` draw it. `slimo-weather.js` makes clouds, rain, puddles and wet stone from the clock.
 - `slimo-acting.js` is how slimes, monsters and citizens move: pure functions of time, tested by `acting.test.mjs`. `slimo-photo.js` and `slimo-photo.css` are photo mode and the postcards, which are kept as `card…` numbers in `save.totals`.
+- `slimo-hide.js` finds what stands behind a house, so it is not drawn (`hide.test.mjs`). `slimo-pace.js` keeps the frame rate up: it draws the world smaller when a phone is too slow, and the last step in `slimo-graphics.js` makes it sharp again (`pace.test.mjs`). In `slimo-meadow-map.js` everything solid is one material, `M.all`, so a house is one draw call.
 - `slimo-townhouse.js` builds the tall town houses and the eighteen shops on their ground floors: windows, balconies, roofs, awnings, goods and signs.
 - `slimo-townlife.js` is the daily life of the townsfolk, tested by `townlife.test.mjs`.
 - `slimo-bakery.js` is all food, drinks and the cupcake. `slimo-hud.css` is what is on the screen in the world. `quests.test.mjs` tests both and every quest.

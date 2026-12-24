@@ -66,7 +66,7 @@ globalThis.SlimoSunlight=(()=>{
     // high: half size and 32 samples, otherwise quarter size and 16. Both pictures are kept from frame to frame.
     function trace(depth,high){
       if(disposed||!supported)return null;const at=aim();if(at.power<.01)return null;
-      renderer.getDrawingBufferSize(size);const part=high?.5:.25,w=Math.max(1,Math.ceil(size.x*part)),h=Math.max(1,Math.ceil(size.y*part));
+      renderer.getDrawingBufferSize(size).multiplyScalar(typeof SlimoGraphics==="object"&&SlimoGraphics.scale||1);const part=high?.5:.25,w=Math.max(1,Math.ceil(size.x*part)),h=Math.max(1,Math.ceil(size.y*part));
       if(!occlusion||occlusion.width!==w||occlusion.height!==h){release();occlusion=target(w,h);scattered=target(w,h);}
       const prior=renderer.getRenderTarget(),o=occlude.uniforms,u=scatter.uniforms,f=camera.far,n=camera.near;
       o.tDepth.value=depth;o.uSunPos.value.set(at.x,at.y);o.uAspect.value=camera.aspect;o.uFar.value=f/(f-n)*(1-n/230); // Further than 230 m is sky.

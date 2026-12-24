@@ -192,7 +192,7 @@ const SlimoGraphics = (() => {
   {
     const seen = new Set();
     groveRoot.traverse(o => { if (!o.isMesh || !o.material?.isMeshStandardMaterial || seen.has(o.material)) return; const m = o.material; seen.add(m);
-      if (m.userData.wall) { rough(m, .62, .62, .3, soil); return; } // Painted walls and beams: trowel marks and grain instead of one flat colour.
+      if (m.userData.wall) { rough(m, .62, .62, .3, soil); if (m.userData.all) patch(m, 'all', s => { s.fragmentShader = s.fragmentShader.replace('(gfxT*gfxD.x+gfxB*gfxD.y)*', '(gfxT*gfxD.x+gfxB*gfxD.y)*lookWall*').replace('diffuseColor.rgb*=mix(.62,1.12,gfxS.b)', 'if(lookWall>.5)diffuseColor.rgb*=mix(.62,1.12,gfxS.b)').replace('mix(1.1,.82,gfxS.a)', 'mix(1.,mix(1.1,.82,gfxS.a),lookWall)'); }); return; } // Painted walls and beams: trowel marks and grain instead of one flat colour.
       if (m.userData.plain) { m.envMapIntensity = .3; return; }
       if (m === grassMat) { m.envMapIntensity = .15; patch(m, 'no ink', shader => { shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a = 0.;'); }); } // Small blades of grass get no ink line.
       else if (m.transparent || m.emissiveIntensity > .5 && m.emissive.getHex()) m.envMapIntensity = .9;
@@ -273,23 +273,23 @@ const SlimoGraphics = (() => {
       }
       d*=1.-dot(c,c)*.42;d+=(fract(sin(dot(gl_FragCoord.xy+fract(time)*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*.013;
       gl_FragColor=vec4(clamp(d,0.,1.),1.);}`);
-  const edges = pass({ src: { value: null }, px: { value: new T.Vector2() } }, `uniform sampler2D src;uniform vec2 px;float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
+  const edges = pass({ src: { value: null }, px: { value: new T.Vector2() }, crisp: { value: .22 } }, `uniform sampler2D src;uniform vec2 px;uniform float crisp;float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
     void main(){vec3 m=texture2D(src,vUv).rgb;float a=L(texture2D(src,vUv+vec2(-1.,-1.)*px).rgb),b=L(texture2D(src,vUv+vec2(1.,-1.)*px).rgb),c=L(texture2D(src,vUv+vec2(-1.,1.)*px).rgb),d=L(texture2D(src,vUv+px).rgb),e=L(m);
       float lo=min(e,min(min(a,b),min(c,d))),hi=max(e,max(max(a,b),max(c,d)));
       vec3 n=texture2D(src,vUv+vec2(0.,px.y)).rgb+texture2D(src,vUv-vec2(0.,px.y)).rgb+texture2D(src,vUv+vec2(px.x,0.)).rgb+texture2D(src,vUv-vec2(px.x,0.)).rgb;
-      if(hi-lo<max(.045,hi*.11)){gl_FragColor=vec4(clamp(m+(m-n*.25)*.22,0.,1.),1.);return;}
+      if(hi-lo<max(.045,hi*.11)){gl_FragColor=vec4(clamp(m+(m-n*.25)*crisp,0.,1.),1.);return;}
       vec2 g=vec2(-((a+b)-(c+d)),(a+c)-(b+d));float k=1./(min(abs(g.x),abs(g.y))+max((a+b+c+d)*.03125,.0078));g=clamp(g*k,-8.,8.)*px;
-      vec3 p=.5*(texture2D(src,vUv-g/6.).rgb+texture2D(src,vUv+g/6.).rgb),q=p*.5+.25*(texture2D(src,vUv-g*.5).rgb+texture2D(src,vUv+g*.5).rgb);float z=L(q);gl_FragColor=vec4(z<lo||z>hi?p:q,1.);}`);
+      vec3 p=.5*(texture2D(src,vUv-g/6.).rgb+texture2D(src,vUv+g/6.).rgb),q=p*.5+.25*(texture2D(src,vUv-g*.5).rgb+texture2D(src,vUv+g*.5).rgb);float z=L(q);vec3 o=z<lo||z>hi?p:q;gl_FragColor=vec4(clamp(o+(o-n*.25)*max(0.,crisp-.22)*.6,0.,1.),1.);}`);
   // The lens of the films: sharp at one distance, softer in front of it and behind. Only used while a film plays.
   const lensPass = pass({ src: { value: null }, depth: { value: null }, lens: { value: new T.Vector2(1, 1) }, at: { value: new T.Vector2(6, 0) }, px: { value: new T.Vector2() } }, `uniform sampler2D src;uniform highp sampler2D depth;uniform vec2 lens,at,px;
     float soft(vec2 u){float n=lens.x-texture2D(depth,u).x*lens.y;return clamp((abs(n*at.x-1.)-.10)*1.25,0.,1.)*at.y*(n*at.x>1.?1.1:1.);}
     void main(){float c=soft(vUv);vec3 sum=texture2D(src,vUv).rgb;float w=1.,turn=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))*6.2832;
       if(at.y>.5)for(int i=0;i<${coarse ? 20 : 32};i++){float k=sqrt((float(i)+.5)/${coarse ? '20' : '32'}.)*at.y,a=turn*.12+float(i)*2.39996;vec2 u=vUv+vec2(cos(a),sin(a))*k*px;float s=soft(u),m=smoothstep(k-1.5,k+.5,max(min(s,c),s*step(c+1.,s)));vec3 q=texture2D(src,u).rgb;m*=1.+2.*smoothstep(.75,1.,dot(q,vec3(.333)));sum+=q*m;w+=m;}
       gl_FragColor=vec4(sum/w,1.);}`);
-  let filmTarget = null;
+  let filmTarget = null, share = 1;
   let targets = null;
   function resize() {
-    renderer.getDrawingBufferSize(size); if (targets && size.equals(old)) return; old.copy(size);
+    renderer.getDrawingBufferSize(size); size.set(Math.max(1, Math.round(size.x * share)), Math.max(1, Math.round(size.y * share))); if (targets && size.equals(old)) return; old.copy(size);
     for (const t of targets ? [targets.scene, targets.ao, targets.ao2, targets.out, ...targets.mips] : []) t.dispose();
     const s = target(size.x, size.y, false, true); s.texture.encoding = T.sRGBEncoding; s.depthTexture = new T.DepthTexture(s.width, s.height, T.UnsignedIntType);
     const mips = []; for (let i = 1; i <= 6; i++) mips.push(target(size.x / 2 ** (i + (coarse ? .6 : 0)), size.y / 2 ** (i + (coarse ? .6 : 0)), true));
@@ -352,7 +352,7 @@ const SlimoGraphics = (() => {
     u.frame.value = { ink: 1, negative: 2, invert: 3 }[document.body.dataset.impactFrame] || 0; u.px.value.set(1 / size.x, 1 / size.y);
     run(finish, targets.out); let picture = targets.out; const film = globalThis.SlimoCinema?.lens;
     if (film && film[1] > 0 && cutback < 2 && !u.frame.value) { if (!filmTarget || filmTarget.width !== size.x || filmTarget.height !== size.y) { filmTarget?.dispose(); filmTarget = target(size.x, size.y); } const q = lensPass.uniforms; q.src.value = targets.out.texture; q.depth.value = depth; q.lens.value.set(u.lens.value.x, u.lens.value.y); q.at.value.set(film[0], film[1] * size.y * .0125); q.px.value.copy(u.px.value); run(lensPass, filmTarget); picture = filmTarget; } else if (!film && filmTarget) { filmTarget.dispose(); filmTarget = null; }
-    edges.uniforms.src.value = picture.texture; edges.uniforms.px.value.set(1 / size.x, 1 / size.y); run(edges, null);
+    edges.uniforms.src.value = picture.texture; edges.uniforms.px.value.set(1 / size.x, 1 / size.y); edges.uniforms.crisp.value = .22 + (1 / share - 1) * .8; run(edges, null);
     renderer.autoClear = clear;
   }
   // Puddles: a real mirror on High, the last picture on Medium, the colours of the sky on Low. The mirror is small, drawn every
@@ -371,6 +371,6 @@ const SlimoGraphics = (() => {
   function nearOther() { const p = fighters[0].root.position; let best = fighters[1].root.visible ? fighters[1] : null, least = 14; if (mode !== 'public') return best; best = null; for (const m of publicRoom.models.values()) { const d = Math.hypot(m.x - p.x, m.z - p.z); if (d < least) { least = d; best = m; } } for (const m of globalThis.SlimoLandView?.all() || []) { const d = Math.hypot(m.x - p.x, m.z - p.z); if (d < least) { least = d; best = m; } } return best; }
   // Called when the frame rate stays low after resolution has already dropped.
   function ease() { if (cutback < 2) { cutback++; return true; } return false; }
-  return { render, join, environment, flash, ease, reset() { cutback = 0; }, rough, get cutback() { return cutback; }, detail, grass: patch.field.push.value, field: patch.field };
+  return { render, join, environment, flash, ease, reset() { cutback = 0; }, get sharpens() { return gl2; }, get scale() { return share; }, set scale(v) { share = v; }, rough, get cutback() { return cutback; }, detail, grass: patch.field.push.value, field: patch.field };
 })();
 globalThis.SlimoFlash = SlimoGraphics.flash;

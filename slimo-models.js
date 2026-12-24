@@ -85,7 +85,7 @@ globalThis.SlimoModels = (() => {
   // b: where and how (as B in slimo-land-view.js). a: what it is doing, see act() below. Gives the bones back, or null.
   function draw(kind, b, a, o = {}) {
     if (!has(kind)) return null; const M = store.get(kind); if (!M?.geo) { want(kind); return null; }
-    const up = o.lift || 0, s = b.s, G = M.geo.boundingSphere; if (o.camera && !seen(o.camera, b.x, b.y + up + G.center.y * s, b.z, G.radius * s + 2.5)) return hidden;
+    const up = o.lift || 0, s = b.s, G = M.geo.boundingSphere; if (o.camera && !seen(o.camera, b.x, b.y + up + G.center.y * s, b.z, G.radius * s + 2.5)) return hidden; if (o.camera && globalThis.SlimoHide?.near && globalThis.SlimoHide.ball(b.x, b.y + up + G.center.y * s + (globalThis.SlimoHills?.frame?.[2] || 0), b.z, G.radius * s + .5)) return hidden;
     const q = take(kind, o.house || scene); q.castShadow = o.shadow !== false; const K = q.skeleton.clear(), near = !o.camera || o.near || M.hi[1] * s * renderer.domElement.height * .5 * o.camera.projectionMatrix.elements[5] > 180 * Math.hypot(b.x - o.camera.position.x, b.y + up - o.camera.position.y, b.z - o.camera.position.z), move = MOVES()[kind]; if (q.geometry !== (near ? M.geo : M.low)) q.geometry = near ? M.geo : M.low; move(K, a); K.done(); Q1.setFromAxisAngle(UP, b.yaw); if (b.lean) Q1.premultiply(b.lean); q.matrix.compose(P1.set(b.x, b.y + up, b.z), Q1, S1.set(s * b.wide, s * b.tall, s * b.wide)); q.matrixWorldNeedsUpdate = true; q.updateMatrixWorld(true);
     const u = q.u; u.uFlash.value = b.white ? .85 : 0; u.uGlow.value = a.heat ?? 1; u.uGone.value = a.gone || 0; if (a.tint) u.uTint.value.setHex(a.tint); else u.uTint.value.setRGB(1, 1, 1); if (o.skin) u.uSkin.value.copy(o.skin); return K;
   }
