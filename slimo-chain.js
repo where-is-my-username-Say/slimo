@@ -15,7 +15,7 @@ globalThis.SlimoChain = (() => {
     if (C.hit.has(s)) return; if (C.guards.includes(s)) { s.chase = s.grab = 0; C.guards.splice(C.guards.indexOf(s), 1); } C.hit.add(s); C.n++; C.left = C.full = time(C.n); globalThis.SlimoLand?.goalChain?.(C.n);
     if (C.n > 1) playSound('upgrade', null, null, Math.min(14, C.n - 2)); if (C.n > 2) { if (!box) ui(); box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop'); }
     if (WATCH.includes(C.n) && folk) { // The nearest guard who has not been slapped, or else somebody brave.
-      const free = folk.filter(q => q !== s && q.head && !C.guards.includes(q) && !C.hit.has(q) && !q.scared && q.air <= 0 && !(q.show < .9) && q.role !== 'sleep' && q.role !== 'hen'), far = q => Math.hypot(q.x - me.x, q.z - me.z) + (q.kind === 'folk-guard' ? 0 : q.kind === 'folk-strong' ? 12 : 26), g = free.filter(q => { const d = Math.hypot(q.x - me.x, q.z - me.z); return d > 6 && d < 40; }).sort((a, b) => far(a) - far(b))[0];
+      const free = folk.filter(q => q !== s && q.head && !C.guards.includes(q) && !C.hit.has(q) && !q.scared && q.air <= 0 && !(q.show < .9) && q.role !== 'sleep' && q.role !== 'hen'), far = q => Math.hypot(q.x - me.x, q.z - me.z) + (/guard|watch/.test(q.kind || '') ? 0 : q.kind === 'folk-strong' ? 12 : 26), g = free.filter(q => { const d = Math.hypot(q.x - me.x, q.z - me.z); return d > 6 && d < 40; }).sort((a, b) => far(a) - far(b))[0];
       if (g) { C.guards.push(g); g.chase = now + 14; g.grab = 0; globalThis.SlimoTalk?.say(g, g.head, any(YELL), 2.4, true); playSound('whistle', g.x, g.z); if (C.n === WATCH[0]) toast('The watch is after you. Do not stop!'); }
     }
   }
@@ -30,6 +30,6 @@ globalThis.SlimoChain = (() => {
     if (C.n < 3) return; if (!box) ui(); if (box.hidden) box.hidden = false; if (shown !== C.n) { shown = C.n; num.textContent = '×' + C.n; name.textContent = title(C.n); } bar.style.transform = 'scaleX(' + Math.max(0, C.left / C.full).toFixed(3) + ')'; box.classList.toggle('hunted', C.guards.length > 0);
   }
   // Where a guard runs to. Called for everyone who has s.chase.
-  function run(s, me, dt, now, walk) { if (now > s.chase || !C.guards.includes(s)) { s.chase = 0; return null; } const a = Math.atan2(me.x - s.x, me.z - s.z), q = walk(s.x + Math.sin(a) * FAST * dt, s.z + Math.cos(a) * FAST * dt, s.size); return { a, x: q.x - s.x, z: q.z - s.z }; }
+  function run(s, me, dt, now, walk) { if (now > s.chase || !C.guards.includes(s)) { s.chase = 0; return null; } if (Math.hypot(me.x - s.x, me.z - s.z) < 1) return { a: Math.atan2(me.x - s.x, me.z - s.z), x: 0, z: 0 }; const a = Math.atan2(me.x - s.x, me.z - s.z), q = walk(s.x + Math.sin(a) * FAST * dt, s.z + Math.cos(a) * FAST * dt, s.size); let x = q.x - s.x, z = q.z - s.z; if (Math.hypot(x, z) > .5) { x = Math.sin(a) * FAST * dt; z = Math.cos(a) * FAST * dt; } /* He stands in a corner: straight out of it. */ return { a, x, z }; }
   return { C, hit, frame, run, pay, time, title };
 })();

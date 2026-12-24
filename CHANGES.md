@@ -1,3 +1,7 @@
+# The watch of Saffra
+
+Saffra has a watch too, and it runs after slappers.
+
 # The magma songs change places
 
 The boss song plays in the magma land now, longer, with a slow middle where the mountain breathes, a second voice and a fire figure. The old song of the land belongs to its boss: it starts as you know it, and an army joins in round after round. The slap chain hides while a window is open, and on an upright phone the health bar has room again.
