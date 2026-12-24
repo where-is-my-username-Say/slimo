@@ -58,3 +58,6 @@ test('where a rock meets the water you stop like at a wall, and are never thrown
     Object.assign(a.p, W.nearestWalkable(x, z, .9), { vx: 0, vz: 0, kx: 0, kz: 0, boat: false, out: false }); let old = null; a.run(3, () => { a.p.ix = Math.sin(k * .785); a.p.iz = Math.cos(k * .785); if (old && !a.p.air) most = Math.max(most, Math.hypot(a.p.x - old[0], a.p.z - old[1])); old = [a.p.x, a.p.z]; }); }
   assert.ok(most < 1.5, String(most));
 });
+test('who lands in the lava or a pond comes out by himself, also where two of them overlap', () => {
+  for (const [x, z] of [[-248.3, -39], [-246, -36.5], [65.7, 183.4], [43.7, 178.2], [36.1, 183.1]]) { const a = world(); Object.assign(a.p, { x, z, boat: false }); a.run(4, () => { a.p.inv = 9; a.p.hp = a.p.maxHp; a.p.ix = 1; a.p.iz = 0; }); assert.ok(W.coverNear(a.p.x, a.p.z, 1).every(c => Math.hypot(c.x - a.p.x, c.z - a.p.z) > c.r + .4), x + ',' + z); }
+});

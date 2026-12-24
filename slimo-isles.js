@@ -151,10 +151,12 @@ globalThis.SlimoIsles = (() => {
   // moves something says first which ones there are. who: whose it is.
   const setHulls = list => { const was = hullsNow; hullsNow = list || []; return was; };
   function offHulls(p, dryLand) {
+    const fromX = p.x, fromZ = p.z;
     const K = p.keel, r = K ? K.B * .82 : 1.5, h = p.head ?? 0, s = Math.sin(h), c = Math.cos(h); let out = false;
     for (const t of K ? [0, .62, -.62] : [0]) { const L = K ? K.L * t : 0, rr = t ? r * .7 : r;
       for (const list of [hullsFixed, hullsNow]) for (const q of list) { if (K && q.who === p.id && q.who !== undefined) continue; let x = p.x + s * L, z = p.z + c * L; const dx = x - q.x, dz = z - q.z; if (Math.abs(dx) > q.L + rr || Math.abs(dz) > q.L + rr) continue; const S = Math.sin(q.yaw), C = Math.cos(q.yaw), a = dx * C - dz * S, b = dx * S + dz * C, A = q.B + rr, B = q.L + rr, u = b / B, v = a / A; if (u * u + v * v >= 1) continue; let a1 = a, b1 = b; if (Math.abs(u) < .94) a1 = (a < 0 ? -1 : 1) * A * Math.sqrt(1 - u * u); else b1 = (b < 0 ? -1 : 1) * B * Math.sqrt(Math.max(0, 1 - v * v)); const da = a1 - a, db = b1 - b; p.x += da * C + db * S; p.z += db * C - da * S; out = true; }
       if (dryLand) continue; const f = floorAt(p.x + s * L, p.z + c * L); if (f.o && !f.o.deck && f.d > -rr) { const o = f.o, w = f.a < 0 ? -1 : 1, da = o.b1 - f.b < o.half - Math.abs(f.a) ? 0 : w * (o.half + rr + .02) - f.a, db = da ? 0 : o.b1 + rr + .02 - f.b; p.x += da * o.c + db * o.s; p.z += db * o.c - da * o.s; out = true; } }
+    if (K && out) { const dx = p.x - fromX, dz = p.z - fromZ, d = Math.hypot(dx, dz), most = 1.3; if (d > most) { p.x = fromX + dx / d * most; p.z = fromZ + dz / d * most; } } // Two big ships slide apart, they do not shoot apart.
     if (out && p.kx !== undefined) { p.kx *= .6; p.kz *= .6; } return out;
   }
 
@@ -162,11 +164,16 @@ globalThis.SlimoIsles = (() => {
   // one of them, or in the sea. Then you stay where you stood, like in a corner. fix: puts someone where they may be. x0, z0: where this step
   // began. Used by the page and by the world, so both say the same.
   const probe = { x: 0, z: 0, kx: 0, kz: 0, vx: 0, vz: 0, air: 0, vy: 0, size: 1, boat: false };
+  const within = p => { for (const c of globalThis.SlimoWorld.coverNear(p.x, p.z, 1)) if (Math.hypot(p.x - c.x, p.z - c.z) < c.r + .5) return true; return false; };
   function settle(p, x0, z0, dt, fix) {
-    const x = p.x, z = p.z; fix(p); if (p.boat || p.air > 0 || p.x === x && p.z === z) return; const x1 = p.x, z1 = p.z, sea = globalThis.SlimoWorld.sea; let bad = Math.hypot(x1 - x, z1 - z) > .9 || sea.atSea(x1, z1) && !sea.atSea(x0, z0);
-    if (!bad) { fix(p); bad = Math.hypot(p.x - x1, p.z - z1) > .12; if (!bad) return; }
-    const q = probe; q.x = x0; q.z = z0; q.kx = q.kz = 0; q.size = p.size; fix(q); if (Math.hypot(q.x - x0, q.z - z0) <= .2) { p.x = x0; p.z = z0; p.kx *= .3; p.kz *= .3; return; }
-    const dx = p.x - x0, dz = p.z - z0, d = Math.hypot(dx, dz), k = Math.min(1, 12 * dt / (d || 1)); p.x = x0 + dx * k; p.z = z0 + dz * k; // Already in the wrong place: out of it, but walking, not jumping.
+    const x = p.x, z = p.z; fix(p); if (p.air > 0 || p.x === x && p.z === z) return;
+    if (p.boat) { if (!p.keel && Math.hypot(p.x - x, p.z - z) > 1.6) { const q = probe; q.x = x0; q.z = z0; q.kx = q.kz = 0; q.size = p.size; q.boat = true; fix(q); q.boat = false; if (Math.hypot(q.x - x0, q.z - z0) < .5) { p.x = q.x; p.z = q.z; p.vx *= .5; p.vz *= .5; p.kx *= .3; p.kz *= .3; } else { const dx = p.x - x0, dz = p.z - z0, k = Math.min(1, 24 * dt / Math.hypot(dx, dz)); p.x = x0 + dx * k; p.z = z0 + dz * k; } } return; } // The little boat between a cliff and the surf.
+    const x1 = p.x, z1 = p.z, sea = globalThis.SlimoWorld.sea; let bad = Math.hypot(x1 - x, z1 - z) > .9 || sea.atSea(x1, z1) && !sea.atSea(x0, z0);
+    if (!bad) { fix(p); bad = Math.hypot(p.x - x1, p.z - z1) > .12 || within(p); if (!bad) return; }
+    const q = probe; q.x = x0; q.z = z0; q.kx = q.kz = 0; q.size = p.size; fix(q); if (Math.hypot(q.x - x0, q.z - z0) <= .2 && !within(q)) { p.x = x0; p.z = z0; p.kx *= .3; p.kz *= .3; return; }
+    // Already in the wrong place, after a jump into a pond or the lava: out of it, but walking, not jumping. Where two of them overlap each one pushes
+    // you into the other for ever, so the way leads to the nearest firm ground.
+    const W = globalThis.SlimoWorld, g = W.isPositionWalkable(p.x, p.z, .5) ? p : W.nearestWalkable(x0, z0, .9), dx = g.x - x0, dz = g.z - z0, d = Math.hypot(dx, dz); if (d > 16) return; const k = Math.min(1, 12 * dt / (d || 1)); p.x = x0 + dx * k; p.z = z0 + dz * k;
   }
 
   // How far inside the shore of an island a point is. Below nothing: in the water.

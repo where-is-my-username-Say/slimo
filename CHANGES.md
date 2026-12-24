@@ -1,3 +1,7 @@
+# Out of the pond
+
+Who jumps into lava or a pond slides out by himself. Two big ships part softly. Found with 300 walking bots.
+
 # The shipyard moved to the harbour
 
 It floated over a lava beach on the wrong side of the island. Sun rays no longer bleach the buildings or leave blocks around edges, and rocks by the water no longer throw you metres inland. Found with 300 walking bots.
