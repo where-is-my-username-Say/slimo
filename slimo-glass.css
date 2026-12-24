@@ -120,12 +120,12 @@ html body #landPrompt{border-radius:6px!important} html body #landPrompt::before
 #slapChain{position:fixed;z-index:31;left:50%;top:calc(env(safe-area-inset-top,0px) + 17vh);transform:translateX(-50%);display:grid;justify-items:center;gap:2px;pointer-events:none;text-shadow:0 1px 4px #000c}
 #slapChain[hidden]{display:none}
 #slapChain b{font:600 clamp(30px,8vmin,54px)/1 var(--display);color:#f6efdd;letter-spacing:.02em}
-#slapChain span{font:600 clamp(12px,2.9vmin,17px)/1.2 var(--body,inherit);color:#e2b866}
+#slapChain span{font:600 clamp(13px,3.1vmin,18px)/1.2 var(--body,inherit);color:#ffe3a6;text-shadow:0 0 3px #000,0 1px 6px #000,0 0 14px #000a}
 #slapChain i{display:block;width:clamp(96px,22vmin,160px);height:3px;margin-top:5px;background:#0009;overflow:hidden}
 #slapChain u{display:block;height:100%;background:#e2b866;transform-origin:0 50%}
 #slapChain.hunted u{background:#e8604a}
 @media(prefers-reduced-motion:no-preference){#slapChain.pop b{animation:chainpop .22s cubic-bezier(.2,1.5,.4,1)}@keyframes chainpop{from{transform:scale(1.32)}}}
-body.in-tree #slapChain,body.shopping #slapChain,body.in-film #slapChain{display:none}
+body.in-tree #slapChain,body.shopping #slapChain,body.in-film #slapChain,body.in-board #slapChain,body.in-bag #slapChain,body.in-index #slapChain,body.reading-map #slapChain,body.in-talk #slapChain{display:none}
 /* The treasure map: a button beside the rod, and the sheet itself. */
 #tmapButton{right:calc(max(12px,var(--pad-right)) + 140px)}
 #tmapButton span:empty{display:none}
@@ -133,4 +133,6 @@ body.in-tree #slapChain,body.shopping #slapChain,body.in-film #slapChain{display
 #tmapButton[data-heat="Cool"]{color:#bfe0ea!important}#tmapButton[data-heat="Warm"]{color:#f2c46b!important}#tmapButton[data-heat="Hot"]{color:#f0834a!important}#tmapButton[data-heat="Here!"]{color:#fff!important;background:#b03a28!important}
 html #tmapButton::after{content:'Y'}body.touch #tmapButton::after{content:none}
 #tmapButton.call{box-shadow:0 0 0 1.5px rgba(242,196,107,.9),0 0 14px rgba(242,196,107,.35)!important}
+@media(orientation:portrait){#tmapButton{right:max(12px,var(--pad-right));top:calc(max(10px,env(safe-area-inset-top)) + 142px)}}
 .tmap{display:grid;justify-items:center}.tmap canvas{width:min(100%,calc(47vh*1.513));height:auto;filter:drop-shadow(0 6px 16px #0009)}
+@media(orientation:portrait){html .in-land #landTop>#landFull{display:none!important}} /* The health bar needs the room. The button is in the menu too. */
