@@ -172,3 +172,4 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 10.27, 10.23.0: ink and brass.** One look for every button, panel and bar: dark plates with cut corners, ivory words, brass for what matters, a new heading letter, and a quieter screen while you play.
 - [x] **Phase 10.28, 10.24.0: faster.** One material for everything solid (a third fewer draw calls in the city), nothing is drawn behind houses, and a smaller picture that is made sharp again when a phone cannot keep up.
 - [x] **Phase 10.29, 10.25.0: people on the islands.** Every village, bazaar, midway and landing has its own people who work, talk, carry, run from monsters and sleep at night; the shops of the city are busier.
+- [x] **Phase 10.30, 10.26.0: buy at every counter.** The eighteen street shops sell to you too, each from a shelf that fits it, and the map shows them when you zoom into the city.
