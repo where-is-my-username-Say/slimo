@@ -6891,17 +6891,9 @@ async function shareInvite() {
     if (error.name !== 'AbortError') await copyInvite();
   }
 }
-async function fullscreen(toggle = false) {
-  if (document.fullscreenElement && toggle) {
-    await document.exitFullscreen?.().catch(() => {});
-    return;
-  }
-  try {
-    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-      await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
-    }
-    if (document.fullscreenElement && screen.orientation?.lock) await screen.orientation.lock('landscape');
-  } catch { /* Browsers that restrict fullscreen use the current viewport. */ }
+async function fullscreen(toggle = false) { // slimo-screen.js knows how every browser wants it.
+  const S = globalThis.SlimoScreen; if (!S) return;
+  try { if (toggle && S.full()) await S.leave(); else if (S.can()) await S.enter(); else if (toggle) S.card(); } catch { /* Browsers that restrict fullscreen use the current viewport. */ }
 }
 function updateOrientation() {
   const blocked = (pending || mode !== 'lobby') && !isLandscape();

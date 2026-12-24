@@ -1,0 +1,4 @@
+// Makes the game installable. It keeps no copy of the game, so you always get the newest one. Without a connection it says so.
+const OFFLINE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Slimo</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#13212b;color:#f3e6cb;font:18px Georgia,serif;text-align:center"><div><h1>No connection</h1><p>Slimo needs the internet to start.</p><button onclick="location.reload()" style="font:inherit;padding:12px 28px;border:0;background:#e8bd62;color:#13212b">Try again</button></div>';
+self.addEventListener('install', () => self.skipWaiting()); self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch', e => { if (e.request.mode === 'navigate') e.respondWith(fetch(e.request).catch(() => new Response(OFFLINE, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }))); });

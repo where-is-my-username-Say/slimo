@@ -3,18 +3,22 @@
 // wheel zooms (slimo-zoom.js), Ctrl locks on. Esc or any open window gives the mouse back. Where a browser does not allow that, dragging
 // still works as before. Loads after slimo-layout.js.
 globalThis.SlimoPC = (() => {
-  const P = { refused: false, want: false, was: 0, told: false, pull: 0, pullAt: 0, room: 0, skip: 0 }, hint = document.createElement('div');
+  const P = { refused: false, ever: false, no: 0, later: 0, want: false, was: 0, told: false, pull: 0, pullAt: 0, room: 0, skip: 0 }, hint = document.createElement('div');
   hint.id = 'mouseHint'; hint.hidden = true; hint.textContent = 'Click or press Ctrl to look around. Esc frees the mouse.'; $('pcHint').after(hint);
   const caught = () => document.pointerLockElement === canvas;
   // Whenever something is open that you click on, the mouse is yours.
-  const windowOpen = () => mode === 'lobby' || !!globalThis.SlimoStoryUI?.busy || !!activeOverlay || state.paused || !['fight', 'countdown'].includes(state.phase) || !!globalThis.SlimoLand?.busy || typeof meadowMapOpen !== 'undefined' && meadowMapOpen || !$('quickChatBar').hidden || document.body.classList.contains('menu-open') || !$('landInvite').hidden || !!globalThis.SlimoPad?.editing;
-  function refuse() { if (!caught()) P.refused = true; }
-  function grab(byClick) { if (P.refused || coarse || caught() || windowOpen() || !canvas.requestPointerLock) return false; P.want = true; try { const r = canvas.requestPointerLock(); r?.catch?.(e => { if (byClick && e?.name !== 'AbortError' && e?.name !== 'InvalidStateError') refuse(); P.want = false; }); } catch { refuse(); } return true; }
+  const windowOpen = () => mode === 'lobby' || !!globalThis.SlimoStoryUI?.busy || !!activeOverlay || state.paused || !['fight', 'countdown'].includes(state.phase) || !!globalThis.SlimoLand?.busy || typeof meadowMapOpen !== 'undefined' && meadowMapOpen || !$('quickChatBar').hidden || document.body.classList.contains('menu-open') || !$('landInvite').hidden || !!globalThis.SlimoPad?.editing || !!globalThis.SlimoScreen?.open;
+  // A browser says no for a second after Esc, F11 or a change of the full screen. That is not a no for ever: we ask again. Only one that has
+  // never said yes, three times in a row, is taken at its word, and even that one is asked again later.
+  function refuse() { if (caught()) return; P.no++; if (!P.ever && P.no >= 3) { P.refused = true; setTimeout(() => { P.refused = false; P.no = 0; }, 20000); } else { clearTimeout(P.later); P.later = setTimeout(() => grab(false), 1250); } }
+  function grab(byClick) { if (P.refused || coarse || caught() || windowOpen() || !canvas.requestPointerLock || !document.hasFocus()) return false; P.want = true; try { const r = canvas.requestPointerLock(); r?.catch?.(e => { P.want = false; if (byClick && e?.name !== 'InvalidStateError') refuse(); }); } catch { P.want = false; if (byClick) refuse(); } return true; }
+  // After the full screen came or went: the mouse goes back to where it was, in the game.
+  const again = () => { if (P.ever && !caught() && !windowOpen()) grab(true); };
   // The game asks this first for every press on the world. True means it was handled here.
   function down(event) { if (event.pointerType !== 'mouse' || coarse) return false; if (caught()) return true; if (P.refused || event.button === 1 || !grab(true)) return false; unlockAudio(); return true; }
-  document.addEventListener('pointerlockerror', () => { if (P.want && document.hasFocus()) refuse(); P.want = false; });
+  document.addEventListener('pointerlockerror', () => { const asked = P.want; P.want = false; if (asked && document.hasFocus()) refuse(); });
   document.addEventListener('pointerlockchange', () => {
-    if (caught()) { P.skip = 2; if (!P.told) { P.told = true; } if (mode === 'public' && P.room !== publicRoom.id) { P.room = publicRoom.id; if (publicRoom.locked) lockOn(false); } }
+    if (caught()) { P.skip = 2; P.ever = true; P.no = 0; clearTimeout(P.later); if (!P.told) { P.told = true; } if (mode === 'public' && P.room !== publicRoom.id) { P.room = publicRoom.id; if (publicRoom.locked) lockOn(false); } }
     else { P.want = false; P.freed = performance.now(); setSlapHeld(false); held.delete('slap'); spitHold = null; }
   });
   document.addEventListener('mousemove', event => {
@@ -32,6 +36,8 @@ globalThis.SlimoPC = (() => {
     if (coarse || event.key !== 'Control' || event.repeat || event.altKey || windowOpen() || event.target.matches?.('input, textarea, select, [contenteditable]')) return; event.preventDefault(); P.ctrl = performance.now();
     if (!caught() && !P.refused) { grab(false); return; } const on = mode === 'public' ? publicRoom.locked : view.lock; lockOn(!on); P.pull = 0;
   });
+  // In the full screen Esc comes to us: it lets the mouse go. Walking on catches it again, so you never need a second click.
+  addEventListener('keydown', event => { if (coarse) return; if (event.key === 'Escape') { P.esc = performance.now(); if (caught() && !windowOpen()) document.exitPointerLock(); return; } if (P.ever && !caught() && !event.repeat && MOVE_KEYS.includes(slimoKey(event)) && !event.target.matches?.('input, textarea, select, [contenteditable]') && performance.now() - (P.esc || -9e9) > 1200) grab(true); });
   // Ctrl and W close a tab. Right after Ctrl the browser asks first.
   addEventListener('beforeunload', event => { if (mode !== 'lobby' && P.ctrl && performance.now() - P.ctrl < 4000) { event.preventDefault(); event.returnValue = ''; } });
   // A button you clicked must not take the next Space or Enter.
@@ -52,5 +58,5 @@ globalThis.SlimoPC = (() => {
     if (coarse) return; const now = windowOpen(); if (now && caught()) { P.back = true; document.exitPointerLock(); } else if (!now && open && P.back) { P.back = false; grab(false); } open = now; keys(now);
     hint.hidden = now || caught() || P.refused || mode === 'lobby'; document.body.classList.toggle('mouse-look', caught());
   }
-  return { down, frame, grab, P, windowOpen, get caught() { return caught(); } };
+  return { down, frame, grab, again, P, windowOpen, get caught() { return caught(); } };
 })();

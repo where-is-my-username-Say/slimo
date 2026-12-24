@@ -1,3 +1,7 @@
+# Slimo as an app
+
+Install it from the home screen of the game, on phones and computers. A button brings the full screen back whenever it is gone. After F11 or Esc the mouse is caught again by itself.
+
 # Saffra grows up
 
 Tall houses, 34 shops with sellers and customers, a board with trade requests at every port, and monsters at sea only on the three ways to the giant island.
