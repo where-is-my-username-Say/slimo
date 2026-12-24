@@ -16,7 +16,7 @@ globalThis.SlimoChain = (() => {
     if (C.n > 1) playSound('upgrade', null, null, Math.min(14, C.n - 2)); if (C.n > 2) { if (!box) ui(); box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop'); }
     if (WATCH.includes(C.n) && folk) { // The nearest guard who has not been slapped, or else somebody brave.
       const free = folk.filter(q => q !== s && q.head && !C.guards.includes(q) && !C.hit.has(q) && !q.scared && q.air <= 0 && !(q.show < .9) && q.role !== 'sleep' && q.role !== 'hen'), far = q => Math.hypot(q.x - me.x, q.z - me.z) + (q.kind === 'folk-guard' ? 0 : q.kind === 'folk-strong' ? 12 : 26), g = free.filter(q => { const d = Math.hypot(q.x - me.x, q.z - me.z); return d > 6 && d < 40; }).sort((a, b) => far(a) - far(b))[0];
-      if (g) { C.guards.push(g); g.chase = now + 14; g.grab = 0; globalThis.SlimoTalk?.say(g, g.head, any(YELL), 2.4, true); playSound('roar', g.x, g.z); if (C.n === WATCH[0]) toast('The watch is after you. Do not stop!'); }
+      if (g) { C.guards.push(g); g.chase = now + 14; g.grab = 0; globalThis.SlimoTalk?.say(g, g.head, any(YELL), 2.4, true); playSound('whistle', g.x, g.z); if (C.n === WATCH[0]) toast('The watch is after you. Do not stop!'); }
     }
   }
   function over(caught) {

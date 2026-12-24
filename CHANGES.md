@@ -1,3 +1,7 @@
+# Careless bosses
+
+A boss who beats you again and again gets careless: from the second defeat on he hits softer and guards himself less, a little more each time, until you beat him. The watch has a whistle now.
+
 # 10.30.0: treasure maps
 
 Your next chest has a map at the bottom. It is a drawn piece of the real world: coast, river, hills, roads, trees, houses, and a red cross. A line on top says how far it is from a place with a name, and the map button turns from cool to warm to hot while you come nearer. A red rag on a stick marks the spot. Slap the ground three times and a chest jumps out with coins, fusion cores and something to wear. More maps are in chests, on elites, and in every bottle you fish out of the water. Every fifth one is golden and pays three times as much. On a computer the key is Y.

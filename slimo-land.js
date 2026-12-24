@@ -55,6 +55,7 @@ globalThis.SlimoLand = (() => {
     if (q.t === 'cool') { G.cool[q.key] = { until: performance.now() + q.wait * 1000, wait: q.wait * 1000 }; return true; }
     if (q.t === 'chest') { goalStep('chest'); globalThis.SlimoTreasure?.chance('chest'); return true; } if (q.t === 'swarm') { goalStep('swarm'); return true; }
     if (q.t === 'moved') { if (!q.ship) view.yaw = view.targetYaw = q.aim; G.place = ''; G.moved = performance.now(); closeShop(true); return true; }
+    if (q.t === 'ease') { const who = R.kinds[q.kind]?.name || 'The boss'; setTimeout(() => toast(q.n > 1 ? who.replace(/^The /, '') + ' is getting careless. Softer hits, weaker guard.' : who.replace(/^The /, '') + ' thinks you are easy. He hits softer now.'), 1200); return true; }
     if (q.t === 'combo') { goalStep('combo'); save().totals.combos = (save().totals.combos || 0) + 1; return true; } if (q.t === 'nope') { toast(q.why); return true; } return false;
   }
   function gain(q) {

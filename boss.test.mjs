@@ -33,3 +33,8 @@ test('two minutes with every boss: all its attacks happen, nothing breaks, it al
     assert.ok(won>=3,land+' counters '+won);assert.ok(seen.has('btired'),land);assert.ok(r.swells.length<9&&r.lasers.length<3&&r.snares.length<30);}
 });
 test('a view with all of it still packs into JSON and tells the page your checkpoint',()=>{const{r,p,m}=arena();p.check=1;m.veil=true;const v=JSON.parse(JSON.stringify(r.view(p)));assert.equal(v.ck,1);assert.ok(v.m.find(q=>q[0]===m.id)[8]&4096);});
+test('a boss who beats you again and again gets careless, until you beat him',()=>{
+  const{r,p,m,go}=arena('meadow',6);r.act=()=>{};const die=()=>{p.hp=1;p.respawnAt=0;p.inv=0;p.lastHit=0;m.state='chase';m.target=1;Object.assign(p,{x:m.x+2,z:m.z});for(let i=0;i<9&&p.hp>0;i++){p.inv=0;r.wound(p,50,m);}assert.equal(p.hp,0,'he hits');p.hp=p.maxHp;};
+  die();assert.equal(r.ease(p,m.kind),0);die();assert.equal(r.ease(p,m.kind),1);assert.ok(r.takeMail().some(q=>q.msg.t==='ease'&&q.msg.kind===m.kind));for(let i=0;i<9;i++)die();assert.equal(r.ease(p,m.kind),4);assert.equal(r.ease(p,'other'),0);
+  const hurt=()=>{let sum=0;p.respawnAt=0;for(let i=0;i<60;i++){p.hp=p.maxHp;p.inv=0;Object.assign(p,{x:m.x+2,z:m.z});const h=p.hp;r.wound(p,20,m);sum+=h-p.hp;}return sum;};const soft=hurt(),keep=p.lost;p.lost=null;const hard=hurt();assert.ok(soft<hard*.7&&soft>hard*.5,soft+' '+hard);p.lost=keep;m.hitBy.set(1,m.maxHp);r.slay(m,p);assert.equal(r.ease(p,m.kind),0);
+});
