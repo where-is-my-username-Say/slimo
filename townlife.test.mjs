@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import './slimo-isles.js'; import './slimo-firm.js'; import './slimo-world.js'; import './slimo-townlife.js';
 const L = globalThis.SlimoTownLife, W = globalThis.SlimoWorld, seeded = (s = 9) => () => (s = s * 16807 % 2147483647) / 2147483647;
 function town(count, seconds, env = {}, each) { const roll = seeded(), list = Array.from({ length: count }, (_, i) => L.settle({ i, side: (i % 7 - 3) * .2, speed: 1 + i % 10 * .08 }, roll)); for (const s of list) s.busy = () => list.filter(q => q.goal.market).length; const e = { night: false, rain: false, roll, ...env }; for (let n = 0; n < seconds * 20; n++) { L.meet(list, e, .05); for (const s of list) L.step(s, .05, e, !!s.talk); each?.(list, n / 20); } return list; }
@@ -14,4 +15,10 @@ test('ten minutes in the city: everybody does several things, goes home and come
 });
 test('at night nearly everyone sleeps at home, and rain sends people indoors', () => {
   const inside = l => l.filter(s => s.state === 'inside').length; assert.ok(inside(town(40, 400, { night: true })) >= 30); assert.ok(inside(town(40, 300, { rain: true })) > inside(town(40, 300)));
+});
+test('eighteen shops line the streets: all different, a keeper for each, and people buy in most of them', () => {
+  assert.equal(W.shops.length, 18); assert.equal(new Set(W.shops.map(s => s.type)).size, 18); assert.ok(W.houses.every(h => h.top >= 11 && h.floors >= 3), 'tall houses');
+  for (const s of W.shops) { assert.ok(W.isPositionWalkable(s.go.x, s.go.z, .7), s.type); assert.ok(!W.isPositionWalkable(s.x, s.z, .3), 'solid counter ' + s.type); assert.ok(W.isPositionWalkable(s.house.door.x, s.house.door.z, .7), 'door free ' + s.type); }
+  const look = readFileSync(new URL('./slimo-townhouse.js', import.meta.url), 'utf8'); new Function(look)(); for (const s of W.shops) { const q = globalThis.SlimoTownhouse.SHOPS[s.type]; assert.ok(q.who && q.says.length >= 2 && q.cloth.length === 2, s.type); assert.ok(look.split(`${s.type}: (p`).length === 3, 'goods and sign ' + s.type); }
+  for (const p of L.places) p.sold = 0; town(60, 900); const open = L.places.filter(p => p.counter && p.sold); assert.ok(open.length >= 13, 'shops with a sale: ' + open.length);
 });

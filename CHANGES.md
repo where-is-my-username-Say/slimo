@@ -1,3 +1,7 @@
+# A tall city full of shops
+
+The houses are three to five floors high now, with balconies, bays and shutters. Eighteen new shops line the streets, each with its own keeper and goods, and the people of the city queue, buy and carry it home.
+
 # Readable prompts
 
 The small tag for boarding, talking and going in is bright enough to read.

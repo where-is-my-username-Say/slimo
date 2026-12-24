@@ -3,7 +3,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { serveLiveClient } from './slimo-live-client.generated.js';
 export { DuelRelay } from './slimo-duel-relay.js';
-const PROTOCOL=30, DUEL_PROTOCOL=8, CAP=50; // The same numbers as in slimo-world.js and worker.js. server.test.mjs compares them.
+const PROTOCOL=31, DUEL_PROTOCOL=8, CAP=50; // The same numbers as in slimo-world.js and worker.js. server.test.mjs compares them.
 const cors={ 'Access-Control-Allow-Origin':'*', 'Access-Control-Allow-Methods':'GET, OPTIONS', 'Content-Type':'application/json' };
 const response=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:cors});
 // A stand-in with the name Cloudflare knows. It hands everything on to the real class as soon as that is loaded.

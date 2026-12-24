@@ -8,7 +8,7 @@ const SlimoCity = (() => {
   function create({ T, root, world, M, kit, section, places, label, picture, shapes }) {
     const { box, tube, taper, cone, pyramid, bead, ball, gem, dome, hoop, gable } = shapes, live = [], hard = g => { const n = g.index ? g.toNonIndexed() : g; n.computeVertexNormals(); return n; };
     const hip = hard(new T.ConeGeometry(Math.SQRT1_2, 1, 4).rotateY(Math.PI / 4).translate(0, .5, 0)), six = hard(new T.CylinderGeometry(.82, 1, 1, 8)), drum = new T.CylinderGeometry(1, 1, 1, 20), horn = hard(new T.ConeGeometry(1, 1, 9).translate(0, .5, 0));
-    const shade = (hex, k) => new T.Color(hex).multiplyScalar(k).getHex(), moving = (geo, m, x, y, z, parent) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; parent.add(o); return o; };
+    const shade = (hex, k) => { const c = new T.Color(hex).multiplyScalar(k); c.r = Math.min(1, c.r); c.g = Math.min(1, c.g); c.b = Math.min(1, c.b); return c.getHex(); }, moving = (geo, m, x, y, z, parent) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; parent.add(o); return o; };
     const paintOf = c => new T.MeshStandardMaterial({ color: c, roughness: .75 });
 
     // ------------------------------------------------------------ parts every house is made of
@@ -27,25 +27,8 @@ const SlimoCity = (() => {
     // Roof tiles as rows of thin strips, with a lighter edge and a ridge.
     function roofing(put, S, x, y, z, w, d, h, along, over = .75) { const turn = along ? Math.PI / 2 : 0, L = (along ? d : w) + over * 1.6, D = (along ? w : d) + over * 2; put(gable, M.tiles, x, y, z, L, h, D, turn, 0, 0, S.roof); for (const s of [-1, 1]) put(box, M.paint, x + (along ? s * D / 2 : 0), y + .04, z + (along ? 0 : s * D / 2), along ? .18 : L + .05, .14, along ? L + .05 : .18, 0, 0, 0, shade(S.roof, .7)); put(box, M.paint, x, y + h + .02, z, along ? .42 : L + .12, .2, along ? L + .12 : .42, 0, 0, 0, shade(S.roof, .66)); for (const e of [-1, 1]) for (const s of [-1, 1]) { const slope = Math.atan2(h, D / 2), len = Math.hypot(h, D / 2); put(box, M.paint, x + (along ? s * D / 4 : e * (L / 2 + .02)), y + h / 2 + .03, z + (along ? e * (L / 2 + .02) : s * D / 4), along ? len : .14, .2, along ? .14 : len, 0, along ? 0 : s * slope, along ? -s * slope : 0, S.trim); } }
 
-    // ------------------------------------------------------------ a house: stone ground floor, timber floors above, steep tiled roof, and its wing
-    function house(put, h) {
-      const n = h.n, S = styleOf(n), w = h.w, d = h.d, F = 2.9, B = .45, floors = h.floors, wall = WALLS[n * 3 % 7], stone = n % 3 === 0, top = B + F * floors, flip = h.yaw === 0 ? 1 : -1;
-      put(box, M.stone, 0, B / 2, 0, w + .2, B, d + .2);
-      for (let f = 0; f < floors; f++) {
-        const grow = f ? .34 : 0, W = w + grow, D = d + grow, y = B + f * F; put(box, !f && stone ? M.stone : M.paint, 0, y + F / 2, 0, W, F, D, 0, 0, 0, !f && stone ? 0xfff6e6 : f ? wall : shade(wall, .94));
-        if (f || !stone) { frame(put, S, 0, y, D / 2 + .03, W, F, 0, f); frame(put, S, 0, y, -D / 2 - .03, W, F, Math.PI, f); for (const e of [-1, 1]) frame(put, S, e * (W / 2 + .03), y, 0, D, F, e * Math.PI / 2, f); }
-        const cols = [-.36, -.12, .12, .36].map(u => u * w); for (const u of cols) { if (!f && Math.abs(u - h.doorX) < 1.9) continue; const p = h.wing ? Math.abs((h.wing.x - h.x) * flip - u) < h.wing.w / 2 + .6 && (h.wing.z - h.z) * flip > 0 : false; if (!p || f >= 1 && floors > 2) pane(put, S, u, y + 1.5, D / 2 + .08, 1.05, 1.2, 0, (n + f) % 3 === 0); pane(put, S, u, y + 1.5, -D / 2 - .08, 1, 1.15, Math.PI); }
-        for (const e of [-1, 1]) for (const u of [-.22, .22]) pane(put, S, e * (W / 2 + .08), y + 1.5, u * d, 1, 1.15, e * Math.PI / 2);
-      }
-      door(put, S, h.doorX, d / 2 + .08, DOORS[n % 5]); if (n % 3 === 1) { put(gable, M.paint, h.doorX, 2.75, d / 2 + .9, 1.9, .9, 2.7, Math.PI / 2, 0, 0, S.roof); for (const e of [-1, 1]) put(box, M.paint, h.doorX + e * 1.15, 1.4, d / 2 + 1.7, .18, 2.8, .18, 0, 0, 0, S.trim); } else awning(put, S, h.doorX, 3.05, d / 2 + .05, 2.5);
-      put(box, M.paint, h.doorX + 1.25, 2.2, d / 2 + .12, .62, .5, .08, 0, 0, 0, 0x3a5f8a);
-      const R = 4.3 + n % 3 * .35; roofing(put, S, 0, top, 0, w, d, R, false); for (const e of [-1, 1]) put(gable, M.paint, e * (w / 2 + .12), top, 0, .2, R * .93, d * .95, 0, 0, 0, wall);
-      if (n % 2) for (const u of [-.24, .24]) { put(box, M.paint, u * w, top + 1.25, d * .3, 1.5, 1.5, 2, 0, 0, 0, wall); put(gable, M.paint, u * w, top + 2, d * .3 + .1, 2.4, .95, 2, Math.PI / 2, 0, 0, S.roof); pane(put, S, u * w, top + 1.3, d * .3 + 1.03, .7, .8); }
-      chimney(put, w * .3 * (n % 2 ? 1 : -1), top + R * .72, -d * .16); if (floors > 2) chimney(put, -w * .32 * (n % 2 ? 1 : -1), top + R * .6, d * .14);
-      const g = h.wing; if (g) { const x = (g.x - h.x) * flip, z = (g.z - h.z) * flip, side = Math.abs(x) > w / 2, H = B + F * (n % 4 === 2 || side ? 2 : 1) + .35, wd = side ? g.d : g.d + .6, zz = side ? z : z - Math.sign(z) * .3; put(box, M.stone, x, B / 2, z, g.w + .2, B, g.d + .2); put(box, M.paint, x, (B + H) / 2, zz, g.w, H - B, wd, 0, 0, 0, shade(wall, .97)); const out = Math.sign(z) || 1;
-        if (side) { for (const e of [1, -1]) { frame(put, S, x, B, e * (g.d / 2 + .03) + z, g.w, H - B, e > 0 ? 0 : Math.PI, 1); for (const u of [-.27, .27]) pane(put, S, x + u * g.w, B + 1.5, z + e * (g.d / 2 + .08), 1, 1.15, e > 0 ? 0 : Math.PI); for (const u of [-.27, 0, .27]) pane(put, S, x + u * g.w, B + 4.3, z + e * (g.d / 2 + .08), 1, 1.15, e > 0 ? 0 : Math.PI, e > 0 && u === 0); } roofing(put, S, x, H, z, g.w, g.d, 3.7, false); }
-        else { frame(put, S, x, B, z + out * (g.d / 2 + .03), g.w, H - B, out > 0 ? 0 : Math.PI, 1); for (const e of [-1, 1]) { frame(put, S, x + e * (g.w / 2 + .03), B, zz, wd, H - B, e * Math.PI / 2, 0); pane(put, S, x + e * (g.w / 2 + .08), B + 1.5, z, 1, 1.15, e * Math.PI / 2); pane(put, S, x + e * g.w * .24, B + 1.5, z + out * (g.d / 2 + .08), 1, 1.2, out > 0 ? 0 : Math.PI, n % 2 === 0); } pane(put, S, x, H + 1.3, z + out * (g.d / 2 + .06), .9, 1, out > 0 ? 0 : Math.PI); roofing(put, S, x, H, z * .5 + zz * .5 - out * 1.2, g.w, g.d + 2.4, 3.3, true); put(gable, M.paint, x, H, z + out * (g.d / 2 - .02), .2, 3.05, g.w * .96, Math.PI / 2, 0, 0, wall); } }
-    }
+    // The houses themselves are in slimo-townhouse.js.
+    const HOUSE = globalThis.SlimoTownhouse?.make({ T, shapes, M, picture, section, world, tools: { shade, styleOf, roofing, frame, WALLS, DOORS, hip, drum } });
 
     // ------------------------------------------------------------ yards and street furniture
     const park = {
@@ -70,15 +53,19 @@ const SlimoCity = (() => {
 
     // House numbers: one picture with all thirty on it, and one mesh of little plates.
     { const map = picture(512, 512, (c, w) => { c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 46px system-ui,sans-serif'; for (let i = 0; i < 36; i++) { const x = (i % 6 + .5) * w / 6, y = (Math.floor(i / 6) + .5) * w / 6; c.fillStyle = '#2f4f78'; c.fillRect(x - 43, y - 43, 86, 86); c.strokeStyle = '#f3e3b8'; c.lineWidth = 5; c.strokeRect(x - 36, y - 36, 72, 72); c.fillStyle = '#fff6dc'; c.fillText(i + 1, x, y + 3); } });
-      if (map) { const pos = [], uv = [], nor = [], idx = []; for (const h of world.houses) { const i = h.n - 1, u = i % 6 / 6, v = 1 - Math.floor(i / 6) / 6, at0 = pos.length / 3; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const p = h.world(h.doorX + 1.25 + a * .33, h.d / 2 + .18); pos.push(p.x, 2.2 + b * .33, p.z); nor.push(Math.sin(h.yaw), 0, Math.cos(h.yaw)); uv.push(u + (a + 1) / 12, v - (1 - b) / 12); } idx.push(at0, at0 + 1, at0 + 2, at0, at0 + 2, at0 + 3); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); const group = section(0, 0, 120); group.add(new T.Mesh(g, new T.MeshStandardMaterial({ map, roughness: .6, side: T.DoubleSide }))); } }
+      if (map) { const pos = [], uv = [], nor = [], idx = []; for (const h of world.houses) { const i = h.n - 1, u = i % 6 / 6, v = 1 - Math.floor(i / 6) / 6, at0 = pos.length / 3; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const p = h.world(h.doorX + a * .3, h.d / 2 + .3); pos.push(p.x, 3.62 + b * .3, p.z); nor.push(Math.sin(h.yaw), 0, Math.cos(h.yaw)); uv.push(u + (a + 1) / 12, v - (1 - b) / 12); } idx.push(at0, at0 + 1, at0 + 2, at0, at0 + 2, at0 + 3); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); const group = section(0, 0, 120); group.add(new T.Mesh(g, new T.MeshStandardMaterial({ map, roughness: .6, side: T.DoubleSide }))); } }
 
     // Each block is one welded group, so a whole quarter costs a handful of draw calls.
     for (const q of world.blocks) {
       const group = section(0, 0, 200), k = kit(group); Object.assign(last(), { x: q.x, z: q.z });
-      for (const h of q.houses) house(at(k, h), h); for (const [i, s] of q.sheds.entries()) shed(at(k, s), s, i + q.houses[0].n); for (const g of q.gardens) garden(k, g); fences(k, q.fences);
+      // Shutters, beams and goods are a mesh of their own for every two or three houses, and only there when you are near.
+      const parts = new Map(); for (const h of q.houses) { const id = Math.round(h.z / 26) + ':' + Math.round(h.x / 26); if (!parts.has(id)) parts.set(id, []); parts.get(id).push(h); }
+      for (const list of HOUSE ? parts.values() : []) { const x = list.reduce((a, h) => a + h.x, 0) / list.length, z = list.reduce((a, h) => a + h.z, 0) / list.length, fine = kit(section(x, z, 58)); for (const h of list) HOUSE.house(at(k, h), at((g, m, X, y, Z, ...more) => fine(g, m, X - x, y, Z - z, ...more), h), h); fine.done().traverse(o => { o.castShadow = false; }); }
+      for (const [i, s] of q.sheds.entries()) shed(at(k, s), s, i + q.houses[0].n); for (const g of q.gardens) garden(k, g); fences(k, q.fences);
       for (const o of world.props) if (o.district === q.id && park[o.kind]) park[o.kind](at(k, o), o, styleOf(Math.abs(Math.round(o.x))));
       k.done(); label(q.name, '', q.x, 9, q.z, 5.6);
     }
+    HOUSE?.signs();
 
     // ------------------------------------------------------------ the market: wings of the shops, stalls, the well and the people's stands
     {
@@ -187,6 +174,22 @@ const SlimoCity = (() => {
       if (n.id === 'alchemist' && gap < 40) { const [x, y, z] = out3(b, [.62, 0, 1.30]); tools.at(x, 1.36, z, .34, .28, .34); tools.ball.put(0x39404c); tools.at(x, 1.49, z, .31, .11, .31); tools.hot.put(0x6fe08a); tools.at(x, 1.55, z, .37, .05, .37); tools.ball.put(0x2a3038); tools.at(x, 1.58, z, .28, .04, .28); tools.hot.put(time % 4.2 < .5 ? 0xff9ad8 : 0x7df0a0); if (gap < 14 && rollFx() < dt * 3) particles(x, 1.7, z, 1, 0x9affc0, .3, 1.4, .8, 'drop'); }
     }
   }
+  // Those behind the counters in the streets. They wave the next one in, hand things over, and now and then they shout.
+  const counters = LIFE.places.filter(p => p.counter).map((p, i) => ({ p, s: p.counter, i, sold: 0, k: 0, talk: 0, look: 0, head: { x: 0, y: 0, z: 0 }, said: i * 3 }));
+  function sellers(tools, dt, time, me) {
+    const L = globalThis.SlimoTownhouse?.SHOPS; if (!L) return; const night = globalThis.SlimoSunlight?.now.night > .8;
+    for (const c of counters) {
+      const s = c.s, gap = Math.hypot(s.x - me.x, s.z - me.z); if (gap > 40) { c.sold = c.p.sold || 0; continue; } const front = s.world(0, 1), wx = front.x - s.x, wz = front.z - s.z; if (typeof camera !== 'undefined' && (camera.position.x - s.x) * wx + (camera.position.z - s.z) * wz < .4) continue; // Seen only from the street.
+      const S0 = L[s.type], here = c.p.slots.map(q => q.who).filter(q => q && q.state === 'busy' && q.goal === c.p), mine = gap < 3.6, sold = (c.p.sold || 0) !== c.sold; if (sold) { c.sold = c.p.sold; c.gave = time; if (gap < 26) { playSound('coin', s.x, s.z); globalThis.SlimoTalk?.icon('heart', c.head.x, c.head.y + .3, c.head.z, .2, 1); } }
+      const gave = time - (c.gave ?? -9) < 1.3, turn = Math.floor(time / 2.3 + c.i * .7), who = mine ? me : here.length ? here[turn % here.length] : null, says = !!who && !mine && turn % 3 !== 2 || time - (c.spoke ?? -9) < 2.2, yaw = s.house.yaw + s.side * Math.PI / 2; c.talk = near1(c.talk, says ? 1 : 0, dt, 9); c.k = near1(c.k, gave || !who && Math.sin(time * .5 + c.i * 2) > .82 ? 1 : 0, dt, 8);
+      const a = who ? clampTo(angleDiff(yaw, Math.atan2((who.x ?? who.px) - s.x, (who.z ?? who.pz) - s.z)), .9) : Math.sin(time * .35 + c.i) * .5; c.look = near1(c.look, a, dt, 5); const slide = Math.sin(time * .22 + c.i * 1.7) * Math.min(.7, s.w / 2 - 1.5), p = s.world(who ? slide * .3 : slide, -.6); if (c.x === undefined) { c.x = p.x; c.z = p.z; } c.x = near1(c.x, p.x, dt, 3); c.z = near1(c.z, p.z, dt, 3); const go = Math.hypot(p.x - c.x, p.z - c.z);
+      Object.assign(c.head, { x: c.x, y: 3.05, z: c.z }); person(tools, S0.who, { x: c.x, y: .92, z: c.z, yaw: yaw + c.look * .7, s: .58, hue: c.i * 3, id: 200 + c.i, t: settings.reduced ? time * .2 : time, p: time * 6, g: go > .05 ? .5 : 0, do: c.k > .02 ? 'wave' : '', k: c.k, talk: c.talk > .04 ? c.talk : 0, look: c.look * .4, near: gap < 8 });
+      if (gap < 15 && time > c.said && !globalThis.SlimoLand?.shopping) { c.said = time + 11 + c.i % 5 * 3; c.spoke = time; if (mine || rollFx() < .6) globalThis.SlimoTalk?.say('seller' + c.i, c.head, any(S0.says), 2.4); }
+      // What is being handed over goes from one to the other.
+      if (gave && c.p.last) { const f = Math.min(1, (time - c.gave) / .7), q = c.p.last; tools.at(c.x + (q.px - c.x) * f, 1.6 + Math.sin(f * 3.14) * .5, c.z + (q.pz - c.z) * f, .26, .24, .22, yaw); if (f < 1) tools.cube.put(S0.cloth[0]); }
+    }
+    void night;
+  }
   const clampTo = (v, m) => v < -m ? -m : v > m ? m : v;
   // One citizen. go: how fast it walks, act: what it is doing, say: its turn to talk.
   function townsman(tools, s, dt, time, q) {
@@ -206,7 +209,7 @@ const SlimoCity = (() => {
   function apart(s, crowd, dt) { s.ax ??= 0; s.az ??= 0; let x = 0, z = 0; const own = s.size * s.big + .12, px = s.x + s.ax, pz = s.z + s.az, off = (cx, cz, need, w = 1) => { const dx = px - cx, dz = pz - cz, d = Math.hypot(dx, dz) || .01; if (d < need) { x += dx / d * (need - d) * w; z += dz / d * (need - d) * w; } }; for (const c of W.coverNear(px, pz, 2)) off(c.x, c.z, c.r + own); for (const p of beds) off(p.x, p.z, p.r + own); for (const q of crowd) if (q !== s && !(q.show < .5) && Math.abs(q.x - s.x) < 2) off(q.x + (q.ax || 0), q.z + (q.az || 0), own + q.size * q.big, .5); const f = Math.min(1, dt * 8); s.ax += (x ? x * f : -s.ax * Math.min(1, dt * 1.2)); s.az += (z ? z * f : -s.az * Math.min(1, dt * 1.2)); const l = Math.hypot(s.ax, s.az); if (l > 1.6) { s.ax *= 1.6 / l; s.az *= 1.6 / l; } }
 
   function citizens(tools, dt, time, me) {
-    if (!W.home(me.x, me.z, 45)) return; MODEL ||= globalThis.SlimoModels; keepers(tools, dt, time, me); const { at, body, white, dark, floor, cube, ball, spike } = tools, few = [28, 60, COUNT][settings.quality], TALK = globalThis.SlimoTalk, night = globalThis.SlimoSunlight?.now.night > .5, own = fighters[0], rolling = me.dashTime > 0 || Math.hypot(own.vx || 0, own.vz || 0) > 9;
+    if (!W.home(me.x, me.z, 45)) return; MODEL ||= globalThis.SlimoModels; keepers(tools, dt, time, me); sellers(tools, dt, time, me); const { at, body, white, dark, floor, cube, ball, spike } = tools, few = [28, 60, COUNT][settings.quality], TALK = globalThis.SlimoTalk, night = globalThis.SlimoSunlight?.now.night > .5, own = fighters[0], rolling = me.dashTime > 0 || Math.hypot(own.vx || 0, own.vz || 0) > 9;
     const crowd = folk.slice(0, few); for (const s of crowd) s.head ||= { x: 0, y: 0, z: 0 }; slapped(me, crowd.filter(s => !(s.show < .6)).concat(guests));
     const env = { night, rain: (globalThis.SlimoWeather?.now.fall || 0) > .25, roll: rollFx }, out = crowd.filter(s => s.home); LIFE.meet(out, env, dt); for (const s of out) s.go = LIFE.step(s, dt, env, s.scared > 0 || s.dizzy > 0 || s.air > 0 || !!s.talk || s.role !== 'hen' && s.show > .9 && s.calm > .5);
     for (const s of crowd) {

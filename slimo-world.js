@@ -118,13 +118,22 @@ globalThis.SlimoWorld = (() => {
   };
   const pave = (px, pz, r = .5) => stampOn(px, pz, r, PLAZA), stampOn = (px, pz, r, kind) => eachCell(px, pz, r, c => { if (c >= 0 && grid[c] === FREE) grid[c] = kind; });
   for (const q of blocks) for (const [n, px, pz, w, d, face, wing] of PLAN[q.id]) {
-    const h = { id: 'h' + n, n, name: 'House ' + n, district: q.id, x: px, z: pz, w, d, yaw: FACE[face], floors: n % 5 === 3 || n === 8 || n === 22 ? 3 : 2, wing: wing && { x: wing[0], z: wing[1], w: wing[2], d: wing[3] } }; h.world = local(h);
-    // The door sits in the middle of the part of the front that no wing covers.
+    const h = { id: 'h' + n, n, name: 'House ' + n, district: q.id, x: px, z: pz, w, d, yaw: FACE[face], floors: 3 + (n * 7 + (n >> 2)) % 3, wing: wing && { x: wing[0], z: wing[1], w: wing[2], d: wing[3] } }; h.world = local(h);
+    // A ground floor of 4.3 m, 3.5 m for every floor above it. top: where the roof begins. The wing is lower.
+    h.top = .5 + 4.3 + 3.5 * (h.floors - 1); if (wing) h.wing.top = .5 + 4.3 + 3.5 * Math.max(0, h.floors - 3 + (n % 2)); // The door sits in the middle of the part of the front that no wing covers.
     h.doorX = 0; if (wing) { const front = h.yaw === 0 ? 1 : -1, over = (wing[1] - pz) * front > d / 2 - .1; if (over) h.doorX = (wing[0] > px ? -1 : 1) * front * (w / 2 - (w - wing[2]) / 2 + .1); }
-    block(px, pz, w, d, 7, h.name); if (wing) block(wing[0], wing[1], wing[2], wing[3], 6, h.name + ' wing');
+    block(px, pz, w, d, h.top, h.name); if (wing) block(wing[0], wing[1], wing[2], wing[3], 6, h.name + ' wing');
     h.door = h.world(h.doorX, d / 2 + 1.3); for (let lz = d / 2 + .5; lz < d / 2 + 9; lz += .6) { const p = h.world(h.doorX, lz); if (![FREE, PLAZA].includes(at(p.x, p.z))) break; pave(p.x, p.z, .9); }
     houses.push(h); q.houses.push(h);
   }
+  // Eighteen shops on the ground floors along the streets: an open front with a counter, somebody behind it, and room to stand before it.
+  // side 0: the front of the house, 1 and -1: its right or left wall. u: where along that wall, w: how wide.
+  const shops = [[1, 'candles', 'Wax Works'], [2, 'cheese', 'The Holey Wheel'], [5, 'books', 'Page Turner'], [8, 'toys', 'Boing!'], [9, 'flowers', 'Petal and Stem'], [10, 'pots', 'Crackpots'], [21, 'sweets', 'Sticky Business'], [22, 'clocks', 'Tick and Tock'], [23, 'hats', 'Above You'], [26, 'tea', 'Hot Leaves'], [29, 'fruit', 'Round Things'], [30, 'carpets', 'Underfoot'], [4, 'lamps', 'Bright Ideas', 1], [6, 'music', 'Ding Dong', -1], [24, 'pies', 'Pie Eyed', -1], [27, 'soap', 'Slippery', 1], [13, 'honey', 'Buzz'], [18, 'shoes', 'Shoes. Why?']].map(([n, id, name, side = 0]) => {
+    const h = houses.find(h => h.n === n), W1 = side ? h.d : h.w, left = h.doorX + 1.3, right = -h.doorX + 1.3, room = side ? W1 - 1.6 : Math.max(W1 / 2 - left, W1 / 2 - right) - .5, sw = Math.min(side ? 5.6 : 4.9, room), e = W1 / 2 - left >= W1 / 2 - right ? 1 : -1, u = side ? 0 : e > 0 ? (left + W1 / 2 - .4) / 2 : -(right + W1 / 2 - .4) / 2, out = side ? h.w / 2 : h.d / 2, wingAt = h.wing && !side ? (h.wing.x - h.x) * (h.yaw === 0 ? 1 : -1) : null;
+    const s = { id: 's' + n, n, type: id, name, side, u, w: sw, house: h }; s.yaw = h.yaw + side * RIGHT; void wingAt;
+    // From the shop to the world: a along the counter, b out to the street, 0 is the wall.
+    s.world = (a, b) => side ? h.world(side * (out + b), -side * (u + a)) : h.world(u + a, out + b); const c = s.world(0, .3); s.x = c.x; s.z = c.z; for (let a = -sw / 2 + .45; a < sw / 2; a += .95) { const p = s.world(a, .35); solid(p.x, p.z, .52, 1.3, 'housecounter'); } s.go = s.world(0, 1.7); h.shop = s; return s;
+  });
   // Paths through the yards, from street to street.
   for (const s of [-1, 1]) for (const t of [-1, 1]) { for (let d = 6; d < 66; d += .7) pave(s * d, t * 48.2, 1.2); for (let d = 32; d < 48; d += .7) { pave(s * 48.6, t * d, 1.1); pave(s * (t < 0 && s > 0 || t > 0 && s < 0 ? 32.1 : 25), t * d, 1.1); } for (let d = 5; d < 26; d += .7) pave(s * 48.6, t * d, 1.1); }
   // Gardens, fences and sheds.
@@ -532,7 +541,7 @@ globalThis.SlimoWorld = (() => {
     // Last: the solid parts of things a robot could walk into (slimo-firm.js). Whoever stands in one of them moves aside.
     const firm = globalThis.SlimoFirm || []; if (GIANT) { for (const [px, pz, r, height] of firm) add({ kind: 'firm', x: px, z: pz, r, height }); for (const l of [nodes, chests]) for (const n of l) { const c = l === nodes ? .9 : .5; if (coverNear(n.x, n.z, 5).some(o => o.kind === 'firm' && Math.hypot(o.x - n.x, o.z - n.z) < o.r + c)) Object.assign(n, nearestWalkable(n.x, n.z, 1.1)); } }
   }
-  return Object.freeze({ x, z, wide: 2 * x + 342, deep: 2 * z + 342, isles, stacks, shore, ways, wayAt, onWay, stops, posts, trade, boathouse, land: id => zones.find(q => q.id === id) || isles.find(q => q.id === id), sea: (sea ||= ISLES.join({ x, z, castle })), castle, ring, rocks, trees, cover, structures, landmarks, town, zones, zoneAt, wildAt, landAt, roads, spurs, roadDistance, buildings, buildingAt, stands, houses, towers, gates, blocks, bridges, stream, lava, boards, fissures, ice, banks, npcs, props, lamps, ponds, walls, nodes, chests, totems, shrines, secrets, dens, checkpoints, plaza, home, inTown, coverNear, isPositionWalkable, nearestWalkable, grid: { width: GW, height: GH, at, kinds: { FREE, SOLID, WATER, ROAD, PLAZA, KEEP } }, spells, passives, stat, buildKeys, cleanBuild, insideRing, wallSegments,
+  return Object.freeze({ x, z, wide: 2 * x + 342, deep: 2 * z + 342, isles, stacks, shore, ways, wayAt, onWay, stops, posts, trade, boathouse, land: id => zones.find(q => q.id === id) || isles.find(q => q.id === id), sea: (sea ||= ISLES.join({ x, z, castle })), castle, ring, rocks, trees, cover, structures, landmarks, town, zones, zoneAt, wildAt, landAt, roads, spurs, roadDistance, shops, buildings, buildingAt, stands, houses, towers, gates, blocks, bridges, stream, lava, boards, fissures, ice, banks, npcs, props, lamps, ponds, walls, nodes, chests, totems, shrines, secrets, dens, checkpoints, plaza, home, inTown, coverNear, isPositionWalkable, nearestWalkable, grid: { width: GW, height: GH, at, kinds: { FREE, SOLID, WATER, ROAD, PLAZA, KEEP } }, spells, passives, stat, buildKeys, cleanBuild, insideRing, wallSegments,
     starterBuild: Object.freeze({power:2,swift:2,colossus:1,guard:1,fire:1,frost:1}),
-    spawn: Object.freeze({x: 0, z: 18.5}), protocol: 30, duelProtocol: 8, playerBytes: 40, buildPoints: 18 });
+    spawn: Object.freeze({x: 0, z: 18.5}), protocol: 31, duelProtocol: 8, playerBytes: 40, buildPoints: 18 });
 })();
