@@ -39,3 +39,12 @@ test('hulls are hard: no boat goes through a ship, a big ship does not go throug
   const a = sea(sailor(1)); I.setHulls([{ x: 0, z: 0, yaw: 0, L: 26, B: 8, who: 77 }]); for (let i = 0; i < 40; i++) { const t = i / 40 * 6.283, p = { x: Math.sin(t) * 6, z: Math.cos(t) * 20, boat: true, kx: 0, kz: 0 }; I.offHulls(p); assert.ok((p.x / 8) ** 2 + (p.z / 26) ** 2 > 1.02, 'out of it'); const big = { x: Math.sin(t) * 60, z: Math.cos(t) * 60, boat: true, keel: F.sizes[1], head: t + Math.PI + .3, id: 1 }; for (let k = 0; k < 120; k++) { const l = Math.hypot(big.x, big.z) || 1; big.x -= big.x / l * .8; big.z -= big.z / l * .8; I.offHulls(big); } assert.ok((big.x / 9.5) ** 2 + (big.z / 28) ** 2 > 1, 'big ' + i); }
   Object.assign(a.p, W.nearestWalkable(-134, 300, 1)); a.run(.2); const m = a.realm.lies(a.p); assert.ok(m); a.run(3); assert.deepEqual(a.realm.lies(a.p), m); a.realm.traffic && assert.ok(a.realm.view(a.p) && a.realm.traffic.length === 8);
 });
+test('the room leaves the list of hulls as it was: alone, the picture shares it, and its own ship must not be in there', () => {
+  const a = sea(sailor(2)), I = globalThis.SlimoIsles, mine = [{ x: 9, z: 9, yaw: 0, L: 1, B: 1, who: 'picture' }], before = I.setHulls(mine);
+  a.run(1); assert.equal(I.setHulls(before), mine);
+});
+test('the trade ships are really out there: the world moves them, says where they are, and nobody sails through one', () => {
+  const a = sea(sailor(2)), I = globalThis.SlimoIsles; a.run(1); assert.equal(a.realm.traffic.length, globalThis.SlimoSeaLife.FLEET.length);
+  const s = a.realm.traffic[0], p = { x: s.x, z: s.z + .5, head: 0, boat: true, kx: 0, kz: 0 }, before = I.setHulls(a.realm.hulls()); assert.equal(I.offHulls(p), true); I.setHulls(before); assert.ok(Math.hypot(p.x - s.x, p.z - s.z) > s.size.B);
+  Object.assign(a.p, { x: s.x + 60, z: s.z, tfAt: -9 }); assert.ok(a.realm.view(a.p).tf.some(r => r[0] === 0));
+});

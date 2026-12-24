@@ -3567,6 +3567,11 @@ function aimCamera(dt, realDt) {
     if (view.pinch > .01) { const ahead = 3.6 - 1.1 * Math.min(1, view.pinch); normalTarget.lerp(pinchTarget.set(view.anchorX + fx * ahead, .55 + own.air * .6, view.anchorZ + fz * ahead), Math.min(1, view.pinch * 1.9)); }
     cameraSpot.copy(normalSpot);
     cameraTarget.copy(normalTarget);
+    if (view.slideX || view.slideZ) {
+      const left = Math.hypot(view.slideX, view.slideZ) < .02 ? 0 : 1 - damp(5.5, realDt);
+      view.slideX *= left; view.slideZ *= left;
+      cameraSpot.x += view.slideX; cameraSpot.z += view.slideZ; cameraTarget.x += view.slideX; cameraTarget.z += view.slideZ;
+    }
     globalThis.SlimoFleetUI?.lens(cameraSpot, cameraTarget, realDt); globalThis.SlimoFishingUI?.lens(cameraSpot, cameraTarget, realDt); globalThis.SlimoGamesUI?.lens(cameraSpot, cameraTarget, realDt);
     fov += racing * 4.4 + view.fov;
     if (state.phase === 'countdown' && !settings.reduced) fov += smooth(1, 2.8, state.wait) * 4;
@@ -3622,6 +3627,7 @@ function aimCamera(dt, realDt) {
   globalThis.SlimoCinema?.aim(camera);
   globalThis.SlimoPhoto?.aim(camera);
   SlimoHills.clip(camera, stand.x, stand.z, inMeadow() && !globalThis.SlimoCinema?.on && !globalThis.SlimoBag?.open);
+  if (inMeadow() && !globalThis.SlimoCinema?.on && !globalThis.SlimoBag?.open) globalThis.SlimoFleetUI?.cut(camera);
   camera.updateMatrixWorld();
 }
 function visualDelta(realDt) {
@@ -6078,10 +6084,15 @@ function receiveRoomState(packet) {
   state.bullets = packet.bullets;
   const authoritative = roomPose(meta, current);
   const previous = room.prediction;
-  const near = previous && Math.hypot(previous.x - current.x, previous.z - current.z) < 2.2 &&
-    current.hp > 0 && !current.stun && previous.hp > 0;
   while (room.history[0]?.sequence <= packet.ack) room.history.shift();
+  // How far you may be ahead of the world. A ship is fast, so on a slow line it is honestly many metres ahead: without this it was pulled back
+  // to where it had been, again and again.
+  let reach = 2.2;
+  if (moveKind.boat && previous) { for (const frame of room.history) reach += frame.dt * 34; reach = Math.min(18, reach + 1.7); }
+  const near = previous && Math.hypot(previous.x - current.x, previous.z - current.z) < reach &&
+    current.hp > 0 && !current.stun && previous.hp > 0;
   const simulated = { ...authoritative, ...moveKind, predictedDash: 0, dashInput: previous?.dashInput ?? inputCounts.dash };
+  if (previous) { simulated.keel = previous.keel; simulated.head = previous.head; } // The ship you steer: how long it is, where it points.
   if (near) {
     if (previous.predictedDash > now && current.dashTime <= 0) {
       simulated.dashTime = previous.dashTime;
@@ -6097,6 +6108,10 @@ function receiveRoomState(packet) {
     fighters[0].x = simulated.x;
     fighters[0].z = simulated.z;
     if (!current.knockedOut) fighters[0].rag = null;
+    // Up onto the ship or off it onto the beach: the picture glides after you. From further away it cuts.
+    const slideX = view.anchorX - simulated.x, slideZ = view.anchorZ - simulated.z, glide = previous && !previous.knockedOut && !current.knockedOut && Math.hypot(slideX, slideZ) < 45;
+    view.slideX = glide ? slideX + (view.slideX || 0) : 0;
+    view.slideZ = glide ? slideZ + (view.slideZ || 0) : 0;
     view.anchorX = simulated.x;
     view.anchorZ = simulated.z;
     view.fresh = true;
@@ -6273,6 +6288,7 @@ function animatePublic(dt, time) {
     else if (p.emote) p.emoteAge += step;
     AIR.step(p,input,step,[],{emit(){},hit(){},canHarm:()=>false});
     drivePlayer(p, input, step);
+    if (p.boat) globalThis.SlimoFleetUI?.bow(p, step);
     if (!p.attack && p.stun <= 0 && input.ready) p.r = input.aim;
     if(!SlimoNetwork.stationary(input,p))room.history.push({ sequence: room.sequence + 1, input, dt: step });
     else room.history.length=0;
