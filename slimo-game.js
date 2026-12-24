@@ -3478,11 +3478,11 @@ function houseLimit(ax, ay, az, point) {
   const far = globalThis.SlimoGiant?.near(ax, az) && WORLD.inTown(ax, az, 6); if (!inMeadow() || !WORLD.houses || !far && Math.max(Math.abs(ax), Math.abs(az)) > WORLD.town.half + 4) return 1;
   if (far) saffraBoxes ||= SlimoGiant.boxes.map(h => ({ x: h.x, z: h.z, w: h.w / 2, d: h.d / 2, c: Math.cos(h.yaw || 0), s: Math.sin(h.yaw || 0), top: h.high, roof: h.high + 1 }));
   cityBoxes ||= [...WORLD.buildings.map(b => ({ b, x: b.x, z: b.z, w: b.w / 2, d: b.d / 2, c: Math.cos(b.yaw), s: Math.sin(b.yaw), top: 7.9, roof: 11.4 })), ...WORLD.houses.map(h => ({ x: h.x, z: h.z, w: h.w / 2, d: h.d / 2, c: Math.cos(h.yaw || 0), s: Math.sin(h.yaw || 0), top: h.top, roof: h.top + 3 })),
-    ...WORLD.houses.concat(WORLD.buildings).filter(h => h.wing).map(h => ({ x: h.wing.x, z: h.wing.z, w: h.wing.w / 2, d: h.wing.d / 2, c: 1, s: 0, top: h.wing.top || 3.6, roof: (h.wing.top || 3.6) + 2 }))];
+    ...WORLD.houses.concat(WORLD.buildings).filter(h => h.wing).map(h => ({ x: h.wing.x, z: h.wing.z, w: h.wing.w / 2, d: h.wing.d / 2, c: 1, s: 0, top: h.wing.top || 3.6, roof: (h.wing.top || 3.6) + 2 })), ...WORLD.shops.map(s => { const p = s.world(0, .95); return { x: p.x, z: p.z, w: s.w / 2, d: .95, c: Math.cos(s.yaw), s: Math.sin(s.yaw), low: 2.7, top: 4.4 }; })]; // The awnings of the shops: the camera stays below them.
   let first = 1; const dx = point.x - ax, dy = point.y - ay, dz = point.z - az;
   for (const q of far ? saffraBoxes : cityBoxes) {
     if (Math.abs(q.x - ax) > 34 || Math.abs(q.z - az) > 34 || q.b?.inside(ax, az, 0)) continue; const ox = ax - q.x, oz = az - q.z, x = ox * q.c - oz * q.s, z = ox * q.s + oz * q.c, vx = dx * q.c - dz * q.s, vz = dx * q.s + dz * q.c;
-    for (const [grow, low, high] of [[.3, -1, q.top], [1.15, q.top - .7, q.roof]]) {
+    for (const [grow, low, high] of q.low ? [[0, q.low, q.top]] : [[.3, -1, q.top], [1.15, q.top - .7, q.roof]]) {
       let a = 0, b = 1; for (const [o, v, l, h] of [[x, vx, -q.w - grow, q.w + grow], [ay, dy, low, high], [z, vz, -q.d - grow, q.d + grow]]) { if (Math.abs(v) < 1e-6) { if (o < l || o > h) a = 2; continue; } const m = (l - o) / v, n = (h - o) / v; a = Math.max(a, Math.min(m, n)); b = Math.min(b, Math.max(m, n)); }
       if (a < b && a > 0 && a < first) first = a;
     }

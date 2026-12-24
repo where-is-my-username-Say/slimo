@@ -96,7 +96,7 @@ globalThis.SlimoRoadLifeUI = (() => {
     }
     for (const q of W.stops) { const k = q.keeper, gap = Math.hypot(q.x - me.x, q.z - me.z); if (!k || gap > 60) continue; show(tools, k.body, { x: k.x, z: k.z, yaw: gap < 9 && Math.hypot(k.x - me.x, k.z - me.z) > 1 ? Math.atan2(me.x - k.x, me.z - k.z) : q.yaw, act: gap < 7 ? 'wave' : S(time * .3 + q.x) > .2 ? 'shop' : '', say: false, y: .22 }, dt, time, me, 'keeper');
       const f = q.world(-.1, .5), t = time * 6 + q.x; for (let i = 0; i < 3; i++) { const u = (time * 1.5 + i / 3) % 1; tools.at(f.x + S(t + i * 2) * .10 * u, .18 + u * .42, f.z + C(t * 1.1 + i) * .10 * u, .20 * (1 - u) + .03, .26 * (1 - u) + .04, .20 * (1 - u) + .03); tools.hot.put(u < .35 ? 0xffe08a : u < .7 ? 0xffa03c : 0xff6a2a); } }
-    if (!W.inTown(me.x, me.z, 45)) SlimoCity.slapped(me, guests);
+    globalThis.SlimoIslanders?.draw(tools, dt, time, me); if (!W.inTown(me.x, me.z, 45)) SlimoCity.slapped(me, guests);
   }
   return { LINES, show, body, near, draw, cart, haul, get kit() { return kit; }, get parties() { return parties; }, carts };
 })();
