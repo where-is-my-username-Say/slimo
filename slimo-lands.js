@@ -114,10 +114,7 @@ const SlimoLands = (() => {
       }
     }
 
-    // ------------------------------------------------------------ the river in the woods, its bridges, and planks over the swamp
-    { const pos = [], uv = [], idx = [], bank = kit(section(0, 0, 999)), pts = world.stream; pts.forEach((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], d = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = (b.z - a.z) / d, nz = -(b.x - a.x) / d, w = 2.7; pos.push(p.x - nx * w, 0, p.z - nz * w, p.x + nx * w, 0, p.z + nz * w); uv.push(0, .5, 1, .5); if (i) idx.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2); for (const e of [-1, 1]) if (i % 2 === (e > 0 ? 1 : 0) && ![...world.roads, ...world.spurs].some(o => o.points.some(q => Math.hypot(q.x - p.x - nx * e * 2.9, q.z - p.z - nz * e * 2.9) < 3.4))) bank(pebble, M.paint, p.x + nx * e * 2.9, .08, p.z + nz * e * 2.9, .5 + rnd() * .3, .3 + rnd() * .25, .42, rnd() * 3, 0, 0, [0xa9b59c, 0x8f9c86, 0xc0c6ad][i % 3]); });
-      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); const m = new T.Mesh(g, water); m.material.side = T.DoubleSide; m.position.y = .03; m.renderOrder = 1; root.add(m);
-      bank.done(); }
+    // The rivers are in slimo-rivers.js, bridges and planks in slimo-places.js.
 
     for (const f of floaters) f.up = f.o ? SlimoHills.hold(f.o) : null;
     for (const k of cells.values()) k.done(); places.finish();

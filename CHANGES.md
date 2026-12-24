@@ -1,3 +1,7 @@
+# 10.31.0: new rivers
+
+The river in the woods is made again. You look through the water at the stones on its bed, the current runs, foam breaks at the edge, grass hangs over the banks, reeds and mossy stones stand in it, and it flows out into the sea. The lava too: plates of cooled rock drift on it and glow at their rims, it is hottest in the middle, basalt stands along the banks, and it lights the ground beside it. The ring of lava round the boss of the Forge Wastes is the same lava.
+
 # Taken out again
 
 Bosses no longer get weaker when they beat you. The slap chain, the watch that ran after you and the WANTED posters are gone.
