@@ -99,6 +99,9 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-glass.css` - the look of the whole interface: fonts, colours, frames, the first screen. Loaded last.
 - `slimo-home.js` - where your slime sits behind the main menu, and in what light.
 - `slimo-rivers.js`: the river in the woods and the lava of the Forge Wastes, their beds, banks, stones and foam.
+- `slimo-rocks.js`: mountains, buttes, basalt and crystal cliffs. Each one has a shape of its own, made from where it stands.
+- `slimo-isle-grass.js`: where grass grows on the islands, how high and in which colour.
+- `slimo-fire.js`: every flame in the world, one draw call.
 - `slimo-treasure.js`: treasure maps. Where a treasure lies, how the map is drawn, digging it up, what is in the chest.
 - `slimo-town-moves.js`: how shopkeepers and citizens move, and how they take a slap. The shopkeepers' bodies are in `sculpt/make-town.mjs`, the twenty citizens in `sculpt/make-folk.mjs` (workshop: `sculpt/folk.mjs`), who does what is in `slimo-city.js`.
 - `slimo-film-moves.js`: how the cast and the sets of the films move: the chicken, the rat, flames, a palm. Bodies: `sculpt/make-films.mjs`.

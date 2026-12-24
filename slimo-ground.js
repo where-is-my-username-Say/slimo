@@ -157,16 +157,17 @@ const SlimoGround = (() => {
       g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(count * per * 3).map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setAttribute('seed', new T.BufferAttribute(seed, 4)); g.setAttribute('more', new T.BufferAttribute(more, 2)); g.setIndex(index);
       const tiles = new T.InstancedBufferAttribute(new Float32Array(600 * 3), 3); tiles.setUsage(T.DynamicDrawUsage); g.setAttribute('tile', tiles); g.instanceCount = 0; g.userData = { each: index.length / count, count, tiles }; return g;
     }
-    const ringOn = { value: 0 }, trim = { value: new T.Vector4(0, 0, 1, 0) }, eye = { value: new T.Vector3() }, push = { value: [0, 1, 2, 3].map(() => new T.Vector4(0, 0, 1, 0)) }, size = `vec2(${G.width.toFixed(1)},${G.height.toFixed(1)})`;
+    const groundMap = { value: painted }, maskMap = { value: mask }, area = { value: new T.Vector4(0, 0, G.width, G.height) }, paintArea = { value: new T.Vector4(0, 0, W, D) }, MAIN = { x: 0, z: 0, w: G.width, h: G.height, tw: TW, th: TH, grows }, isles = globalThis.SlimoIsleGrass?.create(T, world); let field1 = MAIN;
+    const ringOn = { value: 0 }, trim = { value: new T.Vector4(0, 0, 1, 0) }, eye = { value: new T.Vector3() }, push = { value: [0, 1, 2, 3].map(() => new T.Vector4(0, 0, 1, 0)) };
     const mat = patch(new T.MeshLambertMaterial({ color: 0xffffff, side: T.DoubleSide }), 'blades', shader => {
-      Object.assign(shader.uniforms, { gfxTime: time, gfxPush: push, gfxGround: { value: painted }, gfxMask: { value: mask }, gfxRing: ringOn, gfxTrim: trim, windVector: wind, gfxNear: R1, gfxFar: R2, gfxDens: dens, gfxSunDir: sunDir, gfxEye: eye }); // The engine gives this material no camera position.
-      shader.vertexShader = `attribute vec4 seed;attribute vec2 more;attribute vec3 tile;uniform float gfxTime,gfxRing,gfxNear,gfxFar,gfxDens;uniform vec4 gfxPush[4],gfxTrim;uniform vec2 windVector;uniform vec3 gfxSunDir,gfxEye;uniform sampler2D gfxMask,gfxGround;varying vec3 vCol;varying vec3 vBlade;\n` + shader.vertexShader.replace('#include <begin_vertex>', `
+      Object.assign(shader.uniforms, { gfxTime: time, gfxPush: push, gfxGround: groundMap, gfxMask: maskMap, gfxRing: ringOn, gfxTrim: trim, windVector: wind, gfxNear: R1, gfxFar: R2, gfxDens: dens, gfxSunDir: sunDir, gfxEye: eye, gfxArea: area, gfxPaint: paintArea }); // The engine gives this material no camera position.
+      shader.vertexShader = `attribute vec4 seed;attribute vec2 more;attribute vec3 tile;uniform float gfxTime,gfxRing,gfxNear,gfxFar,gfxDens;uniform vec4 gfxPush[4],gfxTrim;uniform vec2 windVector;uniform vec3 gfxSunDir,gfxEye;uniform vec4 gfxArea,gfxPaint;uniform sampler2D gfxMask,gfxGround;varying vec3 vCol;varying vec3 vBlade;\n` + shader.vertexShader.replace('#include <begin_vertex>', `
         // The same tile is turned four ways, so it never looks repeated.
         vec2 at=seed.xy-.5;float spin=seed.w+tile.z*1.5708;if(tile.z>2.5)at=vec2(at.y,-at.x);else if(tile.z>1.5)at=-at;else if(tile.z>.5)at=vec2(-at.y,at.x);at=tile.xy+at*${TILE.toFixed(1)};
         float far=distance(at,gfxEye.xz),rank=position.z;
         float keep=far<gfxNear?mix(1.,${FAR},smoothstep(gfxNear*.4,gfxNear,far)):mix(${FAR},.09,clamp((far-gfxNear)/(gfxFar-gfxNear),0.,1.));
-        vec4 land=texture2D(gfxMask,at/${size}+.5);
-        float tall=(.30+land.g*.46)*more.x*smoothstep(keep,keep*.72,rank)*(1.-smoothstep(gfxFar*.74,gfxFar,far))*smoothstep(.04,.75,land.r)*step(seed.z*.5,land.r);
+        vec4 land=texture2D(gfxMask,(at-gfxArea.xy)/gfxArea.zw+.5);
+        float tall=(.30+land.g*.46)*more.x/max(.3,land.a)*smoothstep(keep,keep*.72,rank)*(1.-smoothstep(gfxFar*.74,gfxFar,far))*smoothstep(.04,.75,land.r)*step(seed.z*.5,land.r);
         tall*=mix(1.,smoothstep(${ring.radius.toFixed(1)}-.2,${ring.radius.toFixed(1)}+1.2,length(at-vec2(${ring.x.toFixed(1)},${ring.z.toFixed(1)}))),gfxRing);
         tall*=mix(1.,mix(.20,1.,smoothstep(gfxTrim.z*.55,gfxTrim.z,distance(at,gfxTrim.xy))),gfxTrim.w); // Short grass where a film is played.
         // Two long waves run with the wind, one slow and wide, one quick and narrow. Each blade adds its own small shiver.
@@ -178,7 +179,7 @@ const SlimoGround = (() => {
         float over=min(1.,dot(bend,bend)/max(tall*tall,.001));
         vec3 transformed=vec3(at.x+side.x*position.x*w+bend.x*pow(t,1.7),tall*t*(1.-.30*over*t)-.012,at.y+side.y*position.x*w+bend.y*pow(t,1.7));
         // Colour: the ground it grows from, dark and cool at the root, fresh in the middle, paler at the tip. Some blades are dry.
-        vec3 gr=pow(texture2D(gfxGround,vec2(at.x/${W.toFixed(1)}+.5,.5-at.y/${D.toFixed(1)})).rgb,vec3(2.2));float green=clamp((gr.g-max(gr.r,gr.b))*9.,0.,1.),tone=dot(gr,vec3(.3,.6,.1));
+        vec3 gr=pow(texture2D(gfxGround,vec2((at.x-gfxPaint.x)/gfxPaint.z+.5,.5-(at.y-gfxPaint.y)/gfxPaint.w)).rgb,vec3(2.2));float green=clamp((gr.g-max(gr.r,gr.b))*9.,0.,1.),tone=dot(gr,vec3(.3,.6,.1));
         vec3 fresh=gr*mix(vec3(.86,1.34,.52),vec3(1.46,1.66,.60),more.y),dry=mix(mix(gr*2.2,vec3(tone)*2.4,.30)*mix(vec3(1.,.96,1.04),vec3(1.22,1.02,1.12),more.y),tone*mix(vec3(1.70,1.36,.50),vec3(2.05,1.76,.78),more.y),max(green,clamp((gr.r-gr.b)*9.,0.,1.))); /* Dry tufts take the colour of their land: straw on clay, violet on violet, frost on snow. */
         float straw=mix(.35,max(step(.94,more.y)*.6,land.b*step(.6,more.y)*.6),green);fresh=mix(fresh,dry,straw*smoothstep(.1,.8,t+.2));
         vCol=mix(fresh*mix(vec3(.30,.36,.34),vec3(.62),1.-green),fresh*mix(1.1,1.75,t),smoothstep(0.,.62,t))*(.90+.20*smoothstep(.3,1.,swell)*t);
@@ -201,10 +202,12 @@ const SlimoGround = (() => {
       ringOn.value = duel ? 1 : 0; eye.value.copy(camera.position); sunDir.value.copy(sun.position).sub(sun.target.position).normalize(); sunTo.value.set(sunDir.value.x, sunDir.value.z).normalize();
       const share = [0, .66, 1][quality] * (ease > 1 ? .55 : ease ? .8 : 1); dens.value = share; const reach = R2.value = (coarse ? 34 : 50) * (quality > 1 ? 1 : .85) * (ease > 1 ? .75 : 1), near = R1.value, x = camera.position.x, z = camera.position.z, mid = near + (reach - near) * (FAR - LAST) / (FAR - .09);
       camera.updateMatrixWorld(); cone.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); for (const f of found) f.length = 0;
-      const i0 = Math.max(0, Math.floor((x - reach + G.width / 2) / TILE)), i1 = Math.min(TW - 1, Math.floor((x + reach + G.width / 2) / TILE)), j0 = Math.max(0, Math.floor((z - reach + G.height / 2) / TILE)), j1 = Math.min(TH - 1, Math.floor((z + reach + G.height / 2) / TILE));
+      // On an island the same blades stand in a window of its own ground (slimo-isle-grass.js).
+      const own = isles?.at(x, z), F = own || MAIN; if (own ? field1 !== own : field1 !== MAIN) { field1 = F; maskMap.value = own ? own.maskMap : mask; groundMap.value = own ? own.paintMap : painted; if (own) { area.value.set(own.x, own.z, isles.SIZE, isles.SIZE); paintArea.value.copy(area.value); } else { area.value.set(0, 0, G.width, G.height); paintArea.value.set(0, 0, W, D); } }
+      const FW = own ? isles.SIZE : G.width, FH = own ? isles.SIZE : G.height, X0 = F.x - FW / 2, Z0 = F.z - FH / 2, i0 = Math.max(0, Math.floor((x - reach - X0) / TILE)), i1 = Math.min(F.tw - 1, Math.floor((x + reach - X0) / TILE)), j0 = Math.max(0, Math.floor((z - reach - Z0) / TILE)), j1 = Math.min(F.th - 1, Math.floor((z + reach - Z0) / TILE)), ti = Math.round(X0 / TILE), tj = Math.round(Z0 / TILE);
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-        if (!grows[j * TW + i]) continue; const cx = (i + .5) * TILE - G.width / 2, cz = (j + .5) * TILE - G.height / 2, gap = Math.hypot(cx - x, cz - z) - TILE * .71; if (gap > reach) continue;
-        ball.center.set(cx, .3, cz); if (!cone.intersectsSphere(ball)) continue; found[gap < near ? 0 : gap < mid ? 1 : 2].push([gap, cx, cz, (i * 7 + j * 13 + (i * j) % 5) % 4]);
+        if (!F.grows[j * F.tw + i]) continue; const cx = X0 + (i + .5) * TILE, cz = Z0 + (j + .5) * TILE, gap = Math.hypot(cx - x, cz - z) - TILE * .71; if (gap > reach) continue; const a = own ? i + ti + 4000 : i, b = own ? j + tj + 4000 : j;
+        ball.center.set(cx, .3, cz); if (!cone.intersectsSphere(ball)) continue; found[gap < near ? 0 : gap < mid ? 1 : 2].push([gap, cx, cz, (a * 7 + b * 13 + (a * b) % 5) % 4]);
       }
       stats.tiles = stats.blades = 0;
       rings.forEach((m, k) => { const list = found[k].sort((a, b) => a[0] - b[0]), g = m.geometry, { tiles, each, count } = g.userData, n = Math.min(list.length, 600); for (let i = 0; i < n; i++) tiles.array.set([list[i][1], list[i][2], list[i][3]], i * 3); tiles.updateRange.count = n * 3; tiles.needsUpdate = n > 0; g.instanceCount = n; m.visible = n > 0; const shown = Math.round(count * share); g.setDrawRange(0, shown * each); stats.tiles += n; stats.blades += n * shown; });

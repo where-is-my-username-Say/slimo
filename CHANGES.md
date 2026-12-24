@@ -1,3 +1,10 @@
+# The world, remade like the rivers
+
+- Every mountain and cliff has its own shape now: layered buttes, basalt columns, crystal cliffs, snowy peaks.
+- Real grass grows on the islands and bends in the wind. Island trees have leaves instead of round lumps.
+- All fire is living flame. You can look deep into the glowing rifts of the Arcane Wastes.
+- The swamp has dark water, lily pads and duckweed. New caramel ponds, crocuses, ferns and rock spikes.
+
 # 10.31.0: new rivers
 
 The river in the woods is made again. You look through the water at the stones on its bed, the current runs, foam breaks at the edge, grass hangs over the banks, reeds and mossy stones stand in it, and it flows out into the sea. The lava too: plates of cooled rock drift on it and glow at their rims, it is hottest in the middle, basalt stands along the banks, and it lights the ground beside it. The ring of lava round the boss of the Forge Wastes is the same lava.

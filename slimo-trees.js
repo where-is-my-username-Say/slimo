@@ -57,6 +57,18 @@ const SlimoTrees = (() => {
       limb([[0, -.1, 0, .44], [.22, 1, .1, .27], [-.2, 2.3, -.05, .2], [.16, 3.7, .1, .14], [0, 5, 0, .07]], S); for (let i = 0; i < 6; i++) { const a = i * 2.4, y = 2.6 + i * .55, d = 1.75 - i * .2; if (detail < 2) limb([[0, y - .8, 0, .11], [Math.sin(a) * d * .7, y - .55, Math.cos(a) * d * .7, .07], [Math.sin(a) * d, y, Math.cos(a) * d, .035]], 4); puffs.push([Math.sin(a) * d, y + .4, Math.cos(a) * d, .82 - i * .03]); } puffs.push([0, 6.1, 0, 1.05], [.2, 5.2, .3, .7]); crown();
     } else if (kind === 'charred') { // Burnt black, with the last leaves still glowing.
       limb([[0, -.1, 0, .54], [.1, .9, 0, .36], [-.16, 2.2, .1, .27], [.12, 3.6, 0, .17], [.05, 5.2, .05, .05]], S); for (let i = 0; i < 6; i++) { const a = i * 2.2, y = 1.9 + i * .5, d = 1.8 - i * .14; limb([[0, y, 0, .15], [Math.sin(a) * d * .6, y + .5, Math.cos(a) * d * .6, .09], [Math.sin(a + .3) * d, y + 1.3, Math.cos(a + .3) * d, .025]], Math.max(4, S - 3)); if (i % 2 || detail === 2) puffs.push([Math.sin(a + .3) * d * .92, y + 1.2, Math.cos(a + .3) * d * .92, .52 + (i % 3) * .08]); } puffs.push([.05, 5, .05, .62], [-.3, 4.2, .4, .5]); crown();
+    } else if (kind === 'acacia') { // Flat roofs of leaves, high over dry grass.
+      limb([[0, -.1, 0, .38], [.14, 1.1, .05, .26], [-.04, 2.3, .1, .21], [.1, 3.2, 0, .17]], S); const tops = [[0, 5.0, 0, 1.25]]; for (let i = 0; i < 6; i++) { const a = i * 1.0472 + .2, d = 1.75 + (i % 2) * .55, y = 4.5 + (i % 3) * .22; tops.push([Math.sin(a) * d, y, Math.cos(a) * d, 1.02 + (i % 2) * .2]); if (detail < 2) limb([[.08, 2.6 + i * .08, 0, .13], [Math.sin(a) * d * .45, 3.6, Math.cos(a) * d * .45, .10], [Math.sin(a) * d * .95, y - .1, Math.cos(a) * d * .95, .045]], 4); }
+      const from = pos.length; puffs.push(...tops); crown(); for (let i = from; i < pos.length; i += 3) { const near = tops.reduce((b, p) => Math.hypot(p[0] - pos[i], p[2] - pos[i + 2]) < Math.hypot(b[0] - pos[i], b[2] - pos[i + 2]) ? p : b); pos[i + 1] = near[1] + (pos[i + 1] - near[1]) * .42; }
+    } else if (kind === 'jungle') { // A giant: roots like walls, a crown in two storeys, vines down to your head.
+      limb([[0, -.2, 0, .62], [.06, 1.6, .03, .44], [-.1, 4, .05, .36], [.06, 6.4, 0, .30], [0, 8.4, 0, .16]], S); if (detail < 2) for (let i = 0; i < 6; i++) { const a = i * 1.0472 + .3, d = 1.25 + (i % 3) * .2; limb([[Math.sin(a) * d, -.3, Math.cos(a) * d, .13], [Math.sin(a) * d * .55, .55, Math.cos(a) * d * .55, .17], [Math.sin(a) * .2, 2.2, Math.cos(a) * .2, .16]], 4); }
+      for (let i = 0; i < 6; i++) { const a = i * 1.0472, d = 2.1 + (i % 2) * .35, y = 7.3 + (i % 3) * .3; puffs.push([Math.sin(a) * d, y, Math.cos(a) * d, 1.18 + (i % 2) * .16]); if (detail < 2) limb([[0, 5.6 + i * .15, 0, .17], [Math.sin(a) * 1.1, 6.6, Math.cos(a) * 1.1, .11], [Math.sin(a) * d * .95, y - .2, Math.cos(a) * d * .95, .05]], 4); } puffs.push([0, 8.5, 0, 1.6], [.8, 9.4, .4, 1.15], [-.7, 9.2, -.5, 1.05]); if (detail < 2) puffs.push([.5, 4.9, .7, .55], [-.6, 5.7, -.4, .5]); crown();
+      const n = [11, 8, 5][detail], drops = [7, 4, 3][detail]; for (let i = 0; i < n; i++) { const a = i / n * TAU + r() * .3, d = 1.5 + (i % 3) * .6, long = 2 + (i * 7 % 5) * .55; for (let j = 0; j < drops; j++) { const q2 = j / (drops - 1); leaf(Math.sin(a) * d, 6.7 - q2 * long, Math.cos(a) * d, [Math.sin(a) * .9, .35, Math.cos(a) * .9], .30 - q2 * .10, .35 - q2 * .3); } }
+    } else if (kind === 'bare') { // Dead for a long time. Every branch bends, forks and ends in fingers.
+      limb([[0, -.1, 0, .46], [.22, .8, .06, .32], [-.05, 1.8, .16, .27], [.3, 2.9, .04, .2], [.1, 4, -.1, .12], [.35, 5, -.05, .035]], S); if (detail < 2) for (let i = 0; i < 5; i++) { const a = i * 1.2566; limb([[Math.sin(a) * .9, -.15, Math.cos(a) * .9, .05], [Math.sin(a) * .45, .14, Math.cos(a) * .45, .14], [0, .6, 0, .2]], 4); }
+      for (let i = 0; i < 7; i++) { const a = i * 2.2 + .4, y = 1.7 + i * .42, d = 1.9 - i * .16, X = q => Math.sin(a + q * .5) * d * q, Z = q => Math.cos(a + q * .5) * d * q; limb([[.1, y, .05, .15 - i * .01], [X(.4), y + .25, Z(.4), .11], [X(.75), y + .9, Z(.75), .07], [X(1), y + 1.0, Z(1), .02]], Math.max(4, S - 4)); if (detail < 2) { limb([[X(.55), y + .5, Z(.55), .055], [X(.8) + .3, y + .55, Z(.8) - .2, .035], [X(.95) + .5, y + .95, Z(.95) - .35, .008]], 3); limb([[X(.75), y + .9, Z(.75), .05], [X(.7) - .1, y + 1.5, Z(.7) + .1, .03], [X(.85) - .1, y + 1.95, Z(.85) + .2, .008]], 3); } }
+    } else if (kind === 'crown') { // Only leaves: they lie on trunks that were built elsewhere.
+      for (let i = 0; i < 7; i++) { const a = i * .8976, d = 1.35 + (i % 2) * .3; puffs.push([Math.sin(a) * d, .2 + (i % 3) * .3, Math.cos(a) * d, 1.05 + (i % 2) * .2]); } puffs.push([0, 1.2, 0, 1.45], [.5, 1.9, -.3, 1]); crown();
     } else if (kind === 'pine') {
       limb([[0, -.1, 0, .46], [0, 1.2, 0, .31], [.04, 4, 0, .2], [0, 7.4, 0, .05]], S); low = 1.6; top = 8.6;
       const tiers = 7; for (let i = 0; i < tiers; i++) { const k = i / (tiers - 1), y = 2.05 + k * 5.6, w = 2.1 - k * 1.72; if (detail < 2) { const at = pos.length / 3, n = 9; for (let j = 0; j <= n; j++) { const a = j / n * TAU; vert(Math.sin(a) * w * .84, y - .2, Math.cos(a) * w * .84, Math.sin(a) * .8, .5, Math.cos(a) * .8, 0, 0, 0, 0, 1, 0, 0); } vert(0, y + 1.5, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0); for (let j = 0; j < n; j++) solid.push(at + j, at + j + 1, at + n + 1); }
@@ -125,7 +137,11 @@ const SlimoTrees = (() => {
     oak: { shape: 'oak', ...look(0x2b8268, 0x52ad55, 0xa2d65a, 0xf3f79a, 0x8a5f42, 'leaf') }, maple: { shape: 'oak', ...look(0xb94a41, 0xee7a3a, 0xffb14c, 0xffe79a, 0x6f4a3a, 'leaf') }, birch: { shape: 'birch', ...look(0x43935f, 0x80c656, 0xcbe86a, 0xfbffb0, 0xd9d4c6, 'leaf', 1) },
     willow: { shape: 'willow', ...look(0x46683a, 0x7d9c48, 0xb4c868, 0xe6ec9c, 0x5f5040, 'leaf') }, mangrove: { shape: 'mangrove', ...look(0x2f5f48, 0x57894a, 0x93b45a, 0xd8e08a, 0x6a5546, 'leaf') }, scrub: { shape: 'scrub', ...look(0x8a5a34, 0xc08a44, 0xe6bb62, 0xfff0ae, 0x6a4232, 'leaf') }, violet: { shape: 'violet', glow: .55, ...look(0x5a3ab8, 0x9a62f0, 0xd29cff, 0xffe6ff, 0x4a3a6c, 'blossom') }, charred: { shape: 'charred', glow: .7, ...look(0x8a1f14, 0xf0501c, 0xffa238, 0xfff0a0, 0x2c2429, 'leaf') },
     snowbush: { shape: 'bush', ...look(0x5f90a6, 0xa9ccdb, 0xeaf6fb, 0xffffff, 0x6d5a50, 'needle') }, drybush: { shape: 'bush', ...look(0x8a5c36, 0xc4924a, 0xeac46e, 0xfff2b4, 0x6a4232, 'leaf') }, violetbush: { shape: 'bush', glow: .5, ...look(0x4f38a8, 0x8a5ce8, 0xc99aff, 0xfbe4ff, 0x4a3a6c, 'blossom') }, emberbush: { shape: 'bush', glow: .6, ...look(0x6f1c16, 0xd8481e, 0xff9a3c, 0xffe89a, 0x2c2429, 'leaf') }, bogbush: { shape: 'bush', ...look(0x3f6238, 0x6f9444, 0xa9c25e, 0xe2ea98, 0x54483a, 'leaf') }, rosebush: { shape: 'bush', ...look(0x2c8064, 0x62b25e, 0xff9ac0, 0xffe4ee, 0x7a5a40, 'blossom') },
-    blossom: { shape: 'blossom', ...look(0xcb7fb2, 0xf6a3c2, 0xffcadb, 0xfff5f5, 0x5f4038, 'blossom') }, snowpine: { shape: 'pine', ...look(0x4f8298, 0x9cc4d4, 0xe2f3fa, 0xffffff, 0x6d5a50, 'needle') }, bogoak: { shape: 'oak', ...look(0x3f5a38, 0x6f8a48, 0x9fb464, 0xd0d890, 0x54483a, 'leaf') }, pine: { shape: 'pine', ...look(0x1f5a62, 0x2f876c, 0x63b57c, 0xc0e398, 0x6d4b3a, 'needle') }, bush: { shape: 'bush', ...look(0x2c8064, 0x56ac56, 0xaadb62, 0xf1f7a2, 0x7a5a40, 'leaf') }
+    blossom: { shape: 'blossom', ...look(0xcb7fb2, 0xf6a3c2, 0xffcadb, 0xfff5f5, 0x5f4038, 'blossom') }, snowpine: { shape: 'pine', ...look(0x4f8298, 0x9cc4d4, 0xe2f3fa, 0xffffff, 0x6d5a50, 'needle') }, bogoak: { shape: 'oak', ...look(0x3f5a38, 0x6f8a48, 0x9fb464, 0xd0d890, 0x54483a, 'leaf') }, pine: { shape: 'pine', ...look(0x1f5a62, 0x2f876c, 0x63b57c, 0xc0e398, 0x6d4b3a, 'needle') }, bush: { shape: 'bush', ...look(0x2c8064, 0x56ac56, 0xaadb62, 0xf1f7a2, 0x7a5a40, 'leaf') },
+    // The islands: slimo-sea.js plants these when you come near.
+    peppertree: { shape: 'willow', ...look(0x5a6e2a, 0x8ba240, 0xc2cc5e, 0xf2ee9c, 0x7a5a3c, 'leaf') }, honeyoak: { shape: 'oak', ...look(0x5c8a30, 0x93ba3e, 0xd4e05c, 0xfdf6a4, 0x8a6238, 'leaf') }, skyoak: { shape: 'oak', ...look(0x2f7f62, 0x5cb060, 0xacdc68, 0xf8faa8, 0x7a5a44, 'leaf') }, skybirch: { shape: 'birch', ...look(0x3f8f78, 0x7cc67c, 0xc6ec8a, 0xfbffc0, 0xe4e0d4, 'leaf', 1) }, skyblossom: { shape: 'blossom', ...look(0xc878a8, 0xf4a4c4, 0xffd0de, 0xfff8f8, 0x6a4a40, 'blossom') },
+    redmaple: { shape: 'oak', ...look(0x96242c, 0xd8442c, 0xf8863c, 0xffd488, 0x5a4238, 'leaf') }, goldmaple: { shape: 'oak', ...look(0xb0642a, 0xe8a034, 0xffcc54, 0xfff2ae, 0x5a4238, 'leaf') }, acacia: { shape: 'acacia', ...look(0x4f6a2c, 0x86983c, 0xbcc452, 0xf0ea98, 0x7a5a3c, 'leaf') }, jungle: { shape: 'jungle', ...look(0x1c5638, 0x32803e, 0x6cb24c, 0xc8e67e, 0x6a4e38, 'leaf') },
+    deadtree: { shape: 'bare', ...look(0, 0, 0, 0, 0x5a4c68, 'leaf') }, driedtree: { shape: 'bare', ...look(0, 0, 0, 0, 0x9a6a46, 'leaf') }, spicebush: { shape: 'bush', ...look(0x4a6e30, 0x7a9a40, 0xb4c456, 0xeeeca0, 0x6a5238, 'leaf') }, greencrown: { shape: 'crown', ...look(0x2b8268, 0x4aa850, 0x96cc56, 0xecf394, 0x8a5f42, 'leaf') }
   };
   const nightly = { value: 0 }, isBush = id => kinds[id].shape === 'bush'; // Leaves with a glow keep it when the sun is gone.
   const linear = hex => new T.Color(hex).convertSRGBToLinear();
@@ -136,7 +152,8 @@ const SlimoTrees = (() => {
 
   // ------------------------------------------------------------ planting
   const free = (x, z) => WORLD.grid.at(x, z) === WORLD.grid.kinds.FREE, plants = [], O = new T.Object3D();
-  const plant = (kind, x, z, s, tall = 1) => { O.position.set(x, 0, z); O.rotation.set(0, pick() * TAU, 0); O.scale.set(s, s * tall, s); O.updateMatrix(); plants.push({ kind, x, z, s, m: new Float32Array(O.matrix.elements), bush: isBush(kind), r: isBush(kind) ? s * 1.2 : s * 4.6, y: isBush(kind) ? .4 * s : 4.4 * s }); };
+  const plantOf = (kind, x, z, s, tall = 1, yaw = pick() * TAU, y = 0) => { O.position.set(x, y, z); O.rotation.set(0, yaw, 0); O.scale.set(s, s * tall, s); O.updateMatrix(); const big = kinds[kind].shape === 'jungle' ? 1.6 : 1; return { kind, x, z, s, m: new Float32Array(O.matrix.elements), bush: isBush(kind), r: isBush(kind) ? s * 1.2 : s * 4.6 * big, y: y + (isBush(kind) ? .4 * s : 4.4 * s * big) }; };
+  const plant = (kind, x, z, s, tall = 1) => { plants.push(plantOf(kind, x, z, s, tall)); };
   for (const [i, t] of WORLD.trees.entries()) {
     const kind = t.city ? ['oak', 'blossom', 'birch', 'blossom', 'oak', 'maple'][i % 6] : t.look; // slimo-world.js says what grows where.
     plant(kind, t.x, t.z, t.s, .94 + pick() * .14);
@@ -148,21 +165,27 @@ const SlimoTrees = (() => {
   for (const p of WORLD.props) if (p.kind === 'hedge') { plant(pick() < .5 ? 'rosebush' : 'bush', p.x, p.z, .95 + pick() * .2, 1.15); plants[plants.length - 1].m[13] = .12; }
 
   // One batch per kind and level of detail. They are refilled, nearest first, whenever the view has moved.
-  const shapes = {}, batches = {}, shadows = []; for (const [id, k] of Object.entries(kinds)) {
-    const mine = plants.filter(p => p.kind === id), mats = paint(k); k.mats = mats; if (!mine.length) continue;
-    batches[id] = [0, 1, 2].map(d => { if (k.shape === 'bush' && d === 2) return null; const g = shapes[k.shape + d] ||= shape(k.shape, d), m = new T.InstancedMesh(g, mats.seen, mine.length); m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.count = 0; m.frustumCulled = false; m.name = 'trees'; groveRoot.add(m); return m; });
-    const s = new T.InstancedMesh(shapes[k.shape + 1], mats.seen, mine.length); s.customDepthMaterial = mats.shadow; s.castShadow = true; s.count = 0; s.frustumCulled = false; s.layers.set(6); s.name = 'tree shadows'; groveRoot.add(s); shadows.push({ mesh: s, mine });
+  const shapes = {}, batches = {}, shadows = [], shades = {};
+  // Makes room for n trees of a kind. Asked for more later, it makes bigger batches and throws the old ones away.
+  function room4(id, n) {
+    const k = kinds[id], was = shades[id]; if (was && was.room >= n) return was; const mats = k.mats ||= paint(k); if (was) for (const m of [...batches[id], was.mesh]) if (m) { groveRoot.remove(m); m.dispose?.(); }
+    batches[id] = [0, 1, 2].map(d => { if (k.shape === 'bush' && d === 2) return null; const g = shapes[k.shape + d] ||= shape(k.shape, d), m = new T.InstancedMesh(g, mats.seen, n); m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.count = 0; m.frustumCulled = false; m.name = 'trees'; groveRoot.add(m); return m; });
+    const s = new T.InstancedMesh(shapes[k.shape + 1], mats.seen, n); s.customDepthMaterial = mats.shadow; s.castShadow = true; s.count = 0; s.frustumCulled = false; s.layers.set(6); s.name = 'tree shadows'; groveRoot.add(s); const mine = was ? was.mine : []; if (was) { was.mesh = s; was.room = n; return was; } const it = shades[id] = { mesh: s, mine, room: n }; shadows.push(it); return it;
   }
+  for (const id of Object.keys(kinds)) { const mine = plants.filter(p => p.kind === id); if (mine.length) room4(id, mine.length).mine.push(...mine); }
   for (const p of plants) p.far2 = 0; const frustum = new T.Frustum(), M4 = new T.Matrix4(), ball3 = new T.Sphere(), seenAt = new T.Vector3(1e9, 0, 0), seenBy = new T.Quaternion(); let seenQuality = -1, seenFov = 0;
   function sort() {
     const q = settings.quality, e = camera.position; if (seenQuality === q && Math.abs(seenFov - camera.fov) < .5 && seenAt.distanceToSquared(e) < .35 && Math.abs(seenBy.dot(camera.quaternion)) > .99996) return; seenAt.copy(e); seenBy.copy(camera.quaternion); seenQuality = q; seenFov = camera.fov;
     camera.updateMatrixWorld(); frustum.setFromProjectionMatrix(M4.multiplyMatrices(camera.projectionMatrix, M4.copy(camera.matrixWorld).invert())); const near = q === 0 ? 14 : q === 1 ? 27 : REACH[0], mid = q === 0 ? 50 : q === 1 ? 70 : REACH[1], bushes = q === 0 ? 45 : 75;
-    for (const p of plants) { const dx = p.x - e.x, dz = p.z - e.z; p.d = Math.sqrt(dx * dx + dz * dz); ball3.center.set(p.x, p.y, p.z); ball3.radius = p.r + 1.2; p.on = p.d < (p.bush ? bushes : REACH[2] * [.6, .85, 1][q]) && frustum.intersectsSphere(ball3); }
+    for (const p of order) { const dx = p.x - e.x, dz = p.z - e.z; p.d = Math.sqrt(dx * dx + dz * dz); ball3.center.set(p.x, p.y, p.z); ball3.radius = p.r + 1.2; p.on = p.d < (p.bush ? bushes : REACH[2] * [.6, .85, 1][q]) && frustum.intersectsSphere(ball3); }
     order.sort((a, b) => a.d - b.d); for (const set of Object.values(batches)) for (const m of set) if (m) m.count = 0;
     for (const p of order) { if (!p.on) continue; const set = batches[p.kind], size = p.d / Math.max(.6, p.s), m = p.bush ? set[p.d < near * .7 ? 0 : 1] : set[size < near ? 0 : size < mid ? 1 : 2]; m.instanceMatrix.array.set(p.m, m.count++ * 16); }
     for (const set of Object.values(batches)) for (const m of set) if (m) { m.visible = m.count > 0; if (m.count) { m.instanceMatrix.updateRange.count = m.count * 16; m.instanceMatrix.needsUpdate = true; } }
   }
-  const order = [...plants];
+  let order = [...plants]; const groves = new Map();
+  // Trees that come and go with a place, like those of an island. list: { kind, x, z, s, tall, yaw, y }.
+  function fell(id) { const old = groves.get(id); if (!old) return; groves.delete(id); const gone = new Set(old); order = order.filter(p => !gone.has(p)); for (const it of shadows) if (it.mine.some(p => gone.has(p))) it.mine = it.mine.filter(p => !gone.has(p)); seenQuality = -1; }
+  function grow(id, list) { fell(id); if (!list?.length) return; const mine = list.map(t => plantOf(t.kind, t.x, t.z, t.s, t.tall, t.yaw, t.y)); groves.set(id, mine); order.push(...mine); for (const k of new Set(mine.map(p => p.kind))) { const own = mine.filter(p => p.kind === k), it = room4(k, (shades[k]?.mine.length || 0) + own.length); it.mine.push(...own); } seenQuality = -1; }
   // Called just before the still part of the shadow map is drawn again.
   function castFrom(x, z, reach) { for (const { mesh, mine } of shadows) { mesh.count = 0; for (const p of mine) if (Math.abs(p.x - x) < reach && Math.abs(p.z - z) < reach) mesh.instanceMatrix.array.set(p.m, mesh.count++ * 16); mesh.visible = mesh.count > 0; mesh.instanceMatrix.needsUpdate = true; } }
 
@@ -177,8 +200,8 @@ const SlimoTrees = (() => {
     fragmentShader: 'varying vec2 vQ;varying vec3 vT;void main(){if(dot(vQ,vQ)>1.)discard;gl_FragColor=vec4(vT,1.);}' }));
 
   function frame(time) {
-    if (!groveRoot.visible) return; shared.uTime.value = settings.reduced ? 2 : time; nightly.value = globalThis.SlimoSunlight?.now.night || 0; const p = state.p[localSlot], m = fighters[0]; shared.uHero.value.set(m.x, .9 + (p?.air || 0), m.z); sort();
+    if (!groveRoot.visible) return; shared.uTime.value = settings.reduced ? 2 : time; SlimoFire.frame(time, settings.reduced); nightly.value = globalThis.SlimoSunlight?.now.night || 0; const p = state.p[localSlot], m = fighters[0]; shared.uHero.value.set(m.x, .9 + (p?.air || 0), m.z); sort();
     petals.visible = settings.quality > 0 && !settings.reduced;
   }
-  return { frame, castFrom, plants, kinds, shared, petals, batches, shadows };
+  return { frame, castFrom, grow, fell, plants, kinds, shared, petals, batches, shadows };
 })();

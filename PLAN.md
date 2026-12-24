@@ -178,3 +178,4 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 10.33, 10.29.0: the first minutes, and the slap chain.** One film instead of two, no screen to read before you can move, the first joke after ten seconds, monsters right outside the gate, a boss only when you are ready, and a chain of slaps with the watch behind you.
 - [x] **Phase 10.34, 10.30.0: treasure maps.** A drawn piece of the real world with a red cross on it, out of bottles, chests and elites. Find the place, slap the ground, a chest jumps out. Every fifth map is a golden one.
 - [x] **Phase 10.35, 10.31.0: new rivers.** The river in the woods and the lava: a bed you look into, real banks, stones, a current, and a mouth in the sea.
+- [x] **Phase 10.36, 10.32.0: the world, remade like the rivers.** Mountains and cliffs of real rock, grass on eight islands, leafy trees on the islands, one kind of living fire, the crystal rifts, the swamp, caramel, rock spikes.
