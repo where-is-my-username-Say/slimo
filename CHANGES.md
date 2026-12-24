@@ -1,3 +1,7 @@
+# x
+
+x
+
 # People on every island
 
 The villages, bazaars and landings of all seven islands have their own people now. They work, talk, carry things, run from monsters and sleep at night. The shops in the city are busier too.

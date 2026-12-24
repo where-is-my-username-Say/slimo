@@ -95,7 +95,10 @@ const SlimoMeadowMap = (() => {
             if (hold !== null) SlimoHills.straighten(pos, v, v + n, hold);
             if (look) for (let i = v; i < v + n; i++) { tint[i * 3] *= mine.r; tint[i * 3 + 1] *= mine.g; tint[i * 3 + 2] *= mine.b; look[i * 4] = into[0] * 36; look[i * 4 + 1] = into[1] * 255; look[i * 4 + 2] = into[2] * 255; }
             if (paint && !(all && (!into[0] || into[0] > 5))) measure(paint, v, geo, x, y, z, sx, sy, sz, rx || rz, long); for (let i = 0, k = at ? at.count : n; i < k; i++) index[f++] = v + (at ? at.getX(i) : i); v += n; } } }
-          const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('color', new T.BufferAttribute(tint, 3)); if (paint) g.setAttribute('paint', new T.BufferAttribute(paint, 2)); if (look) g.setAttribute('aLook', new T.BufferAttribute(look, 4, true)); g.setIndex(new T.BufferAttribute(index, 1)); g.computeBoundingSphere(); material.vertexColors = true;
+          const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); { // Directions and colours fit in four bytes a corner instead of twelve: a third less memory for the whole land.
+            const small = new Int8Array(corners * 4), dye = new Uint8Array(corners * 4); for (let i = 0, a = 0, b = 0; i < corners; i++, a += 3, b += 4) { small[b] = nor[a] * 127; small[b + 1] = nor[a + 1] * 127; small[b + 2] = nor[a + 2] * 127; dye[b] = tint[a] < 1 ? tint[a] * 255 + .5 : 255; dye[b + 1] = tint[a + 1] < 1 ? tint[a + 1] * 255 + .5 : 255; dye[b + 2] = tint[a + 2] < 1 ? tint[a + 2] * 255 + .5 : 255; }
+            g.setAttribute('normal', new T.InterleavedBufferAttribute(new T.InterleavedBuffer(small, 4), 3, 0, true)); g.setAttribute('color', new T.InterleavedBufferAttribute(new T.InterleavedBuffer(dye, 4), 3, 0, true)); }
+          if (paint) g.setAttribute('paint', new T.BufferAttribute(paint, 2)); if (look) g.setAttribute('aLook', new T.BufferAttribute(look, 4, true)); g.setIndex(new T.BufferAttribute(index, 1)); g.computeBoundingSphere(); material.vertexColors = true;
           return g;
     }
     // Collects parts, then welds everything that shares a material into one mesh with its colours in the corners.
