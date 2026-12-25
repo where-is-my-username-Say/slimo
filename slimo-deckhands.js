@@ -26,7 +26,7 @@ globalThis.SlimoDeckhands = (() => {
     const m = map(book), more = round(book, crates), high = Math.max(Math.abs(dx), Math.abs(dz)), n = Math.max(1, Math.ceil(high / .1)); if (o.y === undefined) o.y = m.y(o.x, o.z);
     if (blocked(m, o.x, o.z, o.y, more)) { const p = room(book, o.x, o.z, crates); o.x = p.x; o.z = p.z; o.y = p.y; }
     for (let i = 0; i < n; i++) { if (!blocked(m, o.x + dx / n, o.z, o.y, more)) o.x += dx / n; if (!blocked(m, o.x, o.z + dz / n, o.y, more)) o.z += dz / n; const g = ground(m, o.x, o.z, o.y, more); if (!(o.vy > 0) && g > o.y) o.y = g; }
-    const g = ground(m, o.x, o.z, o.y, more); o.vy = o.vy || 0; if (o.vy > 0 || o.y > g + .02) { o.vy -= FALL * dt; o.y += o.vy * dt; if (o.y <= g) { o.landed = o.vy < -2.5; o.y = g; o.vy = 0; } } else { o.y = g; o.vy = 0; } o.up = o.y > g + .06 || o.vy > 0; return o;
+    const g = ground(m, o.x, o.z, o.y, more); o.vy = o.vy || 0; if (o.vy > 0 || o.y > g + .02) { o.vy -= FALL * dt; o.y += o.vy * dt; if (o.y <= g) { o.landed = o.vy < -2.5; o.y = g; o.vy = 0; } } else { o.y = g; o.vy = 0; } o.up = o.y > g + .06 || o.vy > 0; o.g = g; return o;
   }
   const FALL = 15;
   // The nearest place with room, for whoever stands inside something.

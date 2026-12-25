@@ -1,3 +1,7 @@
+# Everybody on board
+
+On deck you slap and cast as on land. Beside another player's ship there are two buttons: Come along, always allowed, and Ask to steer, which the captain answers with yes or no. The captain takes the wheel back whenever he likes, and a lent ship always comes back.
+
 # A real deck, a real anchor
 
 Everything on your ship is solid now: walk up the stairs to every deck, jump on crates, dodge. A windlass stands on the main deck: turn it and the anchor goes down on its chain. You and your crew fish while it holds; when you take the wheel the crew pulls it up.

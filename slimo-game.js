@@ -2689,6 +2689,7 @@ scene.add(bitMesh);
 let particleCursor = 0;
 const rollFx = seeded(928601);
 function particles(x, y, z, count, color, speed, lift, life, style, angle = 0) {
+  y += SlimoHills.deckRise(x, z);
   const total = Math.ceil(count * settings.parts * [.5, .85, 1][settings.quality]);
   for (let i = 0; i < total; i++) {
     const k = particleCursor++ % FX_CAP;
@@ -2775,7 +2776,7 @@ function removeMoving(index) {
   else obj.material.dispose();
 }
 function shockRing(x, y, z, a, b, color, ttl = .38, opacity = .74, airborne = false) {
-  const m = transient(ring, fxMaterial(color, opacity), x, y, z);
+  const m = transient(ring, fxMaterial(color, opacity), x, y + SlimoHills.deckRise(x, z), z);
   m.rotation.x = -Math.PI / 2;
   if (airborne) m.rotation.x = -.7;
   m.scale.setScalar(a);
@@ -2798,7 +2799,7 @@ function swipe(q, color) {
   }
 }
 function starburst(x, y, z, color, big) {
-  const m = transient(plane, fxMaterial(color, .94, comicTexture), x, y, z);
+  const m = transient(plane, fxMaterial(color, .94, comicTexture), x, y + SlimoHills.deckRise(x, z), z);
   m.renderOrder = 1;
   movingFx(m, big ? .27 : .19, { kind: 'star', a: big ? 1.22 : .55, b: big ? 3.8 : 2.45, opacity: .97, roll: rollFx() * TAU });
 }
@@ -6122,7 +6123,8 @@ function receiveRoomState(packet) {
     simulated.x = lerp(previous.x, simulated.x, .48);
     simulated.z = lerp(previous.z, simulated.z, .48);
   }
-  if (!previous || previous.knockedOut !== current.knockedOut || !near && Math.hypot(previous.x - current.x, previous.z - current.z) > 5) {
+  const planks = previous && globalThis.SlimoFleetUI?.U.deck && !current.knockedOut; if (planks) { simulated.x = previous.x; simulated.z = previous.z; } // Where you stand on a deck is known here first.
+  if (!previous || previous.knockedOut !== current.knockedOut || !planks && !near && Math.hypot(previous.x - current.x, previous.z - current.z) > 5) {
     fighters[0].x = simulated.x;
     fighters[0].z = simulated.z;
     if (!current.knockedOut) fighters[0].rag = null;
@@ -6306,7 +6308,7 @@ function animatePublic(dt, time) {
     else if (p.emote) p.emoteAge += step;
     AIR.step(p,input,step,[],{emit(){},hit(){},canHarm:()=>false});
     drivePlayer(p, input, step);
-    if (p.boat) globalThis.SlimoFleetUI?.bow(p, step);
+    if (p.boat) globalThis.SlimoFleetUI?.bow(p, step); if (globalThis.SlimoFleetUI?.place(p, step)) room.history.length = 0; // On deck you stand where your place on the ship is.
     if (!p.attack && p.stun <= 0 && input.ready) p.r = input.aim;
     if(!SlimoNetwork.stationary(input,p))room.history.push({ sequence: room.sequence + 1, input, dt: step });
     else room.history.length=0;
@@ -6325,7 +6327,7 @@ function animatePublic(dt, time) {
       const pose = interpolatePublic(id);
       if (!pose) { if(room.models.has(id))dropRoomModel(id); continue; }
       const range = Math.hypot(pose.x - p.x, pose.z - p.z);
-      if (range > 47) { dropRoomModel(id); continue; }
+      if (range > (globalThis.SlimoFleetUI?.U.ab.has(id) || globalThis.SlimoFleetUI?.U.rows.has(id) ? 98 : 47)) { dropRoomModel(id); continue; }
       let model = room.models.get(id);
       if (!model) {
         model = makeRoomFighter(meta, pose);

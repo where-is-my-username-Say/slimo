@@ -140,7 +140,7 @@ globalThis.SlimoHills = (() => {
     T.Frustum.prototype.intersectsSphere = function (s) { if (!frame[0]) return sees.call(this, s); ball.copy(s); ball.center.y += at(s.center.x, s.center.z) - frame[2]; if (Math.max(Math.abs(s.center.x), Math.abs(s.center.z)) + s.radius > W.town.half + 4) ball.radius += Math.min(12, .8 + s.radius * .38); return sees.call(this, ball); }; T.Frustum.prototype.intersectsSphere.plain = sees;
   }
   // ------------------------------------------------------------ every frame
-  const S = {}, lift = (x, z) => frame[0] ? at(x, z) - frame[2] + (S.swell ? S.swell(x, z) : 0) : 0; let fresh = true;
+  const S = {}, lift = (x, z) => { if (!frame[0]) return 0; const d = S.deck ? S.deck(x, z) : null; /* on the deck of the ship that carries you: slimo-fleet-ui.js */ return d !== null ? d - frame[2] : at(x, z) - frame[2] + (S.swell ? S.swell(x, z) : 0); }, deckRise = (x, z) => { const d = S.deck && frame[0] ? S.deck(x, z) : null; return d !== null ? Math.max(0, d - at(x, z)) : 0; }; let fresh = true;
   // Follows the height under you, a little softly, so small steps do not shake the picture.
   function follow(on, x, z, dt) { on = can && on; if (!on) { frame[0] = 0; fresh = true; return; } const to = at(x, z); frame[2] = fresh || Math.abs(to - frame[2]) > 5 ? to : frame[2] + (to - frame[2]) * (1 - Math.exp(-14 * dt)); frame[0] = 1; fresh = false; }
   // Keeps the camera out of the hills, also the ones between you and it, and looks a little up when the way goes up.
@@ -155,12 +155,13 @@ globalThis.SlimoHills = (() => {
     }
     if (Math.abs(cam.near - near) > .001) { cam.near = near; cam.updateProjectionMatrix(); }
   }
+  const land = (x, z) => at(x, z) - frame[2] + (S.swell ? S.swell(x, z) : 0); // Without decks: the lens is lifted onto those by the ship itself.
   function camera(spot, target, x, z, dt = .016) {
     if (!frame[0]) { raise = 0; close = 1; return; }
-    const over = s => { let need = 0; for (let i = 2; i <= 6; i++) { const k = i / 6, px = x + (spot.x - x) * k * s, pz = z + (spot.z - z) * k * s, y = 1.1 + (spot.y - 1.1) * k; need = Math.max(need, (lift(px, pz) + (k > .7 ? 1.15 : .7) - y) / k); } return need; };
+    const over = s => { let need = 0; for (let i = 2; i <= 6; i++) { const k = i / 6, px = x + (spot.x - x) * k * s, pz = z + (spot.z - z) * k * s, y = 1.1 + (spot.y - 1.1) * k; need = Math.max(need, (land(px, pz) + (k > .7 ? 1.15 : .7) - y) / k); } return need; };
     // With a steep slope or a cliff behind you the camera comes nearer. Only climbing would put it so high that you lose sight of yourself.
     let want = 1; while (want > .3 && over(want) > 2.2) want -= .1; close += (want - close) * (1 - Math.exp(-(want < close ? 14 : 3) * dt)); if (close < .995) { spot.x = x + (spot.x - x) * close; spot.z = z + (spot.z - z) * close; } const need = Math.min(over(1), 6);
-    raise += (need - raise) * (1 - Math.exp(-(need > raise ? 16 : 5) * dt)); spot.y += raise; const ahead = (lift(x + (target.x - x) * .5, z + (target.z - z) * .5) + lift(target.x, target.z)) * .5; target.y += clamp(ahead * .62, -5, 3.4) + raise * .3; { const t = clamp(Math.max((raise - .5) / 2.2, (1 - close) * 1.8), 0, .92); if (t > 0) { target.x += (x - target.x) * t; target.z += (z - target.z) * t; target.y += (.9 - target.y) * t; } } // From high up it looks at you, not out to sea.
+    raise += (need - raise) * (1 - Math.exp(-(need > raise ? 16 : 5) * dt)); spot.y += raise; const ahead = (land(x + (target.x - x) * .5, z + (target.z - z) * .5) + land(target.x, target.z)) * .5; target.y += clamp(ahead * .62, -5, 3.4) + raise * .3; { const t = clamp(Math.max((raise - .5) / 2.2, (1 - close) * 1.8), 0, .92); if (t > 0) { target.x += (x - target.x) * t; target.z += (z - target.z) * t; target.y += (.9 - target.y) * t; } } // From high up it looks at you, not out to sea.
   }
   // Living things stay whole on a slope. Their materials are marked with solid(), so the shader leaves them alone, and the game lifts
   // them itself: stand() puts a slime on the hill, leaning with it, and gives back a way to undo that after drawing.
@@ -223,5 +224,5 @@ globalThis.SlimoHills = (() => {
   }
   // The floors of the garages at the piers lie as high as the highest ground under them.
   for (const d of W.trade?.docks || []) { const g = d.garage; if (!g) continue; let top = -9; for (let a = -g.half - .7; a <= g.half + .8; a += 1) for (let b = -g.deep - .6; b <= g.deep + .2; b += 1) { const q = g.world(a, b); top = Math.max(top, bare(q.x, q.z)); } g.floor.y0 = g.floor.y1 = top + .05 - ISLES.SEA; }
-  ISLES.dry(0); return Object.assign(S, { tile, H, NX, NZ, CELL, WIDE, DEEP, SEA, HOME, deepMap, rise, noise, ridge, at, lift, slope, frame, follow, camera, clip, solid, solidAll, stand, hold, settle, straighten, drape, sea, shade, off, ground, PARS, can, map, shadowAt(x, z) { frame[3] = at(x, z); } });
+  ISLES.dry(0); return Object.assign(S, { tile, H, NX, NZ, CELL, WIDE, DEEP, SEA, HOME, deepMap, rise, noise, ridge, at, lift, deckRise, slope, frame, follow, camera, clip, solid, solidAll, stand, hold, settle, straighten, drape, sea, shade, off, ground, PARS, can, map, shadowAt(x, z) { frame[3] = at(x, z); } });
 })();

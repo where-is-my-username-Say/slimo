@@ -130,7 +130,7 @@ globalThis.SlimoTrade = (() => {
       board(p, on) { if (on && p.job?.on) this.hitch(p, false); return super.board(p, on); }
       tickHero(p, dt) { super.tickHero(p, dt); if (p.job) this.tickJob(p, dt); }
       receive(p, m) {
-        if (m.t === 'order') { if (m.do === 'take') this.take(p, String(m.from), m.i | 0, m.slot | 0); else if (m.do === 'hitch') this.hitch(p, m.on === true); else if (m.do === 'anchor') p.moored = m.on === true && !!p.boat; else if (m.do === 'cargo') this.cargo(p, String(m.to), m.n, m.worth); else if (m.do === 'quit') { if (p.job?.leg !== 'sell') this.quit(p); } return true; } return super.receive(p, m);
+        if (m.t === 'order') { if (m.do === 'take') this.take(p, String(m.from), m.i | 0, m.slot | 0); else if (m.do === 'hitch') this.hitch(p, m.on === true); else if (m.do === 'anchor') p.moored = m.on === true && !!(p.boat || p.hold); else if (m.do === 'cargo') this.cargo(p, String(m.to), m.n, m.worth); else if (m.do === 'quit') { if (p.job?.leg !== 'sell') this.quit(p); } return true; } return super.receive(p, m);
       }
       view(p) {
         const v = super.view(p), f = n => Math.round(n * 100) / 100, row = (q, j) => [q.id, f(j.x), f(j.z), f(j.yaw), j.leg === 'sell' ? Math.ceil(j.left * (1 - clamp(j.stow, 0, 1))) : j.left, j.on ? 1 : 0, j.o.good, this.time < j.ready ? 1 : 0, j.total], all = []; for (const q of this.players.values()) if (q.joined && q.job && (HANDS.includes(q.job.leg) || q.job.leg === 'sell') && far(q.job, p) < 80) all.push(row(q, q.job)); if (all.length) v.ct = all;
