@@ -6,6 +6,7 @@ import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.j
 // Whatever keeps something in the save must be here too: a part the server does not know is dropped from the online save (account-save.test.mjs).
 import './slimo-treasure.js';
 import './slimo-solo.js';
+import './slimo-gifts.js';
 import { AuthError, hash, opaque, verifyGoogleIdToken } from './google-token.mjs';
 
 const WEEK = 604800;
@@ -59,6 +60,8 @@ export class SlimoAccounts extends DurableObject {
     this.run('CREATE INDEX IF NOT EXISTS notifications_target ON notifications(recipient,created)');
     this.run('CREATE TABLE IF NOT EXISTS duels(id TEXT PRIMARY KEY, room TEXT, host TEXT, guest TEXT, expires INTEGER)');
     this.run('CREATE TABLE IF NOT EXISTS saves(player TEXT PRIMARY KEY, value TEXT NOT NULL, rev INTEGER NOT NULL, at INTEGER NOT NULL, old TEXT)');
+    this.run('CREATE TABLE IF NOT EXISTS gifts(id TEXT PRIMARY KEY, player TEXT NOT NULL, value TEXT NOT NULL, at INTEGER NOT NULL, taken INTEGER NOT NULL DEFAULT 0)');
+    this.run('CREATE INDEX IF NOT EXISTS gifts_player ON gifts(player,taken)');
     this.run('CREATE TABLE IF NOT EXISTS scores(board TEXT, player TEXT, value REAL NOT NULL, sure INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(board,player))');
     this.run('CREATE INDEX IF NOT EXISTS scores_best ON scores(board,value)');
     this.run('CREATE TABLE IF NOT EXISTS duel_votes(duel TEXT, match INTEGER, player TEXT, vote TEXT, PRIMARY KEY(duel,match,player))');
@@ -214,7 +217,7 @@ export class SlimoAccounts extends DurableObject {
     if(get && path === '/api/slimo/social') {
       const friends = this.run('SELECT p.username,p.owner FROM players p JOIN friends f ON f.friend=p.id WHERE f.player=? ORDER BY p.username LIMIT 100',p.id).toArray();
       const notifications = this.run('SELECT n.id,n.kind,n.room,p.username FROM notifications n JOIN players p ON p.id=n.sender WHERE n.recipient=? AND n.created>? ORDER BY n.created DESC LIMIT 30',p.id,Date.now()-86400000).toArray();
-      return json({profile:this.summary(p),friends,notifications});
+      return json({profile:this.summary(p),friends,notifications,gifts:this.one('SELECT COUNT(*) AS n FROM gifts WHERE player=? AND taken=0',p.id).n});
     }
     if(post && path === '/api/slimo/friend') {
       const target = this.one('SELECT id FROM players WHERE username=?',String(data.username||'').toLowerCase());
@@ -224,6 +227,36 @@ export class SlimoAccounts extends DurableObject {
         this.run('INSERT INTO friends VALUES(?,?)',p.id,target.id);
       }
       return json({ok:true});
+    }
+    // Gifts. Only the owner may give: this is asked of the account behind the session, never of what the page says.
+    if(path.startsWith('/api/slimo/admin/')) {
+      if(p.owner !== 1) fail('Only the owner can do that.',403);
+      if(get && path === '/api/slimo/admin/players') {
+        const q = (new URL(req.url).searchParams.get('q') || '').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,16);
+        const players = this.run('SELECT p.username,s.value,s.at FROM players p LEFT JOIN saves s ON s.player=p.id WHERE p.username IS NOT NULL AND instr(p.username,?)>0 ORDER BY (p.username=?) DESC, s.at DESC, p.username LIMIT 12',q,q).toArray().map(r=>{ let v = null; try { v = r.value && JSON.parse(r.value); } catch {} return {name:r.username,level:v?.world?.level || 0,coins:v?.coins || 0}; });
+        const sent = this.run('SELECT p.username,g.value,g.at,g.taken FROM gifts g JOIN players p ON p.id=g.player ORDER BY g.at DESC LIMIT 12').toArray().map(r=>({to:r.username,gift:JSON.parse(r.value),at:r.at,taken:!!r.taken}));
+        return json({players,sent});
+      }
+      if(post && path === '/api/slimo/admin/gift') {
+        const target = this.one('SELECT id,username FROM players WHERE username=?',String(data.username||'').toLowerCase()), gift = globalThis.SlimoGifts.clean(data.gift);
+        if(!target) fail('That player could not be found.',404);
+        if(!gift) fail('That gift is not valid.');
+        if(this.one('SELECT COUNT(*) AS n FROM gifts WHERE player=? AND taken=0',target.id).n>=50) fail('That player still has 50 gifts waiting.',409);
+        this.run('INSERT INTO gifts(id,player,value,at) VALUES(?,?,?,?)',opaque(),target.id,JSON.stringify(gift),Date.now());
+        this.run('DELETE FROM gifts WHERE taken=1 AND at<?',Date.now()-90*86400000);
+        return json({ok:true,to:target.username});
+      }
+      fail('Unknown account endpoint.',404);
+    }
+    if(get && path === '/api/slimo/gifts') return json({gifts:this.run('SELECT id FROM gifts WHERE player=? AND taken=0 ORDER BY at LIMIT 20',p.id).toArray().map(r=>r.id)});
+    if(post && path === '/api/slimo/gifts/take') {
+      const id = String(data.id||'');
+      return this.store.transactionSync(()=>{
+        const row = this.one('SELECT value FROM gifts WHERE id=? AND player=? AND taken=0',id,p.id);
+        if(!row) fail('That gift was already taken.',409);
+        this.run('UPDATE gifts SET taken=1 WHERE id=?',id);
+        return json({gift:JSON.parse(row.value)});
+      });
     }
     if(post && path === '/api/slimo/notify/read') {
       this.run('DELETE FROM notifications WHERE recipient=? AND id=?',p.id,String(data.id||''));

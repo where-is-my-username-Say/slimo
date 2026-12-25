@@ -5,7 +5,7 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, Number.isFinite(v) ? v : a));
   const slots = { weapon: 'Sword', shield: 'Shield', helm: 'Helmet', armor: 'Armour', charm: 'Charm', boots: 'Boots' }, slotIds = Object.keys(slots);
   const rarities = [{ name: 'Common', color: 0xb9c6bd, mult: 1 }, { name: 'Fine', color: 0x7ddc5a, mult: 1.2 }, { name: 'Rare', color: 0x4fb4ff, mult: 1.45 }, { name: 'Epic', color: 0xb777ff, mult: 1.75 }, { name: 'Legendary', color: 0xffb52c, mult: 2.15 }, { name: 'Mythic', color: 0xff3f7f, mult: 2.6 }], MYTHIC = 5;
-  const SPAN = [0, 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 58, 61, 64, 67, 70, 73, 76, 80], MAX_UP = 5, BAG = 96, MAX_LEVEL = 90;
+  const SPAN = [0, 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 58, 61, 64, 67, 70, 73, 76, 80, 90, 100, 110, 120], MAX_UP = 5, BAG = 96, MAX_LEVEL = 120;
   // tier is the first zone tier it drops in; least is its lowest rarity. k scales its main number.
   const B = (slot, name, tier, least, k, extra = {}) => ({ slot, name, tier, least, k, ...extra });
   const bases = {
@@ -259,7 +259,7 @@
   // Item: { b base, r rarity, l level, u upgrades, a extra lines }.
   function clean(raw, level = MAX_LEVEL) {
     const base = raw && Object.hasOwn(bases, raw.b) && bases[raw.b]; if (!base) return null; const r = Math.round(clamp(raw.r, base.least, MYTHIC));
-    return { b: raw.b, r, l: Math.round(clamp(raw.l, 1, Math.min(MAX_LEVEL, level))), u: Math.round(clamp(raw.u, 0, MAX_UP)), a: [...new Set(Array.isArray(raw.a) ? raw.a.filter(id => Object.hasOwn(affixes, id)) : [])].slice(0, AFFIX_COUNT[r]), ...(r === MYTHIC ? { p: Object.hasOwn(perks, String(raw.p)) ? raw.p : 'fury' } : {}) };
+    return { b: raw.b, r, l: Math.round(clamp(raw.l === 1 && base.tier > 20 ? base.minLevel : raw.l /* 10.49.0 dropped them at level 1 */, 1, Math.min(MAX_LEVEL, level))), u: Math.round(clamp(raw.u, 0, MAX_UP)), a: [...new Set(Array.isArray(raw.a) ? raw.a.filter(id => Object.hasOwn(affixes, id)) : [])].slice(0, AFFIX_COUNT[r]), ...(r === MYTHIC ? { p: Object.hasOwn(perks, String(raw.p)) ? raw.p : 'fury' } : {}) };
   }
   // What a hero of this level may wear. A sword that asks for more is left out, whoever sends it.
   function cleanSet(raw, level = MAX_LEVEL) { const set = {}; for (const slot of slotIds) { const item = clean(raw?.[slot], level); if (item && bases[item.b].slot === slot && !locked(item, level)) set[slot] = item; } return set; }

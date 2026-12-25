@@ -52,5 +52,5 @@ test('after the end three freed slimes walk with you and fight', () => {
 test('only the Owner can watch the films again, and nothing else is heard while one plays', async () => {
   const { readFileSync } = await import('node:fs'), read = f => readFileSync(new URL(f, import.meta.url), 'utf8'), ui = read('./slimo-story-ui.js'), from = ui.indexOf('owner = () =>'), make = new Function('slimoAccount', 'const ' + ui.slice(from, ui.indexOf(';', from)) + '; return owner();');
   assert.equal(make(null), false); assert.equal(make({ username: 'x', atomic: true, beatenOwner: true }), false); assert.equal(make({ username: 'x', owner: true }), true); assert.match(ui, /function replay\(name\) \{ if \(!owner\(\)/);
-  assert.match(read('./slimo-game.js'), /SlimoCinema\?\.deaf\) return false/); assert.match(read('./slimo-soundscape.js'), /!document\.hidden && !film/);
+  assert.match(read('./slimo-game.js'), /SlimoCinema\?\.deaf\) return false/); assert.match(read('./slimo-soundscape.js'), /!document\.hidden && dim > 0/);
 });

@@ -27,7 +27,8 @@ globalThis.SlimoSoundscape = (() => {
   }
   // A few milliseconds of work per frame until all loops exist.
   function build() {
-    const id = Object.keys(loops)[S.made]; if (!id || !S.ctx || S.ctx !== audio?.ctx) return; S.job ||= loops[id](); const until = performance.now() + 2; let r; do r = S.job.next(); while (!r.done && performance.now() < until); if (!r.done) return;
+    const id = Object.keys(loops)[S.made]; if (!id || !S.ctx || S.ctx !== audio?.ctx) return; { const K = globalThis.SlimoSounds; if (!S.job && K?.S.job) return; const real = !S.job && K?.has('amb-' + id) && K.take(S.ctx, 'amb-' + id); if (real) { S.made++; const gain = S.ctx.createGain(); gain.gain.value = 0; gain.connect(S.bus); S.layers.set(id, { buffer: real.buffer, gain, source: null, level: 0 }); return; } } /* recorded, once the file is here */
+    S.job ||= loops[id](); const until = performance.now() + 2; let r; do r = S.job.next(); while (!r.done && performance.now() < until); if (!r.done) return;
     S.job = null; S.made++; const buffer = S.ctx.createBuffer(1, r.value.length, RATE); buffer.getChannelData(0).set(r.value); const gain = S.ctx.createGain(); gain.gain.value = 0; gain.connect(S.bus); S.layers.set(id, { buffer, gain, source: null, level: 0 });
   }
   function level(id, v) {
@@ -47,18 +48,19 @@ globalThis.SlimoSoundscape = (() => {
   function frame(dt) {
     if (S.bendLeft > 0) { S.bendLeft = Math.max(0, S.bendLeft - dt); const k = 1 - S.bendLeft / S.bendTime; S.rate = S.bendFrom + (1 - S.bendFrom) * k * k * k; applyRate(); }
     build(); const now = performance.now() / 1000; if (now < S.at) return; S.at = now + .3; if (!start()) return;
-    const p = state.p[localSlot], film = !!globalThis.SlimoCinema?.on, on = inMeadow() && !document.hidden && !film, night = globalThis.SlimoSunlight?.now.night || 0, m = mix(p?.x || 0, p?.z || 0, night, globalThis.SlimoWeather?.now.fall || 0), quiet = globalThis.SlimoLand?.G?.fought > performance.now() - 3000 ? .55 : 1;
-    S.bus.gain.setTargetAtTime(on ? (settings.amb ?? .7) * quiet * (mode === 'lobby' ? .6 : 1) : 0, S.ctx.currentTime, film ? .08 : .4); for (const id of Object.keys(loops)) level(id, on && settings.amb !== 0 ? m[id] : 0);
+    const p = state.p[localSlot], film = !!globalThis.SlimoCinema?.on, dim = film && !globalThis.SlimoCinema.quiet ? .5 : film ? 0 : 1, on = inMeadow() && !document.hidden && dim > 0, night = globalThis.SlimoSunlight?.now.night || 0, at = globalThis.SlimoCinema?.spot || p, m = mix(at?.x || 0, at?.z || 0, night, globalThis.SlimoWeather?.now.fall || 0), quiet = globalThis.SlimoLand?.G?.fought > performance.now() - 3000 ? .55 : 1;
+    S.bus.gain.setTargetAtTime(on ? (settings.amb ?? .7) * quiet * (mode === 'lobby' ? .6 : 1) * dim : 0, S.ctx.currentTime, film ? .3 : .4); for (const id of Object.keys(loops)) level(id, on && settings.amb !== 0 ? m[id] : 0);
     if (!on || !settings.amb) return;
     if (now > S.birdAt) { S.birdAt = now + 1.6 + Math.random() * 5 / Math.max(.2, m.birds); if (m.birds > .1) one('tweet', .16 * Math.min(1, m.birds + .3), .8 + Math.random() * .55); else if (night > .5 && Math.random() < .3) one('hoot', .16, .9 + Math.random() * .2); }
     if (now > S.clangAt) { S.clangAt = now + (Math.random() < .6 ? .62 : 3 + Math.random() * 4); if (m.clang > .05) one('clang', .22 * m.clang, .96 + Math.random() * .08); }
+    if (film) return;
     // A boss that wakes up close by announces itself.
     for (const b of globalThis.SlimoLandView?.all() || []) if (b.rank === 'boss' && b.hp > 0 && b.flags & 8 && Math.hypot(b.x - p.x, b.z - p.z) < 26 && !(S.roared.get(b.id) > now)) { S.roared.set(b.id, now + 60); playSound('roar', b.x, b.z); kickCamera(.35, .012); }
   }
   // The rain breathes with the storm song: k is how loud it is just now.
   function rain(k) { const l = S.layers.get('rain'); if (l?.source && Math.abs(k - (l.breath ?? 1)) > .03) { l.breath = k; l.gain.gain.setTargetAtTime(l.level * k, S.ctx.currentTime, .06); } }
   // A single sound from somewhere around you.
-  function one(kind, gain, rate) { const buffer = audio.generated.get(kind); if (!buffer) return; const s = S.ctx.createBufferSource(), g = S.ctx.createGain(), pan = S.ctx.createStereoPanner?.(); s.buffer = buffer; s.playbackRate.value = rate; g.gain.value = gain; if (pan) { pan.pan.value = Math.random() * 1.6 - .8; s.connect(g).connect(pan).connect(S.bus); } else s.connect(g).connect(S.bus); s.onended = () => { s.disconnect(); g.disconnect(); pan?.disconnect(); }; s.start(); }
+  function one(kind, gain, rate) { const own = globalThis.SlimoSounds?.take(S.ctx, kind), buffer = own?.buffer || audio.generated.get(kind); if (!buffer) return; if (own) gain *= own.gain * 2.4; const s = S.ctx.createBufferSource(), g = S.ctx.createGain(), pan = S.ctx.createStereoPanner?.(); s.buffer = buffer; s.playbackRate.value = rate; g.gain.value = gain; if (pan) { pan.pan.value = Math.random() * 1.6 - .8; s.connect(g).connect(pan).connect(S.bus); } else s.connect(g).connect(S.bus); s.onended = () => { s.disconnect(); g.disconnect(); pan?.disconnect(); }; s.start(); }
   // ------------------------------------------------------------ time slows: music and effects drop in pitch and climb back
   function applyRate() { for (const t of audio?.tracks.values() || []) { try { if ('preservesPitch' in t.track) t.track.preservesPitch = false; t.track.playbackRate = Math.max(.35, S.rate); } catch {} } }
   function bend(to, time) { if (settings.reduced) return; S.bendFrom = S.rate = to; S.bendTime = S.bendLeft = time; applyRate(); }
@@ -66,7 +68,7 @@ globalThis.SlimoSoundscape = (() => {
   const LAYER = { smack: h => h ? ['smash'] : ['squish'], slap: h => h ? ['swoosh'] : null, dash: () => ['swoosh'], nova: () => ['kapow'], boom: () => ['smash'], ko: () => ['kapow'], bounce: () => ['boing'], jump: () => ['boing'] }, LOUD = new Set(['smack', 'nova', 'boom', 'ko', 'zap', 'spike']); let lastLayer = 0;
   function layer(kind, x, z, heavy) {
     if (LOUD.has(kind)) { const p = state.p[localSlot]; if (p && (x === null || Math.hypot(x - p.x, z - p.z) < 12)) globalThis.SlimoNature?.noise(); } if (kind === 'perfect') { const p = state.p[localSlot]; if (p && Math.hypot((x ?? p.x) - p.x, (z ?? p.z) - p.z) < 3) bend(.55, .9); }
-    const more = LAYER[kind]?.(heavy), now = performance.now(); if (!more || now - lastLayer < 45) return; lastLayer = now; for (const k of more) playSound(k, x, z);
+    if (globalThis.SlimoSounds?.ready) return; /* the real takes are thick enough */ const more = LAYER[kind]?.(heavy), now = performance.now(); if (!more || now - lastLayer < 45) return; lastLayer = now; for (const k of more) playSound(k, x, z);
   }
   return { frame, mix, rain, bend, layer, loops, make, S, get rate() { return S.rate; } };
 })();

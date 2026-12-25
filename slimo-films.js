@@ -8,7 +8,7 @@
   // shot(s, begin, end, from, to): from and to are [camera x, y, z, looks at x, y, z, lens], all from the middle of the scene.
   const stage = (ox, oz, turn = 0) => { const c = Math.cos(turn), n = Math.sin(turn), X = (x, z) => ox + x * c + z * n, Z = (x, z) => oz + z * c - x * n; return { x: X, z: Z, shot(s, a, b, p, q) { const f = soft(part(s, a, b)), v = p.map((n, i) => mix(n, q[i], f)); K.cam(X(v[0], v[2]), v[1], Z(v[0], v[2]), X(v[3], v[5]), v[4], Z(v[3], v[5]), v[6]); }, hero: (x, y, z, yaw, o) => hero(X(x, z), y, Z(x, z), yaw + turn, o), hen: (t, x, y, z, yaw, k, o) => chicken(t, X(x, z), y, Z(x, z), yaw + turn, k, o), put(t, bank, color, x, y, z, sx, sy, sz, yaw = 0, rx = 0, rz = 0) { t.at(X(x, z), y, Z(x, z), sx, sy, sz, yaw + turn, rx, rz); t[bank].put(color); } }; };
   // Walking: the same quick little bounce as in the game.
-  const step = (s, hz = 2.1, k = .8) => { const u = Math.abs(Math.sin(s * hz * 4.6)) * .19 * k; return { y: u, stretch: 1 + u * .63, tilt: -.03, spread: 0 }; };
+  let foot = 0; const step = (s, hz = 2.1, k = .8) => { const n = Math.floor(s * hz * 4.6 / PI); if (n !== foot) { foot = n; noise('step'); } const u = Math.abs(Math.sin(s * hz * 4.6)) * .19 * k; return { y: u, stretch: 1 + u * .63, tilt: -.03, spread: 0 }; };
   const feather = (t, S, x, y, z, a, k = 1) => { S.put(t, 'white', 0xffffff, x, y, z, .30 * k, .03 * k, .10 * k, a, 0, Math.sin(a * 1.3) * .5); S.put(t, 'white', 0xd8dde4, x, y + .012, z, .36 * k, .012, .014, a, 0, Math.sin(a * 1.3) * .5); };
   // The yard: a small coop on legs with a ramp, straw, a fence, a feeding bowl and flowers.
   function yard(t, S, back = true, a = {}) {

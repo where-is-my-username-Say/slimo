@@ -5256,24 +5256,14 @@ let lastVibration = -Infinity;
 const lobbyTrack = 'meadow-music';
 const fightTracks = ['fight-music-1', 'fight-music-2'];
 const musicLevel = .62;
-const slapSamples = ['smack-a', 'smack-b', 'smack-c', 'smack-d'];
-const clipMap = {
-  slap: 'swing', tap: 'smack-b', chargeSpit: 'swing', spit: 'spit-fx', splat: 'splat', dash: 'dodge', perfect: 'perfect-fx',
-  return: 'perfect-fx', chargeNova: 'dodge', nova: 'nova-fx', ko: 'knockout', bounce: 'landing',
-  upgrade: 'upgrade-fx', wave: 'nova-fx', start: 'start-fx', tick: 'tick-fx'
-};
 const generatedCues = new Set(['splash', 'gull', 'chirp', 'spout', 'coin', 'cannon', 'implode', 'blast', 'swoosh', 'smash', 'kapow', 'boing', 'squish', 'levelup', 'roar', 'chestopen', 'tweet', 'hoot', 'flap', 'rustle', 'cluck', 'clang', 'snore', 'giggle', 'creak', 'jump', 'chargeSpit', 'chargeNova', 'charged', 'ready', 'victory', 'defeat',
   'draw', 'lowHealth', 'heal', 'ui', 'back', 'spawn', 'combo']);
 const centeredCues = new Set(['levelup', 'start', 'tick', 'charged', 'ready', 'victory', 'defeat', 'draw', 'lowHealth', 'ui', 'back']);
 let savedMasterVolume = settings.vol || .85;
 const audioCredits = [
-  ['Slap hit on the face or shoulder', 'khenshom', 'https://freesound.org/people/khenshom/sounds/539163/'],
-  ['Face slap sound effect', 'magicjoshua', 'https://freesound.org/people/magicjoshua/sounds/704179/'],
-  ['Hits & Fight – Hand fight, slapping', 'Vrymaa', 'https://freesound.org/people/Vrymaa/sounds/753425/'],
-  ['Woosh – Collection 01', 'Vrymaa', 'https://freesound.org/people/Vrymaa/sounds/767407/'],
-  ['Water Splash 1', 'qubodup', 'https://freesound.org/people/qubodup/sounds/210428/'],
-  ['Lip smack', 'mastermesh', 'https://commons.wikimedia.org/wiki/File:Lip_smack.ogg'],
-  ['Dull thud', 'gregoryweir', 'https://commons.wikimedia.org/wiki/File:Dull_thud.ogg']
+  ['Hits, steps, coins, doors, glass and bells', 'Kenney', 'https://kenney.nl/assets?q=audio'],
+  ['Whooshes, slams, shimmers and pops (SFX Kit)', 'Wyzowl', 'https://github.com/wyzowl/sfx-kit'],
+  ['Animals, voices, water, weather and squishes', 'Freesound and OpenGameArt, collected in Game Sound Effects', 'https://www.npmjs.com/package/game-sound-effects']
 ];
 
 function loadAudioClip(name) {
@@ -5382,7 +5372,7 @@ function unlockAudio() {
       audio = {
         ctx, master, effects, music, buffers: new Map(), loading: new Map(), tracks: new Map(),
         generated: SlimoAudioSynth.createBank(ctx), failedClips: new Map(),
-        voices: 0, smack: 0, selection: '', inRing: false, ringTrack: -1,
+        voices: 0, selection: '', inRing: false, ringTrack: -1,
         musicAt: -Infinity, observed: null, resultKey: ''
       };
       ctx.addEventListener?.('statechange', updateAudioControls);
@@ -5390,7 +5380,7 @@ function unlockAudio() {
     // Chrome never answers a resume() that came before the first real tap, so ask again on every tap and never wait for an old one.
     if (audio.ctx.state !== 'running') audio.ctx.resume().then(() => refreshAudio(), () => {});
     if (settings.vol > 0 && settings.sfx > 0) {
-      for (const name of new Set([...slapSamples, ...Object.values(clipMap)])) loadAudioClip(name);
+      void globalThis.SlimoSounds?.load();
     }
     const prepare = settings.music > 0 && settings.vol > 0 && !audio.tracks.size;
     if (prepare) prepareMusic();
@@ -5499,12 +5489,11 @@ function playSound(kind, x = null, z = null, heavy = false) {
   const spatial = !centeredCues.has(kind) && Number.isFinite(x) && Number.isFinite(z);
   const d = spatial ? Math.hypot(x - p.x, z - p.z) : 0;
   if (mode === 'public' && d > 42) return false;
-  const name = kind === 'smack' ? slapSamples[audio.smack++ % slapSamples.length] : clipMap[kind];
   const fallback = { tap: 'smack', return: 'perfect', wave: 'nova' }[kind] || kind;
-  const buffer = (generatedCues.has(kind) ? audio.generated.get(kind) : audio.buffers.get(name)) || audio.generated.get(fallback);
-  if (!buffer) return false;
+  const beat = performance.now(), again = globalThis.SlimoSounds?.ready && audio.beats?.get(kind); if (again && beat - again < 26) return false; /* Two of the same at the same moment only blur each other. */
+  const own = globalThis.SlimoSounds?.take(audio.ctx, kind, !!heavy), buffer = own?.buffer || audio.generated.get(fallback);
+  if (!buffer) return false; (audio.beats ||= new Map()).set(kind, beat);
   globalThis.SlimoSoundscape?.layer(kind, x, z, heavy);
-  if (name && !audio.buffers.has(name)) void loadAudioClip(name);
   const owner = audio;
   const { ctx, effects } = owner;
   const source = ctx.createBufferSource();
@@ -5517,11 +5506,11 @@ function playSound(kind, x = null, z = null, heavy = false) {
     lowHealth: .42, heal: .56, swoosh: .34, smash: .58, kapow: .6, boing: .2, squish: .34, roar: .95, chestopen: .6, levelup: .6, rustle: .1, flap: .4, tweet: .2, snore: .25, giggle: .3, cluck: .35, ui: .44, back: .38, spawn: .54, combo: .54
   }[kind] ?? .54;
   source.buffer = buffer;
-  source.playbackRate.value = kind === 'smack' ? (heavy ? .88 : .97) + Math.random() * .09 :
+  source.playbackRate.value = own ? (kind === 'upgrade' ? 1 + (Number(heavy) || 0) * .055 : centeredCues.has(kind) ? 1 : .96 + Math.random() * .08) : kind === 'smack' ? (heavy ? .88 : .97) + Math.random() * .09 :
     kind === 'upgrade' ? 1 + (Number(heavy) || 0) * .055 : kind === 'chargeSpit' ? 1.52 : kind === 'wave' ? 1.14 : .97 + Math.random() * .06;
   source.playbackRate.value *= globalThis.SlimoSoundscape?.rate ?? 1;
-  gain.gain.value = clamp(1 - d / 39, .10, 1) * level;
-  source.connect(gain);
+  gain.gain.value = clamp(1 - d / 39, .10, 1) * (own ? own.gain : level);
+  if (own && d > 11 && ctx.createBiquadFilter) { const air = ctx.createBiquadFilter(); air.type = 'lowpass'; air.frequency.value = 9000 * Math.exp(-(d - 11) / 13); source.connect(air).connect(gain); } /* Far away a hit is dull. */ else source.connect(gain);
   let pan;
   if (ctx.createStereoPanner) {
     pan = ctx.createStereoPanner();
@@ -5572,7 +5561,7 @@ function showAudioCredits() {
     list.append(row);
   }
   const original = document.createElement('li');
-  original.textContent = 'Original Slimo synthesized cues: jump, charge, Nova ready, low health, healing, combo, results and interface feedback. Generated locally without external audio services.';
+  original.textContent = 'The recordings are in the public domain (CC0). Layered and mixed for Slimo, together with its own notes for levels, results, healing and gifts.';
   list.append(original);
   openOverlay('creditsOverlay');
 }

@@ -23,6 +23,7 @@ function slimoVersionMessage(client,server) {
 function slimoStatus(text) { $('accountStatus').textContent = text; }
 function slimoUseProfile(p) {
   slimoAccount = p;
+  globalThis.SlimoGiftsUI?.account(p);
   const ready = !!p?.username;
   // Solo play never needs an account, so the sign-in card opens only on request.
   if(ready) $('accountGate').hidden = true;
@@ -117,6 +118,7 @@ async function slimoRefreshSocial() {
     if(data.profile.atomic!==slimoAccount.atomic) slimoUseProfile(data.profile);
     $('friends').textContent=data.notifications.length ? 'Friends (' + data.notifications.length + ')' : 'Friends';
     $('duelFriends').textContent=$('friends').textContent;
+    globalThis.SlimoGiftsUI?.waiting(data.gifts);
     const notice = data.notifications.find(item=>!slimoNoticeIds.has(item.id));
     slimoNoticeIds = new Set(data.notifications.map(item=>item.id));
     if(notice) toast(notice.kind==='duel' ? notice.username + ' invited you to duel. Open Friends.' : 'You beat the Owner! Owner animations unlocked for good.');

@@ -270,3 +270,22 @@ body:has(#accountGate:not([hidden])) #lobby { visibility: hidden; }
 
 /* Mouse players: how to catch the mouse. */
 #mouseHint { position: absolute; z-index: 6; left: 50%; top: 16%; transform: translateX(-50%); padding: 9px 16px; border-radius: 12px; background: #262a2de8; color: #fff3c4; font-size: 15px; pointer-events: none; white-space: nowrap; } #mouseHint[hidden] { display: none; } .mouse-look #pcHint { opacity: .75; }
+
+/* The gift box of the owner. */
+#giftOverlay h3 { margin: 16px 0 8px; font-size: 14px; }
+#giftOverlay input, #giftOverlay select { width: 100%; min-height: 44px; font-size: 16px; }
+.gift-people, .gift-kinds { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+.gift-people button { display: grid; gap: 1px; text-align: start; min-height: 46px; padding: 6px 12px; }
+.gift-kinds button { min-height: 42px; padding: 0 14px; }
+.gift-people i, .gift-item i, .gift-row i { font-style: normal; font-size: 12px; color: var(--muted); }
+#giftOverlay .gift-people .on, #giftOverlay .gift-kinds .on, #giftOverlay .gift-item.on { background: #f0dcb0 !important; color: var(--deep) !important; }
+.gift-people .on i, .gift-item.on i { color: inherit; }
+.gift-what { margin-top: 10px; }
+.gift-field { display: grid; gap: 5px; font-size: 13px; color: var(--muted); }
+.gift-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.gift-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 7px; max-height: 232px; margin-top: 8px; overflow-y: auto; overscroll-behavior: contain; }
+.gift-item { display: flex; align-items: center; gap: 9px; min-height: 52px; padding: 5px 9px; text-align: start; }
+.gift-item img { width: 40px; height: 40px; object-fit: contain; }
+.gift-item span { display: grid; min-width: 0; }
+.gift-item b { font-size: 13px; line-height: 1.2; }
+.gift-row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13px; }

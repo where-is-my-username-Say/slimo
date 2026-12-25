@@ -1,0 +1,28 @@
+// Gifts of the owner: only the owner can give, only the right player gets it, once, and it reaches the save whole.
+import test from 'node:test'; import assert from 'node:assert/strict'; import vm from 'node:vm'; import { readFileSync } from 'node:fs'; import { DatabaseSync } from 'node:sqlite';
+const read = f => readFileSync(new URL(f, import.meta.url), 'utf8'), text = read('./accounts.mjs'); for (const [, f] of text.matchAll(/import '(\.\/slimo-[\w-]+\.js)'/g)) await import(f);
+const X = globalThis.SlimoGifts, S = globalThis.SlimoSolo, GEAR = globalThis.SlimoGear, F = globalThis.SlimoFleet;
+class AuthError extends Error { constructor(m, status = 400) { super(m); this.status = status; } }
+function server() {
+  const db = new DatabaseSync(':memory:'), sql = { exec(q, ...a) { const st = db.prepare(q), rows = /^\s*(SELECT|WITH)/i.test(q) ? st.all(...a) : (st.run(...a), []); return { toArray: () => rows }; } };
+  let n = 0; const context = vm.createContext({ DurableObject: class {}, AuthError, Date, URL, Headers, Response, TextDecoder, JSON, console, hash: async t => 'h' + t, opaque: () => (++n).toString(16).padStart(64, '0'), SlimoWorld: globalThis.SlimoWorld, SlimoLegend: globalThis.SlimoLegend, SlimoSolo: S, SlimoGifts: X });
+  const A = vm.runInContext(text.replace(/^import .*;\n/gm, '').replace('export class', 'class') + '\nSlimoAccounts', context), a = new A({ storage: { sql, transactionSync: f => { db.exec('BEGIN'); try { const r = f(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; } } } }, { SLIMO_ORIGIN: 'https://x' });
+  const token = c => c.repeat(64); for (const [id, name, owner, c] of [['o', 'boss', 1, 'a'], ['b', 'bob', 0, 'b'], ['c', 'cat', 0, 'c']]) { a.run('INSERT INTO players(id,username,owner) VALUES(?,?,?)', id, name, owner); a.put('session:h' + token(c), { id }, 999); }
+  const ask = async (who, path, data, origin = 'https://x') => { const r = await a.fetch(new Request('https://x/api/slimo/' + path, { method: data ? 'POST' : 'GET', headers: { Cookie: 'slimo_session=' + token(who), Origin: origin, ...(data ? { 'Content-Type': 'application/json' } : {}) }, ...(data ? { body: JSON.stringify(data) } : {}) })); return [r.status, await r.json()]; }; return { a, ask };
+}
+test('only the owner can see the list and give', async () => {
+  const { ask } = server(), gift = { username: 'bob', gift: { k: 'coins', n: 2000000 } }; assert.equal((await ask('b', 'admin/gift', gift))[0], 403); assert.equal((await ask('b', 'admin/players?q='))[0], 403); assert.equal((await ask('d', 'admin/gift', gift))[0], 401); assert.equal((await ask('b', 'admin/gift', { ...gift, owner: true, profile: { owner: 1 } }))[0], 403); assert.equal((await ask('a', 'admin/gift', gift, 'https://evil'))[0], 403);
+  const [s, l] = await ask('a', 'admin/players?q=b'); assert.equal(s, 200); assert.ok(l.players.some(p => p.name === 'bob')); assert.equal((await ask('b', 'gifts'))[1].gifts.length, 0);
+});
+test('a gift reaches one player, once', async () => {
+  const { ask } = server(); assert.equal((await ask('a', 'admin/gift', { username: 'Bob', gift: { k: 'coins', n: 2000000 } }))[0], 200); assert.equal((await ask('b', 'social'))[1].gifts, 1); assert.equal((await ask('c', 'social'))[1].gifts, 0);
+  const id = (await ask('b', 'gifts'))[1].gifts[0]; assert.equal((await ask('c', 'gifts/take', { id }))[0], 409); const [s, r] = await ask('b', 'gifts/take', { id }); assert.equal(s, 200); assert.deepEqual({ ...r.gift }, { k: 'coins', n: 2000000 }); assert.equal((await ask('b', 'gifts/take', { id }))[0], 409); assert.equal((await ask('a', 'admin/players?q='))[1].sent[0].taken, true);
+  assert.equal((await ask('a', 'admin/gift', { username: 'nobody', gift: { k: 'coins', n: 1 } }))[0], 404); assert.equal((await ask('a', 'admin/gift', { username: 'bob', gift: { k: 'admin', n: 1 } }))[0], 400);
+});
+test('every item, ship and amount is allowed, stays in the save, and nonsense is not', () => {
+  for (const b of GEAR.baseIds) { const g = X.clean(JSON.parse(JSON.stringify({ k: 'item', item: X.item(b, 5, 5) }))); assert.ok(g, b); assert.equal(g.item.r, 5); assert.ok(g.item.l >= GEAR.bases[b].minLevel, b + ' ' + g.item.l); const s = S.freshSave('2026-12-01'); s.world.level = 120; s.world.bag.push(g.item); assert.equal(S.readSave(s).world.bag[0].l, g.item.l, b); }
+  const s = S.freshSave('2026-12-01'); X.apply(s, X.clean({ k: 'coins', n: 2000000 })); X.apply(s, X.clean({ k: 'cores', n: 50 })); X.apply(s, X.clean({ k: 'levels', n: 500 })); for (let i = 1; i < F.sizes.length; i++) assert.equal(X.apply(s, X.clean({ k: 'ship', s: i })), true); assert.equal(X.apply(s, { k: 'ship', s: 7 }), false); const t = S.readSave(JSON.parse(JSON.stringify(s))); assert.equal(t.coins, 2000000); assert.equal(t.world.cores, 50); assert.equal(t.world.level, 120); assert.equal(t.world.ship.own.length, F.sizes.length);
+  for (const bad of [null, {}, { k: 'coins' }, { k: 'coins', n: -5 }, { k: 'coins', n: 'x' }, { k: 'item', item: { b: 'nope' } }, { k: 'ship', s: 0 }, { k: 'ship', s: 99 }, { k: 'constructor', n: 5 }]) assert.equal(X.clean(bad), null); assert.equal(X.clean({ k: 'coins', n: 1e15 }).n, X.MOST.coins);
+});
+test('things of the last island drop at their own level', () => { for (const k of ['plankcrab', 'oldcanopy', 'firstdragon']) for (let i = 0; i < 30; i++) { const it = GEAR.piece(Math.random, k, {}, 120, 'boss'); assert.ok(it.l >= GEAR.minLevel(it), k + ' ' + it.l); } assert.equal(GEAR.clean({ b: 'plankshield', r: 3, l: 1, u: 0 }).l, GEAR.bases.plankshield.minLevel); });
+test('the button is hidden from everybody else', () => { const ui = read('./slimo-gifts-ui.js'); assert.match(ui, /b\.hidden = !p\?\.owner/); assert.match(ui, /if \(!slimoAccount\?\.owner\) return/); });

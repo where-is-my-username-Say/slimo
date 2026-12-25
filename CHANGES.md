@@ -1,3 +1,7 @@
+# New sounds
+
+Every sound is new and made from real recordings: slaps, spit, hits, wings, coins, chickens, doors, bells, rain and wind. Each has several takes, so it never sounds the same twice. Many moves and boss attacks that were silent can be heard now, and the films have their own, bigger sounds. Gear from the Tallest Island drops at its right level.
+
 # The Tallest Island
 
 Far in the east stands an island of four steps: Breaker Coast (level 90), the Hanging Jungle (100), Windbone Ridge (110) and the Crown (120). You climb it over three ramps. Twelve new monsters, four bosses, four armour sets and eight songs. The highest level is now 120. When a ship comes close, a giant wave rises behind it: every ship breaks, only the Sea Palace rides over it.
