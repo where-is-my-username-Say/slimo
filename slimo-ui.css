@@ -289,3 +289,5 @@ body:has(#accountGate:not([hidden])) #lobby { visibility: hidden; }
 .gift-item span { display: grid; min-width: 0; }
 .gift-item b { font-size: 13px; line-height: 1.2; }
 .gift-row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.gift-whole { grid-column: 1 / -1; }
+#giftOverlay .gift-items { max-height: 260px; }

@@ -204,3 +204,4 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 11.21, 10.49.0: the Tallest Island.** Far in the east: four steps, levels 90 to 120, and a wave that breaks every ship but the biggest.
 - [x] **Phase 11.22, 10.50.0: new sounds and the gift box.** Every sound made new from real recordings, and gifts from the owner to any player.
 - [x] **Phase 11.23, 10.50.1: gift links.** A gift for somebody who is not signed in, and who is online.
+- [x] **Phase 11.24, 10.50.2: gifts by level and set.** The gift box finds things by level and set, and gives whole sets.

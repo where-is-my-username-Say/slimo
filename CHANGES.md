@@ -1,3 +1,7 @@
+# Whole sets
+
+A gift can be a whole armour set now.
+
 # Gift links
 
 A gift can come as a link now. Open it and the gift is yours, with or without an account. A link works once.
