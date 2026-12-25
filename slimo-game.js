@@ -579,7 +579,7 @@ renderer.domElement.setAttribute('aria-label', 'Slime Circuit arena');
 $('stage').append(renderer.domElement);
 const scene = new T.Scene();
 scene.background = new T.Color(0x594052);
-scene.fog = new T.FogExp2(0x684552, .012);
+scene.fog = new T.FogExp2(0x684552, .012 + globalThis.SlimoAir.ARENA);
 const camera = new T.PerspectiveCamera(55, 1, .13, 720);
 const hemisphere = new T.HemisphereLight(0xf9dbec, 0x6b547c, .83);
 const sun = new T.DirectionalLight(0xffc18e, 1.53);
@@ -3425,7 +3425,7 @@ const cameraTarget = new T.Vector3();
 const cameraSpot = new T.Vector3();
 const normalSpot = new T.Vector3();
 const normalTarget = new T.Vector3(), pinchTarget = new T.Vector3();
-const cinemaSpot = new T.Vector3();
+const cinemaSpot = new T.Vector3(), orbitWas = new T.Vector3(), orbitNow = new T.Vector3(), orbitTarget = new T.Vector3();
 const cinemaTarget = new T.Vector3();
 function resetViewForRound() {
   view.yaw = view.targetYaw = state.p[localSlot].r;
@@ -3551,9 +3551,13 @@ function aimCamera(dt, realDt) {
     const back = view.dist + (camera.aspect < 1 ? 2.6 : 0) + racing * .62 - close * .52 + (own.size - 1) * 3.1 + ((globalThis.SlimoHooks?.zoom?.() || 0) + (globalThis.SlimoLand?.zoom || 0));
     const fx = Math.sin(view.yaw), fz = Math.cos(view.yaw);
     const rx = -fz, rz = fx;
-    view.anchorX = lerp(view.anchorX, selfModel.x, damp(21, dt));
-    view.anchorZ = lerp(view.anchorZ, selfModel.z, damp(21, dt));
+    view.wasX = view.anchorX; view.wasZ = view.anchorZ;
+    view.anchorX = lerp(view.anchorX, selfModel.x, damp(15, dt));
+    view.anchorZ = lerp(view.anchorZ, selfModel.z, damp(15, dt));
     const shoulder = view.lock ? 1.48 + close * 2.85 : .98 - zoomIn * .1;
+    // Where the lens would be for the look of the last frame: what you turned and tilted since then is carried out at once, see below.
+    const tall = 2.68 + zoomOut * .46 - zoomIn * .15 + close * .58 + own.air * .40 + (own.size - 1) * 1.8 + ((globalThis.SlimoHooks?.zoom?.() || 0) + (globalThis.SlimoLand?.zoom || 0)) * .38 + (globalThis.SlimoFleetUI?.zoom || 0) * .20, orbit = (yaw, pitch, out) => { const s = Math.sin(yaw), c = Math.cos(yaw); out.set(view.anchorX - s * back - c * shoulder, tall + clamp(pitch, -.15, .49) * 3.8, view.anchorZ - c * back + s * shoulder); orbitTarget.set(view.anchorX + s * 17, 1.05 - Math.tan(clamp(pitch, -.15, .49) - .14) * 12, view.anchorZ + c * 17); lookFar(pitch, out, orbitTarget, view.anchorX, 1.2 + own.air * .4, view.anchorZ); return out; };
+    orbit(view.wasYaw ?? view.yaw, view.wasPitch ?? view.pitch, orbitWas); orbit(view.yaw, view.pitch, orbitNow); view.free = orbitNow.distanceTo(orbitTarget.set(view.anchorX, 1.2, view.anchorZ));
     normalSpot.set(view.anchorX - fx * back + rx * shoulder, 2.68 + zoomOut * .46 - zoomIn * .15 + close * .58 + clamp(view.pitch, -.15, .49) * 3.8 + own.air * .40 + (own.size - 1) * 1.8 + ((globalThis.SlimoHooks?.zoom?.() || 0) + (globalThis.SlimoLand?.zoom || 0)) * .38 + (globalThis.SlimoFleetUI?.zoom || 0) * .20,
       view.anchorZ - fz * back + rz * shoulder);
     if (view.lock && rival.active) {
@@ -3618,9 +3622,21 @@ function aimCamera(dt, realDt) {
     camera.fov = fov;
     view.fresh = false;
   } else {
-    camera.position.lerp(cameraSpot, damp(mix > .1 ? 24 : mode === 'lobby' ? 4.7 : 17, dt));
+    let soft = mix > .1 ? 24 : mode === 'lobby' ? 4.7 : 17;
+    // The lens is fixed to you like on a stick: turning and walking move it at once, together with the point it looks at. Only what the
+    // world does to it (a wall, a hill, the zoom) is followed softly, and it comes back out slower than it goes in, so trees and corners never pump.
+    if (mode !== 'lobby' && mix < .1 && view.wasYaw !== undefined && !globalThis.SlimoCinema?.on && view.free) {
+      const px = view.anchorX + cameraTarget.x - normalTarget.x, pz = view.anchorZ + cameraTarget.z - normalTarget.z, turn = angleDiff(view.wasYaw, view.yaw), s = Math.sin(turn), c = Math.cos(turn), mx = view.anchorX - view.wasX, mz = view.anchorZ - view.wasZ;
+      if (Math.hypot(mx, mz) < 8 && Math.abs(turn) < 3) {
+        const x = camera.position.x + mx - px, z = camera.position.z + mz - pz, held = Math.hypot(x, z), k = clamp(held / view.free, 0, 1); let ox = x * c + z * s, oz = z * c - x * s;
+        const w = Math.sin(view.yaw), v = Math.cos(view.yaw), w0 = Math.sin(view.wasYaw), v0 = Math.cos(view.wasYaw), r = (orbitNow.x - view.anchorX) * w + (orbitNow.z - view.anchorZ) * v - (orbitWas.x - view.anchorX) * w0 - (orbitWas.z - view.anchorZ) * v0; ox += w * r * k; oz += v * r * k;
+        camera.position.set(px + ox, camera.position.y + (orbitNow.y - orbitWas.y) * k, pz + oz); if (Math.hypot(cameraSpot.x - px, cameraSpot.z - pz) > Math.hypot(ox, oz) + .02) soft = 7;
+      }
+    }
+    camera.position.lerp(cameraSpot, damp(soft, dt));
     camera.fov = lerp(camera.fov, fov, damp(12, dt));
   }
+  view.wasYaw = view.yaw; view.wasPitch = view.pitch;
   camera.lookAt(cameraTarget);
   if (mode !== 'lobby' && !settings.reduced) camera.rotateZ(view.roll + (globalThis.SlimoStorm?.roll() || 0) + mix * .026 * (view.finish?.side ?? 0));
   camera.updateProjectionMatrix();

@@ -3,7 +3,7 @@
 // wheel zooms (slimo-zoom.js), Ctrl locks on. Esc or any open window gives the mouse back. Where a browser does not allow that, dragging
 // still works as before. Loads after slimo-layout.js.
 globalThis.SlimoPC = (() => {
-  const P = { refused: false, ever: false, no: 0, later: 0, want: false, was: 0, told: false, pull: 0, pullAt: 0, room: 0, skip: 0 }, hint = document.createElement('div');
+  const P = { speed: 0, looked: -9e9, refused: false, ever: false, no: 0, later: 0, want: false, was: 0, told: false, pull: 0, pullAt: 0, room: 0, skip: 0 }, hint = document.createElement('div');
   hint.id = 'mouseHint'; hint.hidden = true; hint.textContent = 'Click to look around. Hold Alt to use the mouse.'; $('pcHint').after(hint);
   const caught = () => document.pointerLockElement === canvas;
   // Whenever something is open that you click on, the mouse is yours.
@@ -22,9 +22,12 @@ globalThis.SlimoPC = (() => {
     else { P.want = false; P.freed = performance.now(); setSlapHeld(false); held.delete('slap'); spitHold = null; }
   });
   document.addEventListener('mousemove', event => {
-    if (!caught() || windowOpen()) return; if (P.skip > 0) { P.skip--; return; } const dx = clamp(event.movementX || 0, -260, 260), dy = clamp(event.movementY || 0, -260, 260), now = performance.now();
+    if (!caught() || windowOpen()) return; if (P.skip > 0) { P.skip--; return; } let dx = event.movementX || 0, dy = event.movementY || 0; const now = performance.now(), big = Math.hypot(dx, dy);
+    // Some browsers now and then report one step of half a screen out of nowhere. A real flick builds up, so a lonely one is thrown away.
+    if (big > 180 && big > P.speed * 7 + 90) { P.speed += 40; return; } P.speed = P.speed * .8 + big * .2; dx = clamp(dx, -900, 900); dy = clamp(dy, -900, 900); if (big) P.looked = now;
     if (view.lock) { P.pull = now - P.pullAt > 260 ? dx : P.pull + dx; P.pullAt = now; if (Math.abs(P.pull) > 260) { P.pull = 0; lockOn(false); } return; } // A hard pull lets go of the enemy.
-    view.targetYaw = (view.targetYaw - dx * .0024 * settings.sens) % TAU; view.targetPitch = clamp(view.targetPitch + dy * .0017 * settings.sensY * (settings.inv ? -1 : 1), LOOK.up, LOOK.down); if (!view.finish) { view.yaw += angleDiff(view.yaw, view.targetYaw) * .7; view.pitch += (view.targetPitch - view.pitch) * .7; }
+    // The mouse is the look, at once and all of it: nothing is smoothed, so nothing drags behind or swims.
+    const turn = dx * .0024 * settings.sens, tilt = dy * .0017 * settings.sensY * (settings.inv ? -1 : 1), pitch = view.targetPitch; view.targetYaw = (view.targetYaw - turn) % TAU; view.targetPitch = clamp(pitch + tilt, LOOK.up, LOOK.down); if (!view.finish) { view.yaw = (view.yaw - turn) % TAU; view.pitch = clamp(view.pitch + view.targetPitch - pitch, LOOK.up, LOOK.down); }
   });
   document.addEventListener('mousedown', event => {
     if (!caught() || windowOpen()) return; event.preventDefault();

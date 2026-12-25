@@ -69,26 +69,14 @@ globalThis.SlimoBoat = (() => {
 
     // ---------------------------------------------------------- the waves behind it
     // One picture of the sea round you, seen from straight above: red = foam, green and blue = how the water leans, alpha = inside a hull.
-    const WIDE = 104, coarse = matchMedia('(pointer: coarse)').matches, ROWS = 58, COLS = 6, uniforms = { uWake: { value: null }, uWakeAt: { value: new T.Vector4(0, 0, WIDE, 0) } };
+    const WIDE = 150, WAVES = globalThis.SlimoWake.start({ T, coarse: matchMedia('(pointer: coarse)').matches }), coarse = matchMedia('(pointer: coarse)').matches, ROWS = 58, COLS = 6, uniforms = { uWake: { value: null }, uWakeAt: { value: new T.Vector4(0, 0, WIDE, 0) } };
     const stage = new T.Scene(), lens = new T.Camera(); let picture = null; stage.autoUpdate = false;
-    const spot = { value: uniforms.uWakeAt.value }, FLAT = 'uniform vec4 uAt;vec4 place(vec2 p){return vec4((p-uAt.xy)/uAt.z*2.,0.,1.);}', put = { depthTest: false, depthWrite: false, transparent: true, side: T.DoubleSide, blending: T.CustomBlending, blendEquation: T.AddEquation };
+    const spot = { value: uniforms.uWakeAt.value }, BOIL = 'float bh(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}float bn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(bh(i),bh(i+vec2(1.,0.)),f.x),mix(bh(i+vec2(0.,1.)),bh(i+1.),f.x),f.y);}float boil(vec2 p){float a=bn(p*.35)*.5+bn(p*.9+7.)*.32+bn(p*2.1+3.)*.18;return smoothstep(.30,.72,a);}', FLAT = 'uniform vec4 uAt;vec4 place(vec2 p){return vec4((p-uAt.xy)/uAt.z*2.,0.,1.);}', put = { depthTest: false, depthWrite: false, transparent: true, side: T.DoubleSide, blending: T.CustomBlending, blendEquation: T.AddEquation };
     const ribbon = new T.ShaderMaterial({ ...put, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, uniforms: { uAt: spot, uTime: time },
-      vertexShader: `${FLAT}attribute vec4 aAt;attribute vec2 aWay;varying vec4 vA;varying vec2 vW;void main(){vA=aAt;vW=aWay;gl_Position=place(position.xz);}`,
-      // vA: metres to the side, metres behind the bow, seconds old, how fast it went. vW: the way it was going.
-      fragmentShader: `precision highp float;varying vec4 vA;varying vec2 vW;
-        float arm(float t,float k){return .22+(1.05+3.1*k)*t;}
-        float high(float s,float l,float t,float k){float w=arm(t,k),g=.55+.34*t,x=(abs(s)-w)/g,fade=exp(-t*.52)*smoothstep(${LONG.toFixed(1)},${(LONG - 1.6).toFixed(1)},t);
-          float comb=.62+.38*sin(l*1.15-abs(s)*1.25);                                     // The arms are made of many short waves, one behind the other.
-          float h=exp(-x*x*1.1)*cos(x*1.9)*comb*.62;h+=exp(-(x+2.5)*(x+2.5)*.8)*.34*comb;       // A crest, and a smaller one inside it.
-          h+=cos(l*1.02)*.20*smoothstep(w*1.02,w*.45,abs(s))*smoothstep(3.,9.,l)*(1.-.25*sin(l*.31)); // Rolling waves between the arms that travel with the boat.
-          return h*fade*k*1.25;}
-        void main(){float s=vA.x,l=vA.y,t=vA.z,k=vA.w,e=.10;float h=high(s,l,t,k);vec2 d=vec2(high(s+e,l,t,k)-h,high(s,l+e,t,k)-h)/e;vec2 lean=d.x*vec2(vW.y,-vW.x)-d.y*vW;
-          float w=arm(t,k),young=exp(-t*.85),x=(abs(s)-w)/(.40+.30*t);
-          float churn=smoothstep(1.,.35,abs(s)/(1.05+.62*t))*smoothstep(4.6,6.6,l)*mix(.86,.26,smoothstep(.2,3.2,t))*(.80+.20*sin(l*2.3+s*1.7)*sin(s*4.1-l*1.1))*smoothstep(${LONG.toFixed(1)},2.4,t);  // Boiling water right behind the stern.
-          float edge=exp(-pow((abs(s)-(1.0+.62*t))/(.20+.10*t),2.))*.62*smoothstep(4.6,6.2,l)*exp(-t*.55);
-          float crest=exp(-x*x*2.2)*smoothstep(.15,.75,.62+.38*sin(l*1.15-abs(s)*1.25))*young*1.1;
-          float foam=clamp(max(max(churn,edge),crest)*smoothstep(.10,.55,k),0.,1.);
-          float cover=smoothstep(w+3.4+t*.9,w+1.2+t*.5,abs(s))*smoothstep(0.,.05,k);gl_FragColor=vec4(foam,.5+lean.x*.42,.5+lean.y*.42,cover);}` });
+      vertexShader: `${FLAT}attribute vec4 aAt;attribute vec2 aWay;varying vec4 vA;varying vec2 vP;void main(){vA=aAt;vP=position.xz;gl_Position=place(position.xz);}`,
+      // vA: metres to the side, metres behind the bow, seconds old, how fast it went. Only the boiling water behind the stern: the waves are slimo-wake.js.
+      fragmentShader: `precision highp float;varying vec4 vA;varying vec2 vP;${BOIL}
+        void main(){float s=vA.x,l=vA.y,t=vA.z,k=vA.w,road=.62+.34*t,f=boil(vP*1.5)*smoothstep(1.,.30,abs(s)/road)*smoothstep(4.4,6.2,l)*exp(-t*.95)*smoothstep(${LONG.toFixed(1)},2.2,t)*smoothstep(.12,.75,k)*1.25;f=clamp(f,0.,1.);gl_FragColor=vec4(f,.5,.5,smoothstep(0.,.12,f));}` });
     // Round the hull: a line of foam where wood meets water, small rings while it lies still, and no water inside the boat.
     const collar = new T.ShaderMaterial({ ...put, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, uniforms: { uAt: spot, uTime: time, uB: { value: new T.Vector4() }, uGo: { value: 0 } },
       vertexShader: `${FLAT}uniform vec4 uB;varying vec2 vL;void main(){vL=position.xz;gl_Position=place(uB.xy+vec2(uB.w,-uB.z)*position.x+vec2(uB.z,uB.w)*position.z);}`,
@@ -99,38 +87,32 @@ globalThis.SlimoBoat = (() => {
     { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); const calm = new T.Mesh(g, new T.ShaderMaterial({ depthTest: false, depthWrite: false, blending: T.NoBlending, vertexShader: 'void main(){gl_Position=vec4(position,1.);}', fragmentShader: 'void main(){gl_FragColor=vec4(0.,.5,.5,0.);}' })); calm.frustumCulled = false; calm.renderOrder = -1; stage.add(calm); } // A flat sea to start from.
     function wakeOf() {
       const V = (ROWS + 1) * (COLS + 1), g = new T.BufferGeometry(), p = new Float32Array(V * 3), a = new Float32Array(V * 4), w = new Float32Array(V * 2), idx = []; for (let i = 0; i < ROWS; i++) for (let j = 0; j < COLS; j++) { const k = i * (COLS + 1) + j; idx.push(k, k + COLS + 1, k + 1, k + COLS + 1, k + COLS + 2, k + 1); } for (const [n, q, s] of [['position', p, 3], ['aAt', a, 4], ['aWay', w, 2]]) g.setAttribute(n, new T.BufferAttribute(q, s).setUsage(T.DynamicDrawUsage)); g.setIndex(idx);
-      const own = m => { const q = m.clone(); q.uniforms = { uAt: spot, uTime: time, uB: { value: new T.Vector4() }, uGo: { value: 0 } }; return q; }, ring = own(collar), cut = own(hole); cut.uniforms = ring.uniforms; const m = [new T.Mesh(g, ribbon), new T.Mesh(square, ring), new T.Mesh(square, cut)]; m.forEach((q, i) => { q.frustumCulled = false; q.renderOrder = i; stage.add(q); }); return { m, g, p, a, w, ring, list: [], far: 0, on: false };
+      const own = m => { const q = m.clone(); q.uniforms = { uAt: spot, uTime: time, uB: { value: new T.Vector4() }, uGo: { value: 0 } }; return q; }, ring = own(collar), cut = own(hole); cut.uniforms = ring.uniforms; const m = [new T.Mesh(g, ribbon), new T.Mesh(square, ring), new T.Mesh(square, cut)]; m.forEach((q, i) => { q.frustumCulled = false; q.renderOrder = i; stage.add(q); }); return { m, g, p, a, w, ring, waves: WAVES.make(2.7, 1.45), list: [], far: 0, on: false };
     }
     // The way it came, as points on the water. Each remembers when it was made, so the waves go on spreading after the boat has gone.
     function follow(w, x, z, yaw, k, sea, dt) {
-      const P = w.list, s = Math.sin(yaw), c = Math.cos(yaw), bx = x + s * (L + .1), bz = z + c * (L + .1); for (const q of P) q.t += dt;
+      const P = w.list, s = Math.sin(yaw), c = Math.cos(yaw), bx = x + s * (L + .1), bz = z + c * (L + .1); for (const q of P) q.t += dt; if (sea) w.waves.go(bx, bz, s, c, dt); else w.waves.rest(dt);
       if (P.length && Math.hypot(P[0].x - bx, P[0].z - bz) > 30) P.length = 0; // It was put somewhere else.
       if (sea && k > .04) { const step = P.length ? Math.hypot(P[0].x - bx, P[0].z - bz) : 9; if (step > 1.15) { P.unshift({ x: bx, z: bz, s, c, k, t: 0 }); } } while (P.length > ROWS || P.length && P.at(-1).t > LONG) P.pop();
       const live = P.length > 1; w.m[0].visible = live; if (live) { let far = 0; const head = sea ? { x: bx, z: bz, s, c, k, t: 0 } : P[0]; let was = head; for (let i = 0; i <= ROWS; i++) { const q = i === 0 ? head : P[Math.min(i - 1, P.length - 1)]; far += Math.hypot(q.x - was.x, q.z - was.z); was = q; const reach = 4.2 + (1.2 + 3.2) * q.t + q.t * 1.0; for (let j = 0; j <= COLS; j++) { const o = i * (COLS + 1) + j, side = (j / COLS * 2 - 1) * reach; w.p[o * 3] = q.x + q.c * side; w.p[o * 3 + 1] = 0; w.p[o * 3 + 2] = q.z - q.s * side; w.a[o * 4] = side; w.a[o * 4 + 1] = far; w.a[o * 4 + 2] = i > P.length ? LONG : q.t; w.a[o * 4 + 3] = q.k; w.w[o * 2] = q.s; w.w[o * 2 + 1] = q.c; } } for (const n of ['position', 'aAt', 'aWay']) w.g.attributes[n].needsUpdate = true; }
-      w.m[1].visible = w.m[2].visible = sea; w.ring.uniforms.uB.value.set(x, z, s, c); w.ring.uniforms.uGo.value = Math.min(1, k); w.on = live || sea; return w.on;
+      w.m[1].visible = w.m[2].visible = sea; w.ring.uniforms.uB.value.set(x, z, s, c); w.ring.uniforms.uGo.value = Math.min(1, k); w.on = live || sea || w.waves.on; return w.on;
     }
     // ---------------------------------------------------------- what a real ship leaves behind: a road of white water from the stern, and from the
     // bow two long arms that run out to the sides. All measured by its own length and width. slimo-fleet-ui.js and slimo-sealife-ui.js tell it where the ships are.
     const ROW2 = 64, COL2 = 10, LIFE = 15, furrow = new T.ShaderMaterial({ ...put, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, uniforms: { uAt: spot, uTime: time, uS: { value: new T.Vector2(20, 7) } }, vertexShader: ribbon.vertexShader,
-      fragmentShader: `precision highp float;varying vec4 vA;varying vec2 vW;uniform vec2 uS;uniform float uTime;
-        float hullw(float l){float t=1.-l/uS.x;return uS.y*(t>-.12?pow(max(0.,1.-pow(max(0.,(t+.12)/1.12),2.6)),.8):1.-.22*((-.12-t)/.88));}
-        float arm(float l){return max(l<uS.x*2.?hullw(l):0.,uS.y*.35+l*.30);}
-        float high(float s,float l,float t,float k){float a=arm(l),g=uS.y*(.16+.05*t),x=(abs(s)-a)/g,fade=exp(-t*.20)*smoothstep(${LIFE.toFixed(1)},${(LIFE - 4).toFixed(1)},t),m=6.2832/(uS.y*1.5);float h=exp(-x*x)*cos(x*1.6)*(.66+.34*sin(l*m*1.3-abs(s)*m*1.8));h+=cos(l*m)*.34*smoothstep(a,a*.4,abs(s))*smoothstep(uS.x*1.9,uS.x*2.4,l);return h*fade*k*uS.y*.42;}
-        void main(){float s=vA.x,l=vA.y,t=vA.z,k=vA.w,e=.5;float h=high(s,l,t,k);vec2 d=vec2(high(s+e,l,t,k)-h,high(s,l+e,t,k)-h)/e;vec2 lean=d.x*vec2(vW.y,-vW.x)-d.y*vW;float past=l-uS.x*1.9,a=arm(l),young=smoothstep(${LIFE.toFixed(1)},1.,t);
-          float road=uS.y*.72+t*.75,churn=smoothstep(1.05,.55,abs(s)/road)*smoothstep(0.,uS.y*.5,past)*mix(.98,.30,smoothstep(1.,8.,t))*young;
-          float edge=exp(-pow((abs(s)-road)/(.5+.12*t),2.))*smoothstep(0.,uS.y,past)*exp(-t*.22)*.85;
-          float bow1=exp(-pow((abs(s)-a)/(uS.y*(.10+.030*t)),2.))*exp(-t*.30)*(.72+.28*sin(l*.9))*1.1;
-          float side=smoothstep(1.6,.1,abs(s)-hullw(l))*step(l,uS.x*2.)*.55;
-          float foam=clamp(max(max(churn,edge),max(bow1,side))*smoothstep(.08,.6,k)*smoothstep(uS.y*.15,uS.y*1.1,l),0.,1.);float cover=max(smoothstep(a+uS.y*.9,a+uS.y*.3,abs(s)),foam)*smoothstep(0.,.08,k)*smoothstep(${LIFE.toFixed(1)},${(LIFE - 3).toFixed(1)},t);gl_FragColor=vec4(foam,.5+lean.x*.42,.5+lean.y*.42,cover);}` });
+      fragmentShader: `precision highp float;varying vec4 vA;varying vec2 vP;uniform vec2 uS;${BOIL}
+        void main(){float s=vA.x,l=vA.y,t=vA.z,k=vA.w,past=l-uS.x*1.86,road=uS.y*.52+t*.42,edge=.75+.5*bn(vP*.22);float churn=smoothstep(1.,.25,abs(s)/(road*edge))*smoothstep(0.,uS.y*.6,past)*mix(.95,.16,smoothstep(.5,8.,t))*exp(-t*.10);
+          float f=clamp(churn*boil(vP*.62)*1.35*smoothstep(.12,.8,k)*smoothstep(${LIFE.toFixed(1)},${(LIFE - 5).toFixed(1)},t),0.,1.);gl_FragColor=vec4(f,.5,.5,smoothstep(0.,.10,f));}` });
     const trails = new Set(); function trail(L2, B2) {
       const V = (ROW2 + 1) * (COL2 + 1), g = new T.BufferGeometry(), p = new Float32Array(V * 3), a = new Float32Array(V * 4), w = new Float32Array(V * 2), idx = []; for (let i = 0; i < ROW2; i++) for (let j = 0; j < COL2; j++) { const k = i * (COL2 + 1) + j; idx.push(k, k + COL2 + 1, k + 1, k + COL2 + 1, k + COL2 + 2, k + 1); } for (const [n, q, c] of [['position', p, 3], ['aAt', a, 4], ['aWay', w, 2]]) g.setAttribute(n, new T.BufferAttribute(q, c).setUsage(T.DynamicDrawUsage)); g.setIndex(idx);
       const mat = furrow.clone(); mat.uniforms = { uAt: spot, uTime: time, uS: { value: new T.Vector2(L2, B2) } }; const m = new T.Mesh(g, mat), P = []; m.frustumCulled = false; m.renderOrder = -.5; stage.add(m);
-      const it = { x: 0, z: 0, L: L2, on: false, drop() { stage.remove(m); g.dispose(); mat.dispose(); trails.delete(it); },
-        go(x, z, yaw, k, dt) { const s = Math.sin(yaw), c = Math.cos(yaw), bx = x + s * L2, bz = z + c * L2, step = L2 * .16; it.x = x; it.z = z; for (const q of P) q.t += dt; if (P.length && Math.hypot(P[0].x - bx, P[0].z - bz) > L2 * 3) P.length = 0; if (k > .03 && (!P.length || Math.hypot(P[0].x - bx, P[0].z - bz) > step)) P.unshift({ x: bx, z: bz, s, c, k, t: 0 }); while (P.length > ROW2 || P.length && P.at(-1).t > LIFE) P.pop(); it.on = m.visible = P.length > 1; if (!it.on) return;
+      const waves = WAVES.make(L2, B2), it = { x: 0, z: 0, L: L2, on: false, waves, drop() { waves.drop(); stage.remove(m); g.dispose(); mat.dispose(); trails.delete(it); },
+        go(x, z, yaw, k, dt) { const s = Math.sin(yaw), c = Math.cos(yaw), bx = x + s * L2, bz = z + c * L2, step = L2 * .16; it.x = x; it.z = z; waves.go(bx, bz, s, c, dt); for (const q of P) q.t += dt; if (P.length && Math.hypot(P[0].x - bx, P[0].z - bz) > L2 * 3) P.length = 0; if (k > .03 && (!P.length || Math.hypot(P[0].x - bx, P[0].z - bz) > step)) P.unshift({ x: bx, z: bz, s, c, k, t: 0 }); while (P.length > ROW2 || P.length && P.at(-1).t > LIFE) P.pop(); m.visible = P.length > 1; it.on = m.visible || waves.on; if (!m.visible) return;
           let far = 0, was = null; for (let i = 0; i <= ROW2; i++) { const q = i ? P[Math.min(i - 1, P.length - 1)] : { x: bx, z: bz, s, c, k, t: 0 }; if (was) far += Math.hypot(q.x - was.x, q.z - was.z); was = q; const reach = B2 * 1.9 + far * .36; for (let j = 0; j <= COL2; j++) { const o = i * (COL2 + 1) + j, side = (j / COL2 * 2 - 1) * reach; p[o * 3] = q.x + q.c * side; p[o * 3 + 2] = q.z - q.s * side; a[o * 4] = side; a[o * 4 + 1] = far; a[o * 4 + 2] = i > P.length ? LIFE : q.t; a[o * 4 + 3] = q.k; w[o * 2] = q.s; w[o * 2 + 1] = q.c; } } for (const n of ['position', 'aAt', 'aWay']) g.attributes[n].needsUpdate = true; } };
       trails.add(it); return it;
     }
     function paintSea(x, z) {
+      { let far = 0; for (const q of trails) if (q.on && Math.hypot(q.x - x, q.z - z) < 230) far = Math.max(far, q.L); WAVES.paint(tools.renderer(), x, z, far ? Math.min(460, Math.max(240, far * 8.5)) : WIDE); }
       let reach = 0; for (const q of trails) if (q.on && Math.hypot(q.x - x, q.z - z) < 230) reach = Math.max(reach, q.L); const wide = uniforms.uWakeAt.value.z = reach ? Math.min(440, Math.max(220, reach * 8.5)) : WIDE;
       const on = reach > 0 || fleet.some(b => b.wake.on); uniforms.uWakeAt.value.w = on ? 1 : 0; if (!on) return; if (!picture) { const n = coarse ? 512 : 1024; picture = new T.WebGLRenderTarget(n, n, { depthBuffer: false, stencilBuffer: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter }); uniforms.uWake.value = picture.texture; }
       const px = wide / picture.width; uniforms.uWakeAt.value.x = Math.round(x / px) * px; uniforms.uWakeAt.value.y = Math.round(z / px) * px; const r = tools.renderer(), was = r.getRenderTarget(), auto = r.autoClear, sh = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; r.autoClear = false; r.setRenderTarget(picture); r.render(stage, lens); r.setRenderTarget(was); r.autoClear = auto; r.shadowMap.autoUpdate = sh;
@@ -160,10 +142,10 @@ globalThis.SlimoBoat = (() => {
     }
     // Where whoever sits in it is. Steering turns the boat; the one who steers stays on the seat and only leans.
     const seat = (b, f) => ({ y: b.y + DECK * Math.cos(b.pitch) - SEAT * Math.sin(b.pitch) + .02 - H.at(f.x, f.z), pitch: b.pitch, roll: b.roll, yaw: b.yaw, seat: true, spin: b.spin, go: b.go || 0 });
-    function rest(b, dt) { b.g.visible = false; b.born = 0; b.wake.m[1].visible = b.wake.m[2].visible = false; if (b.wake.list.length) follow(b.wake, 0, 0, 0, 0, false, dt); else b.wake.on = b.wake.m[0].visible = false; }
+    function rest(b, dt) { b.g.visible = false; b.born = 0; b.wake.m[1].visible = b.wake.m[2].visible = false; if (b.wake.list.length || b.wake.waves.on) follow(b.wake, 0, 0, 0, 0, false, dt); else b.wake.on = b.wake.m[0].visible = false; }
     // Drops that fly off the bow. 
     function drops(b, dt, particles) { if (!b.sea || b.go < .35) return; b.shed = (b.shed || 0) + dt * (3 + 15 * b.go + 60 * Math.max(0, -b.fall - .4)); while (b.shed > 1) { b.shed--; const e = Math.random() < .5 + clamp(b.spin * .2, -.3, .3) ? 1 : -1, s = Math.sin(b.yaw), c = Math.cos(b.yaw), d = L * (.35 + Math.random() * .6), w = wide(d / L) + .2; particles(b.x + s * d + c * e * w, b.y - H.at(b.x, b.z) + .6 + Math.random() * .3, b.z + c * d - s * e * w, 1, Math.random() < .5 ? 0x7d9ca4 : 0x6a919c, 2.4 + 2 * b.go, 2.6 + 2.2 * b.go, .5 + Math.random() * .25, 'dust'); } }
-    return { fleet, make, sail, seat, rest, drops, paintSea, trail, uniforms, hullGeo, get picture() { return picture; } };
+    return { waves: WAVES, fleet, make, sail, seat, rest, drops, paintSea, trail, uniforms, hullGeo, get picture() { return picture; } };
   }
   return { start, L, BEAM, SEAT, DECK, wide, skin };
 })();

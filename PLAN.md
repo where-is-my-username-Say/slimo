@@ -186,3 +186,4 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 11.3, 10.37.0: huge.** Ships 1.5x bigger, three new big ones, huge docks, fishing from the deck, the crew fishes.
 - [x] **Phase 11.5, 10.38.1: last touches at sea.** Spray without white glare, dry boats, decks without cracks.
 - [x] **Phase 11.4, 10.38.0: the new shipyard menu.**
+- [x] **Phase 11.6, 10.39.0: one sea and one sky.** Ship waves that really move the water, one air for sky, sea and islands, fine rain, a storm sea with broken water, a camera that follows the mouse at once.

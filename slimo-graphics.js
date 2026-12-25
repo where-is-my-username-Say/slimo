@@ -242,8 +242,8 @@ const SlimoGraphics = (() => {
   const down = pass({ src: { value: null }, px: { value: new T.Vector2() } }, 'uniform sampler2D src;uniform vec2 px;void main(){vec3 c=texture2D(src,vUv).rgb*4.;c+=texture2D(src,vUv-px).rgb+texture2D(src,vUv+px).rgb+texture2D(src,vUv+vec2(px.x,-px.y)).rgb+texture2D(src,vUv+vec2(-px.x,px.y)).rgb;gl_FragColor=vec4(c/8.,1.);}');
   const up = new T.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor, transparent: true, uniforms: { src: { value: null }, px: { value: new T.Vector2() }, gain: { value: .8 } }, vertexShader: vertex,
     fragmentShader: 'varying vec2 vUv;uniform sampler2D src;uniform vec2 px;uniform float gain;void main(){vec3 c=texture2D(src,vUv+vec2(-px.x*2.,0.)).rgb+texture2D(src,vUv+vec2(px.x*2.,0.)).rgb+texture2D(src,vUv+vec2(0.,px.y*2.)).rgb+texture2D(src,vUv-vec2(0.,px.y*2.)).rgb;c+=2.*(texture2D(src,vUv+px).rgb+texture2D(src,vUv-px).rgb+texture2D(src,vUv+vec2(px.x,-px.y)).rgb+texture2D(src,vUv+vec2(-px.x,px.y)).rgb);gl_FragColor=vec4(c/12.*gain,1.);}' });
-  const finish = pass({ src: { value: null }, glow: { value: null }, ao: { value: null }, rays: { value: null }, depth: { value: null }, lens: { value: new T.Vector3(1, 1, 1) }, ink: { value: 1 }, raysPx: { value: new T.Vector2() }, use: { value: new T.Vector3(1, 1, 1) }, time: glsl.time, shadow: { value: new T.Color() }, light: { value: new T.Color() }, sat: { value: 1.1 }, contrast: { value: 1.08 }, lift: { value: 1 }, haze: { value: 0 }, split: { value: 0 }, frame: { value: 0 }, px: { value: new T.Vector2() } }, noiseCode + `
-    uniform sampler2D src,glow,ao,rays;uniform highp sampler2D depth;uniform vec3 use,shadow,light,lens;uniform vec2 raysPx;uniform float ink;uniform float time,sat,contrast,lift,haze,split,frame;uniform vec2 px;
+  const finish = pass({ src: { value: null }, glow: { value: null }, ao: { value: null }, rays: { value: null }, depth: { value: null }, lens: { value: new T.Vector3(1, 1, 1) }, ink: { value: 1 }, air: { value: .004 }, raysPx: { value: new T.Vector2() }, use: { value: new T.Vector3(1, 1, 1) }, time: glsl.time, shadow: { value: new T.Color() }, light: { value: new T.Color() }, sat: { value: 1.1 }, contrast: { value: 1.08 }, lift: { value: 1 }, haze: { value: 0 }, split: { value: 0 }, frame: { value: 0 }, px: { value: new T.Vector2() } }, noiseCode + `
+    uniform sampler2D src,glow,ao,rays;uniform highp sampler2D depth;uniform vec3 use,shadow,light,lens;uniform vec2 raysPx;uniform float ink,air;uniform float time,sat,contrast,lift,haze,split,frame;uniform vec2 px;
     // One over the distance. On any flat surface it changes evenly across the screen, so only real edges stand out.
     float near(vec2 u){return lens.x-texture2D(depth,u).x*lens.y;}
     float line(vec2 uv){
@@ -252,7 +252,7 @@ const SlimoGraphics = (() => {
       float a=near(uv+vec2(t.x,0.))+near(uv-vec2(t.x,0.))-2.*c,b=near(uv+vec2(0.,t.y))+near(uv-vec2(0.,t.y))-2.*c,d=near(uv+t*.7)+near(uv-t*.7)-2.*c,e=near(uv+vec2(t.x,-t.y)*.7)+near(uv-vec2(t.x,-t.y)*.7)-2.*c;
       // Only the nearer side is drawn, so a line belongs to the thing in front. Leaves need a bigger gap behind them.
       float edge=-min(min(a,b),min(d,e))*z-lens.y*z*9e-7,leaf=step(here.a,.7);
-      return smoothstep(mix(.035,.24,leaf),mix(.10,.52,leaf),edge)*(1.-smoothstep(32.,110.,z))*mix(1.,.42,leaf);
+      return smoothstep(mix(.035,.24,leaf),mix(.10,.52,leaf),edge)*(1.-smoothstep(32.,110.,z))*mix(1.,.42,leaf)*exp(-air*max(0.,z-14.)); /* Lines fade into the air like the things they belong to. */
     }
     void main(){vec2 uv=vUv,c=vUv-.5;
       if(haze>0.){float m=smoothstep(.2,.55,vUv.y)*smoothstep(.95,.6,vUv.y);uv+=(vec2(gn(vUv*vec2(26.,15.)-vec2(0.,time*2.3)),gn(vUv*vec2(22.,17.)+vec2(5.,-time*2.)))-.5)*haze*m;}
@@ -262,7 +262,7 @@ const SlimoGraphics = (() => {
       if(use.x>0.){vec3 o=texture2D(ao,uv).rgb;l*=mix(1.,o.r,use.x*(1.-smoothstep(.55,1.,y0)))*mix(vec3(1.),vec3(.52,.60,.80),o.b);}
       if(use.y>0.){vec2 q=raysPx;vec3 r=(texture2D(rays,uv+vec2(-q.x,-q.y)).rgb+texture2D(rays,uv+vec2(q.x,-q.y)).rgb+texture2D(rays,uv+vec2(-q.x,q.y)).rgb+texture2D(rays,uv+q).rgb)*.25;
         // The sky is bright already. In front of things there is more light the more air lies between: what stands near keeps its colours.
-        float z=1./max(near(uv),1e-5);l+=r*r*use.y*mix(mix(.22,.72,smoothstep(5.,80.,z)),.05,step(230.,z));}
+        float z=1./max(near(uv),1e-5);l+=r*r*use.y*mix(mix(.22,.72,smoothstep(5.,80.,z)),.05,smoothstep(110.,420.,z));}
       l+=texture2D(glow,uv).rgb*use.z;
       l*=lift;float y=dot(l,vec3(.2126,.7152,.0722));
       l=mix(vec3(y),l,sat);l*=mix(shadow,light,smoothstep(.02,.5,y))*2.;
@@ -338,7 +338,7 @@ const SlimoGraphics = (() => {
     const time = performance.now() / 1000 % 3600; glsl.time.value = settings.reduced ? 3 : time;
     sparkPower *= .86; sparkLight.intensity = sparkPower < .02 ? 0 : sparkPower;
     if (options.meadow) { patch.field.update(camera, settings.quality, cutback, mode === 'public'); globalThis.SlimoFlora?.frame(camera, settings.quality, fighters[0].root.position); const { push } = patch.field; for (const [v, m] of [[push.value[0], fighters[0]], [push.value[2], nearOther()]]) { if (m) v.set(m.x ?? m.root.position.x, m.z ?? m.root.position.z, 1.9, (m.root ? m.root.position.y : m.y || 0) < .8 ? 1 : 0); else v.w = 0; } }
-    { const was = clock.at; clock.at = performance.now(); if (options.meadow) globalThis.SlimoWeather?.frame({ camera, dt: Math.min(.1, (clock.at - was) / 1000), setting: globalThis.SlimoCinema?.on ? 1 : settings.weather, quality: settings.quality, reduced: settings.reduced, show: !globalThis.SlimoBag?.open, night: globalThis.SlimoSunlight.now.night }); else if (globalThis.SlimoWeather?.view) globalThis.SlimoWeather.view.streaks.visible = globalThis.SlimoWeather.view.rings.visible = false; }
+    { const was = clock.at; clock.at = performance.now(); if (options.meadow) globalThis.SlimoWeather?.frame({ camera, dt: Math.min(.1, (clock.at - was) / 1000), setting: globalThis.SlimoCinema?.on ? 1 : settings.weather, quality: settings.quality, reduced: settings.reduced, show: !globalThis.SlimoBag?.open, night: globalThis.SlimoSunlight.now.night }); else if (globalThis.SlimoWeather?.view) for (const m of [globalThis.SlimoWeather.view.streaks, globalThis.SlimoWeather.view.close1, globalThis.SlimoWeather.view.rings, globalThis.SlimoWeather.view.splash, ...globalThis.SlimoWeather.view.curtains]) m.visible = false; }
     const gpu = gl2 && settings.quality > 0; if (document.body.classList.contains('gpu-impact') !== gpu) document.body.classList.toggle('gpu-impact', gpu);
     if (!gl2 || settings.quality === 0) { mirrorOn.value = 0; if (options.meadow) weather(false, false); sunLighting.render({ ...options, quality: 0 }); return; }
     const high = settings.quality === 2 && cutback === 0, stage = !!globalThis.SlimoBag?.open, grade = stage ? grades.stage : grades[name] || grades.rome;
@@ -352,7 +352,7 @@ const SlimoGraphics = (() => {
       run(shade, targets.ao); calm.uniforms.src.value = targets.ao.texture; calm.uniforms.px.value.copy(shade.uniforms.px.value); run(calm, targets.ao2);
     }
     const rays = shafts ? sunLighting.trace(depth, high) : null; if (rays) { u.rays.value = rays; const t = sunLighting.targets[1]; u.raysPx.value.set(1 / t.width, 1 / t.height); } else if (stage || cutback > 1) sunLighting.release();
-    { const n = camera.near, f = camera.far; u.depth.value = depth; u.lens.value.set(1 / n, (f - n) / (n * f), Math.max(1, size.y / 620)); u.ink.value = cutback < 2 ? .92 : 0; }
+    { const n = camera.near, f = camera.far; u.depth.value = depth; u.lens.value.set(1 / n, (f - n) / (n * f), Math.max(1, size.y / 620)); u.ink.value = cutback < 2 ? .92 : 0; u.air.value = options.meadow && !stage ? scene.fog.density * 1.6 : 0; }
     const m = targets.mips; bright.uniforms.src.value = targets.scene.texture; bright.uniforms.px.value.set(1 / size.x, 1 / size.y); run(bright, m[0]);
     for (let i = 1; i < m.length; i++) { down.uniforms.src.value = m[i - 1].texture; down.uniforms.px.value.set(1 / m[i - 1].width, 1 / m[i - 1].height); run(down, m[i]); }
     renderer.autoClear = false;

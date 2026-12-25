@@ -236,7 +236,7 @@ const SlimoArenas = (() => {
     current = key;
     if (!theme) return;
     propsFor(key).visible = true;
-    scene.fog = fogs[key] ||= new T.FogExp2(theme.fog, theme.density);
+    scene.fog = fogs[key] ||= new T.FogExp2(theme.fog, theme.density + globalThis.SlimoAir.ARENA);
     scene.background.setHex(theme.fog);
     hemisphere.color.setHex(theme.hemi[0]); hemisphere.groundColor.setHex(theme.hemi[1]); hemisphere.intensity = theme.hemi[2];
     sun.color.setHex(theme.sun[0]); sun.intensity = theme.sun[1]; rim.color.setHex(theme.rim[0]); rim.intensity = theme.rim[1];

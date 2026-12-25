@@ -1,3 +1,7 @@
+# One sea and one sky
+
+Ships push real waves through the water, in a V that keeps running when you turn or stop. The sea, the sky and far islands melt into the same air. Rain is thin and comes with the wind. The camera follows your mouse at once while you walk or sail.
+
 # 10.38.1: last touches at sea
 
 Spray and bow waves no longer glow white, no water stands in the little boat, and nothing dark shines through the decks.

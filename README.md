@@ -73,6 +73,8 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `PLAN.md` is the plan for everything up to 8.6. `slimo-boss.js` holds the rules of the boss fights (the Triple Counter, a rhythm and attacks for each boss, checkpoints), tested by `boss.test.mjs`. `slimo-boss-ui.js` and `slimo-boss.css` draw them.
 - The Dark Isle: `slimo-dark.js` (rules), `slimo-dark-things.js`, `slimo-dark-view.js`, `slimo-dark-armory.js`; the last films in `slimo-diary.js`. The upgrade tree: `slimo-tree-ui.js`, `slimo-tree.css`. The Old Mine: `slimo-mine.js`. What hangs and flies in the city: `slimo-city-dress.js`. `balance.test.mjs` keeps the fights fair at every level.
 - `slimo-gait.js`: how each monster walks, hops, flies or rolls (`gait.test.mjs`). The player's own walk is in `slimo-acting.js`.
+- `slimo-air.js`: one rule for distance everywhere: how the air swallows sea, islands, people and rain, and the colour it does it with. Loaded before all shaders.
+- `slimo-wake.js`: the waves a ship makes, as rings that spread from where the hull was. It draws a map of heights that `slimo-ocean.js` lifts its sheet by.
 - `slimo-boat.js`: the boat, its sail, and the waves it leaves in the water (`slimo-sea.js` reads them). Steering is `steer` in `slimo-isles.js`.
 - `slimo-bossland.js` - the twelve boss places: floors, walls, gates and the big thing behind the boss. What is solid there is `bossrim` in `slimo-world.js` and `slimo-isles.js`.
 - `slimo-beach.js` The coast of the big island: granite, palms, bushes, straw huts, the jungle mountain. The outline itself is in `slimo-isles.js` (`join`).

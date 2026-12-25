@@ -393,7 +393,7 @@ globalThis.SlimoIsles = (() => {
   }
   const ground = { slope: null }; // The page puts in how steep the land is; without it boats do not slide.
   // The long, high waves of a storm. They come on top of the others.
-  const GALE = [[.62, .78, .028, 2.3, 1.3963], [-.88, .47, .044, 1.25, 2.0944]] /* the first one comes every four bars of the storm song, see slimo-storm.js */, 
+  const GALE = [[.62, .78, .028, 2.3, 1.3963], [-.88, .47, .044, 1.25, 2.0944], [.19, .98, .063, .50, 2.62], [.97, -.24, .091, .30, 3.14]] /* the first one comes every four bars of the storm song, see slimo-storm.js */, 
     // Gerstner waves. The sums are for where a point of water comes from, so first find the one that is over this spot now. calm: 0 at the shore.
     heave = (x, z, t, big = 0, calm = 1) => { const k0 = 1 + ROUGH * big, side = SHARP[0] / (1 + SHARP[1] * big) * calm; let px = x, pz = z, h = 0; for (let n = 0; n < 4; n++) { let ox = 0, oz = 0; h = 0; for (let s = 0; s < 2; s++) { const list = s ? GALE : WAVES, f = s ? big : k0; if (f < .001) continue; for (const [a, b, k, m, v] of list) { const q = (px * a + pz * b) * k * Math.PI + t * v, c = Math.cos(q) * m * f; h += Math.sin(q) * m * f; ox += a * c; oz += b * c; } } px = x - ox * side; pz = z - oz * side; } return h * calm; };
   // What a belt and a floating plate do to whoever stands on them. The page uses it too, so that it feels the same before the answer comes.
