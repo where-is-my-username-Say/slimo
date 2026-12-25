@@ -1,3 +1,7 @@
+# 10.36.0: real cargo
+
+Workers carry the goods from the wagons over the pier into your ship, and only then you are told where to sail. A sloop earns 1k to 6k a trip, a brig 10k and more, a galleon 20k and more, with hundreds of packages. Pulling the wagons yourself pays for the length of the way, so next door pays nothing extra. Big loads travel on big wagons. Monsters carry less than half the money once you have a ship. Fusion cores come from selling fish; only the raid, buried treasure and the end of the story have a few more.
+
 # 10.35.0: real waves
 
 The big waves are Gerstner waves now, with sharp tops and round valleys. The small ones come from an FFT ocean that never repeats the same moment. Ships, rocks and palms are mirrored in the water, and the floor bends under the ripples. Weak devices get a lighter version.

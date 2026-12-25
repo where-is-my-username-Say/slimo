@@ -32,7 +32,7 @@ globalThis.SlimoPlays = (() => {
     stars: { land: 'crystals', name: 'Star Hop', at: { ...roomy(moon.x, moon.z, 1) }, go: 'Start Star Hop', text: 'Step on the glowing pad, bounce up and touch the star above it.', short: 'Grab 10 in 60 seconds', need: 10, time: 60, pads: round(moon, 5, 6.4, .6) },
     cart: { land: 'obsidian', name: 'The Last Cart', at: beside(rails[0], 1.8, 1.2), go: 'Push the cart', text: 'Stay next to the cart. It only rolls while you are close and no monster is.', short: 'Bring it home', rails, length: railLength }
   }, playIds = Object.keys(plays);
-  const playPay = (id, level, first) => ({ coins: Math.round((first ? 120 : 30) + level * (first ? 22 : 7)), cores: first ? 3 : 0 });
+  const playPay = (id, level, first) => ({ coins: Math.round((first ? 120 : 30) + level * (first ? 22 : 7)), cores: 0 });
   const fishes = [['boot', 'An old boot', 'It smells like adventure.', 2], ['minnow', 'Mud Minnow', 'Small, but very proud.', 5], ['lily', 'Lily Carp', 'It wears a leaf as a hat.', 4], ['gulper', 'Gulper', 'It tried to eat the hook. And the rod.', 3], ['moonfish', 'Moonfish', 'It glows. It also hums.', 1.2], ['king', 'Golden Catfish', 'The oldest thing in the swamp. It winked at you.', .35]];
 
   // ------------------------------------------------------------ things to find on the way. Always in the same places.
@@ -51,7 +51,7 @@ globalThis.SlimoPlays = (() => {
     for (const id of playIds) if (Number.isFinite(o.best?.[id]) && o.best[id] > 0) out.best[id] = Math.min(9999, Math.round(o.best[id] * 10) / 10); for (const [id] of fishes) if (whole(o.fish?.[id], 1e6)) out.fish[id] = whole(o.fish[id], 1e6); return out;
   }
   // Rewards for lost slimes: when 5, 12, 20 and all 30 are home.
-  const homes = [5, 12, 20, 30], homePay = n => ({ coins: 400 * 3 ** n, cores: 4 + n * 4 });
+  const homes = [5, 12, 20, 30], homePay = n => ({ coins: 400 * 3 ** n, cores: 0 });
   // What you did, as a list with check marks: per land, and where to go for the next one.
   function log(hero, kinds = {}, bossOf = {}) {
     const h = clean(hero.plays), secrets = hero.found || {}, out = LANDS.map(id => {

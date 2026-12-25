@@ -46,7 +46,7 @@ globalThis.SlimoFishing = (() => {
     const luck = baits[bait].luck * (1 + level * .035) * (1 + Math.min(10, streak) * .05), w = [100 / Math.sqrt(luck), 34 * Math.sqrt(luck), 9 * luck, 1.5 * luck], list = place.fish, per = [0, 1, 2, 3].map(r => list.filter(f => f.rarity === r).length); let sum = 0; const p = list.map(f => sum += w[f.rarity] / per[f.rarity]), at = rnd() * sum, f = list[p.findIndex(v => at < v)]; const big = .62 + rnd() * .5 + (rnd() < .12 ? .25 : 0); return { fish: f, cm: Math.max(3, Math.round(f.cm * big)) };
   }
   // How many fish go into the ship. Without a ship you have a bucket. cratesFor: boxes on the cart.
-  const BUCKET = 5, room = hold => hold ? 8 + hold * 2 : BUCKET, count = box => Object.values(box).reduce((s, k) => s + k[0], 0), cratesFor = fish => clamp(Math.ceil(fish / 4), 1, 8);
+  const BUCKET = 5, room = hold => hold ? Math.round(18 + hold * .3) : BUCKET, count = box => Object.values(box).reduce((s, k) => s + k[0], 0), cratesFor = fish => clamp(Math.ceil(fish / 2), 1, 80);
   // Fusion cores for what you sell. share: how much of it arrived.
   const CORES = [1 / 3, 1, 3, 12], cores = (box, share = 1) => { const sum = Object.entries(box).reduce((s, [id, k]) => s + CORES[all[id].rarity] * k[0], 0) * share; return sum > 0 ? Math.max(1, Math.round(sum)) : 0; };
   const price = (f, cm, times = 1) => Math.max(1, Math.round(rarity[f.rarity].coin * (6 + byId[f.place].level) * (.6 + .4 * cm / f.cm) * times));

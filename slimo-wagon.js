@@ -1,0 +1,55 @@
+'use strict';
+// The big wagon for real loads: four wheels, a long bed, crates in three layers that really get fewer, and more wagons behind it when a
+// ship brings hundreds. Also the workers who carry the goods over the pier into your ship. Pictures only; the rules are in slimo-trade.js.
+globalThis.SlimoWagon = (() => {
+  const S = Math.sin, C = Math.cos, PI = Math.PI, W1 = 0x8a6040, W2 = 0xb58858, W3 = 0x5e3f28, IRON = 0x3c3f47, PAINT = [0x2f6f7c, 0x9c3f36, 0x4f6f3c]; let kit = null, body = null, wheel = null, small = null, tongue = null, link = null;
+  const FULL = 46, SPOTS = []; for (let l = 0; l < 3; l++) for (let r = 0; r < (l < 2 ? 6 : 5); r++) for (let c = 0; c < (l < 2 ? 3 : 2); c++) SPOTS.push([(c - (l < 2 ? 1 : .5)) * .81 + (r % 2 ? .015 : -.015), 1.10 + l * .76, (r - (l < 2 ? 2.5 : 2)) * .80, ((r * 7 + c * 5 + l * 3) % 5 - 2) * .035]);
+  const wagons = n => n <= SlimoTradeBig() ? 0 : n <= 110 ? 1 : n <= 260 ? 2 : n <= 700 ? 3 : 4, SlimoTradeBig = () => globalThis.SlimoTrade.BIG;
+  function shapes() {
+    const k = kit.maker(), p = k.part; k.at(0, 0, 0);
+    // The frame, the floor and the boards round it.
+    for (const e of [-1, 1]) p('box', W3, e * .78, .80, 0, .20, .24, 5.1); for (let i = 0; i < 13; i++) p('box', i % 3 ? W2 : W1, 0, .97, -2.4 + i * .40, 2.62, .09, .38, 0, 0, 0, .05);
+    for (const e of [-1, 1]) { for (let j = 0; j < 3; j++) p('box', [W1, W2, 0xa87a4c][j], e * 1.31, 1.18 + j * .25, 0, .09, .22, 5.1, 0, 0, -e * .05, .05); for (let i = 0; i < 5; i++) { p('box', W3, e * 1.38, 1.36, -2.3 + i * 1.15, .10, .98, .15, 0, 0, -e * .05); p('ball', IRON, e * 1.44, 1.62, -2.3 + i * 1.15, .035); } p('box', W3, e * 1.36, 1.86, 0, .13, .09, 5.2, 0, 0, -e * .05); }
+    for (const e of [-1, 1]) { for (let j = 0; j < 3; j++) p('box', [W2, W1, W2][j], 0, 1.18 + j * .25, e * 2.55, 2.54, .22, .09, 0, 0, 0, .05); for (const x of [-.8, .8]) p('box', IRON, x, 1.40, e * 2.61, .09, .80, .03); }
+    for (const [z, r] of [[-1.62, .80], [1.70, .64]]) { p('box', W3, 0, r, z, 2.5, .18, .22); for (const e of [-1, 1]) { p('box', W1, e * .78, (r + .72) / 2 + .02, z, .26, Math.abs(.74 - r) + .16, .34); for (let i = 0; i < 4; i++) p('box', IRON, e * .98, .70 - i * .035, z, .07, .035, 1.05 - i * .2); } }
+    p('box', W3, 0, 2.02, 2.52, .10, .34, .10); p('box', IRON, 0, 2.22, 2.66, .05, .05, .34); p('box', IRON, 0, 1.88, 2.80, .22, .05, .22); p('box', 0xffd98a, 0, 2.02, 2.80, .15, .22, .15); p('cone', IRON, 0, 2.20, 2.80, .17, .13, .17); // a lantern in front
+    k.at(); body = k.done();
+    const ring = (r, n) => { const q = kit.maker(), w = q.part; q.at(0, 0, 0); for (let i = 0; i < n; i++) { const a = i / n * PI * 2; w('box', i % 2 ? W1 : 0x9a6c44, 0, S(a) * (r - .07), C(a) * (r - .07), .17, .15, r * 6.4 / n, 0, -a - PI / 2, 0, .03); w('box', IRON, 0, S(a) * (r + .005), C(a) * (r + .005), .18, .035, r * 6.5 / n, 0, -a - PI / 2); } for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; w('box', W2, 0, S(a) * r * .5, C(a) * r * .5, .08, .09, r * .84, 0, -a); } w('tube', W3, 0, 0, 0, .17, .34, .17, 0, 0, PI / 2); w('tube', IRON, 0, 0, 0, .10, .40, .10, 0, 0, PI / 2); q.at(); return q.done(); }; wheel = ring(.80, 18); small = ring(.64, 16);
+    { const q = kit.maker(), w = q.part; q.at(0, 0, 0); for (const e of [-1, 1]) w('box', W1, e * .26, 0, 1.25, .11, .12, 2.7, e * -.13); w('box', W3, 0, 0, 2.50, 1.30, .10, .10); for (const e of [-1, 1]) w('tube', 0xc8a878, e * .52, 0, 2.50, .075, .24, .075, 0, 0, PI / 2); w('box', IRON, 0, 0, .10, .7, .14, .14); q.at(); tongue = q.done(); }
+    { const q = kit.maker(), w = q.part; q.at(0, 0, 0); for (const e of [-1, 1]) w('box', W3, e * .20, 0, .55, .10, .11, 1.25, e * -.22); w('hoop', IRON, 0, 0, 1.18, .12, .12, .5, PI / 2); q.at(); link = q.done(); }
+  }
+  // Many copies of one package in one piece, in the order they are loaded. How many you see is only a number.
+  const piles = new Map(); function pile(good, one) {
+    let g = piles.get(good); if (g) return g; const T = kit.T, idx = one.index, n = one.attributes.position.count, m = idx ? idx.count : n, out = new T.BufferGeometry(), M = new T.Matrix4(), N = new T.Matrix3(), v = new T.Vector3();
+    for (const [name, a] of Object.entries(one.attributes)) { const s = a.itemSize, arr = new a.array.constructor(a.array.length * FULL); for (let i = 0; i < FULL; i++) { const [x, y, z, yaw] = SPOTS[i]; M.makeRotationY(yaw).setPosition(x, y, z); N.getNormalMatrix(M); if (name === 'position' || name === 'normal') for (let j = 0; j < n; j++) { v.fromBufferAttribute(a, j); if (name === 'position') v.applyMatrix4(M); else v.applyMatrix3(N); arr[(i * n + j) * 3] = v.x; arr[(i * n + j) * 3 + 1] = v.y; arr[(i * n + j) * 3 + 2] = v.z; } else arr.set(a.array, i * a.array.length); } out.setAttribute(name, new T.BufferAttribute(arr, s, a.normalized)); }
+    if (idx) { const arr = new Uint32Array(m * FULL); for (let i = 0; i < FULL; i++) for (let j = 0; j < m; j++) arr[i * m + j] = idx.getX(j) + i * n; out.setIndex(new T.BufferAttribute(arr, 1)); } out.userData.step = m; out.computeBoundingSphere(); piles.set(good, out); return out;
+  }
+  const view = src => { const g = new kit.T.BufferGeometry(); for (const [k, a] of Object.entries(src.attributes)) g.setAttribute(k, a); if (src.index) g.setIndex(src.index); g.boundingSphere = src.boundingSphere; return g; };
+  function make(good, one, first) {
+    if (!body) shapes(); const g = new kit.T.Group(), tip = new kit.T.Group(), add = (geo, to) => { const m = kit.solidMesh(geo); m.frustumCulled = true; to.add(m); return m; }; g.userData.moves = true; g.add(tip); add(body, tip); const src = pile(good, one), goods = add(view(src), tip), pole = add(first ? tongue : link, g); pole.position.set(0, .78, 2.55); const wheels = [[-1.46, .80, -1.62, wheel], [1.46, .80, -1.62, wheel], [-1.46, .64, 1.70, small], [1.46, .64, 1.70, small]].map(([x, y, z, q]) => { const m = add(q, g); m.position.set(x, y, z); m.userData.r = y; return m; }); kit.root.add(g);
+    return { g, tip, goods, pole, wheels, x: 0, z: 0, yaw: 0, roll: 0, bump: 0, shown: -1, load(k) { const n = k > 0 ? Math.max(1, Math.round(FULL * Math.min(1, k))) : 0; if (n === this.shown) return; this.shown = n; goods.geometry.setDrawRange(0, n * src.userData.step); goods.visible = n > 0; }, drop() { goods.geometry.setIndex(null); for (const k of Object.keys(goods.geometry.attributes)) goods.geometry.deleteAttribute(k); goods.geometry.dispose(); g.parent?.remove(g); } };
+  }
+  // Puts one on the ground: it lies on its four wheels, the pole goes to the hands (or to the wagon in front).
+  function set(c, dt, time, hand, shake = 0) {
+    const H = kit.H, s = S(c.yaw), q = C(c.yaw), run = c.px === undefined ? 0 : (c.x - c.px) * s + (c.z - c.pz) * q, at = (a, b) => H.at(c.x + q * a + s * b, c.z - s * a + q * b), f = (at(-1.3, 1.7) + at(1.3, 1.7)) / 2, r = (at(-1.3, -1.6) + at(1.3, -1.6)) / 2, l = (at(-1.3, 0) - at(1.3, 0)) / 2.6; c.px = c.x; c.pz = c.z; c.roll += Math.abs(run) > 4 ? 0 : run; const speed = Math.min(12, Math.abs(run) / Math.max(dt, .004)), v = Math.min(1, speed / 5), k = 1 - Math.exp(-dt * 10), P = Math.atan2(f - r, 3.3), R = Math.atan2(l, 1); c.pitch = c.pitch === undefined ? P : c.pitch + (P - c.pitch) * k; c.lean = c.lean === undefined ? R : c.lean + (R - c.lean) * k; const y = (f + r) / 2;
+    c.g.position.set(c.x, y - H.frame[2] + .02, c.z); c.g.rotation.set(-c.pitch, c.yaw, -c.lean, 'YXZ'); for (const w of c.wheels) w.rotation.x = c.roll / w.userData.r; c.tip.position.y = (.012 + shake * .03) * Math.abs(S(c.roll * 2.6)) * v; c.tip.rotation.z = (.004 + shake * .055) * S(time * 13 + c.x) * v; if (hand) { const dy = hand[1] - (y + .78), d = Math.max(1, Math.hypot(hand[0] - c.x, hand[2] - c.z) - 2.55); c.pole.rotation.x = -(Math.atan2(dy, d) - c.pitch); c.pole.rotation.y = Math.max(-.5, Math.min(.5, Math.atan2(S(hand[3] - c.yaw), C(hand[3] - c.yaw)))); } c.speed = speed; return speed;
+  }
+  // A whole train behind (x, z): the first one stands there, the others follow in its tracks.
+  function train(t, good, one, n, of, dt, time, lead, shake) {
+    const k = Math.max(1, wagons(of)); while (t.list.length < k) t.list.push(make(good, one, !t.list.length)); const H = kit.H; let speed = 0;
+    t.list.forEach((c, i) => { const far0 = c.px === undefined || Math.hypot(c.x - lead.x, c.z - lead.z) > 60; if (!i) { c.x = lead.x; c.z = lead.z; c.yaw = lead.yaw; } else { const b = t.list[i - 1], hx = b.x - S(b.yaw) * 2.75, hz = b.z - C(b.yaw) * 2.75; if (far0) { c.x = hx - S(b.yaw) * 3.6; c.z = hz - C(b.yaw) * 3.6; } const dx = hx - c.x, dz = hz - c.z, d = Math.hypot(dx, dz) || 1; c.x = hx - dx / d * 3.6; c.z = hz - dz / d * 3.6; c.yaw = Math.atan2(dx, dz); }
+      const hand = i ? [t.list[i - 1].x - S(t.list[i - 1].yaw) * 2.75, H.at(t.list[i - 1].x, t.list[i - 1].z) + .78, t.list[i - 1].z - C(t.list[i - 1].yaw) * 2.75, c.yaw] : lead.hand; speed = Math.max(speed, set(c, dt, time + i * 3, hand, shake)); c.load(n / of * k - i); }); return speed;
+  }
+  // ------------------------------------------------------------ into the ship
+  const F = () => globalThis.SlimoFleet, gang = { list: [], t: null, good: '', id: 0 };
+  function clear() { gang.t?.list.forEach(c => c.drop()); gang.t = null; }
+  // a: how much is already on board. q: the place the order is from. home: where the wagons stand. path: from there to the ship's side.
+  function stow(tools, dt, time, me, job, good, one, home, path) {
+    if (gang.good !== good) { clear(); gang.good = good; } gang.t ||= { list: [] }; train(gang.t, good, one, job.n * (1 - job.a), job.of, dt, time, { x: home.x, z: home.z, yaw: home.yaw, hand: null }, 0);
+    const RL = globalThis.SlimoRoadLifeUI, many = Math.min(typeof coarse !== 'undefined' && coarse ? 4 : 8, 3 + Math.floor(job.of / 45)), len = [0]; for (let i = 1; i < path.length; i++) len.push(len[i - 1] + Math.hypot(path[i].x - path[i - 1].x, path[i].z - path[i - 1].z)); const all = len[len.length - 1] || 1;
+    while (gang.list.length < many) { const i = gang.list.length; gang.list.push({ b: Object.assign(RL.body(['strong', 'fisher', 'miner', 'farmer', 'punk', 'cook'][i % 6], 900 + i), { role: 'trade' }), u: i / many * 2 }); }
+    gang.list.slice(0, many).forEach((s, i) => { s.u = (s.u + dt * 5.2 / all) % 2; const go = s.u < 1, d = (go ? s.u : 2 - s.u) * all; let k = 1; while (k < path.length - 1 && len[k] < d) k++; const a = path[k - 1], b = path[k], f = Math.min(1, Math.max(0, (d - len[k - 1]) / (len[k] - len[k - 1] || 1))), yaw = Math.atan2(b.x - a.x, b.z - a.z) + (go ? 0 : PI), side = .55 + i % 2 * .3, x = a.x + (b.x - a.x) * f - C(yaw) * side, z = a.z + (b.z - a.z) * f + S(yaw) * side; RL.show(tools, s.b, { x, z, yaw, act: go ? 'carry' : '', carry: go ? 'crate' : '', go: 2.6, say: false, y: 0 }, dt, time, me, 'crew'); });
+    if (time > (gang.knock || 0)) { gang.knock = time + .55; playSound('bonk', path[path.length - 1].x, path[path.length - 1].z); }
+  }
+  return { begin(k) { kit = k; }, wagons, train, stow, clear, plank: (d, s) => F().plank(d, s) };
+})();

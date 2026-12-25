@@ -39,7 +39,6 @@ globalThis.SlimoLegend = (() => {
 
   // ------------------------------------------------------------ cursed totems and their elites
   const TOTEM = { r: 17.5, time: 45, back: 300, loot: 3 }, affixes = { vampiric: { name: 'Vampiric', color: 0xff3f6a }, swift: { name: 'Swift', color: 0x6fe0ff }, explosive: { name: 'Explosive', color: 0xffa02c } }, affixIds = Object.keys(affixes);
-  const totemCores = tier => 2 + Math.floor(tier / 2);
   const RAID = { every: 1200, stay: 480 };
 
   // ------------------------------------------------------------ bounties and errands
@@ -47,7 +46,7 @@ globalThis.SlimoLegend = (() => {
   // Three contracts, the same for everyone of your level until the board changes. R is slimo-realm.js.
   function contracts(now, level, R) {
     const at = Math.floor(now / BOUNTY_TIME), roll = dice((at * 7919 + level * 131) >>> 0); for (let i = 0; i < 5; i++) roll(); const open = W.zones.filter(z => z.level <= level + 1), z = open[Math.max(0, open.length - 1 - (roll() < .35 ? 1 : 0))], boss = open.filter(q => q.level + 2 <= level).pop() || W.zones[0], t = R.tiers[z.tier], pay = (n, tier = t) => Math.round(tier.coins[1] * n / 5) * 5;
-    return { at, list: [{ k: 'hunt', t: R.roster[z.id][Math.floor(roll() * R.KINDS)], n: 8, coins: pay(12), cores: 1 }, { k: 'rush', t: R.roster[boss.id][R.KINDS], n: 1, s: 120, coins: pay(26, R.tiers[boss.tier]), cores: 2 }, { k: 'combo', n: 4, coins: pay(10), cores: 1 }] };
+    return { at, list: [{ k: 'hunt', t: R.roster[z.id][Math.floor(roll() * R.KINDS)], n: 8, coins: pay(12) }, { k: 'rush', t: R.roster[boss.id][R.KINDS], n: 1, s: 120, coins: pay(26, R.tiers[boss.tier]) }, { k: 'combo', n: 4, coins: pay(10) }] };
   }
   // Six slimes of the town who need a hand, once a day each.
   const errands = (() => {
@@ -176,7 +175,7 @@ globalThis.SlimoLegend = (() => {
           if (!t.fight) return; const a = turn + i / n * 6.28, at = W.nearestWalkable(t.x + Math.sin(a) * 9, t.z + Math.cos(a) * 9, 1.2), affix = affixIds[(i + t.id + Math.floor(turn * 10)) % 3], list = roster[t.zone], near = affix === 'vampiric' ? list.slice(0, KINDS).filter(k => ['bite', 'slam', 'charge', 'leap'].includes(kinds[k].move)) : list.slice(0, KINDS);
           const m = { id: ++this.uid, summoned: -4, totem: t.id, kind: near[Math.floor(this.random() * near.length)], node: { zone: t.zone, tier: t.tier, rank: 'elite', x: at.x, z: at.z } }; this.born(m); Object.assign(m, { affix, loot: TOTEM.loot, state: 'chase', target: p.id }); m.maxHp = m.hp = Math.round(m.hp * .75); if (affix === 'swift') m.speed *= 1.45; this.monsters.push(m); this.say('mborn', m.x, m.z, { m: m.id }); });
       }
-      totemLeft(m, by) { const t = this.totems.find(t => t.id === m.totem); if (!t?.fight) return; if (--t.fight.left > 0) return; const team = t.fight.team; t.fight = null; t.back = this.time + TOTEM.back; this.say('cursed', t.x, t.z, { won: 1, r: TOTEM.r }); for (const id of team) { const p = this.players.get(id); if (!this.alive(p)) continue; this.drop(p, t.x, t.z, tiers[t.tier].coins[1] * 14, 'boss'); this.giveGear(p, t, t.tier, 'boss', 2); this.tell(p, { t: 'totem', cores: totemCores(t.tier) }); } }
+      totemLeft(m, by) { const t = this.totems.find(t => t.id === m.totem); if (!t?.fight) return; if (--t.fight.left > 0) return; const team = t.fight.team; t.fight = null; t.back = this.time + TOTEM.back; this.say('cursed', t.x, t.z, { won: 1, r: TOTEM.r }); for (const id of team) { const p = this.players.get(id); if (!this.alive(p)) continue; this.drop(p, t.x, t.z, tiers[t.tier].coins[1] * 14, 'boss'); this.giveGear(p, t, t.tier, 'boss', 2); this.tell(p, { t: 'totem', won: 1 }); } }
       tickTotems() {
         for (const t of this.totems) { const f = t.fight; if (!f) continue; let here = 0;
           for (const id of f.team) { const p = this.players.get(id); if (!this.alive(p)) continue; here++; const d = far(p, t), edge = TOTEM.r - .9; if (d > edge) { p.x = t.x + (p.x - t.x) / d * edge; p.z = t.z + (p.z - t.z) / d * edge; p.kx *= .3; p.kz *= .3; } }
@@ -206,5 +205,5 @@ globalThis.SlimoLegend = (() => {
       }
     };
   }
-  return Object.freeze({ STREAK, STREAK_WAIT, streakTier, mutations, mutIds, MUT_LEVELS, choices, owed, cleanMuts, swapCost, souls, pets, petIds, hasPet, TOTEM, totemCores, affixes, affixIds, RAID, BOUNTY_TIME, contracts, errands, errandPay, boards, cleanScore, better, cleanWorld, progress, extend });
+  return Object.freeze({ STREAK, STREAK_WAIT, streakTier, mutations, mutIds, MUT_LEVELS, choices, owed, cleanMuts, swapCost, souls, pets, petIds, hasPet, TOTEM, affixes, affixIds, RAID, BOUNTY_TIME, contracts, errands, errandPay, boards, cleanScore, better, cleanWorld, progress, extend });
 })();

@@ -88,7 +88,7 @@ test('a cursed totem locks the ring, sends elites with affixes and pays three ti
   const w = world({ level: 8 }), t = W.totems[0], s = W.nearestWalkable(t.x, t.z + 2.5, .8); w.p.x = s.x; w.p.z = s.z; w.realm.monsters = []; w.realm.touch(w.p, t.id); w.run(3, () => { w.p.hp = w.p.maxHp; });
   const list = w.realm.monsters.filter(m => m.totem === t.id); assert.equal(list.length, 3); assert.equal(new Set(list.map(m => m.affix)).size, 3); assert.ok(list.every(m => m.rank === 'elite' && m.loot === 3)); const view = w.realm.view(w.p); assert.equal(view.o.find(o => o[0] === t.id)[1], 1); assert.equal(view.x.length, 3);
   w.p.x = t.x + 40; w.run(.05); assert.ok(Math.hypot(w.p.x - t.x, w.p.z - t.z) <= L.TOTEM.r); w.realm.takeMail(); w.realm.receive(w.p, { t: 'travel', to: 'town' }); assert.ok(w.realm.takeMail().some(q => q.msg.t === 'nope')); assert.ok(!W.inTown(w.p.x, w.p.z));
-  for (const m of list) { m.hitBy.set(1, m.maxHp); m.hp = 0; w.realm.slay(m, w.p); } assert.ok(w.realm.takeMail().some(q => q.msg.t === 'totem' && q.msg.cores === L.totemCores(t.tier))); assert.ok(w.realm.drops.some(d => d.gear?.r >= 2));
+  for (const m of list) { m.hitBy.set(1, m.maxHp); m.hp = 0; w.realm.slay(m, w.p); } assert.ok(w.realm.takeMail().some(q => q.msg.t === 'totem' && q.msg.won === 1)); assert.ok(w.realm.drops.some(d => d.gear?.r >= 2));
   w.p.x = s.x; w.p.z = s.z; w.realm.touch(w.p, t.id); assert.equal(w.realm.totems[0].fight, null);
 });
 test('losing a totem clears its monsters, and the affixes work', () => {
@@ -116,7 +116,7 @@ test('pets are earned, fetch coins from further away and help now and then', () 
 });
 // ---- phase 5
 test('the bounty board shows three fair contracts and changes every four hours', () => {
-  const now = 1.8e12; for (const level of [1, 4, 9, 16, 25, 36]) { const c = L.contracts(now, level, R); assert.deepEqual(c.list.map(q => q.k), ['hunt', 'rush', 'combo']); assert.ok(R.kinds[c.list[0].t] && R.kinds[c.list[1].t].move === 'boss'); for (const q of c.list) assert.ok(q.coins > 20 && q.cores > 0); assert.deepEqual(L.contracts(now + 1000, level, R), c); }
+  const now = 1.8e12; for (const level of [1, 4, 9, 16, 25, 36]) { const c = L.contracts(now, level, R); assert.deepEqual(c.list.map(q => q.k), ['hunt', 'rush', 'combo']); assert.ok(R.kinds[c.list[0].t] && R.kinds[c.list[1].t].move === 'boss'); for (const q of c.list) assert.ok(q.coins > 20 && !q.cores); assert.deepEqual(L.contracts(now + 1000, level, R), c); }
   assert.notDeepEqual(new Set(Array.from({ length: 12 }, (_, i) => L.contracts(now + i * L.BOUNTY_TIME, 20, R).list[0].t)).size, 1); for (const e of L.errands) { assert.ok(W.inTown(e.at.x, e.at.z)); assert.ok(W.isPositionWalkable(e.at.x, e.at.z, .5), e.id); for (const s of e.spots || []) assert.ok(W.isPositionWalkable(s.x, s.z, .5), e.id); } assert.equal(L.errands.length, 6);
 });
 test('duel wins in the ring count in a row until you lose', () => {
