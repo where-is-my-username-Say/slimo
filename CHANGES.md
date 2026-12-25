@@ -1,3 +1,7 @@
+# Friends without the lag
+
+When you join a friend, the two devices now look for a way straight to each other. Before, every step went through a server far away. Where no straight way is found, the server is used as before. You are also no longer pulled back while walking on a slow line.
+
 # Reload button
 
 A small button in the main menu saves and reloads the game, so a new version is there at once.

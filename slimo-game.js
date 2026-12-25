@@ -6301,7 +6301,7 @@ function animatePublic(dt, time) {
     if (!p.attack && p.stun <= 0 && input.ready) p.r = input.aim;
     if(!SlimoNetwork.stationary(input,p))room.history.push({ sequence: room.sequence + 1, input, dt: step });
     else room.history.length=0;
-    if (room.history.length > 40) room.history.shift();
+    if (room.history.length > 150) room.history.shift(); // Enough for a slow line on a fast screen: with too few you were pulled back while walking.
   }
   state.p[0] = { ...p, active: true, hat:slimoAccount?.hat, accent:slimoAccount?.accent, owner:slimoAccount?.owner };
   sendRoomInput();

@@ -206,3 +206,4 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 11.23, 10.50.1: gift links.** A gift for somebody who is not signed in, and who is online.
 - [x] **Phase 11.24, 10.50.2: gifts by level and set.** The gift box finds things by level and set, and gives whole sets.
 - [x] **Phase 11.25, 10.50.3: a reload button.** In the top row of the main menu.
+- [x] **Phase 11.26, 10.50.4: friends connect straight to each other.** Joining a friend no longer sends every step through a far server.

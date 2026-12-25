@@ -80,18 +80,48 @@ globalThis.SlimoRealmNet = (() => {
   let library = null;
   const loadPeer = () => library ||= new Promise((ok, no) => { if (globalThis.Peer) return ok(); const s = document.createElement('script'); s.src = './peerjs-v1.5.5.min.js'; s.onload = ok; s.onerror = () => { library = null; no(Error('The friend connection could not load. Check your internet and try again.')); }; document.head.append(s); });
   const SPARE = 'B', named = id => 'slimo-world-' + id, why = e => e?.type === 'peer-unavailable' ? 'No open world has that code. Ask your friend to check it.' : ['network', 'server-error', 'socket-error', 'browser-incompatible'].includes(e?.type) ? 'Could not reach the friend service. Check your internet and try again.' : e?.message || 'The connection failed.';
-  const ICE = { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] } };
+  const ICE = { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] } };
   // The way over our own server (slimo-world-relay.js). It works on every network, also where two phones cannot reach each other.
   // Everything for all friends goes out in one bundle each beat: [kind, friend, length, bytes]. kind 0: text, 1: bytes, 2: came or left.
   let codes = null, words = null; const NOBODY = 4004, TAKEN = 4009, FULL = 4010, text = { encode: s => (codes ||= new TextEncoder()).encode(s) }, plain = { decode: b => (words ||= new TextDecoder()).decode(b) }, base = () => { const u = new URL(typeof slimoWorker === 'string' ? slimoWorker : 'https://slimo-meadow.balochnajool.workers.dev'); u.protocol = u.protocol === 'https:' ? 'wss:' : 'ws:'; return u; };
   const relayTo = (id, role, key = '') => { const u = base(); u.pathname = '/world/' + id; u.searchParams.set('role', role); if (key) u.searchParams.set('key', key); const ws = new WebSocket(u); ws.binaryType = 'arraybuffer'; return ws; };
+  // The short way. Our server stands in another part of the world, so everything that goes over it arrives a quarter of a second late, even between
+  // two phones on one table. So the two also look for a way straight to each other, and only talk about how over the server. Where they find
+  // one it carries everything: positions on a channel that never waits for a lost packet, words on one that keeps the order. Where they do
+  // not, or when it breaks, the server goes on as before. say: tells the other side something over the server. deliver: what has arrived.
+  const RTC = '{"t":"rtc"', QUIET = 4000;
+  function way(say, starts, deliver) {
+    let pc = null, fast = null, main = null, on = false, ready = false, hold = [], heard = 0, early = [], tries = 0, dead = false, again = 0; const now = () => performance.now(), tell = m => { try { say(JSON.stringify({ t: 'rtc', ...m })); } catch {} };
+    function stop(loud) { if (!pc) return; const old = pc; pc = fast = main = null; on = ready = false; early = []; const left = hold; hold = []; for (const d of left) deliver(d); try { old.close(); } catch {} if (loud) tell({ off: 1 }); if (starts && !dead && tries < 4) { clearTimeout(again); again = setTimeout(begin, 6000 * tries); } }
+    function wire(ch) {
+      if (ch.label === 'fast') fast = ch; else main = ch; ch.binaryType = 'arraybuffer'; const mine = pc; ch.onopen = () => { if (pc !== mine || on || fast?.readyState !== 'open' || main?.readyState !== 'open') return; heard = now(); tell({ go: 1 }); on = true; }; // From here on I use the short way. The word itself goes over the server, behind everything I sent there before.
+      ch.onmessage = e => { if (pc !== mine) return; heard = now(); if (e.data === '.') return; if (ch === main && !ready) { hold.push(e.data); return; } deliver(e.data); }; ch.onclose = () => { if (pc === mine) stop(true); };
+    }
+    function open() { stop(false); pc = new RTCPeerConnection(ICE.config); const mine = pc; pc.onicecandidate = e => { if (pc === mine && e.candidate) tell({ c: e.candidate.toJSON() }); }; pc.ondatachannel = e => { if (pc === mine) wire(e.channel); }; pc.onconnectionstatechange = () => { if (pc === mine && mine.connectionState === 'failed') stop(true); }; return mine; }
+    async function begin() { if (dead || typeof RTCPeerConnection !== 'function') return; tries++; try { const mine = open(); wire(mine.createDataChannel('fast', { ordered: false, maxRetransmits: 0 })); wire(mine.createDataChannel('main')); await mine.setLocalDescription(await mine.createOffer()); if (pc === mine) tell({ o: mine.localDescription.sdp }); } catch { stop(false); } }
+    async function take(m) {
+      try {
+        if (m.o && !starts) { const mine = open(); await mine.setRemoteDescription({ type: 'offer', sdp: m.o }); const c = early; early = []; for (const q of c) await mine.addIceCandidate(q).catch(() => {}); await mine.setLocalDescription(await mine.createAnswer()); if (pc === mine) tell({ a: mine.localDescription.sdp }); }
+        else if (m.a && starts && pc) { const mine = pc; await mine.setRemoteDescription({ type: 'answer', sdp: m.a }); const c = early; early = []; for (const q of c) await mine.addIceCandidate(q).catch(() => {}); }
+        else if (m.c && pc) { if (pc.remoteDescription) await pc.addIceCandidate(m.c); else if (early.length < 60) early.push(m.c); }
+        else if (m.go && pc) { ready = true; const left = hold; hold = []; for (const d of left) deliver(d); }
+        else if (m.off) stop(false);
+      } catch { stop(true); }
+    }
+    let idle = 0; const beat = setInterval(() => { if (++idle % 40 === 0) tell({ k: 1 }); /* so nobody hangs up on the server way meanwhile */ if (!on) return; if (idle % 60 === 0) tries = 1; if (now() - heard > QUIET) return stop(true); try { if (fast?.readyState === 'open' && fast.bufferedAmount < 4000) fast.send('.'); } catch {} }, 500);
+    if (starts) setTimeout(begin, 300);
+    // True when it went the short way. Positions are dropped when the line is full: the next ones are newer anyway.
+    const send = data => { if (!on) return false; try { if (typeof data === 'string') { if (main.readyState !== 'open') { stop(true); return false; } main.send(data); } else if (fast.readyState === 'open' && fast.bufferedAmount < 24000) fast.send(data); return true; } catch { stop(true); return false; } };
+    return { take, send, stop() { dead = true; clearInterval(beat); clearTimeout(again); stop(false); }, get direct() { return on && ready; } };
+  }
+  const ways = new Set();
   function host(mine, id, key) {
-    const seats = new Map(); let ws = null, out = [], size = 0, due = 0, dead = false, tries = 0, ready = null; const over = { destroy() { dead = true; clearTimeout(due); try { put(2, 255, ''); flush(); ws?.close(1000); } catch {} for (const s of seats.values()) s.leave(); seats.clear(); }, relay: true };
+    const seats = new Map(); let ws = null, out = [], size = 0, due = 0, dead = false, tries = 0, ready = null; const over = { destroy() { dead = true; clearTimeout(due); try { put(2, 255, ''); flush(); ws?.close(1000); } catch {} for (const s of seats.values()) s.leave(); seats.clear(); }, relay: true }; const gone = to => { const s = seats.get(to); if (!s) return; ways.delete(s.way); s.way.stop(); s.leave(); seats.delete(to); };
     const flush = () => { due = 0; if (!out.length) return; const all = new Uint8Array(size); let o = 0; for (const p of out) { all.set(p, o); o += p.length; } out = []; size = 0; if (ws?.readyState === 1) ws.send(all); };
     const put = (kind, to, data) => { const body = typeof data === 'string' ? text.encode(data) : data instanceof ArrayBuffer ? new Uint8Array(data) : new Uint8Array(data.buffer, data.byteOffset, data.byteLength), p = new Uint8Array(6 + body.length); p[0] = kind; p[1] = to; new DataView(p.buffer).setUint32(2, body.length); p.set(body, 6); out.push(p); size += p.length; if (size > 400000) flush(); else due ||= setTimeout(flush, 0); };
-    const seat = to => { seats.get(to)?.leave(); seats.set(to, mine.seat(data => { if (ws?.readyState !== 1 || ws.bufferedAmount > 160000 && typeof data !== 'string') return; put(typeof data === 'string' ? 0 : 1, to, data); })); };
+    const seat = to => { gone(to); let short = null; const s = mine.seat(data => { if (short?.send(data)) return; if (ws?.readyState !== 1 || ws.bufferedAmount > 160000 && typeof data !== 'string') return; put(typeof data === 'string' ? 0 : 1, to, data); }), q = { take: s.take, leave: () => { ways.delete(short); short.stop(); s.leave(); } }; short = q.way = way(m => { if (ws?.readyState === 1) put(0, to, m); }, false, data => s.take(data)); ways.add(short); seats.set(to, q); };
     const start = () => { const now = ws = relayTo(id, 'host', key); now.onmessage = e => {
-      const v = new DataView(e.data); for (let o = 0; o + 6 <= e.data.byteLength;) { const kind = v.getUint8(o), from = v.getUint8(o + 1), n = v.getUint32(o + 2), body = e.data.slice(o + 6, o + 6 + n); o += 6 + n; if (kind === 2) { const what = plain.decode(body); if (from === 255) { tries = 0; ready?.ok(over); ready = null; } else if (what === '1') { if (!seats.has(from)) seat(from); } else { seats.get(from)?.leave(); seats.delete(from); } } else seats.get(from)?.take(kind ? body : plain.decode(body)); }
+      const v = new DataView(e.data); for (let o = 0; o + 6 <= e.data.byteLength;) { const kind = v.getUint8(o), from = v.getUint8(o + 1), n = v.getUint32(o + 2), body = e.data.slice(o + 6, o + 6 + n); o += 6 + n; if (kind === 2) { const what = plain.decode(body); if (from === 255) { tries = 0; ready?.ok(over); ready = null; } else if (what === '1') { if (!seats.has(from)) seat(from); } else gone(from); } else { const s = seats.get(from), d = kind ? body : plain.decode(body); if (!kind && d.startsWith(RTC)) { try { void s?.way.take(JSON.parse(d)); } catch {} } else s?.take(d); } }
     }; now.onclose = e => { if (dead || ws !== now) return; if (ready) { dead = true; ready.no(Object.assign(Error('The friend service did not answer. Try again in a moment.'), { type: e.code === TAKEN ? 'unavailable-id' : 'relay' })); ready = null; return; } if (room !== mine) return; setTimeout(() => { if (!dead) start(); }, Math.min(4000, 250 * 2 ** tries++)); }; };
     return new Promise((ok, no) => { const timer = setTimeout(() => { if (ready) { ready = null; over.destroy(); no(Object.assign(Error('The friend service did not answer. Try again in a moment.'), { type: 'relay' })); } }, 9000); ready = { ok: v => { clearTimeout(timer); ok(v); }, no: v => { clearTimeout(timer); no(v); } }; start(); });
   }
@@ -117,11 +147,11 @@ globalThis.SlimoRealmNet = (() => {
   }
   // Looks for the world under its code, then under the spare name a new host uses while the old one is still listed.
   function joinWorld(text, wait = 15000, spare = false) {
-    const pipe = new Pipe(), id = clean(text, 12).toUpperCase().replace(/[^A-Z0-9]/g, ''); let ws = null, second = null, left = false; pipe.onleave = () => { left = true; try { ws?.close(1000); second?.close(); } catch {} };
-    const stop = (why, gone = false) => { if (left || pipe.readyState === 3) return; pipe.reason = why; pipe.gone = gone; pipe.close(); };
+    const pipe = new Pipe(), id = clean(text, 12).toUpperCase().replace(/[^A-Z0-9]/g, ''); let ws = null, second = null, left = false, short = null; const cut = () => { if (short) { ways.delete(short); short.stop(); short = null; } }; pipe.onleave = () => { left = true; cut(); try { ws?.close(1000); second?.close(); } catch {} };
+    const stop = (why, gone = false) => { if (left || pipe.readyState === 3) return; cut(); pipe.reason = why; pipe.gone = gone; pipe.close(); };
     // Not on our server: the old way, from one to the other.
     const other = () => { if (left) return; second = joinDirect(text, wait, spare); second.addEventListener('open', () => { pipe.out = data => second.send(data); pipe.open(); }); second.addEventListener('message', e => pipe.take(e.data)); second.addEventListener('close', () => stop(second.reason, second.gone)); };
-    const go = name => { let opened = false; const now = ws = relayTo(name, 'friend'), timer = setTimeout(() => { if (!opened) { now.onclose = null; now.close(); other(); } }, 8000); now.onmessage = e => { if (opened) return pipe.take(e.data); opened = true; clearTimeout(timer); pipe.out = data => { if (now.readyState === 1 && (typeof data === 'string' || now.bufferedAmount < 60000)) now.send(data); }; pipe.open(); }; // Its first word: you are in.
+    const go = name => { let opened = false; const now = ws = relayTo(name, 'friend'), timer = setTimeout(() => { if (!opened) { now.onclose = null; now.close(); other(); } }, 8000); now.onmessage = e => { if (opened) { if (typeof e.data === 'string' && e.data.startsWith(RTC)) { try { void short?.take(JSON.parse(e.data)); } catch {} return; } return pipe.take(e.data); } opened = true; clearTimeout(timer); short = way(m => { if (now.readyState === 1) now.send(m); }, true, data => pipe.take(data)); ways.add(short); pipe.out = data => { if (short?.send(data)) return; if (now.readyState === 1 && (typeof data === 'string' || now.bufferedAmount < 60000)) now.send(data); }; pipe.open(); }; // Its first word: you are in.
       now.onclose = e => { clearTimeout(timer); if (left) return; if (e.code === NOBODY) { if (name === id && !spare) go(id + SPARE); else stop('No open world has that code. Ask your friend to check it.', true); } else if (e.code === FULL) stop('This world is full.'); else if (opened) stop(e.code === 4001 ? 'Your friend closed the world.' : 'The connection to your friend was lost.', e.code === 4001); else other(); }; };
     setTimeout(() => go(id + (spare ? SPARE : '')), 0); return pipe;
   }
@@ -132,5 +162,5 @@ globalThis.SlimoRealmNet = (() => {
       mine.on('error', e => { if (e?.type === 'peer-unavailable' && !spare && !pipe.readyState) { spare = true; call(); } else if (pipe.readyState !== 1 || e?.type === 'webrtc') { clearTimeout(timer); fail(e); } }); mine.on('open', () => { if (!pipe.readyState && spare !== both) call(); }); }).catch(fail);
     pipe.onleave = () => { try { mine?.destroy(); } catch {} }; return pipe;
   }
-  return { Pipe, RealmRoom, openWorld, joinWorld, invite, closeWorld, get room() { return room; }, get code() { return code; } };
+  return { Pipe, RealmRoom, openWorld, joinWorld, invite, closeWorld, way, /* how many friends are reached the short way */ get direct() { return [...ways].filter(w => w.direct).length; }, get room() { return room; }, get code() { return code; } };
 })();
