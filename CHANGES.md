@@ -1,3 +1,7 @@
+# Auto skills from your buttons
+
+Auto skills now offer only the skills you have on your buttons. The button of an auto skill carries a small mark. Take a skill off your buttons and its auto place is empty again.
+
 # Auto skills
 
 Four new places over your head in the skill tree open at level 20, 40, 60 and 80 and cost three points each. Put a skill in and it is used by itself while you fight, again as soon as it has recharged. Levels above 60 are now kept when you start the game again.
