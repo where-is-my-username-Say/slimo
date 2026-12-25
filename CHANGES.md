@@ -1,3 +1,7 @@
+# A real deck, a real anchor
+
+Everything on your ship is solid now: walk up the stairs to every deck, jump on crates, dodge. A windlass stands on the main deck: turn it and the anchor goes down on its chain. You and your crew fish while it holds; when you take the wheel the crew pulls it up.
+
 # Online saves
 
 Signing in asks which save goes on when your account has another one: load it, or keep the one from this device. The online save now holds your ships, fish, trade and treasure maps too, and islands you found are no longer forgotten after the ninth.

@@ -195,3 +195,4 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 11.12, 10.43.0: the whole game is kept on the device, less work for phones.** Chrome keeps every file (sw.js), the app fetches updates by itself; no useless writes to the page, islands are built in small steps.
 - [x] **Phase 11.13, 10.43.1: Travel on the map keeps working, a lighter far world on phones.**
 - [x] **Phase 11.14, 10.44.0: online saves that work.** The server keeps ships, fish, trade, games and maps too; signing in asks which save goes on.
+- [x] **Phase 11.15, 10.45.0: a real deck and a real anchor.** Solid things, stairs, jumping and dodging on board; the windlass lowers the anchor, and only then you and the crew fish.
