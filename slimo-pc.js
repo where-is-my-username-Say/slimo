@@ -7,7 +7,7 @@ globalThis.SlimoPC = (() => {
   hint.id = 'mouseHint'; hint.hidden = true; hint.textContent = 'Click to look around. Hold Alt to use the mouse.'; $('pcHint').after(hint);
   const caught = () => document.pointerLockElement === canvas;
   // Whenever something is open that you click on, the mouse is yours.
-  const windowOpen = () => mode === 'lobby' || !!globalThis.SlimoStoryUI?.busy || !!activeOverlay || state.paused || !['fight', 'countdown'].includes(state.phase) || !!globalThis.SlimoLand?.busy || typeof meadowMapOpen !== 'undefined' && meadowMapOpen || !$('quickChatBar').hidden || document.body.classList.contains('menu-open') || !$('landInvite').hidden || !!globalThis.SlimoPad?.editing || !!globalThis.SlimoScreen?.open;
+  const windowOpen = () => mode === 'lobby' || document.body.classList.contains('in-board') /* the shipyard, the boards, the market */ || !!globalThis.SlimoStoryUI?.busy || !!activeOverlay || state.paused || !['fight', 'countdown'].includes(state.phase) || !!globalThis.SlimoLand?.busy || typeof meadowMapOpen !== 'undefined' && meadowMapOpen || !$('quickChatBar').hidden || document.body.classList.contains('menu-open') || !$('landInvite').hidden || !!globalThis.SlimoPad?.editing || !!globalThis.SlimoScreen?.open;
   // A browser says no for a second after Esc, F11 or a change of the full screen. That is not a no for ever: we ask again. Only one that has
   // never said yes, three times in a row, is taken at its word, and even that one is asked again later.
   function refuse() { if (caught()) return; P.no++; if (!P.ever && P.no >= 3) { P.refused = true; setTimeout(() => { P.refused = false; P.no = 0; }, 20000); } else { clearTimeout(P.later); P.later = setTimeout(() => grab(false), 1250); } }

@@ -109,9 +109,31 @@ globalThis.SlimoBoat = (() => {
       const live = P.length > 1; w.m[0].visible = live; if (live) { let far = 0; const head = sea ? { x: bx, z: bz, s, c, k, t: 0 } : P[0]; let was = head; for (let i = 0; i <= ROWS; i++) { const q = i === 0 ? head : P[Math.min(i - 1, P.length - 1)]; far += Math.hypot(q.x - was.x, q.z - was.z); was = q; const reach = 4.2 + (1.2 + 3.2) * q.t + q.t * 1.0; for (let j = 0; j <= COLS; j++) { const o = i * (COLS + 1) + j, side = (j / COLS * 2 - 1) * reach; w.p[o * 3] = q.x + q.c * side; w.p[o * 3 + 1] = 0; w.p[o * 3 + 2] = q.z - q.s * side; w.a[o * 4] = side; w.a[o * 4 + 1] = far; w.a[o * 4 + 2] = i > P.length ? LONG : q.t; w.a[o * 4 + 3] = q.k; w.w[o * 2] = q.s; w.w[o * 2 + 1] = q.c; } } for (const n of ['position', 'aAt', 'aWay']) w.g.attributes[n].needsUpdate = true; }
       w.m[1].visible = w.m[2].visible = sea; w.ring.uniforms.uB.value.set(x, z, s, c); w.ring.uniforms.uGo.value = Math.min(1, k); w.on = live || sea; return w.on;
     }
-        function paintSea(x, z) {
-      const on = fleet.some(b => b.wake.on); uniforms.uWakeAt.value.w = on ? 1 : 0; if (!on) return; if (!picture) { const n = coarse ? 512 : 768; picture = new T.WebGLRenderTarget(n, n, { depthBuffer: false, stencilBuffer: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter }); uniforms.uWake.value = picture.texture; }
-      const px = WIDE / picture.width; uniforms.uWakeAt.value.x = Math.round(x / px) * px; uniforms.uWakeAt.value.y = Math.round(z / px) * px; const r = tools.renderer(), was = r.getRenderTarget(), auto = r.autoClear, sh = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; r.autoClear = false; r.setRenderTarget(picture); r.render(stage, lens); r.setRenderTarget(was); r.autoClear = auto; r.shadowMap.autoUpdate = sh;
+    // ---------------------------------------------------------- what a real ship leaves behind: a road of white water from the stern, and from the
+    // bow two long arms that run out to the sides. All measured by its own length and width. slimo-fleet-ui.js and slimo-sealife-ui.js tell it where the ships are.
+    const ROW2 = 64, COL2 = 10, LIFE = 15, furrow = new T.ShaderMaterial({ ...put, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, uniforms: { uAt: spot, uTime: time, uS: { value: new T.Vector2(20, 7) } }, vertexShader: ribbon.vertexShader,
+      fragmentShader: `precision highp float;varying vec4 vA;varying vec2 vW;uniform vec2 uS;uniform float uTime;
+        float hullw(float l){float t=1.-l/uS.x;return uS.y*(t>-.12?pow(max(0.,1.-pow(max(0.,(t+.12)/1.12),2.6)),.8):1.-.22*((-.12-t)/.88));}
+        float arm(float l){return max(l<uS.x*2.?hullw(l):0.,uS.y*.35+l*.30);}
+        float high(float s,float l,float t,float k){float a=arm(l),g=uS.y*(.16+.05*t),x=(abs(s)-a)/g,fade=exp(-t*.20)*smoothstep(${LIFE.toFixed(1)},${(LIFE - 4).toFixed(1)},t),m=6.2832/(uS.y*1.5);float h=exp(-x*x)*cos(x*1.6)*(.66+.34*sin(l*m*1.3-abs(s)*m*1.8));h+=cos(l*m)*.34*smoothstep(a,a*.4,abs(s))*smoothstep(uS.x*1.9,uS.x*2.4,l);return h*fade*k*uS.y*.42;}
+        void main(){float s=vA.x,l=vA.y,t=vA.z,k=vA.w,e=.5;float h=high(s,l,t,k);vec2 d=vec2(high(s+e,l,t,k)-h,high(s,l+e,t,k)-h)/e;vec2 lean=d.x*vec2(vW.y,-vW.x)-d.y*vW;float past=l-uS.x*1.9,a=arm(l),young=smoothstep(${LIFE.toFixed(1)},1.,t);
+          float road=uS.y*.72+t*.75,churn=smoothstep(1.05,.55,abs(s)/road)*smoothstep(0.,uS.y*.5,past)*mix(.98,.30,smoothstep(1.,8.,t))*young;
+          float edge=exp(-pow((abs(s)-road)/(.5+.12*t),2.))*smoothstep(0.,uS.y,past)*exp(-t*.22)*.85;
+          float bow1=exp(-pow((abs(s)-a)/(uS.y*(.10+.030*t)),2.))*exp(-t*.30)*(.72+.28*sin(l*.9))*1.1;
+          float side=smoothstep(1.6,.1,abs(s)-hullw(l))*step(l,uS.x*2.)*.55;
+          float foam=clamp(max(max(churn,edge),max(bow1,side))*smoothstep(.08,.6,k)*smoothstep(uS.y*.15,uS.y*1.1,l),0.,1.);float cover=max(smoothstep(a+uS.y*.9,a+uS.y*.3,abs(s)),foam)*smoothstep(0.,.08,k)*smoothstep(${LIFE.toFixed(1)},${(LIFE - 3).toFixed(1)},t);gl_FragColor=vec4(foam,.5+lean.x*.42,.5+lean.y*.42,cover);}` });
+    const trails = new Set(); function trail(L2, B2) {
+      const V = (ROW2 + 1) * (COL2 + 1), g = new T.BufferGeometry(), p = new Float32Array(V * 3), a = new Float32Array(V * 4), w = new Float32Array(V * 2), idx = []; for (let i = 0; i < ROW2; i++) for (let j = 0; j < COL2; j++) { const k = i * (COL2 + 1) + j; idx.push(k, k + COL2 + 1, k + 1, k + COL2 + 1, k + COL2 + 2, k + 1); } for (const [n, q, c] of [['position', p, 3], ['aAt', a, 4], ['aWay', w, 2]]) g.setAttribute(n, new T.BufferAttribute(q, c).setUsage(T.DynamicDrawUsage)); g.setIndex(idx);
+      const mat = furrow.clone(); mat.uniforms = { uAt: spot, uTime: time, uS: { value: new T.Vector2(L2, B2) } }; const m = new T.Mesh(g, mat), P = []; m.frustumCulled = false; m.renderOrder = -.5; stage.add(m);
+      const it = { x: 0, z: 0, L: L2, on: false, drop() { stage.remove(m); g.dispose(); mat.dispose(); trails.delete(it); },
+        go(x, z, yaw, k, dt) { const s = Math.sin(yaw), c = Math.cos(yaw), bx = x + s * L2, bz = z + c * L2, step = L2 * .16; it.x = x; it.z = z; for (const q of P) q.t += dt; if (P.length && Math.hypot(P[0].x - bx, P[0].z - bz) > L2 * 3) P.length = 0; if (k > .03 && (!P.length || Math.hypot(P[0].x - bx, P[0].z - bz) > step)) P.unshift({ x: bx, z: bz, s, c, k, t: 0 }); while (P.length > ROW2 || P.length && P.at(-1).t > LIFE) P.pop(); it.on = m.visible = P.length > 1; if (!it.on) return;
+          let far = 0, was = null; for (let i = 0; i <= ROW2; i++) { const q = i ? P[Math.min(i - 1, P.length - 1)] : { x: bx, z: bz, s, c, k, t: 0 }; if (was) far += Math.hypot(q.x - was.x, q.z - was.z); was = q; const reach = B2 * 1.9 + far * .36; for (let j = 0; j <= COL2; j++) { const o = i * (COL2 + 1) + j, side = (j / COL2 * 2 - 1) * reach; p[o * 3] = q.x + q.c * side; p[o * 3 + 2] = q.z - q.s * side; a[o * 4] = side; a[o * 4 + 1] = far; a[o * 4 + 2] = i > P.length ? LIFE : q.t; a[o * 4 + 3] = q.k; w[o * 2] = q.s; w[o * 2 + 1] = q.c; } } for (const n of ['position', 'aAt', 'aWay']) g.attributes[n].needsUpdate = true; } };
+      trails.add(it); return it;
+    }
+    function paintSea(x, z) {
+      let reach = 0; for (const q of trails) if (q.on && Math.hypot(q.x - x, q.z - z) < 230) reach = Math.max(reach, q.L); const wide = uniforms.uWakeAt.value.z = reach ? Math.min(440, Math.max(220, reach * 8.5)) : WIDE;
+      const on = reach > 0 || fleet.some(b => b.wake.on); uniforms.uWakeAt.value.w = on ? 1 : 0; if (!on) return; if (!picture) { const n = coarse ? 512 : 1024; picture = new T.WebGLRenderTarget(n, n, { depthBuffer: false, stencilBuffer: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter }); uniforms.uWake.value = picture.texture; }
+      const px = wide / picture.width; uniforms.uWakeAt.value.x = Math.round(x / px) * px; uniforms.uWakeAt.value.y = Math.round(z / px) * px; const r = tools.renderer(), was = r.getRenderTarget(), auto = r.autoClear, sh = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; r.autoClear = false; r.setRenderTarget(picture); r.render(stage, lens); r.setRenderTarget(was); r.autoClear = auto; r.shadowMap.autoUpdate = sh;
     }
 
     // ---------------------------------------------------------- one boat for you and one for every friend
@@ -141,7 +163,7 @@ globalThis.SlimoBoat = (() => {
     function rest(b, dt) { b.g.visible = false; b.born = 0; b.wake.m[1].visible = b.wake.m[2].visible = false; if (b.wake.list.length) follow(b.wake, 0, 0, 0, 0, false, dt); else b.wake.on = b.wake.m[0].visible = false; }
     // Drops that fly off the bow. 
     function drops(b, dt, particles) { if (!b.sea || b.go < .35) return; b.shed = (b.shed || 0) + dt * (3 + 15 * b.go + 60 * Math.max(0, -b.fall - .4)); while (b.shed > 1) { b.shed--; const e = Math.random() < .5 + clamp(b.spin * .2, -.3, .3) ? 1 : -1, s = Math.sin(b.yaw), c = Math.cos(b.yaw), d = L * (.35 + Math.random() * .6), w = wide(d / L) + .2; particles(b.x + s * d + c * e * w, b.y - H.at(b.x, b.z) + .6 + Math.random() * .3, b.z + c * d - s * e * w, 1, Math.random() < .5 ? 0xffffff : 0xd8f4fb, 2.4 + 2 * b.go, 2.6 + 2.2 * b.go, .5 + Math.random() * .25, 'dust'); } }
-    return { fleet, make, sail, seat, rest, drops, paintSea, uniforms, hullGeo, get picture() { return picture; } };
+    return { fleet, make, sail, seat, rest, drops, paintSea, trail, uniforms, hullGeo, get picture() { return picture; } };
   }
   return { start, L, BEAM, SEAT, DECK, wide, skin };
 })();

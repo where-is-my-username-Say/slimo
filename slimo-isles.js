@@ -155,8 +155,11 @@ globalThis.SlimoIsles = (() => {
     const K = p.keel, r = K ? K.B * .82 : 1.5, h = p.head ?? 0, s = Math.sin(h), c = Math.cos(h); let out = false;
     for (const t of K ? [0, .62, -.62] : [0]) { const L = K ? K.L * t : 0, rr = t ? r * .7 : r;
       for (const list of [hullsFixed, hullsNow]) for (const q of list) { if (K && q.who === p.id && q.who !== undefined) continue; let x = p.x + s * L, z = p.z + c * L; const dx = x - q.x, dz = z - q.z; if (Math.abs(dx) > q.L + rr || Math.abs(dz) > q.L + rr) continue; const S = Math.sin(q.yaw), C = Math.cos(q.yaw), a = dx * C - dz * S, b = dx * S + dz * C, A = q.B + rr, B = q.L + rr, u = b / B, v = a / A; if (u * u + v * v >= 1) continue; let a1 = a, b1 = b; if (Math.abs(u) < .94) a1 = (a < 0 ? -1 : 1) * A * Math.sqrt(1 - u * u); else b1 = (b < 0 ? -1 : 1) * B * Math.sqrt(Math.max(0, 1 - v * v)); const da = a1 - a, db = b1 - b; p.x += da * C + db * S; p.z += db * C - da * S; out = true; }
+      if (K) for (const o of globalThis.SlimoWorld?.stacks || []) { const dx = p.x + s * L - o.x, dz = p.z + c * L - o.z, need = o.r + rr; if (Math.abs(dx) > need || Math.abs(dz) > need) continue; const d = Math.hypot(dx, dz) || 1; if (d >= need) continue; p.x += dx / d * (need - d); p.z += dz / d * (need - d); out = true; } // Rocks in the water.
       if (dryLand) continue; const f = floorAt(p.x + s * L, p.z + c * L); if (f.o && !f.o.deck && f.d > -rr) { const o = f.o, w = f.a < 0 ? -1 : 1, da = o.b1 - f.b < o.half - Math.abs(f.a) ? 0 : w * (o.half + rr + .02) - f.a, db = da ? 0 : o.b1 + rr + .02 - f.b; p.x += da * o.c + db * o.s; p.z += db * o.c - da * o.s; out = true; } }
     if (K && out) { const dx = p.x - fromX, dz = p.z - fromZ, d = Math.hypot(dx, dz), most = 1.3; if (d > most) { p.x = fromX + dx / d * most; p.z = fromZ + dz / d * most; } } // Two big ships slide apart, they do not shoot apart.
+    // How hard it hit. A ship does not go on pushing: it stops, and springs back a little.
+    if (K && out) { const dx = p.x - fromX, dz = p.z - fromZ, d = Math.hypot(dx, dz), into = d > 1e-4 ? -((p.vx || 0) * dx + (p.vz || 0) * dz) / d : 0; if (into > 0) { p.bump = Math.max(p.bump || 0, into); p.bumpA = Math.atan2(-dx, -dz); p.vx += dx / d * into * 1.18; p.vz += dz / d * into * 1.18; } }
     if (out && p.kx !== undefined) { p.kx *= .6; p.kz *= .6; } return out;
   }
 
@@ -214,17 +217,26 @@ globalThis.SlimoIsles = (() => {
   // On water it is fast and drifts, on land it is slow.
   const BOAT = { sea: 2.15, land: .74, drift: .13, wind: .22 };
   function sail(p, dt, slope, sea, wind, swept) {
-    if (!p.boat) { p.grip = 1; return 1; } if (sea && swept) { p.grip = BOAT.drift; const v = wind.fast * 12.5 * dt; p.kx += wind.x * v; p.kz += wind.z * v; return .22; } if (sea) { p.grip = BOAT.drift; if (wind && !p.moored) { /* Whoever fishes has the anchor down. */ p.kx += wind.x * 12.5 * 7.35 * BOAT.wind * dt; p.kz += wind.z * 12.5 * 7.35 * BOAT.wind * dt; } return BOAT.sea; }
+    if (!p.boat) { p.grip = 1; return 1; } if (sea && swept) { p.grip = BOAT.drift; const v = wind.fast * 12.5 * dt; p.kx += wind.x * v; p.kz += wind.z * v; return .22; } if (sea) { p.grip = p.keel ? helm(p.keel.L).grip : BOAT.drift; if (wind && !p.moored) { /* Whoever fishes has the anchor down. */ p.kx += wind.x * 12.5 * 7.35 * BOAT.wind * dt; p.kz += wind.z * 12.5 * 7.35 * BOAT.wind * dt; } return BOAT.sea; }
     p.grip = .3; return BOAT.land; // It does not slide back down: the server does not know the hills, and a steep beach would never let anybody land.
   }
   // A boat goes where its bow points. The stick says where you want to go, and the bow comes round to it, so it sails bends and never jumps sideways.
   // It reads the way from the speed alone, so the page and the world always agree.
   const LEAD = 1.02;
-  // Where the bow points: it follows the way the ship goes, a long ship slowly. The world and the page turn it with this same rule.
-  function bow(p, dt) { if (Math.hypot(p.vx || 0, p.vz || 0) <= 1) return; const way = Math.atan2(p.vx, p.vz), d = Math.atan2(Math.sin(way - (p.head ?? way)), Math.cos(way - (p.head ?? way))), h = p.keel ? (p.head ?? way) + d * Math.min(1, dt * (2.4 - p.keel.L * .03)) : way; p.head = Math.atan2(Math.sin(h), Math.cos(h)); }
+  // Where the bow points. The little boat simply looks where it goes. A real ship has a rudder: it needs a moment before it begins to turn,
+  // it goes on turning a little when you let go, it turns badly while it is slow, and the bigger it is the more of all that. The world and
+  // the page turn it with this same rule.
+  const helm = L => { const u = clamp((L - 20) / 80, 0, 1); return { rate: .80 - .58 * Math.sqrt(u), answer: 2.2 - 1.6 * Math.sqrt(u), grip: .048 - .033 * Math.sqrt(u) }; };
+  const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+  function bow(p, dt) {
+    const v = Math.hypot(p.vx || 0, p.vz || 0); if (!p.keel) { p.turn = 0; if (v > 1) p.head = Math.atan2(p.vx, p.vz); return; } const q = helm(p.keel.L); p.head ??= v > 1 ? Math.atan2(p.vx, p.vz) : 0; let want = 0; if (p.helm != null) { const d = wrapA(p.helm - p.head), side = Math.abs(d) > 2.7 && p.turn ? Math.sign(p.turn) : Math.sign(d); want = side * Math.min(1, Math.abs(d) * 1.5) * q.rate * (.34 + .66 * Math.min(1, v / 16)); }
+    p.turn = (p.turn || 0) + (want - (p.turn || 0)) * (1 - Math.exp(-dt * q.answer)); p.head = wrapA(p.head + p.turn * dt);
+    const s = Math.sin(p.head), c = Math.cos(p.head), aside = ((p.vx || 0) * c - (p.vz || 0) * s) * (1 - Math.exp(-dt * 1.5)); p.vx -= c * aside; p.vz += s * aside; // It has a keel: sideways it soon stops, forward it glides on.
+  }
   function steer(p, x, z) {
+    if (p.keel && p.boat && !p.swept) { const s = Math.min(1, Math.hypot(x, z)); if (s < .05) { p.helm = null; return { x: 0, z: 0 }; } p.helm = Math.atan2(x, z); const h = p.head ?? p.helm, k = s * (.52 + .48 * Math.max(0, Math.cos(p.helm - h))); return { x: Math.sin(h) * k, z: Math.cos(h) * k }; } // The sails push it where the bow points and nowhere else.
     if (!p.boat || p.swept) return { x, z }; const v = Math.hypot(p.vx || 0, p.vz || 0), s = Math.hypot(x, z); if (s < .05 || v < 1.4) return { x, z };
-    const lead = LEAD * (p.keel ? 1 - Math.min(.5, p.keel.L / 95) : 1) /* a long ship comes round slowly */, way = Math.atan2(p.vx, p.vz), d = Math.atan2(Math.sin(Math.atan2(x, z) - way), Math.cos(Math.atan2(x, z) - way)), a = way + clamp(d, -lead, lead), k = s * (1 - .3 * Math.min(1, Math.abs(d) / Math.PI)); return { x: Math.sin(a) * k, z: Math.cos(a) * k };
+    const way = Math.atan2(p.vx, p.vz), d = wrapA(Math.atan2(x, z) - way), a = way + clamp(d, -LEAD, LEAD), k = s * (1 - .3 * Math.min(1, Math.abs(d) / Math.PI)); return { x: Math.sin(a) * k, z: Math.cos(a) * k };
   }
   // The sea wind blows to the next island whose boss still stands. beaten: a function that knows.
   function next(beaten, boss) { return list.find(q => !beaten(boss(q.id))) || list.at(-1); }
@@ -246,7 +258,7 @@ globalThis.SlimoIsles = (() => {
     return { x: vx, z: vz, fast: 7.5 + 6 * smooth(8, 120, d) };
   }
   // Waves, the same sums as in the shader of slimo-sea.js. Low near a shore.
-  const WAVES = [[.9, .45, .052, .30, .9], [-.35, .94, .083, .19, 1.25], [.72, -.69, .131, .10, 1.7], [-.97, -.26, .21, .05, 2.3]];
+  const ROUGH = .85, WAVES = [[.80, .60, .0165, .40, .70], [.55, .84, .027, .27, .86], [.9, .45, .052, .27, .9], [-.35, .94, .083, .19, 1.25], [.72, -.69, .131, .10, 1.7], [-.97, -.26, .21, .05, 2.3]];
   const wave = (x, z, t) => WAVES.reduce((h, [a, b, k, m, v]) => h + m * Math.sin((x * a + z * b) * k * TAU * .5 + t * v), 0);
   // ------------------------------------------------------------ what stands on an island. cover is the list of the whole map; everything solid goes in there.
   function furnish(q, { cover, seeded, walk, world }) {
@@ -385,5 +397,5 @@ globalThis.SlimoIsles = (() => {
   // What a belt and a floating plate do to whoever stands on them. The page uses it too, so that it feels the same before the answer comes.
   const carry = (p, dt, time) => { if (inSky(p.x, p.z)) { ride(p, dt, time); return; } if (!inClock(p.x, p.z) || p.boat || p.air > .06) return; const b = belt(p.x, p.z); if (b) { p.kx += b.x * 46 * dt; p.kz += b.z * 46 * dt; } if (inPit(p.x, p.z)) { const q = plates(time).find(q => Math.hypot(q.x - p.x, q.z - p.z) < 2.3); if (q) { p.x += q.vx * dt; p.z += q.vz * dt; } } };
   const ride = (p, dt, time) => { if (p.boat || p.leap) return; const g = gustAt(time); if (g.k > 0 && windy(p.x, p.z)) { const f = (p.air > .06 ? 11 : 42) * g.k * dt; p.kx += g.x * f; p.kz += g.z * f; } if (p.air > .06 || !gone(p.x, p.z)) return; const q = cloudAt(p.x, p.z, time); if (q && (q.vx || q.vz)) { p.x += q.vx * dt; p.z += q.vz * dt; } };
-  return Object.freeze({ floor, floorAt, floorHigh, floors, setHulls, offHulls, settle, hullsFixed, land, dry(v) { dry = v; }, gone, tread, plumeSpot, clouds, cloudAt, firm, airy, gustAt, windy, boltIn, inSky, GUST, CUTS, ride, carry, GALE, gale, furnish, ground, SEA, EDGE, BOAT, WAVES, list, all, shore, depth, isleAt, wet, flow, sticky, bounce, belt, plates, inPit, beamAngles, join, sail, steer, bow, next, windAt, calm, currentAt, wave });
+  return Object.freeze({ floor, floorAt, floorHigh, floors, setHulls, offHulls, settle, hullsFixed, land, dry(v) { dry = v; }, gone, tread, plumeSpot, clouds, cloudAt, firm, airy, gustAt, windy, boltIn, inSky, GUST, CUTS, ride, carry, GALE, gale, furnish, ground, SEA, EDGE, BOAT, WAVES, ROUGH, list, all, shore, depth, isleAt, wet, flow, sticky, bounce, belt, plates, inPit, beamAngles, join, sail, steer, helm, bow, next, windAt, calm, currentAt, wave });
 })();

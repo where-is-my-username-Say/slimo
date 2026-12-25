@@ -1,3 +1,11 @@
+# The sea and how ships move
+
+- The ocean is sharp and alive: ripples, chop, long swells, white caps, and big ships leave a wide wake.
+- Ships have weight. They climb the waves, swing back and fall into them, and the bow throws water.
+- A rudder: the bigger the ship, the slower it turns and the longer it glides.
+- Rocks, piers and other ships are hard. Hitting one at speed breaks cargo and hurts the hull.
+- The mouse works in the shipyard, on every board and in the market. You can board your ship while you carry an order.
+
 # New players find their way
 
 There is no tutorial. Arrows lead to the first fight, and a small tip shows beside a button only when you did not find it yourself. Each tip is gone for good once you did it. Settings, Game, Small tips turns them off. How to play is short now and also in the menu of the world.

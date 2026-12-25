@@ -26,7 +26,7 @@ globalThis.SlimoFleet = (() => {
     const q = sizes[s], u = ship?.up?.[s] || {}, tro = ship?.tro || 0, k = id => (u[id] || 0) * parts[id].step, guns = q.guns ? Math.ceil(q.guns * (.55 + .45 * (u.guns || 0) / MAX)) : 0;
     return { s, hull: Math.round(q.hull * (1 + k('hull')) * (tro & 4 ? 1.1 : 1)), hold: Math.round(q.hold * (1 + k('hold'))), speed: +(q.speed * (1 + k('sails')) * (tro & 2 && s ? 1.06 : 1)).toFixed(3), guns, ball: guns ? Math.round((58 + s * 16) * SPLIT[s] * (1 + k('guns')) * (tro & 1 ? 1.1 : 1)) : 0, reload: +(3 * (1 - k('crew') * .8)).toFixed(2), mend: s ? .004 + .0022 * (u.crew || 0) : 0 };
   }
-  const RANGE = 62, SHOT = 74, FREE = 6, REST = .035; // REST: how much is mended in a second while the ship lies still.
+  const CRASH = 7, RANGE = 62, SHOT = 74, FREE = 6, REST = .035; // REST: how much is mended in a second while the ship lies still.
   // Out: this far from every beach the crew brings the ship to you. Near: closer than this it drops anchor and you row. It stays where you left it.
   const outFrom = s => sizes[s].L * .8 + 10, near = s => sizes[s].B + 5, S = Math.sin, C = Math.cos, docks = () => W.trade.docks || [], berth = (d, s) => d.berth(sizes[s].L, sizes[s].B), plank = (d, s) => d.world(d.side * (d.half - 1.1), Math.min(d.long - 2, 13 + sizes[s].L));
 
@@ -37,6 +37,12 @@ globalThis.SlimoFleet = (() => {
       setHero(p, raw) { super.setHero(p, raw); this.rig(p, true); }
       rig(p, fresh) { const q = clean(p.hero.ship); if (p.ship && p.ship.s !== q.s && !p.out) p.moor = null; /* a new ship waits at the harbour */ p.ship = { ...stats(q), tro: q.tro, sail: q.sail, flag: q.flag, look: q.up[q.s] || {}, deck: q.d.slice(0, GU.SLOTS[q.s] || 0) }; if (fresh && !p.out) p.hull = 1; /* It always starts whole. */ }
       open(x, z, d) { return W.sea.atSea(x, z) && W.sea.coast(x, z) < -d && !I.isleAt(x, z, d) && !(W.stacks || []).some(o => Math.abs(o.x - x) < 24 && Math.hypot(o.x - x, o.z - z) < o.r + d * .6); }
+      // Shallow water, without the rocks that stand in it: a hull hits those.
+      deepAt(x, z, d) { return W.sea.atSea(x, z) && W.sea.coast(x, z) < -d && !I.isleAt(x, z, d); }
+      // The ship ran into something: the hull suffers, and what stands on deck and in the hold breaks. How much, says the speed.
+      crash(p, v) {
+        const k = clamp((v - CRASH) / 24, 0, 1), j = p.job, had = j && j.leg === 'sea' ? j.left : 0, n = had ? Math.min(had, Math.max(1, Math.round(j.total * (.06 + .24 * k)))) : 0; p.bumpAt = this.time + 1.6; if (n) { j.left -= n; this.tell(p, { t: 'job', s: 'crash', n, left: j.left }); } this.say('crash', p.x, p.z, { i: p.id, k: +k.toFixed(2), a: +(p.bumpA ?? p.head).toFixed(2), n, s: p.ship.s }); this.hurtShip(p, p.ship.hull * (.03 + .11 * k), null, 'crash');
+      }
       // Where a ship lies that nobody steers: at a pier, or where you left it.
       lies(p) { if (!p.ship?.s || p.out) return null; if (!p.moor || p.moor.dock) { const d = docks().find(d => d.id === (p.moor?.dock || 'port')); return d ? berth(d, p.ship.s) : null; } return p.moor; }
       // Everything on the water that is as hard as wood, for the rule that keeps hulls apart (slimo-isles.js).
@@ -52,8 +58,8 @@ globalThis.SlimoFleet = (() => {
         const was = I.setHulls(this.hulls()); try { return super.tick(dt, ...rest); } finally { I.setHulls(was); } }
       // Up the rope ladder, or over the plank: from the little boat beside it, or from the pier where it lies.
       climb(p) {
-        const q = this.lies(p); if (!q || !this.alive(p) || p.hull <= 0 || p.trial || p.beam || p.leap || p.job && p.job.leg !== 'sea') return false; const dock = !p.moor || p.moor.dock ? docks().find(d => d.id === (p.moor?.dock || 'port')) : null, size = sizes[p.ship.s], dx = p.x - q.x, dz = p.z - q.z, over = Math.abs(dx * C(q.yaw) - dz * S(q.yaw)) - size.B, along = Math.abs(dx * S(q.yaw) + dz * C(q.yaw)) - size.L;
-        if (p.boat ? Math.hypot(q.x - p.x, q.z - p.z) > size.L + 12 : !dock || over > 8 || along > 3) return false; if (p.job && !p.boat) return false; let h = q.yaw; if (!this.open(q.x + S(h) * size.L * .9, q.z + C(h) * size.L * .9, 8)) h += Math.PI; Object.assign(p, { x: q.x, z: q.z, vx: 0, vz: 0, kx: 0, kz: 0, air: 0, vy: 0, boat: true, out: true, head: h, moor: null, keel: size, free: this.time + FREE, attack: '', attackTime: 0 }); this.tell(p, { t: 'ship', s: 'aboard', by: dock ? 'pier' : 'rope' }); this.tell(p, { t: 'moved', aim: h, ship: 1 }); this.say('gust', p.x, p.z, { i: p.id, a: 0 }); return true;
+        const q = this.lies(p); if (!q || !this.alive(p) || p.hull <= 0 || p.trial || p.beam || p.leap) return false; if (p.job && !['sea', 'load'].includes(p.job.leg)) { this.tell(p, { t: 'nope', why: p.job.leg === 'quay' || p.job.leg === 'port' ? 'Talk to the workers about your cargo first.' : 'Bring the wagon to its place first. It does not fit on the ship.' }); return false; } const dock = !p.moor || p.moor.dock ? docks().find(d => d.id === (p.moor?.dock || 'port')) : null, size = sizes[p.ship.s], dx = p.x - q.x, dz = p.z - q.z, over = Math.abs(dx * C(q.yaw) - dz * S(q.yaw)) - size.B, along = Math.abs(dx * S(q.yaw) + dz * C(q.yaw)) - size.L;
+        if (p.boat ? Math.hypot(q.x - p.x, q.z - p.z) > size.L + 12 : !dock || over > 8 || along > 3) return false; let h = q.yaw; if (!this.open(q.x + S(h) * size.L * .9, q.z + C(h) * size.L * .9, 8)) h += Math.PI; Object.assign(p, { x: q.x, z: q.z, vx: 0, vz: 0, kx: 0, kz: 0, air: 0, vy: 0, boat: true, out: true, head: h, moor: null, keel: size, free: this.time + FREE, attack: '', attackTime: 0 }); this.tell(p, { t: 'ship', s: 'aboard', by: dock ? 'pier' : 'rope' }); this.tell(p, { t: 'moved', aim: h, ship: 1 }); this.say('gust', p.x, p.z, { i: p.id, a: 0 }); return true;
       }
       // The pier you could tie it to right now.
       pier(p) { return this.sailing(p) && this.time > (p.free || 0) ? docks().find(d => { const q = berth(d, p.ship.s); return Math.hypot(q.x - p.x, q.z - p.z) < 58; }) || null : null; }
@@ -66,7 +72,7 @@ globalThis.SlimoFleet = (() => {
       sailing(p) { return !!(p.out && p.boat && p.ship?.s); }
       // Damage to the hull. The one who steers is safe as long as the ship floats.
       hurtShip(p, n, from, why = 'hit') {
-        if (!this.sailing(p) || this.time < (p.whole || 0)) return false; const share = n / p.ship.hull; p.hull = Math.max(0, p.hull - share); p.lastHit = this.time; this.say('hull', p.x, p.z, { i: p.id, n: Math.round(n), k: +p.hull.toFixed(3), ...(from ? { a: +Math.atan2(from.x - p.x, from.z - p.z).toFixed(2) } : {}) }); if (this.random() < share * 2.4 && p.job && p.job.leg === 'sea' && p.job.left > 1) { p.job.left--; this.tell(p, { t: 'job', s: 'wet', left: p.job.left, hit: 1 }); }
+        if (!this.sailing(p) || this.time < (p.whole || 0)) return false; const share = n / p.ship.hull; p.hull = Math.max(0, p.hull - share); p.lastHit = this.time; this.say('hull', p.x, p.z, { i: p.id, n: Math.round(n), k: +p.hull.toFixed(3), ...(from ? { a: +Math.atan2(from.x - p.x, from.z - p.z).toFixed(2) } : {}) }); if (why !== 'crash' && this.random() < share * 2.4 && p.job && p.job.leg === 'sea' && p.job.left > 1) { p.job.left--; this.tell(p, { t: 'job', s: 'wet', left: p.job.left, hit: 1 }); }
         if (p.hull <= 0) this.sinkShip(p); else if (why !== 'quiet') this.tell(p, { t: 'ship', s: 'hp', hp: +p.hull.toFixed(3) }); return true;
       }
       // The ship breaks. You lose what was in it, never the ship: it waits in the harbour as good as new, and costs nothing.
@@ -91,10 +97,13 @@ globalThis.SlimoFleet = (() => {
         super.tickHero(p, dt); const q = p.ship; if (!q) { this.rig(p, true); return; } const sea = p.boat && q.s > 0 && W.sea.atSea(p.x, p.z) && p.hull > 0, K = sizes[q.s];
         if (!sea) { if (p.out && this.alive(p) && p.hull > 0) { p.moor = this.open(p.x, p.z, 3) ? { x: p.x, z: p.z, yaw: p.head } : null; this.tell(p, { t: 'ship', s: 'row' }); } else if (p.out) p.moor = null; p.out = false; }
         else if (!p.out) { if (this.open(p.x, p.z, outFrom(q.s))) { p.out = true; p.moor = null; p.free = this.time + 1; this.tell(p, { t: 'ship', s: 'aboard' }); this.say('gust', p.x, p.z, { i: p.id, a: 0 }); } }
-        else if (this.time > (p.free || 0) && (!this.open(p.x, p.z, near(q.s)) || !this.open(p.x + S(p.head) * K.L * .9, p.z + C(p.head) * K.L * .9, 3))) this.anchor(p);
+        else if (this.time > (p.free || 0) && (!this.deepAt(p.x, p.z, near(q.s)) || !this.deepAt(p.x + S(p.head) * K.L * .9, p.z + C(p.head) * K.L * .9, 3))) this.anchor(p);
         if (!p.out && q.s && p.hull < 1) { p.hull = Math.min(1, p.hull + REST * dt); if (p.hull >= 1 || this.time > (p.mendAt || 0)) { p.mendAt = this.time + 2; this.tell(p, { t: 'ship', s: 'hp', hp: +p.hull.toFixed(3) }); } } // At anchor, at the pier, or while you walk on land: soon as good as new.
         p.keel = p.out ? K : null;
-        I.bow(p, dt); if (!p.out) return; p.pace = (p.pace || 1) * q.speed * (p.hull < .3 ? .84 : 1);
+        I.bow(p, dt); if (!p.out) { p.bump = 0; return; } if (p.bump) { if (p.bump > CRASH && this.time > (p.free || 0) && this.time > (p.bumpAt || 0)) this.crash(p, p.bump); p.bump = 0; if (!p.out) return; }
+        // Close to a beach the crew takes in sail, so nobody runs a ship aground at full speed.
+        const ahead = K.L + 26, shoal = (x, z) => { const q = I.isleAt(x, z, 60); return Math.max(W.sea.coast(x, z), q ? I.depth(q, x, z) : -99); }; if (!((this.shoalAt = (this.shoalAt || 0) + 1) % 4) || p.slack === undefined) p.slack = clamp((-shoal(p.x + S(p.head) * ahead, p.z + C(p.head) * ahead) - 2) / 34, .34, 1);
+        p.pace = p.slack * (p.pace || 1) * q.speed * (p.hull < .3 ? .84 : 1);
         if (q.mend && p.hull < 1 && this.time - (p.lastHit ?? -99) > 6) { p.hull = Math.min(1, p.hull + q.mend * dt); if (this.time > (p.mendAt || 0)) { p.mendAt = this.time + 3; this.tell(p, { t: 'ship', s: 'hp', hp: +p.hull.toFixed(3) }); } }
       }
       view(p) { const v = super.view(p), all = []; for (const q of this.players.values()) if (q.joined && this.sailing(q) && far(q, p) < 320) all.push([q.id, q.ship.s, Math.round(q.hull * 100), +(q.head || 0).toFixed(2), q.ship.look.sails || 0, q.ship.look.hull || 0, q.ship.guns, q.ship.sail, q.ship.flag, q.job?.leg === 'sea' ? q.job.left : 0, q.ship.tro, q.ship.deck.some(Boolean) ? q.ship.deck : 0]); if (all.length) v.sh = all; const lie = []; for (const q of this.players.values()) if (q.joined && q.ship?.s && !q.out && (q === p || q.moor && !q.moor.dock)) { const a = this.lies(q); if (a && far(a, p) < 320) lie.push([q.id, q.ship.s, +a.x.toFixed(1), +a.z.toFixed(1), +a.yaw.toFixed(2), q.ship.look.sails || 0, q.ship.look.hull || 0, q.ship.guns, q.ship.sail, q.ship.flag, q.ship.tro, q.ship.deck.some(Boolean) ? q.ship.deck : 0, Math.round(q.hull * 100)]); } if (lie.length) v.an = lie; const tie = this.pier(p); if (tie) v.pr = tie.id; if (this.traffic && (this.time - (p.tfAt ?? -9) > .3)) { const t = []; this.traffic.forEach((s, n) => { if (far(s, p) < 380) t.push([n, +s.x.toFixed(1), +s.z.toFixed(1), +s.yaw.toFixed(3), +s.v.toFixed(1)]); }); if (t.length) { p.tfAt = this.time; v.tf = t; } } if (this.sailing(p)) v.gn = +clamp(((p.gunsAt || 0) - this.time) / p.ship.reload, 0, 1).toFixed(2); return v; }

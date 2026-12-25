@@ -180,3 +180,7 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 10.35, 10.31.0: new rivers.** The river in the woods and the lava: a bed you look into, real banks, stones, a current, and a mouth in the sea.
 - [x] **Phase 10.36, 10.32.0: the world, remade like the rivers.** Mountains and cliffs of real rock, grass on eight islands, leafy trees on the islands, one kind of living fire, the crystal rifts, the swamp, caramel, rock spikes.
 - [x] **Phase 10.37, 10.33.0: new players find their way.** No tutorial. Arrows to the first fight, small tips that never stop the game, a short How to play in the menu.
+- [x] **Phase 11.1, 10.34.0: the sea and how ships move.** Sharp ocean, ships with weight, rudder by size, wakes, crashes break cargo, mouse in the shipyard, boarding with an order.
+- [ ] **Phase 11.2: cargo and money.** 10k+ from the brig, 20k+ from the galleon, 1k to 6k for the sloop. Harder monsters money after the ship, real wagons, pay by distance, goods are loaded into the ship first, fusion cores from fishing.
+- [ ] **Phase 11.3: huge.** Ships 1.5x bigger, three new big ones, huge docks, fishing from the deck, the crew fishes.
+- [ ] **Phase 11.4: the new shipyard menu.**

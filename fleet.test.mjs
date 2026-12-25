@@ -70,3 +70,14 @@ test('the little pier at the old boat house: you walk out to its end and back, a
   const B = W.boathouse, at = (a, b) => ({ x: B.x + Math.cos(B.yaw) * a + Math.sin(B.yaw) * b, z: B.z + Math.cos(B.yaw) * b - Math.sin(B.yaw) * a }), a = world(sailor(1)); Object.assign(a.p, at(4, -4.8)); const goal = [at(0, -6), at(0, -23.5), at(0, -6)]; let g = 0;
   a.run(20, () => { const q = goal[g], d = far(q, a.p); if (d < .8 && ++g > 2) { a.p.ix = a.p.iz = 0; return true; } a.p.ix = (q.x - a.p.x) / d; a.p.iz = (q.z - a.p.z) / d; }); assert.equal(g, 3); const boat = { ...at(.4, -18), head: 0, boat: true, kx: 0, kz: 0 }; assert.equal(globalThis.SlimoIsles.offHulls(boat), true);
 });
+test('an order for the sea does not keep you off your ship, and a wagon in your hands gets an answer', () => {
+  const a = world(sailor(2)), d = W.trade.docks[0]; Object.assign(a.p, F.plank(d, 2)); a.run(.2); a.p.job = { o: { from: 'port', to: 'desert', good: 'eggs', pay: 1, n: 5 }, leg: 'sea', left: 5, total: 5, down: [] }; a.say({ t: 'ship', do: 'climb' }); assert.ok(a.p.out && a.p.boat);
+  const b = world(sailor(2)); Object.assign(b.p, F.plank(d, 2)); b.run(.2); b.realm.takeMail(); b.p.job = { o: { from: 'port', to: 'desert', good: 'eggs' }, leg: 'road', left: 5, total: 5, down: [], x: b.p.x, z: b.p.z, yaw: 0, ready: 0 }; b.say({ t: 'ship', do: 'climb' }); assert.ok(!b.p.out && b.realm.takeMail().some(m => m.msg.t === 'nope' && m.msg.why));
+});
+test('a bigger ship turns slower and glides further', () => {
+  let last = 0, far1 = 0; for (let s = 1; s < F.sizes.length; s++) { const a = sea(sailor(s)); Object.assign(a.p, { x: -700, z: 700, head: 0, vx: 0, vz: 18 }); a.p.ix = 1; a.p.iz = 0; let t = 0; a.run(20, () => { a.p.foeAt = 1e18; t += .05; return Math.abs(a.p.head - Math.PI / 2) < .1; }); assert.ok(t > last && t < 16, F.sizes[s].name + ' ' + t); last = t; a.p.ix = 0; const x = a.p.x, z = a.p.z, v = Math.hypot(a.p.vx, a.p.vz); a.run(12, () => { a.p.foeAt = 1e18; }); const d = Math.hypot(a.p.x - x, a.p.z - z) / v; assert.ok(d >= far1 * .97, F.sizes[s].name + ' glides ' + d); far1 = d; }
+});
+test('running into something at full sail breaks cargo and hurts the hull; a gentle touch does nothing', () => {
+  const hit = v => { const a = sea(sailor(3)); Object.assign(a.p, { x: -700, z: 700, head: 0, vx: 0, vz: v }); a.p.foeAt = 1e18; a.p.free = 0; a.p.job = { o: { from: 'port', to: 'desert', good: 'eggs', pay: 1, n: 20 }, leg: 'sea', left: 20, total: 20, down: [] }; I.hullsFixed.push({ x: -700, z: 700 + F.sizes[3].L * 2 + 2, yaw: Math.PI / 2, L: 40, B: 8 }); a.p.iz = v > 9 ? 1 : 0; a.run(3, () => { a.p.foeAt = 1e18; }); I.hullsFixed.pop(); return a; };
+  const hard = hit(20), soft = hit(4); assert.ok(hard.p.job.left < 20 && hard.p.job.left >= 12 && hard.p.hull < 1 && hard.p.hull > .7, hard.p.job.left + ' ' + hard.p.hull); assert.equal(soft.p.job.left, 20); assert.equal(soft.p.hull, 1);
+});
