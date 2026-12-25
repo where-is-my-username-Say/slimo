@@ -1,1 +1,11 @@
+# What the website does not need. Every upload is kept for a while, and the free storage is 10 GB.
 PLAN.md
+.wrangler
+*.patch
+*.test.mjs
+sculpt
+vendor/three-r128.min.js
+slimo-live-client.generated.js
+Slimo.apk
+app/shell
+app/build-apk.py

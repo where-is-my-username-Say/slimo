@@ -1,3 +1,7 @@
+# Shadow, Winter, Wild and Tide
+
+Four new skill trees with 28 skills and 8 finishers: five points in Blade, Storm, Heart or Slime open them. Every feature now has a short guide with pictures when it opens, and all of them are under How to play. The tsunami is new from the foot to the lip. Until level 20 you get double XP and monsters are milder; bosses stay as they are. Carrying packages opens at level 3. The Android app now also gets the new sounds.
+
 # Friends without the lag
 
 When you join a friend, the two devices now look for a way straight to each other. Before, every step went through a server far away. Where no straight way is found, the server is used as before. You are also no longer pulled back while walking on a slow line.

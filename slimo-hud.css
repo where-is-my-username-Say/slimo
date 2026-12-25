@@ -35,3 +35,17 @@ body, button, input, select, textarea { font-weight: 500; } h1, h2, h3, strong, 
 #landQuests .bar, #landGoal .bar { height: 3px !important; box-shadow: none !important; background: #ffffff24 !important; } #goalBar { background: #f0c46a !important; }
 .in-land #landZone { top: 17% !important; bottom: auto !important; }
 .in-land #mouseHint { top: auto !important; bottom: 100px !important; }
+/* The guides with pictures: slimo-howto.js */
+.howto{display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(190px,1fr);gap:0!important;padding:0!important;width:min(860px,94vw)!important;max-width:none!important;overflow:hidden!important;max-height:92dvh}
+.howto-pic{display:block;width:100%;height:100%;min-height:0;aspect-ratio:16/9;object-fit:cover;background:#0f1a20;cursor:pointer}
+.howto-pic.none{display:none}.howto-pic.none+.howto-side{grid-column:1/-1}
+.howto-side{display:flex;flex-direction:column;gap:10px;padding:20px 20px 16px;min-width:0}
+.howto-side h2{margin:0!important}.howto-side p{margin:0!important;font-size:15px!important;line-height:1.5;text-align:left}
+.howto-dots{display:flex;gap:6px;margin-top:auto;padding-top:6px;min-height:7px}.howto-dots i{width:7px;height:7px;border-radius:50%;background:#ffffff38}.howto-dots i.on{background:#f0c878}
+.howto-row{display:flex;gap:8px;margin:0}.howto-row button{flex:1;min-height:44px;margin:0!important;width:auto!important}.howto-row button[hidden]{display:none}
+.howto-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0 16px}
+.howto-item{display:flex!important;flex-direction:column;align-items:stretch!important;gap:0!important;padding:0!important;overflow:hidden;text-align:left!important;min-height:0!important;height:auto!important}
+.howto-item img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#0f1a20}.howto-item span{display:flex;flex-direction:column;gap:1px;padding:8px 10px 9px}.howto-item b{font-size:14px;font-weight:600}.howto-item small{font-size:12px;opacity:.72;font-weight:400}
+@media(orientation:portrait){.howto{grid-template-columns:minmax(0,1fr);width:min(520px,94vw)!important}.howto-pic{height:auto}.howto-side{min-height:190px}}
+@media(orientation:landscape) and (max-height:430px){.howto-side{padding:14px 16px 12px;gap:7px}.howto-side p{font-size:14px!important;line-height:1.42}}
+.level>em#landDouble{position:absolute;left:50%;top:100%;transform:translate(-50%,2px);font:600 10px/1 var(--body,inherit);font-style:normal;white-space:nowrap;color:#f7dc9a;text-shadow:0 1px 2px #000c}.level>em[hidden]{display:none}

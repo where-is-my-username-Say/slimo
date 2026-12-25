@@ -3,12 +3,12 @@
 // Also what ranks 4 and 5 of the first 28 skills do. Rules only: the browser and the Worker both run this file.
 // Loads after slimo-boss.js and before slimo-realm.js, which puts these into its tree. Pictures and body moves: slimo-ascend-ui.js.
 globalThis.SlimoAscend = (() => {
-  const W = globalThis.SlimoWorld, TAU = Math.PI * 2, far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), RANKS = 5;
+  const PATHS = globalThis.SlimoPaths, W = globalThis.SlimoWorld, TAU = Math.PI * 2, far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), RANKS = 5;
   // needs: how many points each parent wants before the tree opens.
   const branches = {
     titan: { name: 'Titan', color: 0xe08a5c, might: .02, life: 10, each: '+2% damage, +10 health', text: 'Stone, and a lot of it.', needs: { blade: 8, heart: 8 } },
     gale: { name: 'Tempest', color: 0x46d8c0, might: .02, life: 6, each: '+2% damage, +6 health', text: 'Wind you can hold.', needs: { storm: 8, slime: 8 } },
-    legend: { name: 'Legend', color: 0xffdf7a, might: .03, life: 12, each: '+3% damage, +12 health', text: 'What the songs are about.', needs: { titan: 6, gale: 6 } }
+    legend: { name: 'Legend', color: 0xffdf7a, might: .03, life: 12, each: '+3% damage, +12 health', text: 'What the songs are about.', needs: { titan: 6, gale: 6 } }, ...PATHS.branches /* four more: slimo-paths.js */
   };
   // Ranks 4 and 5 of the older skills.
   const more = {
@@ -49,18 +49,18 @@ globalThis.SlimoAscend = (() => {
     timestop: A('legend', 2, -1, ['crown'], 'Stop the World', 'clock', 22, 0, [{ power: 30, r: 11, time: 2.2, text: 'Everyone around you stops for 2.2 s, and so do their shots. Bosses only stumble.' }, { power: 36, r: 12, time: 2.7, text: '2.7 s.' }, { power: 43, r: 13, time: 3.2, text: '3.2 s.' }, { power: 51, r: 14, time: 3.7, text: '3.7 s.' }, { power: 60, r: 15, time: 4.4, text: '4.4 s. Have a snack.' }]),
     legion: A('legend', 2, 1, ['echo'], 'Golden Army', 'parade', 15, 0, [{ power: 62, n: 3, text: '3 golden heroes run through everyone in front of you.' }, { power: 66, n: 4, text: '4 heroes.' }, { power: 71, n: 5, text: '5 heroes.' }, { power: 77, n: 7, text: '7 heroes.' }, { power: 85, n: 9, text: '9 heroes. The ground shakes.' }]),
     halo: P('legend', 3, 0, ['timestop', 'legion'], 'Halo', 'halo', [20, 26, 33, 41, 50].map(power => ({ power, text: 'While your energy is above half, every slap also throws a star for ' + power + ' power.' }))),
-    dawn: A('legend', 4, 0, ['halo'], 'The Last Light', 'dawn', 40, 12, [{ power: 40, r: 3.4, time: 4.5, heal: .3, end: 180, text: 'The sky opens. For 4.5 s a pillar of light follows your enemies and heals you, then it bursts.' }, { power: 48, r: 3.7, time: 5, heal: .4, end: 230, text: '5 s.' }, { power: 58, r: 4, time: 5.5, heal: .5, end: 290, text: 'Wider and brighter.' }, { power: 70, r: 4.4, time: 6, heal: .6, end: 360, text: '6 s.' }, { power: 85, r: 4.9, time: 7, heal: .8, end: 450, text: '7 s. Night is cancelled.' }])
+    dawn: A('legend', 4, 0, ['halo'], 'The Last Light', 'dawn', 40, 12, [{ power: 40, r: 3.4, time: 4.5, heal: .3, end: 180, text: 'The sky opens. For 4.5 s a pillar of light follows your enemies and heals you, then it bursts.' }, { power: 48, r: 3.7, time: 5, heal: .4, end: 230, text: '5 s.' }, { power: 58, r: 4, time: 5.5, heal: .5, end: 290, text: 'Wider and brighter.' }, { power: 70, r: 4.4, time: 6, heal: .6, end: 360, text: '6 s.' }, { power: 85, r: 4.9, time: 7, heal: .8, end: 450, text: '7 s. Night is cancelled.' }]), ...PATHS.nodes(P, A)
   });
   const combos = {
     'fist>splitter': { name: 'Rock Concert', power: 84, r: 6.5, coins: 3, color: 0xe08a5c }, 'gust>cyclone': { name: 'Second Wind', power: 78, r: 6.5, coins: 3, color: 0x46d8c0 }, 'cyclone>meteor': { name: 'Fire Storm', power: 104, r: 7.5, coins: 3, color: 0xff7a2c },
-    'bolthop>mountain': { name: 'Thunder Mountain', power: 140, r: 9, coins: 4, color: 0x9fe8ff }, 'timestop>titansword': { name: 'End of Time', power: 160, r: 9, coins: 4, color: 0xffdf7a }, 'aegis>fist': { name: 'Stone Hearted', power: 80, r: 6, coins: 3, color: 0xe08a5c }, 'starfall>dawn': { name: 'Morning Glory', power: 180, r: 10, coins: 5, color: 0xffdf7a }
-  }, WAIT = { fist: 1.2, splitter: 1.1, aegis: .1, mountain: 1.7, gust: .5, cyclone: .9, bolthop: .5, hurricane: .3, starfall: 1.5, timestop: .4, legion: 1, dawn: .6 };
+    'bolthop>mountain': { name: 'Thunder Mountain', power: 140, r: 9, coins: 4, color: 0x9fe8ff }, 'timestop>titansword': { name: 'End of Time', power: 160, r: 9, coins: 4, color: 0xffdf7a }, 'aegis>fist': { name: 'Stone Hearted', power: 80, r: 6, coins: 3, color: 0xe08a5c }, 'starfall>dawn': { name: 'Morning Glory', power: 180, r: 10, coins: 5, color: 0xffdf7a }, ...PATHS.combos
+  }, WAIT = { ...PATHS.WAIT, fist: 1.2, splitter: 1.1, aegis: .1, mountain: 1.7, gust: .5, cyclone: .9, bolthop: .5, hurricane: .3, starfall: 1.5, timestop: .4, legion: 1, dawn: .6 };
   // How much of its parents a tree still wants: [['blade', 5, 8], ...], or nothing when it is open.
   const missing = (hero, branch, spent) => Object.entries(branches[branch]?.needs || {}).map(([b, n]) => [b, spent(hero, b), n]).filter(q => q[1] < q[2]);
-  const lifeShare = hero => .04 * (hero.skills.stone || 0) + .04 * (hero.skills.crown || 0), mightShare = hero => .04 * (hero.skills.crown || 0);
+  const lifeShare = hero => PATHS.lifeShare(hero) + .04 * (hero.skills.stone || 0) + .04 * (hero.skills.crown || 0), mightShare = hero => .04 * (hero.skills.crown || 0);
 
   function extend(Realm, { tree }) {
-    return class extends Realm {
+    return class extends PATHS.extend(Realm, { tree }) {
       constructor(...a) { super(...a); this.twisters = []; }
       prepare(p) { super.prepare(p); p.aegis = 0; p.gale = p.dawn = null; p.giant = 0; return p; }
       might(p) { const w = this.has(p, 'wrath'); return super.might(p) * (w ? 1 + .12 * w * Math.max(0, 1 - p.hp / p.maxHp) : 1); }

@@ -6,7 +6,7 @@ import './slimo-bakery.js'; import './slimo-meadow-combat.js';
 import './slimo-network.js';
 import './slimo-wilds-sets.js'; import './slimo-isle-sets.js'; import './slimo-recipes.js'; import './slimo-gear.js';
 import './slimo-legend.js';
-import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-carnival.js'; import './slimo-clock.js'; import './slimo-sky.js'; import './slimo-dark.js'; import './slimo-wilds.js'; import './slimo-spice-wreck.js'; import './slimo-salt-honey.js'; import './slimo-canyon-bamboo.js'; import './slimo-thunder-temple.js'; import './slimo-tall-lands.js'; import './slimo-seas.js'; import './slimo-boss.js';import './slimo-ascend.js';
+import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-carnival.js'; import './slimo-clock.js'; import './slimo-sky.js'; import './slimo-dark.js'; import './slimo-wilds.js'; import './slimo-spice-wreck.js'; import './slimo-salt-honey.js'; import './slimo-canyon-bamboo.js'; import './slimo-thunder-temple.js'; import './slimo-tall-lands.js'; import './slimo-seas.js'; import './slimo-boss.js';import './slimo-paths.js'; import './slimo-ascend.js';
 import './slimo-beasts.js';
 import './slimo-auto.js'; import './slimo-realm.js';
 const W = globalThis.SlimoWorld, R = globalThis.SlimoRealm, read = f => readFileSync(new URL(f, import.meta.url), 'utf8');
@@ -44,16 +44,16 @@ test('a combo finisher needs the right pair inside 2.5 seconds', () => {
   }
 });
 test('every skill works at every rank, respects its recharge and leaves nobody stuck', () => {
-  const calm = ['mega'];
+  const calm = ['mega', 'shadetwin']; // The twin only repeats your slaps.
   for (const id of R.skillIds) for (const rank of [1, 2, 3]) {
     const w = knows(world({ level: 10 }), { [id]: rank }), { realm, p, run, meet, pick } = w, m = pick('normal'); m.maxHp = m.hp = 5000; meet(m, 3); p.hp = p.maxHp * .5; const life = p.hp; let low = 5000; if (id === 'garden') m.atk = 0; // only the healing counts here
-    assert.equal(realm.useSkill(p, id, m).ok, true, id); assert.equal(realm.useSkill(p, id, m).ok, false); run(id === 'bubble' ? 8 : 4.5, () => { low = Math.min(low, m.hp); if (id !== 'garden') p.hp = p.maxHp; if (m.state === 'return') m.state = 'chase'; meet(m, 2.2); });
+    assert.equal(realm.useSkill(p, id, m).ok, true, id); assert.equal(realm.useSkill(p, id, m).ok, false); run(id === 'bubble' ? 8 : 4.5, () => { low = Math.min(low, m.hp); if (id !== 'garden') p.hp = p.maxHp; if (m.state === 'return') m.state = 'chase'; if (id === 'seedpod') m.stun = 1; /* plants stay where they grow */ meet(m, 2.2); });
     if (id === 'garden') assert.ok(p.hp > life); if (!calm.includes(id)) assert.ok(low < 5000, id + rank); assert.ok(W.isPositionWalkable(p.x, p.z, .3), id + ' left you on free ground'); assert.ok(p.beam === null && !p.leap, id);
   }
 });
 test('skills can be tried in town but hurt nobody there', () => { const { realm, p, run } = knows(world(), { meteor: 1 }); assert.equal(realm.useSkill(p, 'meteor').ok, true); run(2); assert.ok(W.isPositionWalkable(p.x, p.z, .3)); assert.equal(realm.monsters.every(m => m.hp === m.maxHp), true); });
-test('the tree: 7 branches of 7, every path can be finished, and rules are enforced', () => {
-  assert.equal(R.treeIds.length, 49); assert.equal(R.skillIds.length, 28); for (const b of Object.keys(R.branches)) assert.equal(R.treeIds.filter(id => R.tree[id].branch === b).length, 7);
+test('the tree: 11 branches of 7, every path can be finished, and rules are enforced', () => {
+  assert.equal(R.treeIds.length, 77); assert.equal(R.skillIds.length, 44); for (const b of Object.keys(R.branches)) assert.equal(R.treeIds.filter(id => R.tree[id].branch === b).length, 7);
   const h = { level: 36, skills: {} }; assert.notEqual(R.blocked(h, 'mega'), ''); assert.notEqual(R.blocked(h, 'wave'), '');
   for (let i = 0; i < 21; i++) { const id = R.treeIds.find(id => R.tree[id].branch === 'blade' && !R.blocked(h, id)); assert.ok(id); h.skills[id] = (h.skills[id] || 0) + 1; } assert.equal(R.spent(h, 'blade'), 21); assert.equal(R.points(h), 15); assert.deepEqual(R.cleanHero(h).skills, h.skills);
   for (const pair of Object.keys(R.combos)) for (const id of pair.split('>')) assert.ok(R.skills[id], id);
@@ -198,4 +198,10 @@ test('two players find a short way to each other, in order, and fall back to the
   for (let i = 0; i < 400; i++) { const m = 'm' + i; if (!b.send(m)) { server.push(m); late(() => got.push(m)); } await new Promise(k => setTimeout(k, 2)); }
   await new Promise(k => setTimeout(k, 60)); assert.ok(a.direct && b.direct, 'connected'); assert.ok(server.length > 0 && server.length < 400); const words = got.filter(d => d[0] === 'm'); assert.equal(words.length, 400); assert.ok(words.every((d, i) => d === 'm' + i), 'nothing lost, nothing out of order');
   for (const p of made) for (const ch of p.list) ch.cut = ch.other.cut = true; assert.equal(a.send('x'), false); assert.equal(b.send('x'), false); assert.equal(a.direct, false); a.stop(); b.stop();
+});
+
+test('the first twenty levels are friendlier, but never against a boss', () => {
+  const hurt = (level, rank, summoned) => { const { realm, p } = world({ level }), m = realm.monsters.find(m => m.rank === rank); Object.assign(m, { summoned }); Object.assign(p, { x: m.x, z: m.z, inv: 0, air: 0, hp: p.maxHp, ward: 0 }); const a = p.hp; realm.random = () => .5; realm.wound(p, 20, m); return a - p.hp; };
+  assert.ok(hurt(1, 'normal') <= 13 && hurt(20, 'normal') >= 19 && hurt(10, 'normal') < 17); assert.ok(hurt(1, 'boss') >= 19); assert.ok(hurt(1, 'normal', 7) >= 19); assert.equal(R.young({ level: 1 }), 1); assert.equal(R.young({ level: 20 }), 0); assert.equal(R.young({ level: 90 }), 0);
+  assert.match(read('./slimo-land.js'), /h\.xp \+= q\.xp \* \(h\.level < R\.EASY \? 2 : 1\)/);
 });

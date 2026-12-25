@@ -1033,7 +1033,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
   </div>
   <div id="buildStrip" class="power-strip" hidden aria-label="Your powers"></div>
   <div id="stageRule" hidden><strong id="stageName"></strong><span id="stageNote"></span></div>
-  <div id="landHud" hidden><span class="level"><b id="landLevel">1</b></span><span><i class="coin-dot"></i><b id="landCoins">0</b><span class="sr-only">coins</span></span><span id="landMeal" hidden><img alt=""><b id="mealLeft"></b><span class="sr-only">left of your food</span></span><span id="landDrink" hidden><img alt=""><b id="drinkLeft"></b><span class="sr-only">left of your drink</span></span><span id="landCake" hidden><img alt=""><b id="cakeLeft"></b><span class="sr-only">emergency cupcakes</span></span><span id="landBless" hidden><i></i><b id="blessText"></b></span></div>
+  <div id="landHud" hidden><span class="level"><b id="landLevel">1</b><em id="landDouble" hidden>2× XP</em></span><span><i class="coin-dot"></i><b id="landCoins">0</b><span class="sr-only">coins</span></span><span id="landMeal" hidden><img alt=""><b id="mealLeft"></b><span class="sr-only">left of your food</span></span><span id="landDrink" hidden><img alt=""><b id="drinkLeft"></b><span class="sr-only">left of your drink</span></span><span id="landCake" hidden><img alt=""><b id="cakeLeft"></b><span class="sr-only">emergency cupcakes</span></span><span id="landBless" hidden><i></i><b id="blessText"></b></span></div>
   <div id="landTop"><button id="landBag" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l1 11H4zM8.500 9V7a3.500 3.500 0 0 1 7 0v2M4.500 14h15M12 13v3"/></svg><span>Bag</span><b id="bagNew" hidden></b></button><button id="landSkills" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20v-5M12 15l-6-4V8M12 15l6-4V8M12 15V7"/><circle cx="6" cy="6" r="2.200"/><circle cx="12" cy="5" r="2.200"/><circle cx="18" cy="6" r="2.200"/></svg><span>Skills</span><b id="landPoints" hidden></b></button><button id="landMap" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/></svg><span>Map</span></button><button id="landMenu" type="button" aria-expanded="false" aria-controls="duelMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg><span>Menu</span></button></div>
   <div id="landNet" role="status" aria-live="polite" hidden></div><div id="landQuests" hidden><button id="questFold" type="button" aria-expanded="true" aria-label="Hide quests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div id="questRows"><button id="landGoal" type="button"><span><b id="goalText"></b><i id="goalCount"></i></span><span class="bar"><i id="goalBar"></i></span></button><button id="landSide" type="button" hidden><span><b id="sideText"></b><i id="sideCount"></i></span></button><button id="questSwap" type="button" title="Get another quest" aria-label="Get another quest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9a7.500 7.500 0 0 1 13-2l2 2M20 4v5h-5M19 15a7.500 7.500 0 0 1-13 2l-2-2M4 20v-5h5"/></svg></button></div></div>
   <button id="lootCard" type="button" hidden aria-live="polite"></button>
@@ -1117,6 +1117,8 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
       <div><dt>Travel <kbd>M</kbd></dt><dd>The map takes you to places you know. Later you get a boat, and the islands.</dd></div>
       <div><dt>Duels</dt><dd>In one-on-one fights you pick a new skill after each round. Slap a spit and it flies back.</dd></div>
     </dl>
+    <h3>With pictures</h3>
+    <div id="howtoList" class="howto-list"></div>
     <button class="primary" data-close="guideOverlay">Got it</button>
   </section>
 </div>
@@ -1310,6 +1312,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
 <script src="./slimo-gifts.js"></script>
 <script src="./slimo-seafoes.js"></script>
 <script src="./slimo-boss.js"></script>
+<script src="./slimo-paths.js"></script>
 <script src="./slimo-ascend.js"></script>
 <script src="./slimo-beasts.js"></script>
 <script src="./slimo-auto.js"></script>
@@ -1441,6 +1444,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
 <script src="./slimo-land.js"></script>
 <script src="./slimo-guide.js"></script>
 <script src="./slimo-hints.js"></script>
+<script src="./slimo-howto.js"></script>
 <script src="./slimo-bag.js"></script>
 <script src="./slimo-friends.js"></script>
 <script src="./slimo-legend-ui.js"></script>
@@ -1462,6 +1466,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
 <script src="./slimo-story-ui.js"></script>
 <script src="./slimo-boss-ui.js"></script>
 <script src="./slimo-ascend-ui.js"></script>
+<script src="./slimo-paths-ui.js"></script>
 <script src="./slimo-mob-photo.js"></script>
 <script src="./slimo-sea-ui.js"></script>
 <script src="./slimo-city-map.js"></script>

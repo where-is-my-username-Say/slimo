@@ -57,7 +57,7 @@ globalThis.SlimoTall = (() => {
   // ------------------------------------------------------------ the wave
   // It lives in the water round the island. Whoever comes nearer than NEAR metres to the shore has it behind him. It needs RISE seconds to
   // reach him. Only the biggest ship there is rides over it.
-  const WAVE = { near: 330, rise: 8, high: 70, fly: 3.6, ship: 'ark' };
+  const WAVE = { near: 330, rise: 10, high: 70, fly: 3.6, ship: 'ark' };
   // Where a ship is t seconds after the wave took it: q has x, z, a.
   const flight = (q, t) => { const d = 15 * t; return { x: q.x + S(q.a) * d, z: q.z + C(q.a) * d }; };
   const inWave = (x, z) => { if (!near(x, z, WAVE.near + 30)) return false; const s = coast(x, z); return s < -14 && s > -WAVE.near; };

@@ -36,19 +36,13 @@
           "value": "no-store"
         }
       ]
-    },
+    }
+  ],
+  "redirects": [
     {
       "source": "/Slimo.apk",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "application/vnd.android.package-archive"
-        },
-        {
-          "key": "Content-Disposition",
-          "value": "attachment; filename=\"Slimo.apk\""
-        }
-      ]
+      "destination": "https://raw.githubusercontent.com/where-is-my-username-Say/slimo/main/Slimo.apk",
+      "permanent": false
     }
   ]
 }

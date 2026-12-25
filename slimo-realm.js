@@ -106,7 +106,7 @@ globalThis.SlimoRealm = (() => {
   };
   const BAKERY = globalThis.SlimoBakery, treats = BAKERY.food, taste = BAKERY.taste, TREAT_TIME = BAKERY.TIME, treatCost = level => BAKERY.cost('bun', level); // Food and drink: slimo-bakery.js.
   const RELIC_MAX = 5, relicCost = (id, owned) => Math.round(relics[id].cost * (owned + 1) ** 1.55 / 10) * 10, xpFor = level => Math.round(level <= 36 ? 52 * level ** 1.42 : 52 * 36 ** 1.42 + (level - 36) * 160);
-  const age = { titan: 1, gale: 1, legend: 2 }, order = [...treeIds].sort((a, b) => (age[tree[a].branch] || 0) - (age[tree[b].branch] || 0) || tree[a].row - tree[b].row); // A tree comes after the two that open it.
+  const age = { titan: 1, gale: 1, shadow: 1, winter: 1, wild: 1, tide: 1, legend: 2 }, order = [...treeIds].sort((a, b) => (age[tree[a].branch] || 0) - (age[tree[b].branch] || 0) || tree[a].row - tree[b].row); // A tree comes after the two that open it.
   const extra = hero => Math.floor(Math.min(30, hero.angler || 0) / 3) + Math.min(15, hero.friends || 0);
   function cleanHero(raw) {
     const level = Math.round(clamp(raw?.level, 1, LEVELS)), hero = { level, skills: {}, relics: {}, look: {}, gear: GEAR.cleanSet(raw?.gear, level) }; if (raw?.angler) hero.angler = Math.floor(clamp(raw.angler, 0, 30)); if (raw?.friends) hero.friends = Math.floor(clamp(raw.friends, 0, 15)); let left = level + extra(hero); const autos = AUTO?.clean(raw?.auto, level); if (autos) for (const [i, v] of autos.entries()) if (v !== null) { if (left < AUTO.COST) autos[i] = null; else left -= AUTO.COST; } // Fishing gives points too, and so does every island that is your friend: slimo-fishing.js, slimo-games.js.
@@ -135,6 +135,8 @@ globalThis.SlimoRealm = (() => {
   const finalDamage = (power, combo, defense, roll = .5) => Math.max(1, Math.round(Math.max(1, Math.round(power * combo - defense * .65)) * (.92 + roll * .16)));
 
   const GROW = { most: 8, hp: .06, atk: .045 };
+  // 1 for somebody new, 0 from level 20 on.
+  const EASY = 20, young = h => Math.max(0, Math.min(1, (EASY - h.level) / (EASY - 1)));
   class Realm extends MeadowCombat {
     constructor(players = new Map(), random = Math.random) {
       super(players); this.random = random; this.monsters = []; this.shots = []; this.fields = []; this.later = []; this.drops = []; this.mail = []; this.fx = []; this.uid = 1000; this.clones = []; this.chests = W.chests.map(c => ({ ...c, back: 0 })); this.nextEvent = 70; this.swarm = null;
@@ -169,9 +171,9 @@ globalThis.SlimoRealm = (() => {
     // -------------------------------------------------------- hurting monsters
     strike(p, m, power, o = {}) { if (apart(p, m)) return 0;
       if (m.hp <= 0 || m.state === 'return' || !this.alive(p) || W.inTown(p.x, p.z)) return 0;
-      const flow = p.flow, chain = this.time < flow.until ? flow.n : 0, crit = this.random() < .05 + .04 * (p.hero.relics.luck || 0) + .05 * this.has(p, 'eye') + p.gear.crit + taste(p.hero, 'crit'), held = m.slow > 0 || m.frozen > 0 || m.stun > 0;
+      const flow = p.flow, chain = this.time < flow.until ? flow.n : 0, crit = this.random() < .05 + .04 * (p.hero.relics.luck || 0) + .05 * this.has(p, 'eye') + p.gear.crit + taste(p.hero, 'crit'), held = (this.lastCrit = crit, 0) || m.slow > 0 || m.frozen > 0 || m.stun > 0;
       const g = this.has(p, 'sticky'); if (o.basic) { if (g && o.slap) o = { ...o, slow: 1.2 }; if (p.mega > this.time) power *= skills.mega.levels[(this.has(p, 'mega') || 1) - 1].mult; }
-      else power *= 1 + .1 * this.has(p, 'focus'); if (held) power *= 1 + .08 * g; if (o.pal) power *= 1 + .25 * this.has(p, 'spirit'); if (m.hp < m.maxHp * .4) power *= 1 + .2 * this.has(p, 'doom') + p.gear.reap;
+      else power *= 1 + .1 * this.has(p, 'focus'); if (m.rank !== 'boss' && !(m.summoned > 0)) power *= 1 + .3 * young(p.hero); /* The first twenty levels are friendlier. Bosses and what they call never are. */ if (held) power *= 1 + .08 * g; if (o.pal) power *= 1 + .25 * this.has(p, 'spirit'); if (m.hp < m.maxHp * .4) power *= 1 + .2 * this.has(p, 'doom') + p.gear.reap;
       let n = finalDamage(power * this.might(p) * (crit ? 1.6 : 1) * (m.frozen > 0 ? 1.2 : 1), 1 + chain * .06, m.def, this.random());
       n = Math.min(n, Math.max(1, Math.floor(m.maxHp / (m.rank === 'boss' ? tiers[m.tier].cap || ranks.boss.cap : m.rank === 'elite' ? Math.min(24, 12 + m.tier) : m.tier > 5 ? 5 : 4)))); m.hp -= n; m.flash = .15; m.hitBy.set(p.id, (m.hitBy.get(p.id) || 0) + n);
       if (m.state !== 'chase' || !this.alive(this.players.get(m.target))) { m.state = 'chase'; m.target = p.id; }
@@ -233,7 +235,7 @@ globalThis.SlimoRealm = (() => {
     drop(p, x, z, coins, rank = 'normal') { if (coins < 1) return; const piles = rank === 'boss' ? 9 : rank === 'elite' ? 4 : 1; for (let i = 0; i < piles; i++) { const a = this.random() * 6.28, d = piles > 1 ? 1 + this.random() * 2.4 : .4, at = W.nearestWalkable(x + Math.sin(a) * d, z + Math.cos(a) * d, .3); this.drops.push({ id: ++this.uid, to: p.id, x: at.x, z: at.z, coins: Math.max(1, Math.round(coins / piles)), until: this.time + 40, born: this.time }); } if (this.drops.length > 160) this.drops.splice(0, this.drops.length - 160); }
 
     // -------------------------------------------------------- hurting players
-    wound(p, amount, from, o = {}) { if (from && apart(p, from)) return false;
+    wound(p, amount, from, o = {}) { if (from && apart(p, from)) return false; if (from?.rank && from.rank !== 'boss' && !(from.summoned > 0)) amount *= 1 - .4 * young(p.hero);
       if (!this.alive(p) || this.safe(p)) return false;
       if (p.inv > 0 || p.leap) { if (p.dashTime > 0 && .268 - p.dashTime < .154 && p.counterUntil <= this.time) { p.counterUntil = this.time + 1.65; this.emit('perfect', p.x, p.z, { i: p.id, color: p.color }); } return false; }
       if (p.gear.block && this.random() < p.gear.block) { p.inv = .25; this.say('block', p.x, p.z, { i: p.id }); return false; }
@@ -554,5 +556,5 @@ u: [...this.players.values()].filter(q => q.joined && (q.beam || q.ward > 0 || q
   }
   const Whole = SEAS.extend(globalThis.SlimoBoss.extend(ASC.extend(STORY.extend(FIGHTS.extend(PLAYS.extend(SECRETS.extend(LEGEND.extend(BEASTS.extend(Realm, { kinds, ranks, tiers }), { tiers, ranks, kinds, roster, KINDS, GEAR, COMBO_WINDOW }), { tiers, roster, kinds }), { tiers, roster, kinds, KINDS }), { kinds }), { tiers }), { tree }), { kinds, ranks }), { kinds, ranks });
   const Traded = globalThis.SlimoTrade ? globalThis.SlimoTrade.extend(Whole) : Whole, Sailed = globalThis.SlimoFleet && globalThis.SlimoTrade ? globalThis.SlimoFleet.extend(Traded) : Traded, Full = globalThis.SlimoSeafoes && Sailed !== Traded ? globalThis.SlimoSeafoes.extend(Sailed) : Sailed; // Orders, the cart, and ships.
-  return Object.freeze({ SWARM, Realm: Full, GROW, tree, treeIds, branches, ROW_NEEDS, MAX_RANK, skills, skillIds, combos, COMBO_WINDOW, kinds, kindIds, rankIds, ranks, tiers, roster, moves, KINDS, treats, TREAT_TIME, treatCost, relics, RELIC_MAX, relicCost, LEVELS, xpFor, cleanHero, gift, spent, points, blocked, comboWith, finalDamage });
+  return Object.freeze({ EASY, young, SWARM, Realm: Full, GROW, tree, treeIds, branches, ROW_NEEDS, MAX_RANK, skills, skillIds, combos, COMBO_WINDOW, kinds, kindIds, rankIds, ranks, tiers, roster, moves, KINDS, treats, TREAT_TIME, treatCost, relics, RELIC_MAX, relicCost, LEVELS, xpFor, cleanHero, gift, spent, points, blocked, comboWith, finalDamage });
 })();

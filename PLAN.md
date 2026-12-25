@@ -207,3 +207,4 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 11.24, 10.50.2: gifts by level and set.** The gift box finds things by level and set, and gives whole sets.
 - [x] **Phase 11.25, 10.50.3: a reload button.** In the top row of the main menu.
 - [x] **Phase 11.26, 10.50.4: friends connect straight to each other.** Joining a friend no longer sends every step through a far server.
+- [x] **Phase 11.27, 10.51.0: four new skill trees, guides with pictures, a new tsunami.** Double XP and an easier start until level 20, carrying opens at level 3.
