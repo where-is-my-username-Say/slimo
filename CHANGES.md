@@ -1,3 +1,7 @@
+# 10.48.1 The Saffra film plays only once
+
+What you have already seen was forgotten on every start. Now the save keeps it.
+
 # 10.48.0 Every boss has its own song
 
 Twenty-five boss songs, one for every place: the same drums and the same shaker under all of them, and a tune, a key and instruments that fit the land. The magma boss keeps the song it had.

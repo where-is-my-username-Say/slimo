@@ -200,3 +200,4 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 11.17, 10.47.0: auto skills.** Four places at level 20, 40, 60 and 80, three points each; the chosen skill is used by itself while you fight.
 - [x] **Phase 11.18, 10.47.1: auto skills only from the skills on your buttons.** The button carries a small mark.
 - [x] **Phase 11.19, 10.48.0: every boss has its own song.** The same drums and the same shaker everywhere; the tune, the key and the instruments belong to the place.
+- [x] **Phase 11.20, 10.48.1: the Saffra film plays once.** What you have already seen stays in the save.

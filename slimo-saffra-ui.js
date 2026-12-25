@@ -80,7 +80,7 @@ globalThis.SlimoSaffraUI = (() => {
   }
 
   // ------------------------------------------------------------ the first time you land: the camera flies from the sea over the city
-  let since = 0; function arrive(p, dt) { const h = hero(), C0 = globalThis.SlimoCinema; if (h.seen?.includes('saffra-film') || C0?.on || p.boat || !W.inTown(p.x, p.z) || !C0?.films?.saffra) { since = 0; return; } since += dt; if (since < .6) return; since = 0; (h.seen ||= []).push('saffra-film'); globalThis.SlimoSave.store(); C0.play('saffra'); }
+  let since = 0; function arrive(p, dt) { const h = hero(), C0 = globalThis.SlimoCinema; if (h.seen?.includes('saffrafilm') || C0?.on || p.boat || !W.inTown(p.x, p.z) || !C0?.films?.saffra) { since = 0; return; } since += dt; if (since < .6) return; since = 0; (h.seen ||= []).push('saffrafilm'); globalThis.SlimoSave.store(); C0.play('saffra'); }
   { const CIN = globalThis.SlimoCinema, mix = (a, b, t) => a + (b - a) * t, soft = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); }, T1 = CIN?.tools; if (CIN) CIN.films.saffra = {
     long: 25, at: G.at(0, 60), music: 'music-saffra', light: () => ({ night: .30, warm: .75 }),
     play(t, s) {
