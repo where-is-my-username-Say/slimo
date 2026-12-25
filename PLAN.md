@@ -190,3 +190,4 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 11.7, 10.40.0: a new song for the city.** Rolling piano, horns and choir, family of the magma and sea songs.
 - [x] **Phase 11.8, 10.41.0: garages at the piers.** Cargo waits behind a rolling door, you pull it into the ship over a ramp in its side, and into the garage of the other port, where it is sold package by package.
 - [x] **Phase 11.9, 10.42.0: a new song for the calm sea.** Slow, wide and quiet: piano, cello, far voices.
+- [x] **Phase 11.10, 10.42.1: crews stand on the deck.** Free places on every ship, no floating, no sinking, no walking through masts.

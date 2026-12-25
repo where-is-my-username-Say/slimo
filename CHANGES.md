@@ -1,3 +1,7 @@
+# Crews stand on the deck
+
+On your ship, on the trade ships, on the fishing boats and on the one at the big pier the people stand on the planks and lean with the ship. They no longer float, sink in or walk through masts and barrels. When they fish, they stand at the rail.
+
 # The calm sea has a new song
 
 Slow and quiet now: a piano that rocks like the water, a cello, and voices from far away. No birds and no drops in it.
