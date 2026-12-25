@@ -184,4 +184,5 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 11.1b, 10.35.0: real waves.** Gerstner waves, an FFT sea for the small ones, ships and rocks mirrored in the water, a floor that bends under the ripples.
 - [x] **Phase 11.2, 10.36.0: cargo and money.** 10k+ from the brig, 20k+ from the galleon, 1k to 6k for the sloop. Harder monsters money after the ship, real wagons, pay by distance, goods are loaded into the ship first, fusion cores from fishing.
 - [x] **Phase 11.3, 10.37.0: huge.** Ships 1.5x bigger, three new big ones, huge docks, fishing from the deck, the crew fishes.
+- [x] **Phase 11.5, 10.38.1: last touches at sea.** Spray without white glare, dry boats, decks without cracks.
 - [x] **Phase 11.4, 10.38.0: the new shipyard menu.**

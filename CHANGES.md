@@ -1,3 +1,7 @@
+# 10.38.1: last touches at sea
+
+Spray and bow waves no longer glow white, no water stands in the little boat, and nothing dark shines through the decks.
+
 # 10.38.0: the new shipyard
 
 The ship you look at really floats in the shipyard, sharp, with her picture in the water. Turn her with the mouse or a finger, come closer with the wheel. All seven ships stand in a row at the same scale. Bars show what she can do next to the ship you have, how many trips you still need, and what every improvement changes before you pay.
