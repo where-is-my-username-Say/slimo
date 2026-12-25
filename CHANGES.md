@@ -1,3 +1,7 @@
+# Download once, less lag
+
+Chrome keeps the whole game on your device after the first visit, so the next starts need almost nothing from the internet. The app fetches new versions by itself. Phones do less work in every picture, and islands are built in smaller steps while you sail there.
+
 # Friends can join again
 
 Joining a friend no longer needs a direct line between two phones, which most mobile networks forbid. It goes over the game server now. And a world no longer stands still when a friend comes in while you read something.

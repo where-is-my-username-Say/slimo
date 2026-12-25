@@ -192,3 +192,4 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 11.9, 10.42.0: a new song for the calm sea.** Slow, wide and quiet: piano, cello, far voices.
 - [x] **Phase 11.10, 10.42.1: crews stand on the deck.** Free places on every ship, no floating, no sinking, no walking through masts.
 - [x] **Phase 11.11, 10.42.2: playing with friends works on every network.** The way goes over our own server; the world of the host no longer stands still.
+- [x] **Phase 11.12, 10.43.0: the whole game is kept on the device, less work for phones.** Chrome keeps every file (sw.js), the app fetches updates by itself; no useless writes to the page, islands are built in small steps.

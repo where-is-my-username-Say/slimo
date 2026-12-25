@@ -39,6 +39,9 @@ globalThis.SlimoScreen = (() => {
   // F11 as our own full screen: the page knows about it, and Esc stays a key of the game.
   addEventListener('keydown', e => { if (e.key !== 'F11' || coarse || !can() || e.repeat) return; if (!element() && full()) return; e.preventDefault(); quiet(element() ? leave : enter); });
   let late = 0, was = full(); const changed = () => { refresh(); clearTimeout(late); late = setTimeout(() => { refresh(); const now = full(); if (now !== was) { was = now; globalThis.SlimoPC?.again?.(); } }, 350); }; for (const n of ['fullscreenchange', 'webkitfullscreenchange']) doc.addEventListener(n, changed); addEventListener('resize', changed); addEventListener('focus', changed); doc.addEventListener('visibilitychange', changed); refresh();
-  if (!shell && 'serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+  // Everything is fetched once and kept (sw.js). The little line with the version says how far it is.
+  if (!shell && 'serviceWorker' in navigator && (location.protocol === 'https:' || globalThis.SLIMO_KEEP)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').then(async () => {
+    const reg = await navigator.serviceWorker.ready, ask = () => (navigator.serviceWorker.controller || reg.active)?.postMessage('all'); void navigator.storage?.persist?.().catch(() => {}); let tries = 0; navigator.serviceWorker.addEventListener('message', e => { const q = e.data; if (!q || !('files' in q)) return; const full = q.of && q.files >= q.of; globalThis.SlimoUpdate?.kept(full ? 1 : q.of ? q.files / q.of : 0, q.end); if (q.end && !full && tries++ < 5) setTimeout(ask, 15000 * tries); }); setTimeout(ask, 3500);
+  }).catch(() => {}));
   return { enter, leave, full, can, asApp, refresh, card, shut, get open() { return !!sheet; } };
 })();
