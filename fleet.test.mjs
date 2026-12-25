@@ -81,3 +81,8 @@ test('running into something at full sail breaks cargo and hurts the hull; a gen
   const hit = v => { const a = sea(sailor(3)); Object.assign(a.p, { x: -700, z: 700, head: 0, vx: 0, vz: v }); a.p.foeAt = 1e18; a.p.free = 0; a.p.job = { o: { from: 'port', to: 'desert', good: 'eggs', pay: 1, n: 20 }, leg: 'sea', left: 20, total: 20, down: [] }; I.hullsFixed.push({ x: -700, z: 700 + F.sizes[3].L * 2 + 2, yaw: Math.PI / 2, L: 40, B: 8 }); a.p.iz = v > 9 ? 1 : 0; a.run(3, () => { a.p.foeAt = 1e18; }); I.hullsFixed.pop(); return a; };
   const hard = hit(20), soft = hit(4); assert.ok(hard.p.job.left < 20 && hard.p.job.left >= 12 && hard.p.hull < 1 && hard.p.hull > .7, hard.p.job.left + ' ' + hard.p.hull); assert.equal(soft.p.job.left, 20); assert.equal(soft.p.hull, 1);
 });
+test('Gerstner waves: sharp tops, round valleys, never a jump, and the small sea of the FFT keeps moving', async () => {
+  let up = 0, down = 0, last = null; for (let i = 0; i < 6000; i++) { const h = I.heave(i * .4, i * .1, 50, .6); assert.ok(Number.isFinite(h) && Math.abs(h) < 6); if (last !== null) assert.ok(Math.abs(h - last) < .6); last = h; up = Math.max(up, h); down = Math.min(down, h); }
+  let above = 0; for (let i = 0; i < 6000; i++) if (I.heave(i * .4, i * .1, 50, .6) > 0) above++; assert.ok(above < 3000, 'less water is high than low'); assert.equal(I.heave(5, 5, 9, 1, 0), 0);
+  await import('./slimo-ocean.js'); const O = globalThis.SlimoOcean, sea = O.live({ DataTexture: class {} }, 64, O.tile(64)), a = sea.out.slice(); sea.step(9); let moved = 0; for (let i = 0; i < a.length; i++) moved += Math.abs(a[i] - sea.out[i]); assert.ok(moved / a.length > 4);
+});

@@ -259,7 +259,7 @@ globalThis.SlimoIsles = (() => {
   }
   // Waves, the same sums as in the shader of slimo-sea.js. Low near a shore.
   const ROUGH = .85, WAVES = [[.80, .60, .0165, .40, .70], [.55, .84, .027, .27, .86], [.9, .45, .052, .27, .9], [-.35, .94, .083, .19, 1.25], [.72, -.69, .131, .10, 1.7], [-.97, -.26, .21, .05, 2.3]];
-  const wave = (x, z, t) => WAVES.reduce((h, [a, b, k, m, v]) => h + m * Math.sin((x * a + z * b) * k * TAU * .5 + t * v), 0);
+  const SHARP = [3, 2.7]; // How far the points of a wave move towards its crest: calm water, and how much less when a storm makes it steep anyway.
   // ------------------------------------------------------------ what stands on an island. cover is the list of the whole map; everything solid goes in there.
   function furnish(q, { cover, seeded, walk, world }) {
     q.world = world; // Only while it is built.
@@ -393,9 +393,11 @@ globalThis.SlimoIsles = (() => {
   }
   const ground = { slope: null }; // The page puts in how steep the land is; without it boats do not slide.
   // The long, high waves of a storm. They come on top of the others.
-  const GALE = [[.62, .78, .028, 2.3, 1.3963], [-.88, .47, .044, 1.25, 2.0944]] /* the first one comes every four bars of the storm song, see slimo-storm.js */, gale = (x, z, t) => GALE.reduce((h, [a, b, k, m, v]) => h + m * Math.sin((x * a + z * b) * k * TAU * .5 + t * v), 0);
+  const GALE = [[.62, .78, .028, 2.3, 1.3963], [-.88, .47, .044, 1.25, 2.0944]] /* the first one comes every four bars of the storm song, see slimo-storm.js */, 
+    // Gerstner waves. The sums are for where a point of water comes from, so first find the one that is over this spot now. calm: 0 at the shore.
+    heave = (x, z, t, big = 0, calm = 1) => { const k0 = 1 + ROUGH * big, side = SHARP[0] / (1 + SHARP[1] * big) * calm; let px = x, pz = z, h = 0; for (let n = 0; n < 4; n++) { let ox = 0, oz = 0; h = 0; for (let s = 0; s < 2; s++) { const list = s ? GALE : WAVES, f = s ? big : k0; if (f < .001) continue; for (const [a, b, k, m, v] of list) { const q = (px * a + pz * b) * k * Math.PI + t * v, c = Math.cos(q) * m * f; h += Math.sin(q) * m * f; ox += a * c; oz += b * c; } } px = x - ox * side; pz = z - oz * side; } return h * calm; };
   // What a belt and a floating plate do to whoever stands on them. The page uses it too, so that it feels the same before the answer comes.
   const carry = (p, dt, time) => { if (inSky(p.x, p.z)) { ride(p, dt, time); return; } if (!inClock(p.x, p.z) || p.boat || p.air > .06) return; const b = belt(p.x, p.z); if (b) { p.kx += b.x * 46 * dt; p.kz += b.z * 46 * dt; } if (inPit(p.x, p.z)) { const q = plates(time).find(q => Math.hypot(q.x - p.x, q.z - p.z) < 2.3); if (q) { p.x += q.vx * dt; p.z += q.vz * dt; } } };
   const ride = (p, dt, time) => { if (p.boat || p.leap) return; const g = gustAt(time); if (g.k > 0 && windy(p.x, p.z)) { const f = (p.air > .06 ? 11 : 42) * g.k * dt; p.kx += g.x * f; p.kz += g.z * f; } if (p.air > .06 || !gone(p.x, p.z)) return; const q = cloudAt(p.x, p.z, time); if (q && (q.vx || q.vz)) { p.x += q.vx * dt; p.z += q.vz * dt; } };
-  return Object.freeze({ floor, floorAt, floorHigh, floors, setHulls, offHulls, settle, hullsFixed, land, dry(v) { dry = v; }, gone, tread, plumeSpot, clouds, cloudAt, firm, airy, gustAt, windy, boltIn, inSky, GUST, CUTS, ride, carry, GALE, gale, furnish, ground, SEA, EDGE, BOAT, WAVES, ROUGH, list, all, shore, depth, isleAt, wet, flow, sticky, bounce, belt, plates, inPit, beamAngles, join, sail, steer, helm, bow, next, windAt, calm, currentAt, wave });
+  return Object.freeze({ floor, floorAt, floorHigh, floors, setHulls, offHulls, settle, hullsFixed, land, dry(v) { dry = v; }, gone, tread, plumeSpot, clouds, cloudAt, firm, airy, gustAt, windy, boltIn, inSky, GUST, CUTS, ride, carry, GALE, heave, SHARP, furnish, ground, SEA, EDGE, BOAT, WAVES, ROUGH, list, all, shore, depth, isleAt, wet, flow, sticky, bounce, belt, plates, inPit, beamAngles, join, sail, steer, helm, bow, next, windAt, calm, currentAt });
 })();

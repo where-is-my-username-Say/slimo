@@ -1,3 +1,7 @@
+# 10.35.0: real waves
+
+The big waves are Gerstner waves now, with sharp tops and round valleys. The small ones come from an FFT ocean that never repeats the same moment. Ships, rocks and palms are mirrored in the water, and the floor bends under the ripples. Weak devices get a lighter version.
+
 # The sea and how ships move
 
 - The ocean is sharp and alive: ripples, chop, long swells, white caps, and big ships leave a wide wake.

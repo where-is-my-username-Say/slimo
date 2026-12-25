@@ -295,7 +295,17 @@ const SlimoGraphics = (() => {
     for (const t of targets ? [targets.scene, targets.ao, targets.ao2, targets.out, ...targets.mips] : []) t.dispose();
     const s = target(size.x, size.y, false, true); s.texture.encoding = T.sRGBEncoding; s.depthTexture = new T.DepthTexture(s.width, s.height, T.UnsignedIntType);
     const mips = []; for (let i = 1; i <= 6; i++) mips.push(target(size.x / 2 ** (i + (coarse ? .6 : 0)), size.y / 2 ** (i + (coarse ? .6 : 0)), true));
+    glimpse.t?.dispose(); glimpse.t?.depthTexture.dispose(); glimpse.t = null;
     targets = { scene: s, ao: target(size.x / 2, size.y / 2), ao2: target(size.x / 2, size.y / 2), out: target(size.x, size.y), mips };
+  }
+  // What is drawn so far, colours and distances, for the water that comes next: one copy on the graphics chip, no second drawing of the world.
+  const glimpse = { t: null, lens: new T.Vector4() };
+  function grab() {
+    if (!gl2 || cutback > 0 || settings.quality < (coarse ? 2 : 1) || renderer.getRenderTarget() !== targets?.scene || typeof renderer.getContext().blitFramebuffer !== 'function') return null; const s = targets.scene, w = s.width, h = s.height;
+    if (!glimpse.t) { const t = glimpse.t = target(w, h, false, true); t.texture.encoding = T.LinearEncoding; t.depthTexture = new T.DepthTexture(w, h, T.UnsignedIntType); renderer.setRenderTarget(t); renderer.setRenderTarget(s); }
+    const gl = renderer.getContext(), a = renderer.properties.get(s).__webglFramebuffer, b = renderer.properties.get(glimpse.t).__webglFramebuffer; if (!a || !b) return null;
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, a); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, b); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, a);
+    const n = camera.near, f = camera.far; glimpse.lens.set(1 / n, (f - n) / (n * f), 1 / w, 1 / h); return { texture: glimpse.t.texture, depthTexture: glimpse.t.depthTexture, lens: glimpse.lens };
   }
   function run(material, output) { quad.material = material; renderer.setRenderTarget(output); renderer.render(quadScene, quadCam); }
   // Shadows tint, highlights tint (0.5 is neutral), saturation, contrast, glow, shafts, lift.
@@ -373,6 +383,6 @@ const SlimoGraphics = (() => {
   function nearOther() { const p = fighters[0].root.position; let best = fighters[1].root.visible ? fighters[1] : null, least = 14; if (mode !== 'public') return best; best = null; for (const m of publicRoom.models.values()) { const d = Math.hypot(m.x - p.x, m.z - p.z); if (d < least) { least = d; best = m; } } for (const m of globalThis.SlimoLandView?.all() || []) { const d = Math.hypot(m.x - p.x, m.z - p.z); if (d < least) { least = d; best = m; } } return best; }
   // Called when the frame rate stays low after resolution has already dropped.
   function ease() { if (cutback < 2) { cutback++; return true; } return false; }
-  return { render, join, environment, flash, ease, reset() { cutback = 0; }, get sharpens() { return gl2; }, get scale() { return share; }, set scale(v) { share = v; }, rough, get cutback() { return cutback; }, detail, grass: patch.field.push.value, field: patch.field };
+  return { render, grab, join, environment, flash, ease, reset() { cutback = 0; }, get sharpens() { return gl2; }, get scale() { return share; }, set scale(v) { share = v; }, rough, get cutback() { return cutback; }, detail, grass: patch.field.push.value, field: patch.field };
 })();
 globalThis.SlimoFlash = SlimoGraphics.flash;
