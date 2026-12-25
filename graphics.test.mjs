@@ -11,7 +11,7 @@ test('low quality and old browsers skip the image passes, and slow devices can s
   const g = read('slimo-graphics.js');
   assert.match(g, /if \(!gl2 \|\| settings\.quality === 0\) \{ mirrorOn\.value = 0; if \(options\.meadow\) weather\(false, false\); sunLighting\.render/);
   assert.match(g, /if \(cutback < 2\) \{ cutback\+\+; return true; \}/);
-  assert.match(read('slimo-game.js'), /SlimoGraphics\.ease\(\)/);
+  assert.match(read('slimo-game.js'), /SlimoGraphics\.ease\(what\)/);
 });
 test('every arena has a colour grade and an exposure', () => {
   const g = read('slimo-graphics.js'), ids = ['meadow', 'rome', 'candy', 'frost', 'volcano', 'midnight'];

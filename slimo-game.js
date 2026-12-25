@@ -3932,7 +3932,7 @@ function applySettings(key) {
   globalThis.SlimoOldWalk = settings.oldwalk === true;
   if (key === 'quality' || key === 'adaptive' || !key) {
     if (key || !settings.adaptive) { pace.reset(1); resolutionScale = 1; }
-    if (typeof SlimoGraphics === 'object') SlimoGraphics.reset();
+    if (typeof SlimoGraphics === 'object') SlimoGraphics.reset(!!key || !settings.adaptive);
     updateQuality();
   }
   const root = document.documentElement.style;
@@ -3964,7 +3964,7 @@ let perfTime = 0, perfFrames = 0;
 function samplePerformance(dt) {
   if (document.hidden || dt <= 0) return;
   if (settings.adaptive && mode !== 'lobby' && !state.paused && !globalThis.SlimoCinema?.on && pace.sample(dt * 1000)) { resolutionScale = pace.scale; if (settings.quality > 0 && typeof SlimoGraphics === 'object' && SlimoGraphics.sharpens) fitScale(); else updateQuality(); try { localStorage.slimoPace = resolutionScale.toFixed(2); } catch {} }
-  if (pace.ease) { pace.state.ease = false; if (settings.adaptive && mode !== 'lobby' && typeof SlimoGraphics === 'object') SlimoGraphics.ease(); }
+  if (pace.ease) { const what = pace.ease; pace.state.ease = false; if (settings.adaptive && mode !== 'lobby' && typeof SlimoGraphics === 'object') SlimoGraphics.ease(what); }
   perfTime += dt;
   perfFrames++;
   if (perfTime < 2.25) return;
@@ -7232,7 +7232,7 @@ function frame(now) {
   drawHud();
   drawDraft();
   animateDraftCard(now);
-  if (now - shadowAt >= (coarse ? 39 : 28)) {
+  if (now - shadowAt >= (coarse ? 39 : 28) / (globalThis.SlimoLoad?.k ?? 1)) {
     shadowAt = now;
     renderer.shadowMap.needsUpdate = true;
   }

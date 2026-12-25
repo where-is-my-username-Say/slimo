@@ -1,3 +1,11 @@
+# Online saves
+
+Signing in asks which save goes on when your account has another one: load it, or keep the one from this device. The online save now holds your ships, fish, trade and treasure maps too, and islands you found are no longer forgotten after the ninth.
+
+# Travel works every time
+
+The Travel button on the map no longer disappears after you looked at a place with a boss. Phones draw far things with simpler shapes, and slow ones take one more step by themselves.
+
 # Download once, less lag
 
 Chrome keeps the whole game on your device after the first visit, so the next starts need almost nothing from the internet. The app fetches new versions by itself. Phones do less work in every picture, and islands are built in smaller steps while you sail there.

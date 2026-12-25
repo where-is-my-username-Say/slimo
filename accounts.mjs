@@ -2,7 +2,9 @@ import { DurableObject } from 'cloudflare:workers';
 import './slimo-bakery.js'; import './slimo-giant.js'; import './slimo-isles.js'; import './slimo-firm.js'; import './slimo-world.js';
 import './slimo-wilds-sets.js'; import './slimo-isle-sets.js'; import './slimo-recipes.js'; import './slimo-gear.js';
 import './slimo-legend.js';
-import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-carnival.js'; import './slimo-clock.js'; import './slimo-sky.js'; import './slimo-dark.js'; import './slimo-wilds.js'; import './slimo-spice-wreck.js'; import './slimo-salt-honey.js'; import './slimo-canyon-bamboo.js'; import './slimo-thunder-temple.js'; import './slimo-seas.js'; import './slimo-boss.js';import './slimo-ascend.js';
+import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-carnival.js'; import './slimo-clock.js'; import './slimo-sky.js'; import './slimo-dark.js'; import './slimo-wilds.js'; import './slimo-spice-wreck.js'; import './slimo-salt-honey.js'; import './slimo-canyon-bamboo.js'; import './slimo-thunder-temple.js'; import './slimo-seas.js'; import './slimo-market.js'; import './slimo-games.js'; import './slimo-fishing.js'; import './slimo-trade.js'; import './slimo-guns.js'; import './slimo-sealife.js'; import './slimo-fleet.js'; import './slimo-boss.js';import './slimo-ascend.js';
+// Whatever keeps something in the save must be here too: a part the server does not know is dropped from the online save (account-save.test.mjs).
+import './slimo-treasure.js';
 import './slimo-solo.js';
 import { AuthError, hash, opaque, verifyGoogleIdToken } from './google-token.mjs';
 
@@ -178,7 +180,7 @@ export class SlimoAccounts extends DurableObject {
     if(path === '/api/slimo/save' && post) {
       const sent = await body(req,120000), SOLO = globalThis.SlimoSolo;
       if(!sent.save || typeof sent.save !== 'object' || Array.isArray(sent.save) || !Number.isSafeInteger(sent.rev) || sent.rev < 0) fail('That save is not valid.');
-      const clean = SOLO.readSave(sent.save), value = JSON.stringify(clean); if(value.length > 100000) fail('That save is too large.',413);
+      const day = sent.save.daily?.day, clean = SOLO.readSave(sent.save, /^\d{4}-\d\d-\d\d$/.test(day) ? day : undefined), value = JSON.stringify(clean); if(value.length > 100000) fail('That save is too large.',413);
       return this.store.transactionSync(()=>{
         const row = this.one('SELECT value,rev,at FROM saves WHERE player=?',p.id);
         if((row?.rev || 0) !== sent.rev) return json({error:'Another device saved in the meantime.',conflict:true,save:JSON.parse(row?.value || 'null'),rev:row?.rev || 0,at:row?.at || 0},409);

@@ -71,6 +71,7 @@ async function slimoGoogle(config) {
         const {profile:p} = await slimoApi('login',{credential});
         slimoUseProfile(p);
         slimoStatus(p.username ? '' : 'Choose a unique username.');
+        globalThis.SlimoLegendUI?.signedIn?.();
         if(p.username) {void slimoRefreshSocial();}
       } catch(error) { slimoStatus(error.message); }
     }

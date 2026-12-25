@@ -16,3 +16,6 @@ globalThis.SlimoQuiet = (() => {
   const again = () => { for (const k in size) size[k](); }; for (const e of ['resize', 'orientationchange', 'pageshow', 'fullscreenchange', 'focus']) addEventListener(e, again, true); globalThis.visualViewport?.addEventListener('resize', again); document.addEventListener('fullscreenchange', again, true); document.addEventListener('visibilitychange', again, true);
   return { skipped, again };
 })();
+// How much of the far world a slow device draws. 0: all of it. The picture itself keeps its size and its lines; far things leave a little
+// earlier and take simpler shapes. slimo-pace.js finds out that a device needs it, and it is remembered for the next start.
+globalThis.SlimoLoad = (() => { const base = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches ? 1 : 0; let level = base; /* phones begin one step down: next to them it can hardly be told apart */ try { level = Math.max(base, Math.min(1, (+localStorage.slimoLoad || 0) - 1)); } catch {} const K = [1, .8, .64]; return { get k() { return K[level]; }, get level() { return level; }, more() { if (level > 1) return false; level++; try { localStorage.slimoLoad = level; } catch {} return true; }, reset() { level = base; try { delete localStorage.slimoLoad; } catch {} } }; })();

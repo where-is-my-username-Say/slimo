@@ -220,3 +220,15 @@ body.slow-time::after { content: ""; position: fixed; inset: 0; z-index: 3; poin
 .save-text { margin: 4px 0 8px; color: var(--muted); font-size: 13px; line-height: 1.45; } #saveNote:empty { display: none; } #saveNote { color: #f5d39c; }
 #saveCode { width: 100%; box-sizing: border-box; resize: none; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: #1c2022; color: #e1e5e7; font: 12px/1.4 ui-monospace, monospace; word-break: break-all; }
 .save-do { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 10px; } .save-do button { min-height: 44px; }
+
+/* Two saves: which one goes on? */
+#savePick { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 14px; background: #0c151bee; font-family: var(--ui, "Slimo Sans", Roboto, sans-serif); color: #f3ecdc; overflow: auto; }
+#savePick .pick-box { width: min(640px, 100%); display: grid; gap: 12px; }
+#savePick h2 { margin: 0; text-align: center; font-size: clamp(21px, 4.4vw, 28px); font-weight: 600; }
+#savePick .pick-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+#savePick .pick-save { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 6px; background: #17242cf2; box-shadow: inset 0 0 0 1px #f3e9d22e; }
+#savePick .online { box-shadow: inset 0 0 0 1px #d9b25f99; }
+#savePick h3 { margin: 0; font-size: 18px; font-weight: 600; } #savePick p { margin: 0; font-size: 13.5px; color: #c9c5b8; }
+#savePick ul { list-style: none; margin: 4px 0 10px; padding: 0; display: grid; gap: 3px; font-size: 15px; flex: 1; align-content: start; }
+#savePick button { min-height: 46px; width: 100%; font-size: 15px; } #savePick .pick-note { text-align: center; }
+@media (max-width: 480px) { #savePick .pick-two { grid-template-columns: 1fr; } }

@@ -382,7 +382,7 @@ const SlimoGraphics = (() => {
   // Whoever else is closest, so grass also parts for friends, rivals and monsters.
   function nearOther() { const p = fighters[0].root.position; let best = fighters[1].root.visible ? fighters[1] : null, least = 14; if (mode !== 'public') return best; best = null; for (const m of publicRoom.models.values()) { const d = Math.hypot(m.x - p.x, m.z - p.z); if (d < least) { least = d; best = m; } } for (const m of globalThis.SlimoLandView?.all() || []) { const d = Math.hypot(m.x - p.x, m.z - p.z); if (d < least) { least = d; best = m; } } return best; }
   // Called when the frame rate stays low after resolution has already dropped.
-  function ease() { if (cutback < 2) { cutback++; return true; } return false; }
-  return { render, grab, join, environment, flash, ease, reset() { cutback = 0; }, get sharpens() { return gl2; }, get scale() { return share; }, set scale(v) { share = v; }, rough, get cutback() { return cutback; }, detail, grass: patch.field.push.value, field: patch.field };
+  function ease(what) { if (what === 'world' && SlimoLoad.more()) return true; if (cutback < 2) { cutback++; return true; } return SlimoLoad.more(); }
+  return { render, grab, join, environment, flash, ease, reset(all = true) { cutback = 0; if (all) SlimoLoad.reset(); }, get sharpens() { return gl2; }, get scale() { return share; }, set scale(v) { share = v; }, rough, get cutback() { return cutback; }, detail, grass: patch.field.push.value, field: patch.field };
 })();
 globalThis.SlimoFlash = SlimoGraphics.flash;

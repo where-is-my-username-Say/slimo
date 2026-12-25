@@ -193,3 +193,5 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 11.10, 10.42.1: crews stand on the deck.** Free places on every ship, no floating, no sinking, no walking through masts.
 - [x] **Phase 11.11, 10.42.2: playing with friends works on every network.** The way goes over our own server; the world of the host no longer stands still.
 - [x] **Phase 11.12, 10.43.0: the whole game is kept on the device, less work for phones.** Chrome keeps every file (sw.js), the app fetches updates by itself; no useless writes to the page, islands are built in small steps.
+- [x] **Phase 11.13, 10.43.1: Travel on the map keeps working, a lighter far world on phones.**
+- [x] **Phase 11.14, 10.44.0: online saves that work.** The server keeps ships, fish, trade, games and maps too; signing in asks which save goes on.
