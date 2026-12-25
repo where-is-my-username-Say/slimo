@@ -1,3 +1,7 @@
+# The calm sea has a new song
+
+Slow and quiet now: a piano that rocks like the water, a cello, and voices from far away. No birds and no drops in it.
+
 # Garages at every pier
 
 Take an order at a harbour and the garage beside the pier rolls up its door, with your cargo inside. Pull it to your ship: a door in its side folds down as a ramp and the wagons roll in, one behind the other. At the other port they roll out again. Pull them into the garage there and every package is sold in front of you. The way of a wagon on a pier is gentler round corners.
