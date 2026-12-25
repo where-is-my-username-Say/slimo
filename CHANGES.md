@@ -1,3 +1,7 @@
+# Slimo City has a new song
+
+The market tune is gone. A rolling piano plays now, with one melody that horns, strings and a choir carry on.
+
 # One sea and one sky
 
 Ships push real waves through the water, in a V that keeps running when you turn or stop. The sea, the sky and far islands melt into the same air. Rain is thin and comes with the wind. The camera follows your mouse at once while you walk or sail.

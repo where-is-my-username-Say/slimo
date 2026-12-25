@@ -187,3 +187,4 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 11.5, 10.38.1: last touches at sea.** Spray without white glare, dry boats, decks without cracks.
 - [x] **Phase 11.4, 10.38.0: the new shipyard menu.**
 - [x] **Phase 11.6, 10.39.0: one sea and one sky.** Ship waves that really move the water, one air for sky, sea and islands, fine rain, a storm sea with broken water, a camera that follows the mouse at once.
+- [x] **Phase 11.7, 10.40.0: a new song for the city.** Rolling piano, horns and choir, family of the magma and sea songs.
