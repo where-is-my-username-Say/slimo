@@ -18,7 +18,7 @@ globalThis.SlimoSeas = (() => {
   const scripts = { sandworm: { gap: 1.8, list: [['tailfall', 'trial', 'dive', 'rest', 'sandspit', 'rest'], ['dive', 'gulp', 'trial', 'tailfall', 'rest', 'sandspit', 'rest'], ['dive', 'tide', 'trial', 'tailfall', 'sandspit', 'gulp', 'dive', 'rest']] }, ...all('scripts') }, LONG = { tailfall: 2.6, sandspit: 1.9, dive: 4.6, ...all('LONG') };
   const tier = { hp: 1850, def: 47, atk: 225, elite: 2.4, big: 2.81, cap: 95, xp: 104, coins: [23, 32] }, tiers = [tier, ...LANDS.map(q => q.tier)];
   const WANT = { sting: 3.6, jars: 8, sunray: 7.5, swoop: 6, needles: 5, sunspots: 8.5, trample: 7, breach: 2, ...all('WANT') }, WIND = { sting: .6, jars: .7, sunray: .95, swoop: .7, needles: .8, sunspots: .7, trample: .85, breach: .6, ...all('WIND') }, SHY = ['jars', 'sunray', 'sunspots', ...LANDS.flatMap(q => q.SHY)];
-  const STORM = { every: 150, long: 38 }, ownBoat = st => (st >> BOAT & 1) === 1, beat = (st, id) => (st >> bossBit(id) & 1) === 1;
+  const STORM = { every: 150, long: 38 }, ownBoat = st => (st >> BOAT & 1) === 1, beat = (st, id) => bossBit(id) < 29 && (st >> bossBit(id) & 1) === 1;
 
   function extend(Realm, { ranks }) {
     let Full = class extends Realm {
@@ -100,7 +100,7 @@ globalThis.SlimoSeas = (() => {
       }
       slay(m, by) {
         const near = [...m.hitBy].filter(q => q[1] >= m.maxHp * .04).map(q => this.players.get(q[0])).filter(p => p?.joined), chief = m.node?.chief, land = m.node?.zone, isle = W.isles.find(q => q.id === land); super.slay(m, by); if (m.hp > 0) return;
-        if (m.rank === 'boss' && isle && bosses[land] === m.kind) for (const p of near) { p.hero.st = (p.hero.st || 0) | 1 << bossBit(land); this.tell(p, { t: 'isle', id: land }); }
+        if (m.rank === 'boss' && isle && bosses[land] === m.kind) for (const p of near) { if (bossBit(land) < 29) p.hero.st = (p.hero.st || 0) | 1 << bossBit(land); this.tell(p, { t: 'isle', id: land }); }
         if (chief) for (const p of near) { this.drop(p, m.x, m.z, tiers[isle ? isle.tier - 6 : 0].coins[1] * 6, 'boss'); this.tell(p, { t: 'chief', name: chief.name }); }
       }
       // A piece of the monster's own set, always one you never had, and your game writes it into the Index.
@@ -131,7 +131,7 @@ globalThis.SlimoSeas = (() => {
       act(m, dt, people) {
         const k = kinds[m.kind]; if (!k || k.move === 'boss') return m.deep && m.state !== 'chase' ? (m.deep = false) : super.act(m, dt, people); if (m.hide > this.time) return;
         if (m.beam) return this.sunray(m, dt); if (m.under && m.state !== 'chase') m.under = false; if (m.under) return this.swim(m, dt, people); if (m.state !== 'chase' || m.wind > 0) return super.act(m, dt, people);
-        const t = this.players.get(m.target); if (!t?.joined || !this.alive(t) || t.boat && W.sea.atSea(t.x, t.z) || far(m, m.node) > ranks[m.rank].leash || far(t, m) > ranks[m.rank].leash + 4) return super.act(m, dt, people);
+        const t = this.players.get(m.target); if (!t?.joined || !this.alive(t) || t.boat && W.sea.atSea(t.x, t.z) || t.x > 1700 && globalThis.SlimoTall?.apart(t, m) || far(m, m.node) > ranks[m.rank].leash || far(t, m) > ranks[m.rank].leash + 4) return super.act(m, dt, people);
         const d = far(t, m), face = Math.atan2(t.x - m.x, t.z - m.z), fast = m.rage > this.time ? 1.25 : 1; m.cool -= dt * fast; const want = WANT[k.move], shy = SHY.includes(k.move);
         if (k.move === 'breach') { if (m.cool <= 0 && d < 15) { m.under = true; m.digs = this.time + 3.2; m.jumps = 1 + (m.rank !== 'normal' ? 1 : 0); this.say('dig', m.x, m.z, { m: m.id }); return; } m.r += wrap(face - m.r) * Math.min(1, dt * 6); this.walk(m, t.x + Math.sin(this.time + m.id) * 5, t.z + Math.cos(this.time + m.id) * 5, m.speed * .7, dt); return; }
         if (d > want) this.walk(m, t.x, t.z, m.speed * fast, dt); else { m.r += wrap(face - m.r) * Math.min(1, dt * 8); if (shy && d < 5) this.walk(m, m.x * 2 - t.x, m.z * 2 - t.z, m.speed * .75, dt); } if (m.cool > 0 || d > k.range) return; m.plan = k.move; m.wind = WIND[k.move]; m.r = face; this.telegraph(m, face);

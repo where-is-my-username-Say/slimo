@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-for (const f of ['giant', 'isles', 'world', 'network', 'meadow-combat', 'wilds-sets', 'isle-sets', 'recipes', 'gear', 'bakery', 'legend', 'secrets', 'plays', 'fights', 'story', 'coral', 'candy', 'carnival', 'clock', 'sky', 'dark', 'wilds', 'spice-wreck', 'salt-honey', 'canyon-bamboo', 'thunder-temple', 'seas', 'boss', 'ascend', 'beasts', 'realm', 'gait', 'acting']) await import('./slimo-' + f + '.js');
+for (const f of ['giant', 'tall', 'isles', 'world', 'network', 'meadow-combat', 'wilds-sets', 'isle-sets', 'recipes', 'gear', 'bakery', 'legend', 'secrets', 'plays', 'fights', 'story', 'coral', 'candy', 'carnival', 'clock', 'sky', 'dark', 'wilds', 'spice-wreck', 'salt-honey', 'canyon-bamboo', 'thunder-temple', 'tall-lands', 'seas', 'boss', 'ascend', 'beasts', 'realm', 'gait', 'acting']) await import('./slimo-' + f + '.js');
 const G = globalThis.SlimoGait, K = globalThis.SlimoRealm.kinds, A = globalThis.SlimoActing, TAU = Math.PI * 2;
 const walk = (kind, speed, seconds, fps = 60, m = { kind, id: 3, size: K[kind].size }, turn = 0) => { const log = []; for (let i = 0; i < seconds * fps; i++) { G.step(m, speed / fps, turn / fps, 1 / fps); log.push({ ...G.pose(kind, m, i / fps), pace: m.pace, go: m.go }); } return [m, log]; };
 test('every monster has its own way to get about, and no name is wrong or given twice', () => {

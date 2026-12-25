@@ -7,6 +7,7 @@ globalThis.SlimoIsleGrass = (() => {
   const LANDS = {
     sky: { below: 36.6, thick: 1, tall: .85, dry: .05, a: [98, 146, 72], b: [138, 172, 86], gaps: .30 }, honey: { thick: 1, tall: 1, dry: .10, a: [112, 146, 58], b: [150, 172, 66], gaps: .28 },
     bamboo: { thick: .9, tall: .75, dry: .08, a: [80, 124, 58], b: [112, 146, 70], gaps: .36 }, temple: { thick: .85, tall: 1.05, dry: .04, a: [56, 104, 52], b: [82, 128, 58], gaps: .40 },
+    breaker: { thick: .62, tall: .95, dry: .55, a: [122, 150, 78], b: [150, 166, 92], gaps: .50 }, hanging: { thick: .85, tall: 1.15, dry: .10, a: [66, 118, 58], b: [92, 142, 66], gaps: .40 }, windbone: { thick: .50, tall: .90, dry: .85, a: [156, 156, 112], b: [132, 134, 104], gaps: .58 },
     thunder: { thick: .95, tall: 1.55, dry: .95, a: [176, 152, 92], b: [198, 172, 100], gaps: .34 }, spice: { thick: .60, tall: .85, dry: .75, a: [150, 134, 82], b: [122, 130, 70], gaps: .50 },
     wreck: { thick: .55, tall: 1.15, dry: .55, a: [138, 140, 86], b: [164, 158, 104], gaps: .54 }, canyon: { thick: .38, tall: .85, dry: 1, a: [190, 140, 92], b: [204, 158, 100], gaps: .60 },
     carnival: { thick: .80, tall: .95, dry: .30, a: [76, 88, 68], b: [98, 104, 74], gaps: .40 }, dark: { thick: .75, tall: 1.05, dry: .45, a: [70, 76, 78], b: [92, 88, 100], gaps: .42 }
@@ -18,10 +19,10 @@ globalThis.SlimoIsleGrass = (() => {
   function clearing(q) { if (bare.has(q.id)) return bare.get(q.id); const l = [[q.arena.x, q.arena.z, q.arena.r + 3]]; if (q.base) l.push([q.base.x, q.base.z, (q.base.r || Math.max(q.base.w || 0, q.base.d || 0) * .6 || 8) + 1]); for (const o of q.things) if (BARE.test(o.kind)) l.push([o.x, o.z, Math.max(o.r || 0, 2.2) + .8]); bare.set(q.id, l); return l; }
   const none = [0, 0, 0, 1, 100, 120, 70];
   function grass(x, z, W, near) {
-    const GI = globalThis.SlimoGiant, isles = I(); let q = isles.isleAt(x, z, 0); if (!q) return none; if (q.giant && GI) q = isles.all.find(o => o.id === GI.lands[GI.own(x, z).i]?.id) || q; const L = LANDS[q.id]; if (!L) return none;
+    const GI = globalThis.SlimoGiant, isles = I(); let q = isles.isleAt(x, z, 0); if (!q) return none; if (q.giant === true && GI) q = isles.all.find(o => o.id === GI.lands[GI.own(x, z).i]?.id) || q; const L = LANDS[q.id]; if (!L) return none;
     const y = H().at(x, z); if (y < isles.SEA + 1.7 || y > (L.below || 99)) return none; if (!W.isPositionWalkable(x, z, .35)) return none;
     const e = 1.4, steep = Math.hypot(H().at(x + e, z) - H().at(x - e, z), H().at(x, z + e) - H().at(x, z - e)) / (2 * e); if (steep > .85) return none;
-    let k = smooth(1.7, 3.0, y - isles.SEA) * smooth(.85, .5, steep); if (q.giant && GI) k *= smooth(3.4, 5.2, GI.roadAt(x, z)); for (const [a, b, r] of near(q)) { const d = Math.hypot(a - x, b - z); if (d < r + 1.5) { k *= smooth(r - .5, r + 1.5, d); if (!k) return none; } }
+    let k = smooth(1.7, 3.0, y - isles.SEA) * smooth(.85, .5, steep); if (q.giant && GI) k *= smooth(3.4, 5.2, (q.giant === 2 ? globalThis.SlimoTall : GI).roadAt(x, z)); for (const [a, b, r] of near(q)) { const d = Math.hypot(a - x, b - z); if (d < r + 1.5) { k *= smooth(r - .5, r + 1.5, d); if (!k) return none; } }
     const wide = noise(x * .055 + 7, z * .055), fine = noise(x * .21, z * .21 + 5), have = smooth(L.gaps - .16, L.gaps + .10, wide * .68 + fine * .32), t = noise(x * .035 + 31, z * .035);
     return [L.thick * k * have, smooth(.2, .8, fine), L.dry, L.tall, L.a[0] + (L.b[0] - L.a[0]) * t, L.a[1] + (L.b[1] - L.a[1]) * t, L.a[2] + (L.b[2] - L.a[2]) * t];
   }

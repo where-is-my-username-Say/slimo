@@ -2477,7 +2477,7 @@ function contain(p) {
 }
 function drivePlayer(p, input, dt, air = p.air > 0 || p.vy > 0) {
   if(p.suplex||p.suplexTime>0)return;
-  if(p.boat&&mode==='public'){p.moored=!!globalThis.SlimoFishingUI?.on||!!globalThis.SlimoFleetUI?.anchored;const sea=WORLD.sea.atSea(p.x,p.z);SlimoIsles.sail(p,dt,SlimoHills.slope(p.x,p.z),sea,sea?(p.swept?SlimoIsles.currentAt:SlimoIsles.windAt)(p.x,p.z,globalThis.SlimoSeaUI?.target()):null,p.swept);}
+  if(p.boat&&mode==='public'){if(globalThis.SlimoBigWave?.drive(p,dt))return;p.moored=!!globalThis.SlimoFishingUI?.on||!!globalThis.SlimoFleetUI?.anchored;const sea=WORLD.sea.atSea(p.x,p.z);SlimoIsles.sail(p,dt,SlimoHills.slope(p.x,p.z),sea,sea?(p.swept?SlimoIsles.currentAt:SlimoIsles.windAt)(p.x,p.z,globalThis.SlimoSeaUI?.target()):null,p.swept);}
   else if(mode==='public')SlimoIsles.carry(p,dt,globalThis.SlimoSeaUI?.now()||0);
   const baseSpeed = p.stun > 0 ? 1.15 : p.airLand > 0 ? 3.4 : p.air>0 ? 7.35 : p.attack ? (p.attack === 'nova' ? .5 : 3.9) : p.dashTime > 0 ? .54 : 7.35;
   const speed = baseSpeed * (p.chill > 0 ? 1 - p.chillAmount : 1) * (p.rush > 0 ? 1.32 : 1) * (p.pace || 1);
@@ -3616,7 +3616,7 @@ function aimCamera(dt, realDt) {
     }
   }
   // The land under you is the zero of every height, see slimo-hills.js. The inventory and the arenas are level.
-  const stand = globalThis.SlimoCinema?.spot || fighters[localSlot]; SlimoHills.follow(inMeadow() && !globalThis.SlimoBag?.open, stand.x, stand.z, realDt); const wild = inMeadow() && !globalThis.SlimoCinema?.on && globalThis.SlimoSea?.lens(cameraSpot, cameraTarget, realDt); SlimoHills.camera(cameraSpot, cameraTarget, stand.x, stand.z, realDt); if (wild) SlimoSea.dry(cameraSpot); if (inMeadow() && !globalThis.SlimoCinema?.on) globalThis.SlimoSea?.plunge(cameraSpot);
+  const stand = globalThis.SlimoCinema?.spot || fighters[localSlot]; SlimoHills.follow(inMeadow() && !globalThis.SlimoBag?.open, stand.x, stand.z, realDt); const wild = inMeadow() && !globalThis.SlimoCinema?.on && globalThis.SlimoSea?.lens(cameraSpot, cameraTarget, realDt); SlimoHills.camera(cameraSpot, cameraTarget, stand.x, stand.z, realDt); if (wild) SlimoSea.dry(cameraSpot); if (inMeadow() && !globalThis.SlimoCinema?.on) globalThis.SlimoSea?.plunge(cameraSpot); if (inMeadow() && !globalThis.SlimoCinema?.on) globalThis.SlimoBigWave?.lens(cameraSpot, cameraTarget);
   document.body.classList.toggle('cinema', mix > .29 && !state.paused);
   if (view.fresh) {
     camera.position.copy(cameraSpot);

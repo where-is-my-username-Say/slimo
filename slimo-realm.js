@@ -94,12 +94,13 @@ globalThis.SlimoRealm = (() => {
     moves = { brigand: ['knives', 'charge', 'ring'], abomination: ['puddles', 'ring', 'charge'], necromancer: ['raise', 'ring', 'rain'], commander: ['volley', 'charge', 'ring'], mage: ['twin', 'rain', 'charge'], warlord: ['lanes', 'charge', 'rain'], raid: ['puddles', 'twin', 'rain'], ...STORY.moves, ...SEAS.moves }, KINDS = 11;
   for (const land of Object.keys(roster)) roster[land].splice(7, 0, ...BEASTS.of(land)); Object.assign(roster, SEAS.roster);
   // Health and defence per tier. cap is the most one hit may take, so nothing ever dies in one blow.
-  const tiers = [null, { hp: 76, def: 3, atk: 10, elite: 1.05, big: 1.27, cap: 45, xp: 9, coins: [1, 3] }, { hp: 235, def: 8, atk: 33, elite: 1.3, big: 1.72, cap: 55, xp: 20, coins: [3, 5] }, { hp: 480, def: 15, atk: 54, elite: 1.7, big: 2.08, cap: 65, xp: 38, coins: [6, 9] }, { hp: 740, def: 24, atk: 88, elite: 1.9, big: 2.6, cap: 75, xp: 62, coins: [10, 14] }, { hp: 1150, def: 35, atk: 122, elite: 2.2, big: 2.74, cap: 85, xp: 92, coins: [16, 23] }, ...SEAS.tiers, ...(globalThis.SlimoGiant?.tiers || [])];
+  const tiers = [null, { hp: 76, def: 3, atk: 10, elite: 1.05, big: 1.27, cap: 45, xp: 9, coins: [1, 3] }, { hp: 235, def: 8, atk: 33, elite: 1.3, big: 1.72, cap: 55, xp: 20, coins: [3, 5] }, { hp: 480, def: 15, atk: 54, elite: 1.7, big: 2.08, cap: 65, xp: 38, coins: [6, 9] }, { hp: 740, def: 24, atk: 88, elite: 1.9, big: 2.6, cap: 75, xp: 62, coins: [10, 14] }, { hp: 1150, def: 35, atk: 122, elite: 2.2, big: 2.74, cap: 85, xp: 92, coins: [16, 23] }, ...SEAS.tiers, ...(globalThis.SlimoGiant?.tiers || []), ...(globalThis.SlimoTall?.tiers || [])];
   const ranks = { normal: { hp: 1, atk: 1, size: 1, xp: 1, coins: 1, cap: 4, aggro: 9, leash: 22, back: 12 }, elite: { hp: 3.3, atk: 1.35, size: 1.4, xp: 4.5, coins: 3.5, cap: 15, aggro: 11, leash: 24, back: 40 }, boss: { hp: 26, atk: 1.5, size: 1.18, xp: 26, coins: 18, cap: 58, aggro: 13, leash: 27, back: 75 } };
   const rankIds = Object.keys(ranks), SWARM = Object.freeze({ each: 3, prize: 34 }); // Swarms give coins and nothing else: three times each, and a big pile at the end.
 
   // ------------------------------------------------------------ hero: what your save brings into the world
-  const LEVELS = 90, relics = {
+  const apart = (a, b) => a.x > 1700 && !!globalThis.SlimoTall?.apart(a, b); // A cliff of the last island is in between.
+  const LEVELS = 120, relics = {
     power: { name: 'Titan Tooth', text: '+6% damage', cost: 140, icon: 'burst' }, vigor: { name: 'Heart Jelly', text: '+20 health', cost: 120, icon: 'cross' }, shell: { name: 'Pebble Skin', text: '5% less damage taken', cost: 140, icon: 'shield' },
     luck: { name: 'Four-leaf Goo', text: '+4% chance of a critical hit', cost: 160, icon: 'star' }, haste: { name: 'Clockwork Core', text: 'Skills recharge 5% faster', cost: 180, icon: 'beat' }, greed: { name: 'Golden Magnet', text: '+10% coins', cost: 200, icon: 'spark' }
   };
@@ -166,7 +167,7 @@ globalThis.SlimoRealm = (() => {
     peace(p) { return W.onWay(p.x, p.z) && this.time - (p.lastHit ?? -10) > 3.5; }
 
     // -------------------------------------------------------- hurting monsters
-    strike(p, m, power, o = {}) {
+    strike(p, m, power, o = {}) { if (apart(p, m)) return 0;
       if (m.hp <= 0 || m.state === 'return' || !this.alive(p) || W.inTown(p.x, p.z)) return 0;
       const flow = p.flow, chain = this.time < flow.until ? flow.n : 0, crit = this.random() < .05 + .04 * (p.hero.relics.luck || 0) + .05 * this.has(p, 'eye') + p.gear.crit + taste(p.hero, 'crit'), held = m.slow > 0 || m.frozen > 0 || m.stun > 0;
       const g = this.has(p, 'sticky'); if (o.basic) { if (g && o.slap) o = { ...o, slow: 1.2 }; if (p.mega > this.time) power *= skills.mega.levels[(this.has(p, 'mega') || 1) - 1].mult; }
@@ -232,7 +233,7 @@ globalThis.SlimoRealm = (() => {
     drop(p, x, z, coins, rank = 'normal') { if (coins < 1) return; const piles = rank === 'boss' ? 9 : rank === 'elite' ? 4 : 1; for (let i = 0; i < piles; i++) { const a = this.random() * 6.28, d = piles > 1 ? 1 + this.random() * 2.4 : .4, at = W.nearestWalkable(x + Math.sin(a) * d, z + Math.cos(a) * d, .3); this.drops.push({ id: ++this.uid, to: p.id, x: at.x, z: at.z, coins: Math.max(1, Math.round(coins / piles)), until: this.time + 40, born: this.time }); } if (this.drops.length > 160) this.drops.splice(0, this.drops.length - 160); }
 
     // -------------------------------------------------------- hurting players
-    wound(p, amount, from, o = {}) {
+    wound(p, amount, from, o = {}) { if (from && apart(p, from)) return false;
       if (!this.alive(p) || this.safe(p)) return false;
       if (p.inv > 0 || p.leap) { if (p.dashTime > 0 && .268 - p.dashTime < .154 && p.counterUntil <= this.time) { p.counterUntil = this.time + 1.65; this.emit('perfect', p.x, p.z, { i: p.id, color: p.color }); } return false; }
       if (p.gear.block && this.random() < p.gear.block) { p.inv = .25; this.say('block', p.x, p.z, { i: p.id }); return false; }
@@ -468,7 +469,7 @@ globalThis.SlimoRealm = (() => {
       const k = kinds[m.kind], R = ranks[m.rank], home = far(m, m.node);
       if (k.move === 'flee') { const p = people.filter(q => this.alive(q)).sort((a, b) => far(a, m) - far(b, m))[0], d = p ? far(p, m) : 99; if (this.time > m.gone) { this.say('poof', m.x, m.z, {}); this.say('news', m.x, m.z, { text: 'The golden slime got away.' }); this.monsters = this.monsters.filter(o => o !== m); return; } m.state = 'chase'; if (d < 13) { const a = Math.atan2(m.x - p.x, m.z - p.z) + Math.sin(this.time * 1.7 + m.id) * .9, back = home > 24 ? Math.atan2(m.node.x - m.x, m.node.z - m.z) : a; this.walk(m, m.x + Math.sin(back) * 3, m.z + Math.cos(back) * 3, m.speed * (d < 5 ? 1.08 : .8) * (this.time % 7 < 1.6 ? .45 : 1), dt); } return; }
       if (m.state === 'return') { m.hp = Math.min(m.maxHp, m.hp + m.maxHp * .22 * dt); if (this.walk(m, m.node.x, m.node.z, m.speed * 1.9, dt) < 1.2) { m.state = 'idle'; m.hp = m.maxHp; m.phase = 0; m.hitBy.clear(); if (m.rank === 'boss') this.monsters = this.monsters.filter(o => o.summoned !== m.id); } return; }
-      const wakes = p => this.alive(p) && !W.inTown(p.x, p.z) && !(m.rank !== 'boss' && !m.swarm && !m.rob && this.peace(p));
+      const wakes = p => this.alive(p) && !W.inTown(p.x, p.z) && !apart(p, m) && !(m.rank !== 'boss' && !m.swarm && !m.rob && this.peace(p));
       if (m.state === 'idle') {
         const p = people.filter(p => wakes(p) && far(p, m) < R.aggro && far(p, m.node) < R.leash).sort((a, b) => far(a, m) - far(b, m))[0]; if (p) { m.state = 'chase'; m.target = p.id; m.cool = Math.max(m.cool, .5); this.say('aggro', m.x, m.z, { m: m.id }); return; }
         if (!m.roam || m.roam.wait > 0) { if (m.roam) m.roam.wait -= dt; if (!m.roam || m.roam.wait <= 0) { const a = this.random() * 6.28, d = 1.5 + this.random() * (m.rank === 'boss' ? 2 : 5), x = m.node.x + Math.sin(a) * d, z = m.node.z + Math.cos(a) * d; if (W.isPositionWalkable(x, z, m.size)) m.roam = { x, z, wait: 0 }; } return; }

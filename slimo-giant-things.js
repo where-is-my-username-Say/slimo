@@ -73,7 +73,9 @@
     spice: { lo: 0x7a583a, mid: 0x9c7650, hi: 0xbc9468, band: 0xcaa676, cap: 0x7f9a44, steps: .75, n: 6, fall: 1.05, from: 2, flat: .74 }, wreck: { lo: 0x6e685e, mid: 0x8e877a, hi: 0xb0a898, band: 0xc2baa8, cap: 0x5f8a48, steps: .5, n: 5, fall: 1.1, from: 2, flat: .72 },
     salt: { lo: 0xb4c0cc, mid: 0xd0d8e0, hi: 0xecf0f2, band: 0xf0d4dc, cap: 0xffffff, steps: .8, n: 6, fall: 1.05, from: 2, flat: .74 }, honey: { lo: 0x96661e, mid: 0xb8842e, hi: 0xdcaa4a, band: 0xf0c864, cap: 0x7fa63c, steps: .85, n: 6, fall: 1.0, from: 2, flat: .72 },
     canyon: { foot: 0x8a4224, a: 0xa4522e, b: 0xc47244, c: 0xe8a870, lid: 0xd08850, top: 0xd89c68, turf: 0xb08a48 }, bamboo: { lo: 0x585f54, mid: 0x787f72, hi: 0x989e92, band: 0xa8aea0, cap: 0x5a8a34, steps: .35, n: 5, fall: 1.35, from: .55, flat: .56 },
-    thunder: { lo: 0x7c6240, mid: 0x9e8258, hi: 0xc4a878, band: 0xd4bc8a, cap: 0xb0a04a, steps: .8, n: 6, fall: 1.0, from: 2, flat: .74 }, temple: { lo: 0x505644, mid: 0x6e7460, hi: 0x90967e, band: 0x9ca48a, cap: 0x3f7f34, steps: .5, n: 5, fall: 1.2, from: .6, flat: .60 }
+    thunder: { lo: 0x7c6240, mid: 0x9e8258, hi: 0xc4a878, band: 0xd4bc8a, cap: 0xb0a04a, steps: .8, n: 6, fall: 1.0, from: 2, flat: .74 }, temple: { lo: 0x505644, mid: 0x6e7460, hi: 0x90967e, band: 0x9ca48a, cap: 0x3f7f34, steps: .5, n: 5, fall: 1.2, from: .6, flat: .60 },
+    breaker: { lo: 0x34343a, mid: 0x52504e, hi: 0x7c766a, band: 0x948c7a, cap: 0x5f8a44, steps: .45, n: 5, fall: 1.2, from: 1.2, flat: .64 }, hanging: { lo: 0x3e4a38, mid: 0x5c6a50, hi: 0x86927a, band: 0x98a486, cap: 0x3f8034, steps: .5, n: 5, fall: 1.25, from: .6, flat: .56 },
+    windbone: { lo: 0x5a585a, mid: 0x7c7a78, hi: 0xa8a49c, band: 0xb8b2a6, cap: 0xe8eef4, steps: .4, n: 5, fall: 1.35, from: 3, flat: .70 }, crown: { lo: 0x5c5a6c, mid: 0x82808e, hi: 0xb4b0b8, band: 0xd0b070, cap: 0xf8fbff, steps: .3, n: 5, fall: 1.55, from: 2, flat: .58 }
   };
   const blades = () => typeof settings === 'object' && settings.quality > 0; // Then real grass grows here (slimo-isle-grass.js) and the clumps would only be in its way.
   const wild = {

@@ -1,3 +1,7 @@
+# The Tallest Island
+
+Far in the east stands an island of four steps: Breaker Coast (level 90), the Hanging Jungle (100), Windbone Ridge (110) and the Crown (120). You climb it over three ramps. Twelve new monsters, four bosses, four armour sets and eight songs. The highest level is now 120. When a ship comes close, a giant wave rises behind it: every ship breaks, only the Sea Palace rides over it.
+
 # 10.48.1 The Saffra film plays only once
 
 What you have already seen was forgotten on every start. Now the save keeps it.

@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 // The Open Meadow room. server.js is what Cloudflare starts; it loads this file only when somebody opens a room.
-import './slimo-giant.js'; import './slimo-isles.js'; import './slimo-firm.js'; import './slimo-world.js';
+import './slimo-giant.js'; import './slimo-tall.js'; import './slimo-isles.js'; import './slimo-firm.js'; import './slimo-world.js';
 import './slimo-network.js';
 import './slimo-meadow-combat.js';
 import './slimo-wilds-sets.js'; import './slimo-isle-sets.js'; import './slimo-recipes.js'; import './slimo-gear.js';
@@ -10,7 +10,7 @@ import './slimo-secrets.js';
 import './slimo-games.js'; import './slimo-plays.js';
 import './slimo-fights.js';
 import './slimo-story.js';
-import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-carnival.js'; import './slimo-clock.js'; import './slimo-sky.js'; import './slimo-dark.js'; import './slimo-wilds.js'; import './slimo-spice-wreck.js'; import './slimo-salt-honey.js'; import './slimo-canyon-bamboo.js'; import './slimo-thunder-temple.js'; import './slimo-seas.js'; import './slimo-market.js'; import './slimo-trade.js'; import './slimo-guns.js'; import './slimo-sealife.js'; import './slimo-fleet.js'; import './slimo-seafoes.js'; import './slimo-boss.js';
+import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-carnival.js'; import './slimo-clock.js'; import './slimo-sky.js'; import './slimo-dark.js'; import './slimo-wilds.js'; import './slimo-spice-wreck.js'; import './slimo-salt-honey.js'; import './slimo-canyon-bamboo.js'; import './slimo-thunder-temple.js'; import './slimo-tall-lands.js'; import './slimo-seas.js'; import './slimo-market.js'; import './slimo-trade.js'; import './slimo-guns.js'; import './slimo-sealife.js'; import './slimo-fleet.js'; import './slimo-seafoes.js'; import './slimo-boss.js';
 import './slimo-ascend.js';
 import './slimo-beasts.js';
 import './slimo-realm.js';

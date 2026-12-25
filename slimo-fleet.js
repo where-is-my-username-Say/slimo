@@ -6,7 +6,7 @@ globalThis.SlimoFleet = (() => {
   // 0 is the little boat with a slime on its nose. It is fast and cannot be sunk, but it carries only a few packages and has no cannons.
   // pays: what the goods of one trip are worth, for a short one with half a load and for a long one with a full hold.
   // L and B: half its length and half its width in metres. They are as big as real ones: a slime at the wheel looks small, and that is the point.
-  const sizes = [
+  const TA = globalThis.SlimoTall, sizes = [
     { id: 'boat', name: 'Little boat', price: 0, level: 1, hull: 0, hold: 12, pays: [300, 1100], speed: 1, guns: 0, L: 2, B: 1, text: 'Small, quick, and yours.' },
     { id: 'sloop', name: 'Sloop', price: 6000, level: 24, hull: 900, hold: 40, pays: [1000, 5200], speed: 1.4, guns: 2, L: 31.8, B: 10.05, text: 'One tall mast, two cannons on each side. Turns on a coin.' },
     { id: 'trader', name: 'Trader', price: 22000, level: 30, hull: 1700, hold: 100, pays: [4200, 9200], speed: 1.32, guns: 3, L: 39.6, B: 12.6, text: 'Two tall sails and a belly full of goods.' },
@@ -103,10 +103,19 @@ globalThis.SlimoFleet = (() => {
         const L = globalThis.SlimoSeaLife; if (!L) return; this.traffic ||= L.FLEET.map((q, i) => { const s = L.make(i), k = sizes.find(o => o.id === q.id) || { L: 8.4, B: 3.2 }; s.size = { L: k.L, B: k.B }; return s; }); const out = [...this.players.values()].filter(p => p.joined && (p.boat || p.hold)); if (!out.length) return;
         for (const s of this.traffic) { const avoid = out.map(p => ({ x: p.x, z: p.z, r: p.out ? sizes[p.ship.s].L : 5 })); for (const o of this.traffic) if (o !== s && Math.abs(o.x - s.x) < 110 && Math.abs(o.z - s.z) < 110) avoid.push({ x: o.x, z: o.z, r: o.size.L }); L.step(s, dt, avoid.map(o => ({ ...o, r: o.r + s.size.L * .8 }))); }
       }
-      tick(dt, ...rest) { if (dt > 0) this.tickTraffic(dt);
+      tick(dt, ...rest) { if (dt > 0) { this.tickTraffic(dt); if (TA) for (const p of this.players.values()) this.tickSurge(p, dt); }
         // When you play alone, this room and the picture live in the same page and share the list of hulls. The list of the room names
         // your own ship too, so it must be gone again after the step, or the picture pushes your ship off itself.
         const was = I.setHulls(this.hulls()); try { const r = super.tick(dt, ...rest); this.carryAll(); return r; } finally { I.setHulls(was); } }
+      // The wave of the last island. It gets up behind whoever comes near in anything smaller than the biggest ship, throws it as high as a
+      // church tower, and nothing is left of it when it comes down. The biggest one is lifted, and goes on.
+      tickSurge(p, dt) {
+        const w = TA.WAVE, q = p.surge; if (!q) { if (p.x < 1300 || !p.joined) return; const near = p.boat && this.alive(p) && TA.inWave(p.x, p.z); if (!near) { if (!p.boat || !TA.inWave(p.x, p.z)) p.rode = false; return; } if (p.rode || p.hull <= 0 && p.out) return; const a = Math.atan2(TA.x - p.x, TA.z - p.z), safe = !!p.out && p.keel?.id === w.ship; p.surge = { t: 0, a, safe, hit: false }; this.say('surge', p.x, p.z, { i: p.id, a: +a.toFixed(3), s: safe ? 1 : 0, l: p.out ? p.keel?.L || 30 : 4 }); return; }
+        q.t += dt; if (!this.alive(p) && !q.hit || !p.boat && !q.hit) { p.surge = null; this.say('surgeend', p.x, p.z, { i: p.id }); return; }
+        if (!q.hit) { if (q.t < w.rise) return; q.hit = true; q.x = p.x; q.z = p.z; this.say('surgehit', p.x, p.z, { i: p.id, a: +q.a.toFixed(3), s: q.safe ? 1 : 0 }); if (q.safe) { p.rode = true; p.surge = null; } else { if (p.aboard) p.aboard = null; p.inv = Math.max(p.inv || 0, w.fly + 3); } return; }
+        const t = q.t - w.rise, to = TA.flight(q, Math.min(t, w.fly)); Object.assign(p, { x: to.x, z: to.z, vx: 0, vz: 0, kx: 0, kz: 0 }); if (t < w.fly) return; p.surge = null; p.rode = false;
+        if (p.out) this.sinkShip(p); else { const at = globalThis.SlimoTrade.places.port.at, home = W.nearestWalkable(at.x, at.z, 1); this.say('wreck', p.x, p.z, { i: p.id, s: 0, a: +(p.head || 0).toFixed(2) }); p.boat = false; this.tell(p, { t: 'ship', s: 'wreck', hp: p.hull ?? 1, wave: 1 }); this.after(2.6, () => { Object.assign(p, { x: home.x, z: home.z, vx: 0, vz: 0, kx: 0, kz: 0, air: 0, vy: 0, inv: 2 }); this.say('arrive', p.x, p.z, { i: p.id }); this.tell(p, { t: 'moved', aim: p.r || 0, name: 'The Harbour' }); }); }
+      }
       // Up the rope ladder, or over the plank: from the little boat beside it, or from the pier where it lies.
       climb(p) {
         const q = this.lies(p); if (!q || !this.alive(p) || p.hull <= 0 || p.trial || p.beam || p.leap) return false; if (p.job && p.job.leg !== 'sea') { this.tell(p, { t: 'nope', why: p.job.leg === 'load' ? 'The wagons are still rolling in.' : p.job.leg === 'unload' ? 'The wagons are still rolling out.' : p.job.leg === 'back' ? 'Pull your cargo up the ramp first.' : 'Bring your cargo to its place first.' }); return false; } const dock = !p.moor || p.moor.dock ? docks().find(d => d.id === (p.moor?.dock || 'port')) : null, size = sizes[p.ship.s], dx = p.x - q.x, dz = p.z - q.z, over = Math.abs(dx * C(q.yaw) - dz * S(q.yaw)) - size.B, along = Math.abs(dx * S(q.yaw) + dz * C(q.yaw)) - size.L;

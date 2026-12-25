@@ -1,6 +1,6 @@
 // The page and the server must end the land at the same place, or a slime on the beach is thrown to and fro.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import './slimo-giant.js'; import './slimo-isles.js'; import './slimo-firm.js'; import './slimo-world.js';
+import './slimo-giant.js'; import './slimo-tall.js'; import './slimo-isles.js'; import './slimo-firm.js'; import './slimo-world.js';
 const W = globalThis.SlimoWorld;
 test('the page holds you with the coast of the server on every beach', () => {
   const s = readFileSync(new URL('./slimo-game.js', import.meta.url), 'utf8'), i = s.indexOf('function contain(p) {'), body = s.slice(i, s.indexOf('\n}\n', i) + 2), contain = new Function('inMeadow', 'WORLD', 'arenaSize', 'runCover', 'mode', 'state', body + ';return contain;')(() => true, W, () => ({ x: W.x, z: W.z }), () => [], 'public', {}); let wide = 0;

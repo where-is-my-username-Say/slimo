@@ -34,6 +34,23 @@ globalThis.SlimoIsleShape = (() => {
     for (let j = 0, k = 0; j < S; j++) for (let i = 0; i < S; i++, k++) { const x = x0 + i * CELL, z = z0 + j * CELL, a = x - G.city.x, b = z - G.city.z; if (Math.abs(a) > 180 || b < -140 || b > 230) continue; const s = G.coast(x, z), wet = Math.abs(a) < 97.5 && b > -40 && (b > G.QUAY - 1.5 || G.path(a, b, G.canal) < G.CW + 1.5); /* Water also under bridges and piers. The stone over the edge is a model, see canalwalls. */ if (wet) H[k] = Math.min(H[k], SEA - 1.5 - (b > G.QUAY ? 3.6 : .5) * smooth(1, 8, Math.max(-s, b > G.QUAY ? b - G.QUAY : 0))); else if (s > -.8) { if (G.inCity(x, z, 1) || b > G.QUAY - 1 && Math.abs(a) < 60) H[k] = 1; } else if (G.open(x, z) > s + .5) H[k] = Math.min(H[k], SEA - 1.5 - (b > G.QUAY ? 3.6 : .5) * smooth(1, 8, -s)); }
     return H;
   }
+  // The last island: four steps, three cliffs between them and a ramp up every one. slimo-tall.js says where the edges are.
+  function tall(S, CELL, x0, z0, t) {
+    const { noise, smooth, mix, SEA } = t, G = globalThis.SlimoTall, { Y, HALF, cliff, ramps, onRamp } = G.slopes, H = new Float32Array(S * S), rock = new Float32Array(S * S), n = (x, z, r, k) => noise(x, z, r, k);
+    const flats = [[], [], [], []]; for (const q of G.lands) { const l = flats[q.step]; l.push([q.arena.x, q.arena.z, q.arena.r + 8, 12], [q.base.x, q.base.z, q.base.r + 4, 12]); for (const o of q.areas) l.push([o.x, o.z, o.r * .8, 9]); for (const o of q.chiefs) l.push([o.x, o.z, 11, 9]); }
+    // How each step rises and falls by itself.
+    const own = [(x, z) => 6.5 * n(x, z, 44, 301) ** 1.5 + 1.2 * n(x, z, 13, 302), (x, z) => 7 * n(x, z, 36, 303) ** 1.4 + 1.6 * n(x, z, 14, 304), (x, z) => { const v = n(x, z, 40, 305) * 3.2, k = Math.floor(v); return (k + smooth(.62, .92, v - k)) * 2.2 + .9 * n(x, z, 11, 306); }, (x, z) => 3.6 * n(x, z, 34, 307) + .8 * n(x, z, 10, 308)];
+    const flat = (i, x, z) => { let y = own[i](x, z), w = 0, to = 0; for (const [a, b, r, f] of flats[i]) { const d = Math.hypot(a - x, b - z); if (d > r + f) continue; const k = 1 - smooth(r, r + f, d); if (k > w) { w = k; to = own[i](a, b); } } y = mix(y, to, w); const r = G.roadAt(x, z); if (r < 9) y = mix(1.4 + 2.2 * n(x, z, 70, 309), y, Math.max(smooth(2.5, 9, r), w)); return Y[i] + y; };
+    const ends = ramps.map(q => { const a = G.P(q.a, q.r(0)), b = G.P(q.a + q.span, q.r(1)); return [flat(q.i - 1, a.x, a.z), flat(q.i, b.x, b.z)]; });
+    for (let j = 0, k = 0; j < S; j++) for (let i = 0; i < S; i++, k++) {
+      const x = x0 + i * CELL, z = z0 + j * CELL, r = Math.hypot(x - G.x, z - G.z), a = Math.atan2(x - G.x, z - G.z), s = G.coast(x, z); if (s < -40) { H[k] = SEA - 6.8; continue; }
+      let y = null; for (let c = 3; c >= 1; c--) { const e = r - cliff(c, a) + (n(x, z, 9, 310) - .5) * 2.4; if (e < 5) { y = flat(c, x, z); if (e > -3) { const f = smooth(-3, 4.6, e); y = mix(y, flat(c - 1, x, z), f); rock[k] = 1; } break; } } y ??= flat(0, x, z);
+      const w = onRamp(x, z, 7); if (w) { const q = ends[ramps.indexOf(w.q)], up = mix(q[0], q[1], Math.min(1, Math.max(0, w.u))), side = smooth(HALF + .6, HALF + 3.2, Math.abs(w.off)), end = Math.max(0, -w.u, w.u - 1) * w.q.span * r, m = Math.max(side, smooth(0, 7, end)); y = mix(up, y, m); rock[k] = Math.max(rock[k] * smooth(.2, .9, m), .30 * (1 - m)); }
+      // The shore: a beach that slides under the water, with a few black capes.
+      const c = smooth(.60, .72, n(x, z, 54, 311)), b = mix(20, 5, c); H[k] = s < 0 ? SEA - 6.7 * smooth(0, mix(34, 9, c), -s) - .12 : mix(SEA + .05, y, smooth(mix(1, -2, c), b, s)); if (c > .4 && s > -7 && s < 7) rock[k] = Math.max(rock[k], c);
+    }
+    H.rock = rock; return H;
+  }
   const shapes = {
     // Long dunes with a sharp back that all lie across the wind, red table mountains in the west, a bowl for the boss.
     desert(q, S, CELL, x0, z0, t) {
@@ -89,5 +106,5 @@ globalThis.SlimoIsleShape = (() => {
       return finish(q, S, CELL, x0, z0, t, h, { flats, beach: 13, low: -17, cliffs: (x, z) => smooth(.56, .66, noise(x, z, 60, 55)) * smooth(20, 44, Math.hypot(x - q.landing.x, z - q.landing.z)) });
     }
   };
-  return Object.freeze({ ...shapes, giant });
+  return Object.freeze({ ...shapes, giant, tall });
 })();

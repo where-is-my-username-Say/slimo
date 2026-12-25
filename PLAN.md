@@ -201,3 +201,4 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 11.18, 10.47.1: auto skills only from the skills on your buttons.** The button carries a small mark.
 - [x] **Phase 11.19, 10.48.0: every boss has its own song.** The same drums and the same shaker everywhere; the tune, the key and the instruments belong to the place.
 - [x] **Phase 11.20, 10.48.1: the Saffra film plays once.** What you have already seen stays in the save.
+- [x] **Phase 11.21, 10.49.0: the Tallest Island.** Far in the east: four steps, levels 90 to 120, and a wave that breaks every ship but the biggest.
