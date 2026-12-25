@@ -12,9 +12,9 @@ globalThis.SlimoFleet = (() => {
     { id: 'trader', name: 'Trader', price: 22000, level: 30, hull: 1700, hold: 100, pays: [4200, 9200], speed: 1.32, guns: 3, L: 39.6, B: 12.6, text: 'Two tall sails and a belly full of goods.' },
     { id: 'brig', name: 'Brig', price: 70000, level: 38, hull: 3200, hold: 200, pays: [10000, 19000], speed: 1.38, guns: 5, L: 47.4, B: 14.7, text: 'Made to fight, and made to come back.' },
     { id: 'galleon', name: 'Galleon', price: 210000, level: 48, hull: 6000, hold: 450, pays: [20000, 42000], speed: 1.28, guns: 7, L: 58.2, B: 18.9, text: 'A castle that swims.' },
-    { id: 'clipper', name: 'Clipper', price: 620000, level: 52, hull: 8200, hold: 700, pays: [35000, 68000], speed: 1.5, guns: 8, L: 72, B: 18.6, text: 'Four masts, and more sail than sense. Nothing this long is this fast.' },
-    { id: 'warship', name: 'Man-of-war', price: 1600000, level: 56, hull: 13000, hold: 950, pays: [58000, 112000], speed: 1.24, guns: 10, L: 81, B: 24.6, text: 'Two rows of cannons. Other ships remember that they are needed at home.' },
-    { id: 'ark', name: 'Sea Palace', price: 4200000, level: 60, hull: 20000, hold: 1600, pays: [100000, 190000], speed: 1.16, guns: 12, L: 90, B: 28.2, text: 'A small city with sails. There is a garden house on the roof.' }
+    { id: 'clipper', name: 'Clipper', price: 480000, level: 52, hull: 8200, hold: 700, pays: [35000, 68000], speed: 1.5, guns: 8, L: 72, B: 18.6, text: 'Four masts, and more sail than sense. Nothing this long is this fast.' },
+    { id: 'warship', name: 'Man-of-war', price: 1100000, level: 56, hull: 13000, hold: 950, pays: [58000, 112000], speed: 1.24, guns: 10, L: 81, B: 24.6, text: 'Two rows of cannons. Other ships remember that they are needed at home.' },
+    { id: 'ark', name: 'Sea Palace', price: 2600000, level: 60, hull: 20000, hold: 1600, pays: [100000, 190000], speed: 1.16, guns: 12, L: 90, B: 28.2, text: 'A small city with sails. There is a garden house on the roof.' }
   ];
   const parts = {
     hull: { name: 'Hull', text: 'Thicker planks, then iron over them.', step: .22 }, hold: { name: 'Hold', text: 'Room for more packages.', step: .15 }, sails: { name: 'Sails', text: 'More wind, more speed.', step: .045 },

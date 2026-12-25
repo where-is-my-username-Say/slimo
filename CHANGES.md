@@ -1,3 +1,7 @@
+# 10.38.0: the new shipyard
+
+The ship you look at really floats in the shipyard, sharp, with her picture in the water. Turn her with the mouse or a finger, come closer with the wheel. All seven ships stand in a row at the same scale. Bars show what she can do next to the ship you have, how many trips you still need, and what every improvement changes before you pay.
+
 # 10.37.0: huge ships
 
 Every ship is one and a half times as big, with boats, tables, lanterns and barrels on deck. Three new ones: the Clipper with four masts, the Man-of-war with two rows of cannons, and the Sea Palace with a garden house on top. Every port has a huge pier now, and Saffra too. Fish from any rail while you walk on deck, also with cargo on board, and tell your crew to fish: they pull up common fish while the ship lies still.
