@@ -3501,11 +3501,11 @@ function cameraLimit(anchorX, anchorY, anchorZ, point) {
     if (thin && Math.hypot(p.x - point.x, p.z - point.z) > p.r + .55) continue; // A post or a trunk is no wall: only if the camera would sit inside it.
     if (fraction < first && lerp(anchorY, point.y, fraction) < p.height + .30) first = fraction;
   }
-  first = Math.min(first, houseLimit(anchorX, anchorY, anchorZ, point));
+  const garage = globalThis.SlimoGarage?.limit; first = Math.min(first, houseLimit(anchorX, anchorY, anchorZ, point), inMeadow() && garage ? garage(anchorX, anchorY, anchorZ, point) : 1);
   if (first < 1) {
     const f = Math.max(inMeadow() ? .05 : .24, first - .081);
     point.set(lerp(anchorX, point.x, f), lerp(anchorY, point.y, f) + .12, lerp(anchorZ, point.z, f));
-    if (inMeadow() && f < .62) { cameraPinch = (.62 - f) / .57; point.y += cameraPinch * (1.5 + 3.1 * cameraPinch ** 2); /* With a wall right behind you the camera looks down on you, else it only leans. */ const k = houseLimit(anchorX, anchorY, anchorZ, point); if (k < 1) point.set(lerp(anchorX, point.x, k * .92), lerp(anchorY, point.y, k * .92), lerp(anchorZ, point.z, k * .92)); } // A wall right behind you: look down over your slime instead of into its back.
+    if (inMeadow() && f < .62) { cameraPinch = (.62 - f) / .57; point.y += cameraPinch * (1.5 + 3.1 * cameraPinch ** 2); /* With a wall right behind you the camera looks down on you, else it only leans. */ const k = Math.min(houseLimit(anchorX, anchorY, anchorZ, point), garage ? garage(anchorX, anchorY, anchorZ, point) : 1); if (k < 1) point.set(lerp(anchorX, point.x, k * .92), lerp(anchorY, point.y, k * .92), lerp(anchorZ, point.z, k * .92)); } // A wall right behind you: look down over your slime instead of into its back.
   }
   if (inMeadow() && WORLD.castle.inside(state.p[localSlot].x, state.p[localSlot].z)) return; // The walls are cut away: SlimoHills.clip.
   if (inMeadow()) { const q = { x: point.x, z: point.z, boat: !!state.p[localSlot].boat }; if (WORLD.castle.hold(q, .5)) { point.x = q.x; point.z = q.z; return; } } // Between the walls of the castle.
