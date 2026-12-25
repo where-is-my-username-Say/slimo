@@ -3,7 +3,7 @@
 // both run this file. How they look and the page for them: slimo-guns-ui.js. What a shot does: slimo-fleet.js. Loads before slimo-fleet.js.
 globalThis.SlimoGuns = (() => {
   // One number is one cannon: kind × 10 + step. 0 is an empty place.
-  const MAX = 7, CELLS = 20, SLOTS = [0, 1, 2, 3, 4], kinds = [
+  const MAX = 7, CELLS = 20, SLOTS = [0, 1, 2, 3, 4, 4, 4, 4], kinds = [
     { id: 'iron', name: 'Iron', color: 0x5c616c, ball: 0x1c1e24, text: 'Hits harder than all the others.' },
     { id: 'ember', name: 'Ember', color: 0xe8562c, ball: 0xff7a2c, text: 'What it hits goes on burning, even in water.' },
     { id: 'frost', name: 'Frost', color: 0x8fd8f0, ball: 0xb8f0ff, text: 'Slows them down. From step 5 on small ones freeze.' },

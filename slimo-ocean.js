@@ -79,7 +79,7 @@ globalThis.SlimoOcean = (() => {
         vec3 c=mix(body,sky,mirror);c=mix(c,mix(seen,body*1.1,.18),met*clamp(mirror*1.4+.30,0.,.85));
         if(uWakeAt.w>.5){float lit=dot(wake.yz,-normalize(uSun.xz+1e-4));c=mix(c,vec3(.24,.70,.76),wake.x*.55);c+=vec3(.10,.30,.32)*max(0.,lit)*.75-vec3(.02,.09,.11)*max(0.,-lit)*.9;}
         // Sparkles: only where a ripple throws the sun right at you. Small and hard near by, a broad path of light far away.
-        float hs=max(0.,dot(n,normalize(v+sun))),far1=smoothstep(30.,260.,away),day=(1.-uNight*.7)*(1.-uStorm)*(1.-uBig);c+=vec3(1.,.94,.78)*(smoothstep(.9905,.9965,hs)*(1.-far1)*.95+pow(hs,mix(260.,60.,far1))*mix(.30,.42,far1)+pow(hs,18.)*.045)*day;
+        float hs=max(0.,dot(n,normalize(v+sun))),far1=smoothstep(30.,260.,away),day=(1.-uNight*.7)*(1.-uStorm)*(1.-uBig);c+=vec3(1.,.94,.78)*(smoothstep(.9945,.9985,hs)*(1.-far1)*.80+pow(hs,mix(260.,60.,far1))*mix(.17,.40,far1)+pow(hs,18.)*.045)*day;
         // Foam: a lace line at the shore that comes and goes, streaks behind it, and white caps far out.
         float net1=tl(w*.071+r*.05+vec2(uTime*.004,0.)).a,net2=tl(w*.19-vec2(0.,uTime*.010)).a,lace=net1*.58+net2*.42,reach=.42+.34*sin(uTime*.85+vP.x*.07+vP.z*.09),edge=smoothstep(-.42-reach*.42,-.02,d);float froth=0.,foam=smoothstep(.50,.62,lace*.72+edge*.27)*smoothstep(-.95,-.22,d)*.94;
         if(wake.x>.01){float k=wake.x;foam=max(foam,smoothstep(1.04-k*.92,1.20-k*.86,lace*.86+.16*t2.b)*min(.95,.34+k));froth=clamp(k*2.,0.,1.)*(1.-smoothstep(.30,.66,lace));}

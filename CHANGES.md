@@ -1,3 +1,7 @@
+# 10.37.0: huge ships
+
+Every ship is one and a half times as big, with boats, tables, lanterns and barrels on deck. Three new ones: the Clipper with four masts, the Man-of-war with two rows of cannons, and the Sea Palace with a garden house on top. Every port has a huge pier now, and Saffra too. Fish from any rail while you walk on deck, also with cargo on board, and tell your crew to fish: they pull up common fish while the ship lies still.
+
 # 10.36.0: real cargo
 
 Workers carry the goods from the wagons over the pier into your ship, and only then you are told where to sail. A sloop earns 1k to 6k a trip, a brig 10k and more, a galleon 20k and more, with hundreds of packages. Pulling the wagons yourself pays for the length of the way, so next door pays nothing extra. Big loads travel on big wagons. Monsters carry less than half the money once you have a ship. Fusion cores come from selling fish; only the raid, buried treasure and the end of the story have a few more.

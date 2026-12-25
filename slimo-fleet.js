@@ -8,10 +8,13 @@ globalThis.SlimoFleet = (() => {
   // L and B: half its length and half its width in metres. They are as big as real ones: a slime at the wheel looks small, and that is the point.
   const sizes = [
     { id: 'boat', name: 'Little boat', price: 0, level: 1, hull: 0, hold: 12, pays: [300, 1100], speed: 1, guns: 0, L: 2, B: 1, text: 'Small, quick, and yours.' },
-    { id: 'sloop', name: 'Sloop', price: 6000, level: 24, hull: 900, hold: 40, pays: [1000, 5200], speed: 1.4, guns: 2, L: 21.2, B: 6.7, text: 'One tall mast, two cannons on each side. Turns on a coin.' },
-    { id: 'trader', name: 'Trader', price: 22000, level: 30, hull: 1700, hold: 100, pays: [4200, 9200], speed: 1.32, guns: 3, L: 26.4, B: 8.4, text: 'Two tall sails and a belly full of goods.' },
-    { id: 'brig', name: 'Brig', price: 70000, level: 38, hull: 3200, hold: 200, pays: [10000, 19000], speed: 1.38, guns: 5, L: 31.6, B: 9.8, text: 'Made to fight, and made to come back.' },
-    { id: 'galleon', name: 'Galleon', price: 210000, level: 48, hull: 6000, hold: 450, pays: [20000, 42000], speed: 1.28, guns: 7, L: 38.8, B: 12.6, text: 'A castle that swims.' }
+    { id: 'sloop', name: 'Sloop', price: 6000, level: 24, hull: 900, hold: 40, pays: [1000, 5200], speed: 1.4, guns: 2, L: 31.8, B: 10.05, text: 'One tall mast, two cannons on each side. Turns on a coin.' },
+    { id: 'trader', name: 'Trader', price: 22000, level: 30, hull: 1700, hold: 100, pays: [4200, 9200], speed: 1.32, guns: 3, L: 39.6, B: 12.6, text: 'Two tall sails and a belly full of goods.' },
+    { id: 'brig', name: 'Brig', price: 70000, level: 38, hull: 3200, hold: 200, pays: [10000, 19000], speed: 1.38, guns: 5, L: 47.4, B: 14.7, text: 'Made to fight, and made to come back.' },
+    { id: 'galleon', name: 'Galleon', price: 210000, level: 48, hull: 6000, hold: 450, pays: [20000, 42000], speed: 1.28, guns: 7, L: 58.2, B: 18.9, text: 'A castle that swims.' },
+    { id: 'clipper', name: 'Clipper', price: 620000, level: 52, hull: 8200, hold: 700, pays: [35000, 68000], speed: 1.5, guns: 8, L: 72, B: 18.6, text: 'Four masts, and more sail than sense. Nothing this long is this fast.' },
+    { id: 'warship', name: 'Man-of-war', price: 1600000, level: 56, hull: 13000, hold: 950, pays: [58000, 112000], speed: 1.24, guns: 10, L: 81, B: 24.6, text: 'Two rows of cannons. Other ships remember that they are needed at home.' },
+    { id: 'ark', name: 'Sea Palace', price: 4200000, level: 60, hull: 20000, hold: 1600, pays: [100000, 190000], speed: 1.16, guns: 12, L: 90, B: 28.2, text: 'A small city with sails. There is a garden house on the roof.' }
   ];
   const parts = {
     hull: { name: 'Hull', text: 'Thicker planks, then iron over them.', step: .22 }, hold: { name: 'Hold', text: 'Room for more packages.', step: .15 }, sails: { name: 'Sails', text: 'More wind, more speed.', step: .045 },
@@ -20,16 +23,16 @@ globalThis.SlimoFleet = (() => {
   const cost = (s, part, have) => have >= MAX ? 0 : Math.round(sizes[s].price * SHARE[have + 1] * ({ hull: 1, hold: .8, sails: .9, guns: 1.1, crew: .7 })[part] / 50) * 50;
   // The part of your save. s: which one you sail now. own: the sizes you bought. up: what you made better, for each size. hp: how whole it is, 0 to 1.
   const HUES = 8; function clean(raw) {
-    const own = [0, ...[1, 2, 3, 4].filter(n => Array.isArray(raw?.own) && raw.own.includes(n))], up = {}; for (const n of own.slice(1)) { const q = raw?.up?.[n] || {}; up[n] = Object.fromEntries(partIds.map(k => [k, Math.floor(clamp(Number(q[k]) || 0, 0, MAX))])); } const s = own.includes(raw?.s) ? raw.s : 0; return { s, own, up, tro: (Number(raw?.tro) || 0) & 7, g: GU.list(raw?.g, GU.CELLS), d: GU.list(raw?.d, 4), gf: raw?.gf ? 1 : 0, hp: clamp(Number.isFinite(raw?.hp) ? raw.hp : 1, 0, 1), sail: Math.floor(clamp(Number(raw?.sail) || 0, 0, HUES - 1)), flag: Math.floor(clamp(Number(raw?.flag) || 0, 0, HUES - 1)) };
+    const own = [0, ...sizes.map((_, n) => n).slice(1).filter(n => Array.isArray(raw?.own) && raw.own.includes(n))], up = {}; for (const n of own.slice(1)) { const q = raw?.up?.[n] || {}; up[n] = Object.fromEntries(partIds.map(k => [k, Math.floor(clamp(Number(q[k]) || 0, 0, MAX))])); } const s = own.includes(raw?.s) ? raw.s : 0; return { s, own, up, tro: (Number(raw?.tro) || 0) & 7, g: GU.list(raw?.g, GU.CELLS), d: GU.list(raw?.d, 4), gf: raw?.gf ? 1 : 0, hp: clamp(Number.isFinite(raw?.hp) ? raw.hp : 1, 0, 1), sail: Math.floor(clamp(Number(raw?.sail) || 0, 0, HUES - 1)), flag: Math.floor(clamp(Number(raw?.flag) || 0, 0, HUES - 1)) };
   }
-  const SPLIT = [0, .56, .67, .8, .86]; // More cannons than before, so each ball does a little less.
+  const SPLIT = [0, .56, .67, .8, .86, .74, .66, .58]; // More cannons than before, so each ball does a little less.
   function stats(ship, s = ship?.s || 0) {
     const q = sizes[s], u = ship?.up?.[s] || {}, tro = ship?.tro || 0, k = id => (u[id] || 0) * parts[id].step, guns = q.guns ? Math.ceil(q.guns * (.55 + .45 * (u.guns || 0) / MAX)) : 0;
     return { s, hull: Math.round(q.hull * (1 + k('hull')) * (tro & 4 ? 1.1 : 1)), hold: Math.round(q.hold * (1 + k('hold'))), speed: +(q.speed * (1 + k('sails')) * (tro & 2 && s ? 1.06 : 1)).toFixed(3), guns, ball: guns ? Math.round((58 + s * 16) * SPLIT[s] * (1 + k('guns')) * (tro & 1 ? 1.1 : 1)) : 0, reload: +(3 * (1 - k('crew') * .8)).toFixed(2), mend: s ? .004 + .0022 * (u.crew || 0) : 0 };
   }
   const CRASH = 7, RANGE = 62, SHOT = 74, FREE = 6, REST = .035; // REST: how much is mended in a second while the ship lies still.
   // Out: this far from every beach the crew brings the ship to you. Near: closer than this it drops anchor and you row. It stays where you left it.
-  const outFrom = s => sizes[s].L * .8 + 10, near = s => sizes[s].B + 5, S = Math.sin, C = Math.cos, docks = () => W.trade.docks || [], berth = (d, s) => d.berth(sizes[s].L, sizes[s].B), plank = (d, s) => d.world(d.side * (d.half - 1.1), Math.min(d.long - 2, 13 + sizes[s].L));
+  const outFrom = s => sizes[s].L * .8 + 10, near = s => sizes[s].B + 5, S = Math.sin, C = Math.cos, docks = () => W.trade.docks || [], berth = (d, s) => d.berth(sizes[s].L, sizes[s].B), plank = (d, s) => d.world(d.side * (d.half - 1.1), Math.min(d.long - 3, d.from(sizes[s].L, sizes[s].B) + sizes[s].L * .9));
 
   function extend(Realm) {
     return class extends Realm {
@@ -63,7 +66,7 @@ globalThis.SlimoFleet = (() => {
         if (p.boat ? Math.hypot(q.x - p.x, q.z - p.z) > size.L + 12 : !dock || over > 8 || along > 3) return false; let h = q.yaw; if (!this.open(q.x + S(h) * size.L * .9, q.z + C(h) * size.L * .9, 8)) h += Math.PI; Object.assign(p, { x: q.x, z: q.z, vx: 0, vz: 0, kx: 0, kz: 0, air: 0, vy: 0, boat: true, out: true, head: h, moor: null, keel: size, free: this.time + FREE, attack: '', attackTime: 0 }); this.tell(p, { t: 'ship', s: 'aboard', by: dock ? 'pier' : 'rope' }); this.tell(p, { t: 'moved', aim: h, ship: 1 }); this.say('gust', p.x, p.z, { i: p.id, a: 0 }); return true;
       }
       // The pier you could tie it to right now.
-      pier(p) { return this.sailing(p) && this.time > (p.free || 0) ? docks().find(d => { const q = berth(d, p.ship.s); return Math.hypot(q.x - p.x, q.z - p.z) < 58; }) || null : null; }
+      pier(p) { return this.sailing(p) && this.time > (p.free || 0) ? docks().find(d => { const q = berth(d, p.ship.s); return Math.hypot(q.x - p.x, q.z - p.z) < sizes[p.ship.s].L + 34; }) || null : null; }
       tieUp(p) { const d = this.pier(p); if (!d || this.time - (p.lastHit ?? -9) < 2) return false; const q = plank(d, p.ship.s); p.out = false; p.keel = null; p.boat = false; p.moor = { dock: d.id }; Object.assign(p, { x: q.x, z: q.z, vx: 0, vz: 0, kx: 0, kz: 0, air: 0, vy: 0 }); this.tell(p, { t: 'ship', s: 'tied', d: d.id }); this.tell(p, { t: 'moved', aim: p.r || 0, ship: 1 }); this.say('boat', p.x, p.z, { i: p.id, on: 0 }); return true; }
       // Drops anchor here. You sit in the little boat beside it, on the side of the land.
       anchor(p) {
