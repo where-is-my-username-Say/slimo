@@ -197,3 +197,4 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 11.14, 10.44.0: online saves that work.** The server keeps ships, fish, trade, games and maps too; signing in asks which save goes on.
 - [x] **Phase 11.15, 10.45.0: a real deck and a real anchor.** Solid things, stairs, jumping and dodging on board; the windlass lowers the anchor, and only then you and the crew fish.
 - [x] **Phase 11.16, 10.46.0: everybody on board.** Slapping and skills on deck; other players come along freely, or steer with the captain's yes.
+- [x] **Phase 11.17, 10.47.0: auto skills.** Four places at level 20, 40, 60 and 80, three points each; the chosen skill is used by itself while you fight.

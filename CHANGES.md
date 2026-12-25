@@ -1,3 +1,7 @@
+# Auto skills
+
+Four new places over your head in the skill tree open at level 20, 40, 60 and 80 and cost three points each. Put a skill in and it is used by itself while you fight, again as soon as it has recharged. Levels above 60 are now kept when you start the game again.
+
 # Everybody on board
 
 On deck you slap and cast as on land. Beside another player's ship there are two buttons: Come along, always allowed, and Ask to steer, which the captain answers with yes or no. The captain takes the wheel back whenever he likes, and a lent ship always comes back.

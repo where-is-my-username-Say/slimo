@@ -9,7 +9,7 @@ import './slimo-wilds-sets.js'; import './slimo-isle-sets.js'; import './slimo-r
 import './slimo-legend.js';
 import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-carnival.js'; import './slimo-clock.js'; import './slimo-sky.js'; import './slimo-dark.js'; import './slimo-wilds.js'; import './slimo-spice-wreck.js'; import './slimo-salt-honey.js'; import './slimo-canyon-bamboo.js'; import './slimo-thunder-temple.js'; import './slimo-seas.js'; import './slimo-boss.js';import './slimo-ascend.js';
 import './slimo-beasts.js';
-import './slimo-realm.js';
+import './slimo-auto.js'; import './slimo-realm.js';
 import './slimo-solo.js';
 const W = globalThis.SlimoWorld, R = globalThis.SlimoRealm, L = globalThis.SlimoLegend, G = globalThis.SlimoGear, S = globalThis.SlimoSolo, read = f => readFileSync(new URL(f, import.meta.url), 'utf8');
 const seeded = (s = 7) => () => (s = (s * 16807) % 2147483647) / 2147483647;

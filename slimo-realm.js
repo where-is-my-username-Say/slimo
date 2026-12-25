@@ -14,7 +14,7 @@ globalThis.SlimoRealm = (() => {
     storm: { name: 'Storm', color: 0x6fb4ff, might: .015, life: 4, each: '+1.5% damage, +4 health', text: 'Call down the sky.' }, slime: { name: 'Slime', color: 0xffb03c, might: .01, life: 7, each: '+1% damage, +7 health', text: 'Goo tricks.' }, ...globalThis.SlimoAscend.branches
   };
   // Rows from the root up, and how many points the branch needs before each row opens.
-  const ROW_NEEDS = [0, 1, 3, 6, 9], ASC = globalThis.SlimoAscend, MAX_RANK = ASC.RANKS;
+  const AUTO = globalThis.SlimoAuto, ROW_NEEDS = [0, 1, 3, 6, 9], ASC = globalThis.SlimoAscend, MAX_RANK = ASC.RANKS;
   const node = (branch, row, col, after, name, icon, levels, extra = {}) => ({ branch, row, col, after, name, icon, levels, color: branches[branch].color, ...extra });
   const A = (branch, row, col, after, name, icon, cooldown, range, levels) => node(branch, row, col, after, name, icon, levels, { cooldown, range, active: true, world: true });
   const tree = {
@@ -108,9 +108,10 @@ globalThis.SlimoRealm = (() => {
   const age = { titan: 1, gale: 1, legend: 2 }, order = [...treeIds].sort((a, b) => (age[tree[a].branch] || 0) - (age[tree[b].branch] || 0) || tree[a].row - tree[b].row); // A tree comes after the two that open it.
   const extra = hero => Math.floor(Math.min(30, hero.angler || 0) / 3) + Math.min(15, hero.friends || 0);
   function cleanHero(raw) {
-    const level = Math.round(clamp(raw?.level, 1, LEVELS)), hero = { level, skills: {}, relics: {}, look: {}, gear: GEAR.cleanSet(raw?.gear, level) }; if (raw?.angler) hero.angler = Math.floor(clamp(raw.angler, 0, 30)); if (raw?.friends) hero.friends = Math.floor(clamp(raw.friends, 0, 15)); let left = level + extra(hero); // Fishing gives points too, and so does every island that is your friend: slimo-fishing.js, slimo-games.js.
+    const level = Math.round(clamp(raw?.level, 1, LEVELS)), hero = { level, skills: {}, relics: {}, look: {}, gear: GEAR.cleanSet(raw?.gear, level) }; if (raw?.angler) hero.angler = Math.floor(clamp(raw.angler, 0, 30)); if (raw?.friends) hero.friends = Math.floor(clamp(raw.friends, 0, 15)); let left = level + extra(hero); const autos = AUTO?.clean(raw?.auto, level); if (autos) for (const [i, v] of autos.entries()) if (v !== null) { if (left < AUTO.COST) autos[i] = null; else left -= AUTO.COST; } // Fishing gives points too, and so does every island that is your friend: slimo-fishing.js, slimo-games.js.
     // Points are spent row by row, so a made-up build keeps only what the tree allows.
     for (const id of order) { const want = Math.floor(clamp(raw?.skills?.[id], 0, MAX_RANK)); for (let i = 0; i < want && left > 0 && !blocked(hero, id); i++) { hero.skills[id] = (hero.skills[id] || 0) + 1; left--; } }
+    if (autos) { const list = AUTO.clean(autos, level, id => !!skills[id] && hero.skills[id] > 0); if (list) hero.auto = list; }
     for (const id of Object.keys(relics)) { const r = Math.floor(clamp(raw?.relics?.[id], 0, RELIC_MAX)); if (r) hero.relics[id] = r; }
     if (BAKERY.is('meal', raw?.meal)) hero.meal = raw.meal; if (BAKERY.is('drink', raw?.drink)) hero.drink = raw.drink; { const n = Math.floor(clamp(raw?.cakes, 0, BAKERY.CAKES)); if (n) hero.cakes = n; } hero.muts = LEGEND.cleanMuts(raw?.muts, level); if (Object.hasOwn(LEGEND.souls, String(raw?.soul))) hero.soul = String(raw.soul); if (Object.hasOwn(LEGEND.pets, String(raw?.pet))) hero.pet = String(raw.pet);
     for (const [slot, id] of Object.entries(raw?.look || {}).slice(0, 10)) if (/^[a-z]{2,8}$/.test(slot) && (/^[a-z0-9]{1,16}$/.test(id) || Number.isInteger(id) && id >= 0 && id < 12)) hero.look[slot] = id;
@@ -119,7 +120,7 @@ globalThis.SlimoRealm = (() => {
   }
   // Damage and health that come from points alone.
   const gift = (hero, what) => treeIds.reduce((n, id) => n + (hero.skills[id] || 0) * branches[tree[id].branch][what], 0);
-  const spent = (hero, branch) => treeIds.reduce((n, id) => n + (!branch || tree[id].branch === branch ? hero.skills[id] || 0 : 0), 0), points = hero => Math.max(0, hero.level + extra(hero) - spent(hero));
+  const spent = (hero, branch) => treeIds.reduce((n, id) => n + (!branch || tree[id].branch === branch ? hero.skills[id] || 0 : 0), branch || !AUTO ? 0 : AUTO.spent(hero.auto)), points = hero => Math.max(0, hero.level + extra(hero) - spent(hero));
   // Why this node cannot take a point now. Empty when it can. Points left are checked by the caller.
   function blocked(hero, id) {
     const n = tree[id], r = hero.skills[id] || 0; if (!n) return 'No such skill.'; if (r >= MAX_RANK) return 'Fully learned.';
@@ -307,6 +308,14 @@ globalThis.SlimoRealm = (() => {
     useSkill(p, key, to, again) {
       const r = this.castSkill(p, key, to); if (r.ok) p.waiting = null; else if (!again && !r.why && this.active(p) && (p.cool[key] || 0) - this.time < BUFFER) p.waiting = { key, to, until: this.time + BUFFER }; return r;
     }
+    // Auto skills: used by themselves while you fight. Fighting means that a monster is after you, or that you hit it. Never a monster that does
+    // not know about you, never in town, and never in the middle of a slap: that one is finished first. One after the other, so each can be seen.
+    tickAuto(p) {
+      if (this.time < (p.autoAt || 0)) return; p.autoAt = this.time + .1; if (!this.alive(p) || !this.active(p) || p.boat || p.waiting || p.leap || p.beam || p.dashTime > 0 || W.inTown(p.x, p.z)) { p.autoFrom = 0; return; }
+      const foes = this.near(p.x, p.z, 16).filter(m => m.hp > 0 && m.state !== 'return' && (m.state === 'chase' || m.hitBy?.has(p.id))).sort((a, b) => far(a, p) - far(b, p)), m = foes[0]; if (!m) { p.autoFrom = 0; return; } const d = far(m, p);
+      const key = AUTO.next(p.hero.auto, id => (p.cool[id] || 0) <= this.time && d <= Math.max(skills[id].range || 0, 5.5) + (m.size || 1) * .5); if (!key) { p.autoFrom = 0; return; } p.autoFrom ||= this.time; if (p.attack && this.time - p.autoFrom < .7) return;
+      const r = this.castSkill(p, key, { x: m.x, z: m.z }); if (r.ok) { p.autoFrom = 0; p.autoAt = this.time + .55; } else p.autoAt = this.time + .25;
+    }
     castSkill(p, key, to) {
       const it = skills[key], rank = p.hero.skills[key]; if (!it || !rank) return { ok: false, why: 'You have not learned that yet.' };
       if (!this.active(p) || p.stun > .05 || p.leap || p.beam || p.suplex) return { ok: false, why: '' };
@@ -368,7 +377,7 @@ globalThis.SlimoRealm = (() => {
     // -------------------------------------------------------- one step of the world
     tick(dt, now = Date.now()) {
       dt = clamp(dt, 0, .05); if (!dt) return; super.tick(dt, now);
-      for (const p of this.players.values()) if (p.joined) this.tickHero(p, dt);
+      for (const p of this.players.values()) if (p.joined) { this.tickHero(p, dt); if (p.hero.auto) this.tickAuto(p); }
       const due = this.later.filter(q => q.at <= this.time); this.later = this.later.filter(q => q.at > this.time); for (const q of due) q.run(); // Taken out first, because running one may add another.
       this.tickFields(dt); this.tickShots(dt); this.tickClones(dt); this.tickMonsters(dt); this.tickDrops(dt); const people = [...this.players.values()].filter(p => p.joined); this.tickChests(people); this.tickEvents(people); if (this.swarm && this.time > this.swarm.until) { this.swarm = null; this.monsters = this.monsters.filter(m => !m.swarm); }
     }

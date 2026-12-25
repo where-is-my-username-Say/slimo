@@ -5,7 +5,7 @@ import './slimo-network.js';
 import './slimo-meadow-combat.js';
 import './slimo-wilds-sets.js'; import './slimo-isle-sets.js'; import './slimo-recipes.js'; import './slimo-gear.js';
 import './slimo-bakery.js';
-import './slimo-legend.js';
+import './slimo-auto.js'; import './slimo-legend.js';
 import './slimo-secrets.js';
 import './slimo-games.js'; import './slimo-plays.js';
 import './slimo-fights.js';
