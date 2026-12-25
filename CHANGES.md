@@ -1,3 +1,7 @@
+# Gift links
+
+A gift can come as a link now. Open it and the gift is yours, with or without an account. A link works once.
+
 # New sounds
 
 Every sound is new and made from real recordings: slaps, spit, hits, wings, coins, chickens, doors, bells, rain and wind. Each has several takes, so it never sounds the same twice. Many moves and boss attacks that were silent can be heard now, and the films have their own, bigger sounds. Gear from the Tallest Island drops at its right level.

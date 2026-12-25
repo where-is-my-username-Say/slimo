@@ -162,7 +162,7 @@
   function replace(next) { if (mode !== 'lobby') leave(); STORE.write(SAVE_KEY + '.before', save); save = next; store(); applyLook(); draw(); globalThis.SlimoLand?.refresh(); }
   // First press reads the code and says what is in it. The second one replaces your save.
   async function loadCode() {
-    const b = $('saveLoad');
+    if (globalThis.SlimoGiftsUI?.paste(codeBox.value)) { codeBox.value = ''; note('Opening your gift…'); return; } const b = $('saveLoad');
     if (waiting) { const next = waiting; waiting = null; b.textContent = 'Load code'; replace(next); codeBox.value = ''; note('Done. You now have: ' + tell(save) + '.'); playSound('upgrade'); return; }
     if (!codeBox.value.trim()) { try { codeBox.value = await navigator.clipboard.readText(); } catch {} if (!codeBox.value.trim()) { codeBox.focus(); return note('Paste your code in the box first.'); } }
     try { waiting = SOLO.readSave(await STORE.decode(codeBox.value)); } catch (e) { return note(e.message); }

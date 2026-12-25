@@ -61,6 +61,7 @@ export class SlimoAccounts extends DurableObject {
     this.run('CREATE TABLE IF NOT EXISTS duels(id TEXT PRIMARY KEY, room TEXT, host TEXT, guest TEXT, expires INTEGER)');
     this.run('CREATE TABLE IF NOT EXISTS saves(player TEXT PRIMARY KEY, value TEXT NOT NULL, rev INTEGER NOT NULL, at INTEGER NOT NULL, old TEXT)');
     this.run('CREATE TABLE IF NOT EXISTS gifts(id TEXT PRIMARY KEY, player TEXT NOT NULL, value TEXT NOT NULL, at INTEGER NOT NULL, taken INTEGER NOT NULL DEFAULT 0)');
+    if(!this.run('SELECT name FROM pragma_table_info(?)','players').toArray().some(c=>c.name==='seen')) this.run('ALTER TABLE players ADD COLUMN seen INTEGER NOT NULL DEFAULT 0');
     this.run('CREATE INDEX IF NOT EXISTS gifts_player ON gifts(player,taken)');
     this.run('CREATE TABLE IF NOT EXISTS scores(board TEXT, player TEXT, value REAL NOT NULL, sure INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(board,player))');
     this.run('CREATE INDEX IF NOT EXISTS scores_best ON scores(board,value)');
@@ -170,6 +171,18 @@ export class SlimoAccounts extends DurableObject {
     const session = await this.session(req);
     const p = session && this.player(session.id);
     if(get && path === '/api/slimo/session') return json({profile:this.summary(p)});
+    // A gift link works for everybody who has it, signed in or not, and only once.
+    if(post && path === '/api/slimo/gifts/open') {
+      const {code} = await body(req);
+      if(!/^[a-f0-9]{20}$/.test(code||'')) fail('That is not a gift link.',404);
+      return this.store.transactionSync(()=>{
+        const row = this.one("SELECT value,taken FROM gifts WHERE id=? AND player='link'",code);
+        if(!row) fail('That is not a gift link.',404);
+        if(row.taken) fail('This gift was already opened.',409);
+        this.run('UPDATE gifts SET taken=1 WHERE id=?',code);
+        return json({gift:JSON.parse(row.value)});
+      });
+    }
     if(!p) fail('Sign in to continue.',401);
     if(post && path === '/api/slimo/logout') {
       this.run('DELETE FROM vault WHERE key=?','session:'+await hash(readCookie(req,'slimo_session')));
@@ -215,6 +228,7 @@ export class SlimoAccounts extends DurableObject {
       return json({profile:this.summary(this.player(p.id))});
     }
     if(get && path === '/api/slimo/social') {
+      if(Date.now()-p.seen>20000) this.run('UPDATE players SET seen=? WHERE id=?',Date.now(),p.id);
       const friends = this.run('SELECT p.username,p.owner FROM players p JOIN friends f ON f.friend=p.id WHERE f.player=? ORDER BY p.username LIMIT 100',p.id).toArray();
       const notifications = this.run('SELECT n.id,n.kind,n.room,p.username FROM notifications n JOIN players p ON p.id=n.sender WHERE n.recipient=? AND n.created>? ORDER BY n.created DESC LIMIT 30',p.id,Date.now()-86400000).toArray();
       return json({profile:this.summary(p),friends,notifications,gifts:this.one('SELECT COUNT(*) AS n FROM gifts WHERE player=? AND taken=0',p.id).n});
@@ -233,18 +247,19 @@ export class SlimoAccounts extends DurableObject {
       if(p.owner !== 1) fail('Only the owner can do that.',403);
       if(get && path === '/api/slimo/admin/players') {
         const q = (new URL(req.url).searchParams.get('q') || '').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,16);
-        const players = this.run('SELECT p.username,s.value,s.at FROM players p LEFT JOIN saves s ON s.player=p.id WHERE p.username IS NOT NULL AND instr(p.username,?)>0 ORDER BY (p.username=?) DESC, s.at DESC, p.username LIMIT 12',q,q).toArray().map(r=>{ let v = null; try { v = r.value && JSON.parse(r.value); } catch {} return {name:r.username,level:v?.world?.level || 0,coins:v?.coins || 0}; });
-        const sent = this.run('SELECT p.username,g.value,g.at,g.taken FROM gifts g JOIN players p ON p.id=g.player ORDER BY g.at DESC LIMIT 12').toArray().map(r=>({to:r.username,gift:JSON.parse(r.value),at:r.at,taken:!!r.taken}));
+        const players = this.run('SELECT p.username,p.seen,s.value,s.at FROM players p LEFT JOIN saves s ON s.player=p.id WHERE p.username IS NOT NULL AND instr(p.username,?)>0 ORDER BY (p.username=?) DESC, p.seen DESC, s.at DESC, p.username LIMIT 12',q,q).toArray().map(r=>{ let v = null; try { v = r.value && JSON.parse(r.value); } catch {} return {name:r.username,level:v?.world?.level || 0,coins:v?.coins || 0,on:Date.now()-r.seen<40000}; });
+        const sent = this.run('SELECT p.username,g.value,g.at,g.taken FROM gifts g LEFT JOIN players p ON p.id=g.player ORDER BY g.at DESC LIMIT 12').toArray().map(r=>({to:r.username || 'Gift link',gift:JSON.parse(r.value),at:r.at,taken:!!r.taken}));
         return json({players,sent});
       }
       if(post && path === '/api/slimo/admin/gift') {
-        const target = this.one('SELECT id,username FROM players WHERE username=?',String(data.username||'').toLowerCase()), gift = globalThis.SlimoGifts.clean(data.gift);
+        const target = data.link===true ? {id:'link',username:''} : this.one('SELECT id,username FROM players WHERE username=?',String(data.username||'').toLowerCase()), gift = globalThis.SlimoGifts.clean(data.gift);
         if(!target) fail('That player could not be found.',404);
         if(!gift) fail('That gift is not valid.');
-        if(this.one('SELECT COUNT(*) AS n FROM gifts WHERE player=? AND taken=0',target.id).n>=50) fail('That player still has 50 gifts waiting.',409);
-        this.run('INSERT INTO gifts(id,player,value,at) VALUES(?,?,?,?)',opaque(),target.id,JSON.stringify(gift),Date.now());
+        if(this.one('SELECT COUNT(*) AS n FROM gifts WHERE player=? AND taken=0',target.id).n>=(data.link===true?500:50)) fail('Too many gifts are still waiting.',409);
+        const code = data.link===true ? opaque().slice(0,20) : opaque();
+        this.run('INSERT INTO gifts(id,player,value,at) VALUES(?,?,?,?)',code,target.id,JSON.stringify(gift),Date.now());
         this.run('DELETE FROM gifts WHERE taken=1 AND at<?',Date.now()-90*86400000);
-        return json({ok:true,to:target.username});
+        return json(data.link===true ? {ok:true,code} : {ok:true,to:target.username});
       }
       fail('Unknown account endpoint.',404);
     }

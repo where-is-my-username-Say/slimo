@@ -203,3 +203,4 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 11.20, 10.48.1: the Saffra film plays once.** What you have already seen stays in the save.
 - [x] **Phase 11.21, 10.49.0: the Tallest Island.** Far in the east: four steps, levels 90 to 120, and a wave that breaks every ship but the biggest.
 - [x] **Phase 11.22, 10.50.0: new sounds and the gift box.** Every sound made new from real recordings, and gifts from the owner to any player.
+- [x] **Phase 11.23, 10.50.1: gift links.** A gift for somebody who is not signed in, and who is online.
