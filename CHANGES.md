@@ -1,3 +1,7 @@
+# 10.48.0 Every boss has its own song
+
+Twenty-five boss songs, one for every place: the same drums and the same shaker under all of them, and a tune, a key and instruments that fit the land. The magma boss keeps the song it had.
+
 # Auto skills from your buttons
 
 Auto skills now offer only the skills you have on your buttons. The button of an auto skill carries a small mark. Take a skill off your buttons and its auto place is empty again.
