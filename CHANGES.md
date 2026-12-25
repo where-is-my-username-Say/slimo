@@ -1,3 +1,7 @@
+# Reload button
+
+A small button in the main menu saves and reloads the game, so a new version is there at once.
+
 # Whole sets
 
 A gift can be a whole armour set now.

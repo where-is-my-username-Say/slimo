@@ -526,7 +526,7 @@
   $('goWardrobe').onclick = () => show('wardrobe');
   $('goQuests').onclick = () => show('quests');
   $('homeBack').onclick = () => { playSound('back'); show('home'); };
-  $('homeSettings').onclick = () => $('openSet').click();
+  $('homeSettings').onclick = () => $('openSet').click(); $('homeReload').onclick = () => { store(); $('homeReload').disabled = true; location.reload(); }; // The save is written first.
   $('signInChip').onclick = openGate;
   $('gateSolo').onclick = () => { $('accountGate').hidden = true; $('homeBack').hidden ? $('goRoad').focus() : $('homeBack').focus(); };
   $('roadFight').onclick = () => startRoad(selected);

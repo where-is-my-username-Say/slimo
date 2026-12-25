@@ -291,3 +291,9 @@ body:has(#accountGate:not([hidden])) #lobby { visibility: hidden; }
 .gift-row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13px; }
 .gift-whole { grid-column: 1 / -1; }
 #giftOverlay .gift-items { max-height: 260px; }
+
+/* An upright phone: every button of the top row stays on the screen. */
+@media (orientation: portrait) and (max-width: 520px) {
+  .home-bar #levelChip { display: none; }
+  .home-bar .screen-btn, .home-bar #homeSettings { flex: 0 0 40px; width: 40px; min-width: 40px; padding: 0 !important; justify-content: center; }
+}
