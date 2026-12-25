@@ -82,6 +82,7 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-crew-ui.js` - your crew at the rail with rods when you tell them to fish.
 - `slimo-yard-ui.js`, `slimo-yard.css` - the page of the shipyard: the ship that floats and turns, the row of ships, what she can do.
 - `slimo-deckhands.js` - the people on ships: finds free planks between masts, barrels and cannons, and keeps them on the deck while the ship rolls.
+- `slimo-world-relay.js` - runs on Cloudflare: hands packets between a world and the friends in it, so it also works on mobile data. Browser side: `slimo-realm-net.js`.
 - `slimo-garage.js` - the garages at the piers with their rolling doors, the ramp in the side of every ship, and packages that are sold one by one.
 - `slimo-wagon.js` - the big wagon with crates in three layers, more wagons behind it.
 - `slimo-trade.js` - orders, the cart and its packages, robbers, pay. Rules only. `slimo-trade-ui.js` - the trading house, the harbour, the depots, their workers, the boards and everything you see while you carry an order. Where they stand is in `slimo-world.js` (`trade`).

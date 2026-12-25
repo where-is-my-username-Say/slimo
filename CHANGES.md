@@ -1,3 +1,7 @@
+# Friends can join again
+
+Joining a friend no longer needs a direct line between two phones, which most mobile networks forbid. It goes over the game server now. And a world no longer stands still when a friend comes in while you read something.
+
 # Crews stand on the deck
 
 On your ship, on the trade ships, on the fishing boats and on the one at the big pier the people stand on the planks and lean with the ship. They no longer float, sink in or walk through masts and barrels. When they fish, they stand at the rail.

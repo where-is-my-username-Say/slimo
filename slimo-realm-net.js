@@ -52,7 +52,7 @@ globalThis.SlimoRealmNet = (() => {
       else if (m.t === 'emote') { if (m.key === 'playSlap') { this.realm.startMove(p, 'slap'); return; } const n = m.key === 'random' ? 1 + Math.floor(Math.random() * 5) : EMOTES.indexOf(m.key); if (n < 0 || n > 5) return; p.emote = p.emote === n ? 0 : n; p.emoteAge = 0; p.emoteUntil = EMOTE_MS[p.emote] ? Date.now() + EMOTE_MS[p.emote] : 0; }
     }
     run() { // Keeps real time even when the browser slows the timer down.
-      const now = performance.now(), gone = Math.min(1, (now - this.last) / 1000); this.last = now; if (this.paused) return; const alone = this.size < 2; this.debt += gone * (alone ? this.pace() : 1);
+      const now = performance.now(), gone = Math.min(1, (now - this.last) / 1000); this.last = now; const alone = this.size < 2; if (this.paused && alone) return; /* With friends inside it never stops, also when you were reading something as they came in. */ this.debt += gone * (alone ? this.pace() : 1);
       let steps = 0; while (this.debt >= .05 && steps++ < 20) { this.debt -= .05; this.realm.tick(.05, Date.now()); } if (steps) this.share(steps);
     }
     share(steps = 1) { // The beat counts steps of 50 ms, so receivers can tell when this really happened.
@@ -81,13 +81,29 @@ globalThis.SlimoRealmNet = (() => {
   const loadPeer = () => library ||= new Promise((ok, no) => { if (globalThis.Peer) return ok(); const s = document.createElement('script'); s.src = './peerjs-v1.5.5.min.js'; s.onload = ok; s.onerror = () => { library = null; no(Error('The friend connection could not load. Check your internet and try again.')); }; document.head.append(s); });
   const SPARE = 'B', named = id => 'slimo-world-' + id, why = e => e?.type === 'peer-unavailable' ? 'No open world has that code. Ask your friend to check it.' : ['network', 'server-error', 'socket-error', 'browser-incompatible'].includes(e?.type) ? 'Could not reach the friend service. Check your internet and try again.' : e?.message || 'The connection failed.';
   const ICE = { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] } };
-  // Opens your running world to friends and returns the code. Devices on one Wi-Fi talk to each other directly.
+  // The way over our own server (slimo-world-relay.js). It works on every network, also where two phones cannot reach each other.
+  // Everything for all friends goes out in one bundle each beat: [kind, friend, length, bytes]. kind 0: text, 1: bytes, 2: came or left.
+  let codes = null, words = null; const NOBODY = 4004, TAKEN = 4009, FULL = 4010, text = { encode: s => (codes ||= new TextEncoder()).encode(s) }, plain = { decode: b => (words ||= new TextDecoder()).decode(b) }, base = () => { const u = new URL(typeof slimoWorker === 'string' ? slimoWorker : 'https://slimo-meadow.balochnajool.workers.dev'); u.protocol = u.protocol === 'https:' ? 'wss:' : 'ws:'; return u; };
+  const relayTo = (id, role, key = '') => { const u = base(); u.pathname = '/world/' + id; u.searchParams.set('role', role); if (key) u.searchParams.set('key', key); const ws = new WebSocket(u); ws.binaryType = 'arraybuffer'; return ws; };
+  function host(mine, id, key) {
+    const seats = new Map(); let ws = null, out = [], size = 0, due = 0, dead = false, tries = 0, ready = null; const over = { destroy() { dead = true; clearTimeout(due); try { put(2, 255, ''); flush(); ws?.close(1000); } catch {} for (const s of seats.values()) s.leave(); seats.clear(); }, relay: true };
+    const flush = () => { due = 0; if (!out.length) return; const all = new Uint8Array(size); let o = 0; for (const p of out) { all.set(p, o); o += p.length; } out = []; size = 0; if (ws?.readyState === 1) ws.send(all); };
+    const put = (kind, to, data) => { const body = typeof data === 'string' ? text.encode(data) : data instanceof ArrayBuffer ? new Uint8Array(data) : new Uint8Array(data.buffer, data.byteOffset, data.byteLength), p = new Uint8Array(6 + body.length); p[0] = kind; p[1] = to; new DataView(p.buffer).setUint32(2, body.length); p.set(body, 6); out.push(p); size += p.length; if (size > 400000) flush(); else due ||= setTimeout(flush, 0); };
+    const seat = to => { seats.get(to)?.leave(); seats.set(to, mine.seat(data => { if (ws?.readyState !== 1 || ws.bufferedAmount > 160000 && typeof data !== 'string') return; put(typeof data === 'string' ? 0 : 1, to, data); })); };
+    const start = () => { const now = ws = relayTo(id, 'host', key); now.onmessage = e => {
+      const v = new DataView(e.data); for (let o = 0; o + 6 <= e.data.byteLength;) { const kind = v.getUint8(o), from = v.getUint8(o + 1), n = v.getUint32(o + 2), body = e.data.slice(o + 6, o + 6 + n); o += 6 + n; if (kind === 2) { const what = plain.decode(body); if (from === 255) { tries = 0; ready?.ok(over); ready = null; } else if (what === '1') { if (!seats.has(from)) seat(from); } else { seats.get(from)?.leave(); seats.delete(from); } } else seats.get(from)?.take(kind ? body : plain.decode(body)); }
+    }; now.onclose = e => { if (dead || ws !== now) return; if (ready) { dead = true; ready.no(Object.assign(Error('The friend service did not answer. Try again in a moment.'), { type: e.code === TAKEN ? 'unavailable-id' : 'relay' })); ready = null; return; } if (room !== mine) return; setTimeout(() => { if (!dead) start(); }, Math.min(4000, 250 * 2 ** tries++)); }; };
+    return new Promise((ok, no) => { const timer = setTimeout(() => { if (ready) { ready = null; over.destroy(); no(Object.assign(Error('The friend service did not answer. Try again in a moment.'), { type: 'relay' })); } }, 9000); ready = { ok: v => { clearTimeout(timer); ok(v); }, no: v => { clearTimeout(timer); no(v); } }; start(); });
+  }
+  // Opens your running world to friends and returns the code.
   // Given a code, it takes over that one: the friend next in line does this when the host is gone.
   async function invite(keep) {
-    if (!room) throw Error('Enter your world first.'); if (code) return code; await loadPeer(); const mine = room;
+    if (!room) throw Error('Enter your world first.'); if (code) return code; const mine = room, key = Array.from(crypto.getRandomValues(new Uint8Array(12)), n => LETTERS[n % LETTERS.length]).join(''); let direct = false;
     for (let tries = 0; tries < 3; tries++) {
       const id = keep ? keep + (tries ? SPARE : '') : Array.from(crypto.getRandomValues(new Uint8Array(5)), n => LETTERS[n % LETTERS.length]).join('');
       try {
+        if (!direct) { const p = await host(mine, id, key).catch(e => { if (e.type === 'relay') direct = true; else throw e; }); if (p) { if (room !== mine) { p.destroy(); throw Error('That world was closed.'); } peer = p; return code = keep || id; } }
+        await loadPeer(); // Our server cannot be reached: phones and computers talk to each other directly, where the network lets them.
         const p = await new Promise((ok, no) => { const q = new Peer(named(id), ICE), timer = setTimeout(() => { q.destroy(); no(Error('The friend service did not answer. Try again in a moment.')); }, 12000); q.on('open', () => { clearTimeout(timer); ok(q); }); q.on('error', e => { clearTimeout(timer); if (!q.open) { q.destroy(); no(e); } }); });
         if (room !== mine) { p.destroy(); throw Error('That world was closed.'); } peer = p; code = keep || id; p.on('connection', link => welcome(mine, link)); p.on('disconnected', () => { if (peer === p && !p.destroyed) setTimeout(() => { try { p.reconnect(); } catch {} }, 1500); }); return code;
       } catch (e) { if (e.type !== 'unavailable-id') throw Error(why(e)); }
@@ -101,6 +117,15 @@ globalThis.SlimoRealmNet = (() => {
   }
   // Looks for the world under its code, then under the spare name a new host uses while the old one is still listed.
   function joinWorld(text, wait = 15000, spare = false) {
+    const pipe = new Pipe(), id = clean(text, 12).toUpperCase().replace(/[^A-Z0-9]/g, ''); let ws = null, second = null, left = false; pipe.onleave = () => { left = true; try { ws?.close(1000); second?.close(); } catch {} };
+    const stop = (why, gone = false) => { if (left || pipe.readyState === 3) return; pipe.reason = why; pipe.gone = gone; pipe.close(); };
+    // Not on our server: the old way, from one to the other.
+    const other = () => { if (left) return; second = joinDirect(text, wait, spare); second.addEventListener('open', () => { pipe.out = data => second.send(data); pipe.open(); }); second.addEventListener('message', e => pipe.take(e.data)); second.addEventListener('close', () => stop(second.reason, second.gone)); };
+    const go = name => { let opened = false; const now = ws = relayTo(name, 'friend'), timer = setTimeout(() => { if (!opened) { now.onclose = null; now.close(); other(); } }, 8000); now.onmessage = e => { if (opened) return pipe.take(e.data); opened = true; clearTimeout(timer); pipe.out = data => { if (now.readyState === 1 && (typeof data === 'string' || now.bufferedAmount < 60000)) now.send(data); }; pipe.open(); }; // Its first word: you are in.
+      now.onclose = e => { clearTimeout(timer); if (left) return; if (e.code === NOBODY) { if (name === id && !spare) go(id + SPARE); else stop('No open world has that code. Ask your friend to check it.', true); } else if (e.code === FULL) stop('This world is full.'); else if (opened) stop(e.code === 4001 ? 'Your friend closed the world.' : 'The connection to your friend was lost.', e.code === 4001); else other(); }; };
+    setTimeout(() => go(id + (spare ? SPARE : '')), 0); return pipe;
+  }
+  function joinDirect(text, wait = 15000, spare = false) {
     const pipe = new Pipe(), id = clean(text, 12).toUpperCase().replace(/[^A-Z0-9]/g, ''); let mine = null; const both = !spare;
     const fail = e => { if (pipe.readyState === 3) return; pipe.reason = why(e); pipe.gone = e?.type === 'peer-unavailable'; pipe.close(); };
     loadPeer().then(() => { mine = new Peer(ICE); const timer = setTimeout(() => fail(Error('Your friend’s world did not answer. Their game must stay open.')), wait), call = () => { const link = mine.connect(named(id + (spare ? SPARE : '')), { serialization: 'raw', reliable: true }); link.on('open', () => { clearTimeout(timer); pipe.out = data => { if (link.open) link.send(data); }; pipe.open(); }); link.on('data', async data => pipe.take(data instanceof Blob ? await data.arrayBuffer() : data)); link.on('close', () => fail(Error('Your friend closed the world.'))); link.on('error', fail); link.on('iceStateChanged', s => { if (s === 'failed') fail(Error('The connection to your friend was lost.')); }); };

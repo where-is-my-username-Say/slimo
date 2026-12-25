@@ -3,6 +3,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { serveLiveClient } from './slimo-live-client.generated.js';
 export { DuelRelay } from './slimo-duel-relay.js';
+export { WorldRelay } from './slimo-world-relay.js';
 const PROTOCOL=42, DUEL_PROTOCOL=8, CAP=50; // The same numbers as in slimo-world.js and worker.js. server.test.mjs compares them.
 const cors={ 'Access-Control-Allow-Origin':'*', 'Access-Control-Allow-Methods':'GET, OPTIONS', 'Content-Type':'application/json' };
 const response=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:cors});
@@ -21,6 +22,13 @@ export default {
     const u=new URL(req.url), origin=req.headers.get('Origin');
     if(u.pathname==='/health')return response({ok:true,service:'slimo-meadow',protocol:PROTOCOL,duelProtocol:DUEL_PROTOCOL,maxPlayers:CAP});
     if(u.pathname==='/api/slimo/play'||u.pathname.startsWith('/api/slimo/play/'))return serveLiveClient(req);
+    // Friends in your world: slimo-world-relay.js. The website and the Android app may use it.
+    if(u.pathname.startsWith('/world/')){
+      const code=u.pathname.slice(7).toUpperCase();
+      if(!/^[A-Z0-9]{4,9}$/.test(code)||req.headers.get('Upgrade')?.toLowerCase()!=='websocket')return response({error:'Not found'},404);
+      if(![env.SLIMO_ORIGIN,'https://appassets.androidplatform.net'].includes(origin))return response({error:'Origin is not allowed'},403);
+      return env.WORLD_RELAY.getByName(code,{locationHint:env.MEADOW_REGION||'me'}).fetch(req);
+    }
     const accounts=env.ACCOUNTS.getByName('slimo-accounts');
     if(u.pathname.startsWith('/internal/'))return response({error:'Not found'},404);
     if(u.pathname.startsWith('/api/slimo/'))return accounts.fetch(req);

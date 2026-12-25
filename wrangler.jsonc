@@ -13,11 +13,13 @@
     "bindings": [
       { "name": "GAME_ROOM", "class_name": "GameRoom" },
       { "name": "ACCOUNTS", "class_name": "SlimoAccounts" },
-      { "name": "DUEL_RELAY", "class_name": "DuelRelay" }
+      { "name": "DUEL_RELAY", "class_name": "DuelRelay" },
+      { "name": "WORLD_RELAY", "class_name": "WorldRelay" }
     ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["GameRoom", "SlimoAccounts"] },
-    { "tag": "v2", "new_sqlite_classes": ["DuelRelay"] }
+    { "tag": "v2", "new_sqlite_classes": ["DuelRelay"] },
+    { "tag": "v3", "new_sqlite_classes": ["WorldRelay"] }
   ]
 }
