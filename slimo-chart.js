@@ -35,7 +35,7 @@ globalThis.SlimoChart = (() => {
     if (globalThis.SlimoRuins && CIN?.F.on !== 'lastnote') { const want = live() && !CIN?.on /* the old films show the old city */ && T0.broken(hero().tale); if (want !== SlimoRuins.on) SlimoRuins.set(want); }
     if (step() === 4 && (hero().jk?.road || 0) >= 9) { hero().tale = { s: 5 }; store(); }
     // The film of the last percent is big. It is fetched while you still fight for it.
-    if (performance.now() > G.near) { G.near = performance.now() + 1500; const A = globalThis.SlimoMaestro?.arena, p = me(), d = A && p && live() && T0.S.open && !hero().tale ? Math.hypot(p.x - A.x, p.z - A.z) : 1e9; if (d < 140) { G.warm = true; void globalThis.SlimoSnowCast?.load(); globalThis.SlimoTsar?.ready(); } else if (G.warm && d > 400 && !CIN?.on) { G.warm = false; globalThis.SlimoSnowCast?.free(); globalThis.SlimoTsar?.free(); } }
+    if (performance.now() > G.near) { G.near = performance.now() + 1500; const A = globalThis.SlimoMaestro?.arena, p = me(), d = A && p && live() && T0.S.open && !hero().tale ? Math.hypot(p.x - A.x, p.z - A.z) : 1e9; if (d < 140) { G.warm = true; void globalThis.SlimoSnowCast?.load(); globalThis.SlimoTsar?.ready(); void globalThis.SlimoFilmSound?.load('lastnote'); } else if (G.warm && d > 400 && !CIN?.on) { G.warm = false; globalThis.SlimoSnowCast?.free(); globalThis.SlimoTsar?.free(); } }
   }
   const mayGo = () => !T0.S.open || step() >= 4 || (hero().jk?.road || 0) >= 1;
   function shut(j) { if (mayGo()) return false; if (j.x < -2330 && performance.now() > G.shut) { G.shut = performance.now() + 20000; toast('No chart shows what is behind this water. You turn around.'); } return true; }

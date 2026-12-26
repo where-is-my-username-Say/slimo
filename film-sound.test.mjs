@@ -1,0 +1,28 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, existsSync, statSync } from 'node:fs'; import vm from 'node:vm';
+const file = f => new URL('./' + f, import.meta.url), text = f => readFileSync(file(f), 'utf8');
+// A desk without a loudspeaker: it only writes down what is started and stopped.
+function desk() {
+  const log = [], par = v => ({ value: v, setValueAtTime(x) { this.value = x; }, setTargetAtTime(x) { this.value = x; }, cancelScheduledValues() {} }), node = o => ({ connect(n) { return n; }, disconnect() { this.off = true; }, ...o });
+  const ctx = { state: 'running', currentTime: 0, sampleRate: 8000, createGain: () => node({ gain: par(1) }), createBiquadFilter: () => node({ frequency: par(1), Q: par(1) }), createPanner: () => node({ positionX: par(0), positionY: par(0), positionZ: par(0) }), createConvolver: () => node({}), createWaveShaper: () => node({}), createAnalyser: () => node({ getByteTimeDomainData: a => a.fill(128) }), createDynamicsCompressor: () => node({ threshold: par(0), knee: par(0), ratio: par(0), attack: par(0), release: par(0) }), createBuffer: (c, n) => ({ duration: n / 8000, getChannelData: () => new Float32Array(n) }), createBufferSource() { const s = node({ playbackRate: par(1), start(t, from) { log.push(['start', s.buffer.name, t, from]); s.live = true; }, stop(t) { log.push(['stop', s.buffer.name, t]); s.live = false; } }); return s; } };
+  const g = { audio: { ctx, master: node({}), buffers: new Map(), loading: new Map() }, settings: { vol: 1, sfx: 1, music: 1, voice: 1, jet: 1 }, matchMedia: () => ({ matches: true }), camera: { matrixWorldInverse: { elements: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] } }, setTimeout: f => f(), loadAudioClip: () => Promise.resolve(null), Math, Set, Map, Uint8Array, Float32Array, Promise, Object, console }; g.globalThis = g; vm.runInNewContext(text('slimo-film-sound.js'), g); const D = g.SlimoFilmSound;
+  D.add('x', { events: [{ t: 2, clip: 'hit', bus: 'blast', v: 1 }, { t: 1, clip: 'word1', bus: 'voice' }, { t: 1.5, clip: 'word2', bus: 'voice' }], beds: [{ clip: 'wind', bus: 'room', a: 0, b: 3, v: () => .5 }], place: () => 'p', halls: { p: [.2, 2000, []] } }); for (const [n, d] of [['hit', 1], ['word1', 2], ['word2', 1], ['wind', 5]]) g.audio.buffers.set(n, { name: n, duration: d }); return { D, log, ctx, g };
+}
+test('a sound is asked for once, on its second, also when the picture jumps', () => {
+  const { D, log, ctx } = desk(); assert.ok(D.start('x')); for (let s = 0; s < 4; s += .05) { ctx.currentTime = s; D.frame(s); } const hits = log.filter(q => q[0] === 'start' && q[1] === 'hit'); assert.equal(hits.length, 1); assert.ok(Math.abs(hits[0][2] - 2) < 1e-6, 'on the second itself: ' + hits[0][2]); assert.equal(log.filter(q => q[0] === 'start' && q[1] === 'wind').length, 1); assert.ok(log.some(q => q[0] === 'stop' && q[1] === 'wind'));
+});
+test('only one voice at a time, and the rest steps back for it', () => {
+  const { D, log, ctx } = desk(); D.start('x'); for (let s = 0; s < 1.6; s += .05) { ctx.currentTime = s; D.frame(s); } assert.ok(log.some(q => q[0] === 'stop' && q[1] === 'word1'), 'the first one ends when the second begins'); for (const id of ['room', 'music', 'engine']) assert.ok(D.DUCK[id] < .7);
+});
+test('skipping ends everything that is heard', () => {
+  const { D, log, ctx } = desk(); D.start('x'); for (let s = 0; s < 2.1; s += .05) { ctx.currentTime = s; D.frame(s); } const n = D.S.live.size, before = log.filter(q => q[0] === 'stop').length; assert.ok(n >= 2); D.stop(); assert.equal(D.S.live.size, 0); assert.equal(D.on, null); assert.equal(log.filter(q => q[0] === 'stop').length - before, n); D.stop(); D.frame(2.2); assert.equal(D.S.live.size, 0);
+});
+const SH = (() => { const g = { Math, console }; g.globalThis = g; vm.runInNewContext(text('slimo-shock.js'), g); return g.SlimoShock; })();
+test('the lens gets one blow, 36 thousandths after the front, and then rests', () => {
+  let best = 0, at = 0; for (let k = 0; k < 1; k += .002) { const b = SH.lens(k).back; if (b > best) { best = b; at = k; } } assert.ok(Math.abs(at - .036) < .012, 'strongest at ' + at); const size = (a, b) => { let m = 0; for (let k = a; k < b; k += .01) { const l = SH.lens(k); m = Math.max(m, Math.abs(l.up), Math.abs(l.side), Math.abs(l.tilt)); } return m; }; assert.ok(size(.2, 1) > size(1.5, 2.5) && size(1.5, 2.5) > size(3.5, 4.5)); assert.equal(size(6.6, 9) < .001, true); const z = SH.lens(-1); assert.ok(!z.back && !z.bend && !z.blur);
+});
+test('what stands nearer to the blast is reached first, by the clock of the cloud', () => {
+  const g = { Math, SlimoTsar: { reach: far => ((far / 3 - 40) / 118) ** (1 / .94) } }; g.globalThis = g; vm.runInNewContext(text('slimo-shock.js'), g); const S = g.SlimoShock; assert.ok(S.due(S.FAR - 10, 1.5) < S.due(S.FAR, 1.5)); assert.ok(S.due(S.FAR, 1.5) > 2.5 && S.due(S.FAR, 1.5) < 3.2); assert.match(text('slimo-tsar.js'), /reach = far => \(\(far \/ K - 40\) \/ CONFIG\.shock\) \*\* \(1 \/ \.94\)/); assert.match(text('slimo-tale-films.js'), /A0 = TT\.flash \+ HIT\(\)/); assert.ok(S.push(-1) === 0 && S.push(.1) > .7 && S.push(2.1) < 0);
+});
+test('every recording of the film is there, in the list, and light enough for a phone', () => {
+  const list = text('slimo-audio-files.js'), film = text('slimo-tale-films.js'), names = new Set([...film.matchAll(/'(film-[a-z0-9-]+)'/g)].map(m => m[1])); assert.ok(names.size > 25, 'found ' + names.size); let sum = 0; for (const n of names) { assert.ok(existsSync(file(n + '.mp3')), n); assert.ok(list.includes(`"${n}": "./${n}.mp3"`), n); sum += statSync(file(n + '.mp3')).size; } assert.ok(sum < 3e6, 'bytes ' + sum);
+});

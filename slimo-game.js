@@ -5268,6 +5268,8 @@ let savedMasterVolume = settings.vol || .85;
 const audioCredits = [
   ['Hits, steps, coins, doors, glass and bells', 'Kenney', 'https://kenney.nl/assets?q=audio'],
   ['Whooshes, slams, shimmers and pops (SFX Kit)', 'Wyzowl', 'https://github.com/wyzowl/sfx-kit'],
+  ['The film of the last percent: engines, wind, thunder, breath, cloth, glass', 'Freesound clips marked CC0 in ESC-50, foley by fastmotion', 'https://github.com/karolpiczak/ESC-50'],
+  ['Its music: piano, organ, bells, timpani, gong', 'Versilian Community Sample Library, CC0; strings and voices FluidR3', 'https://github.com/sgossner/VCSL'],
   ['Animals, voices, water, weather and squishes', 'Freesound and OpenGameArt, collected in Game Sound Effects', 'https://www.npmjs.com/package/game-sound-effects']
 ];
 

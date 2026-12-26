@@ -1,3 +1,7 @@
+# Heard and felt
+
+The bomb film has real recorded sounds now: engines that come and go, doors, cloth, breath, wind, breaking glass and your shockwave exactly when the front hits. It has its own music, with silence before the light. The shockwave bends the air, tears up the sea and hits grass, cloths, glass and paper one after the other.
+
 # Real actors play Beethoven and Dracula
 
 In the films Beethoven and Dracula are moved by real people now, recorded with motion capture: a conductor who is stopped in the middle of a bar and ducks under the bomber, a captain who steers, turns round, asks What? with both arms, and shuts the window with his whole weight.
