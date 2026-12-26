@@ -221,12 +221,13 @@ const SlimoGraphics = (() => {
   const pass = (uniforms, fragmentShader) => new T.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms, vertexShader: vertex, fragmentShader: 'varying vec2 vUv;\n' + fragmentShader });
   const floatOk = gl2 && !!renderer.extensions.get('EXT_color_buffer_float');
   const target = (w, h, float = false, depth = false) => { const t = new T.WebGLRenderTarget(Math.max(1, Math.round(w)), Math.max(1, Math.round(h)), { minFilter: T.LinearFilter, magFilter: T.LinearFilter, type: float && floatOk ? T.HalfFloatType : T.UnsignedByteType, depthBuffer: depth, stencilBuffer: false }); t.texture.generateMipmaps = false; return t; };
-  const shade = pass({ depth: { value: null }, inverse: { value: new T.Matrix4() }, px: { value: new T.Vector2() }, reach: { value: 1 }, taps: { value: 8 }, world: { value: new T.Matrix4() }, drift: { value: new T.Vector3() } }, noiseCode + `
+  const SKY1 = globalThis.SlimoClouds?.SHADE ? globalThis.SlimoClouds : null;
+  const shade = pass({ depth: { value: null }, inverse: { value: new T.Matrix4() }, px: { value: new T.Vector2() }, reach: { value: 1 }, taps: { value: 8 }, world: { value: new T.Matrix4() }, drift: { value: new T.Vector3() }, ...(SKY1 ? { ...SKY1.SHARED, uCloudOn: { value: 0 }, uToSun: { value: new T.Vector3(0, 1, 0) }, uFrom: { value: 0 } } : {}) }, noiseCode + (SKY1 ? 'uniform float uFrom;' + SKY1.BODY + SKY1.SHADE : '') + `
     // Phones read a texture at half precision unless told otherwise. That is far too coarse for depth.
     uniform highp sampler2D depth;uniform mat4 inverse,world;uniform vec3 drift;uniform vec2 px;uniform float reach;uniform int taps;
     vec3 at(vec2 u){float d=texture2D(depth,u).x;vec4 v=inverse*vec4(u*2.-1.,d*2.-1.,1.);return v.xyz/v.w;}
     // Shadows of the clouds: big soft shapes that drift over the land with the wind. drift.z is their strength.
-    float clouds(vec3 p){if(drift.z<=0.||p.z<-190.)return 0.;vec2 q=(world*vec4(p,1.)).xz*.0135+drift.xy;float n=gn(q)*.62+gn(q*2.3+7.)*.27+gn(q*5.1+3.)*.11;return smoothstep(.53,.60,n)*smoothstep(-190.,-130.,p.z)*drift.z;}
+    float clouds(vec3 p){if(drift.z<=0.)return 0.;${SKY1 ? 'if(uCloudOn>.5){vec3 w=(world*vec4(p,1.)).xyz;w.y+=uFrom;return p.z<-700.?0.:lid(w)*drift.z*smoothstep(-700.,-560.,p.z);}' : ''}if(p.z<-190.)return 0.;vec2 q=(world*vec4(p,1.)).xz*.0135+drift.xy;float n=gn(q)*.62+gn(q*2.3+7.)*.27+gn(q*5.1+3.)*.11;return smoothstep(.53,.60,n)*smoothstep(-190.,-130.,p.z)*drift.z;}
     void main(){vec3 p=at(vUv);float cloud=clouds(p);if(p.z<-70.){gl_FragColor=vec4(1.,1.,cloud,1.);return;}
       vec3 a=at(vUv+vec2(px.x,0.))-p,b=p-at(vUv-vec2(px.x,0.)),c=at(vUv+vec2(0.,px.y))-p,d=p-at(vUv-vec2(0.,px.y));
       vec3 n=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(d.z)?c:d));
@@ -348,17 +349,19 @@ const SlimoGraphics = (() => {
     renderer.setRenderTarget(targets.scene); renderer.render(scene, camera);
     const depth = targets.scene.depthTexture, u = finish.uniforms, useAo = cutback < 2, shafts = !stage && !settings.reduced && cutback < 2 && !!sun.shadow.map;
     if (useAo) {
-      shade.uniforms.depth.value = depth; shade.uniforms.inverse.value.copy(camera.projectionMatrixInverse); shade.uniforms.px.value.set(1 / targets.ao.width, 1 / targets.ao.height); shade.uniforms.reach.value = .62 * camera.projectionMatrix.elements[0]; shade.uniforms.taps.value = high ? 11 : 7; shade.uniforms.world.value.copy(camera.matrixWorld); { const night = globalThis.SlimoSunlight.now.night; shade.uniforms.drift.value.set(-.62 * glsl.time.value * .012, -.5 * glsl.time.value * .012, options.meadow && !stage ? .8 * (1 - night) * (1 - (globalThis.SlimoWeather?.now.cloud || 0)) : 0); }
+      shade.uniforms.depth.value = depth; shade.uniforms.inverse.value.copy(camera.projectionMatrixInverse); shade.uniforms.px.value.set(1 / targets.ao.width, 1 / targets.ao.height); shade.uniforms.reach.value = .62 * camera.projectionMatrix.elements[0]; shade.uniforms.taps.value = high ? 11 : 7; if (SKY1) { shade.uniforms.uCloudOn.value = options.meadow && !stage && SKY1.on ? 1 : 0; shade.uniforms.uToSun.value.copy(options.sunOffset).normalize(); shade.uniforms.uFrom.value = SlimoHills.frame[0] ? SlimoHills.frame[2] : 0; } shade.uniforms.world.value.copy(camera.matrixWorld); { const night = globalThis.SlimoSunlight.now.night; shade.uniforms.drift.value.set(-.62 * glsl.time.value * .012, -.5 * glsl.time.value * .012, options.meadow && !stage ? .8 * (1 - night) * (1 - (globalThis.SlimoWeather?.now.cloud || 0)) : 0); }
       run(shade, targets.ao); calm.uniforms.src.value = targets.ao.texture; calm.uniforms.px.value.copy(shade.uniforms.px.value); run(calm, targets.ao2);
     }
     const rays = shafts ? sunLighting.trace(depth, high) : null; if (rays) { u.rays.value = rays; const t = sunLighting.targets[1]; u.raysPx.value.set(1 / t.width, 1 / t.height); } else if (stage || cutback > 1) sunLighting.release();
     { const n = camera.near, f = camera.far; u.depth.value = depth; u.lens.value.set(1 / n, (f - n) / (n * f), Math.max(1, size.y / 620)); u.ink.value = cutback < 2 ? .92 : 0; u.air.value = options.meadow && !stage ? scene.fog.density * 1.6 : 0; }
-    const m = targets.mips; bright.uniforms.src.value = targets.scene.texture; bright.uniforms.px.value.set(1 / size.x, 1 / size.y); run(bright, m[0]);
+    let view1 = targets.scene.texture; if (options.meadow && !stage) { const w = globalThis.SlimoWeather?.now, s = globalThis.SlimoSunlight.now, sea = globalThis.SlimoSea, storm = Math.max(sea?.big.value || 0, sea?.storm.value || 0); view1 = globalThis.SlimoClouds?.pass({ scene: view1, depth, camera, run, size, quality: settings.quality, cutback, coarse, night: s.night, warm: s.warm || 0, cloud: w?.cloud || 0, rain: w?.rain || 0, storm, mist: Math.min(1, (w?.wet || 0) * .8 * (1 - (w?.rain || 0) * .5) + s.night * .22 + (s.warm || 0) * .30), air: options.sky?.air?.value || scene.fog.color, sun: options.sunOffset, base: SlimoHills.frame[0] ? SlimoHills.frame[2] : 0, floatOk, still: settings.reduced }) || view1; }
+    if (options.sky?.vol) options.sky.vol.value = options.meadow && !stage && globalThis.SlimoClouds?.on ? 1 : 0;
+    const m = targets.mips; bright.uniforms.src.value = view1; bright.uniforms.px.value.set(1 / size.x, 1 / size.y); run(bright, m[0]);
     for (let i = 1; i < m.length; i++) { down.uniforms.src.value = m[i - 1].texture; down.uniforms.px.value.set(1 / m[i - 1].width, 1 / m[i - 1].height); run(down, m[i]); }
     renderer.autoClear = false;
     for (let i = m.length - 1; i > 0; i--) { up.uniforms.src.value = m[i].texture; up.uniforms.px.value.set(.5 / m[i].width, .5 / m[i].height); run(up, m[i - 1]); }
     renderer.autoClear = true;
-    u.src.value = targets.scene.texture; u.glow.value = m[0].texture; u.ao.value = targets.ao2.texture;
+    u.src.value = view1; u.glow.value = m[0].texture; u.ao.value = targets.ao2.texture;
     u.use.value.set(useAo ? .62 : 0, rays ? grade[5] * (1 - (options.meadow ? globalThis.SlimoWeather?.now.cloud || 0 : 0) * .72) : 0, grade[4] * .42); u.shadow.value.setRGB(...grade[0]); u.light.value.setRGB(...grade[1]); u.sat.value = grade[2]; u.contrast.value = grade[3]; u.lift.value = grade[6];
     u.haze.value = name === 'volcano' && !options.meadow && !settings.reduced ? .0042 : 0; u.split.value = settings.reduced ? 0 : clamp(view.shake * .03, 0, .012);
     u.frame.value = { ink: 1, negative: 2, invert: 3 }[document.body.dataset.impactFrame] || 0; u.px.value.set(1 / size.x, 1 / size.y);

@@ -1176,10 +1176,10 @@ function groveBatch(geometry, material, transforms, cast = false) {
   return mesh;
 }
 const groveSky = addMesh(new T.SphereGeometry(440, 40, 22), new T.ShaderMaterial({
-  uniforms: { night: { value: 0 }, warm: { value: 0 } }, side: T.BackSide, depthWrite: false, fog: false,
+  uniforms: { night: { value: 0 }, warm: { value: 0 }, vol: { value: 0 } }, side: T.BackSide, depthWrite: false, fog: false,
   vertexShader: 'varying vec3 vSky; void main(){vSky=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: [
-    'varying vec3 vSky;uniform float night,warm;',
+    'varying vec3 vSky;uniform float vol;uniform float night,warm;',
     'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
     // Noise that repeats every w steps sideways, so the sky closes without a seam.
     'float n(vec2 p,float w){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=mod(i.x,w),b=mod(i.x+1.,w);return mix(mix(hash(vec2(a,i.y)),hash(vec2(b,i.y)),f.x),mix(hash(vec2(a,i.y+1.)),hash(vec2(b,i.y+1.)),f.x),f.y);}',
@@ -1189,7 +1189,7 @@ const groveSky = addMesh(new T.SphereGeometry(440, 40, 22), new T.ShaderMaterial
     ' vec3 color=mix(vec3(.72,.86,.86),vec3(.33,.68,.87),smoothstep(0.,.30,h));color=mix(color,vec3(.12,.40,.76),smoothstep(.22,.95,h));',
     ' vec3 sd=normalize(vec3(-36.,41.,-31.4));float sunDot=max(0.,dot(v,sd));',
     ' color+=vec3(.30,.18,.05)*pow(sunDot,9.)*.4;',
-    ' if(h>.02&&h<.82){vec2 p=vec2(atan(v.z,v.x)/6.2831853+.5,h);float big=n(vec2(p.x*12.,h*2.2+1.),12.);p*=vec2(22.,10.);float c=fb(p+vec2(0.,5.));',
+    ' if(vol<.5&&h>.02&&h<.82){vec2 p=vec2(atan(v.z,v.x)/6.2831853+.5,h);float big=n(vec2(p.x*12.,h*2.2+1.),12.);p*=vec2(22.,10.);float c=fb(p+vec2(0.,5.));',
     '  float body=c+big*.34-.17,edge=.50+smoothstep(.30,.80,h)*.2+smoothstep(.10,.02,h)*.3,cover=smoothstep(edge,edge+.035,body);',
     '  if(cover>0.){float up=fb(p+vec2(-.16,5.46))+big*.34-.17,lit=smoothstep(-.10,.11,body-up+.02),thick=smoothstep(edge,edge+.25,body);',
     '   vec3 cloud=mix(vec3(.54,.68,.88),vec3(.74,.83,.93),smoothstep(.24,.36,lit));cloud=mix(cloud,vec3(.90,.91,.90),smoothstep(.46,.58,lit));cloud=mix(cloud,vec3(.90),(1.-thick)*.25);',
@@ -7238,7 +7238,7 @@ function frame(now) {
   globalThis.SlimoBossUI?.drawPage();
   globalThis.SlimoSmooth?.frame();
   globalThis.SlimoRunView?.fit(camera, renderer.domElement.height); // parts out of view are skipped, tiny ones get simpler balls
-  (typeof SlimoGraphics === 'object' ? SlimoGraphics : sunLighting).render({meadow:inMeadow(),player:globalThis.SlimoCinema?.spot||state.p[localSlot],sunOffset:meadowSun,quality:settings.quality,reduced:settings.reduced});
+  (typeof SlimoGraphics === 'object' ? SlimoGraphics : sunLighting).render({sky:groveSky.material.uniforms,meadow:inMeadow(),player:globalThis.SlimoCinema?.spot||state.p[localSlot],sunOffset:meadowSun,quality:settings.quality,reduced:settings.reduced});
   globalThis.SlimoPhoto?.develop(); // The picture is only there until this frame ends.
   requestAnimationFrame(loop);
 }

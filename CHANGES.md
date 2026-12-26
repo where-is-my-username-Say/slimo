@@ -1,3 +1,7 @@
+# A real sky
+
+Clouds with volume: mist after rain, stratus and cumulus you can fly through, thunderheads in a storm, small heaps and ice clouds high above. The sun shines into them, they glow at the edge, and their shadows move over land and sea. The jet climbs to 700 metres, above them all.
+
 # The jet, built again
 
 Real wings that grow out of the body, satin paint instead of gloss, only a few seams, honest light, shade where parts meet, and a true afterburner. A missile takes 50 million from whatever it hits.
