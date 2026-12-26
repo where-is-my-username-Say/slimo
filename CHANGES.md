@@ -1,3 +1,7 @@
+# No marks in films
+
+The aiming marks of the jet no longer stay on the picture while a film plays.
+
 # The road to the Farlands
 
 Take the jet and fly far to the west. Mountains stand in the sea there, and somebody does not want you to come through: two black jets, two warships and one very big ship. Dodge, throw flares when a missile is close, and hit the guns while they load. When the last gun has fallen, land on the deck and look who drives. The storm behind it goes away. Three new films and two new boss songs.

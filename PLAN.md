@@ -226,6 +226,7 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 11.43, 10.59.0: from the ground into space, the hangar, a jet that breaks, real jet sounds.**
 - [x] **Phase 11.44, 10.60.0: real hours of the day, sound sliders, many graphics settings, fixes from the bug list.**
 - [x] **Phase 11.45, 10.61.0: the road to the Farlands. Mountains in the western sea, two jets, two warships, the Night Carrier, who drives it, and the storm opens. The Farlands themselves: talk first.**
+- [x] **Phase 11.46, 10.61.1: no marks on the glass during a film.**
 - [ ] **Next: more than 60 frames on 120 Hz phones.** Chrome on Android holds a page at 60 since version 145. A worker with a canvas of its own is not held back.
 
 # The plan of 26 December: Dracula, the jet, the road to the Farlands (the player's own words, in order)
