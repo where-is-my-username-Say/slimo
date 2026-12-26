@@ -97,7 +97,7 @@ globalThis.SlimoIsles = (() => {
       thorns: [[-711.2, -662.2, 4], [-722.5, -670.7, 4.5], [-726.8, -655.1, 4.5], [-716.9, -648.1, 3.6], [-736.7, -662.2, 3.6], [-739.5, -679.2, 4], [-697.1, -653.7, 3.4], [-600.9, -735.8, 3.4], [-616.5, -782.4, 3.6], [-684.3, -816.4, 3.4], [-620.7, -806.5, 3.6]], shards: [[-677.3, -837.6], [-674.4, -823.4], [-680.1, -851.7], [-666.0, -843.2], [-691.4, -834.8], [-658.9, -833.3], [-694.2, -848.9], [-650.4, -819.2], [-712.6, -841.8], [-667.4, -813.5]], holes: [[-784.8, -727.3], [-773.4, -727.3], [-794.7, -725.9], [-609.4, -707.5], [-636.3, -762.6]] },
     // One man and a grand piano. Far in the south, nothing else grows here and nobody else lives here (slimo-maestro.js). solo: only the
     // stage, no camp, no monsters, no chests, no garage at the pier.
-    ...(TI ? [{ id: 'maestro', name: 'The Last Concert', isle: true, solo: true, tier: 25, level: 150, x: 150, z: 1650, r: 66, color: 0xe8c878, trees: 0, wob: [.035, 3, .8, .02, 7, 1.4],
+    ...(TI ? [{ id: 'maestro', name: 'The Last Concert', isle: true, solo: true, tier: 25, level: 125, x: 150, z: 1650, r: 66, color: 0xe8c878, trees: 0, wob: [.035, 3, .8, .02, 7, 1.4],
       landing: { x: 146, z: 1592 }, arena: { name: 'The Last Concert', x: 150, z: 1664, yaw: Math.PI, r: 26 }, base: { name: 'The Way In', x: 166, z: 1606, yaw: Math.PI, r: 3 }, areas: [], chiefs: [], quick: [], mounts: [] }] : []),
   ];
   // Where the islands really lie. The numbers above were drawn on an older map, where they stood in a ring; here every one is carried,

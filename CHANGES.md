@@ -1,3 +1,7 @@
+# Beethoven at level 125
+
+He has 100 million health instead of 250 million, and he and his things are level 125 now.
+
 # Every hit counts, and you see it
 
 The health of Beethoven was only shown in steps of 250,000. Now you see every point you take from a big boss.

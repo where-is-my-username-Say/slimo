@@ -3,7 +3,7 @@
 // only the boss has. by: who drops which of the six. Joined to the others by slimo-isle-sets.js; loads before it. Shapes:
 // slimo-wilds-armory.js. What the full sets do: FX in the files of the lands.
 globalThis.SlimoWildsSets = (() => {
-  const tier = { spice: 13, wreck: 14, salt: 15, honey: 16, canyon: 17, bamboo: 18, thunder: 19, temple: 20, breaker: 21, hanging: 22, windbone: 23, crown: 24, maestro: 25 }, need = { spice: 60, wreck: 63, salt: 66, honey: 69, canyon: 72, bamboo: 75, thunder: 78, temple: 82, breaker: 90, hanging: 100, windbone: 110, crown: 120, maestro: 150 };
+  const tier = { spice: 13, wreck: 14, salt: 15, honey: 16, canyon: 17, bamboo: 18, thunder: 19, temple: 20, breaker: 21, hanging: 22, windbone: 23, crown: 24, maestro: 25 }, need = { spice: 60, wreck: 63, salt: 66, honey: 69, canyon: 72, bamboo: 75, thunder: 78, temple: 82, breaker: 90, hanging: 100, windbone: 110, crown: 120, maestro: 125 };
   const sets = {
     // ---- the Spice Terraces
     spicerack: { land: 'spice', by: ['pepperling', 'camelo', 'saffrona', 'pepperling', 'teapotter', 'camelo'], name: 'Spice Rack', color: 0xff7a3c, two: { might: .16 }, twoText: '+16% damage', four: { crit: .10, haste: .06 }, fourText: 'Your hits burn. +10% critical hits, skills 6% faster', fx4: 'burn', six: {}, sixText: 'Every 3rd hit you breathe chilli. It clears the nose, and the room', fx: 'chillibreath',

@@ -216,4 +216,5 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 11.33, 10.53.2: a leaner jet**
 - [x] **Phase 11.34, 10.54.0: the film of the first flight: a shadow, a missile, and Santa. The owner has the jet at once**
 - [x] **Phase 11.35, 10.54.1: the health of big bosses is exact on the screen**
+- [x] **Phase 11.36, 10.54.2: Beethoven has 100 million health and level 125, and so have his things**
 - [ ] **Next: more than 60 frames on 120 Hz phones.** Chrome on Android holds a page at 60 since version 145. A worker with a canvas of its own is not held back.

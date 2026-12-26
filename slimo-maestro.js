@@ -5,7 +5,7 @@
 // Pure rules, the browser and the Worker both run this file. Loads after slimo-tall-lands.js, before slimo-seas.js. What it looks and
 // sounds like: slimo-maestro-ui.js. His body: sculpt/make-maestro.mjs. The song: music-boss-maestro.mp3, three parts of 32 bars.
 globalThis.SlimoMaestro = (() => {
-  const { K, add, S, C, TAU, far, r2, r3, wrap } = globalThis.SlimoWilds, W = globalThis.SlimoWorld, KIND = 'maestro', HP = 250000000, LEVEL = 150;
+  const { K, add, S, C, TAU, far, r2, r3, wrap } = globalThis.SlimoWilds, W = globalThis.SlimoWorld, KIND = 'maestro', HP = 100000000, LEVEL = 125;
   const Q = W.isles.find(q => q.id === KIND) || null, A = Q?.arena;
   // How long a beat is in each movement. A phrase is two bars of four. The song begins LEAD seconds after he has seen you.
   const BEAT = [60 / 108, 60 / 120, 60 / 140], PHRASE = 8, LEAD = 3.4, NEAR = .15, AGAIN = 6, STAGE = 26, FATE = [4.5, 5, 5.5, 6];
@@ -81,7 +81,7 @@ globalThis.SlimoMaestro = (() => {
   };
   const PI2 = Math.PI / 2;
   if (Q) add({
-    id: KIND, boss: KIND, extend, tier: { hp: 2600000, def: 760, atk: 5200, elite: 3.5, big: 3.7, cap: 260, xp: 9000, coins: [900, 1200] },
+    id: KIND, boss: KIND, extend, tier: { hp: 2600000, def: 760, atk: 5200, elite: 3.5, big: 3.7, cap: 104, xp: 9000, coins: [900, 1200] },
     kinds: { [KIND]: K('Ludwig van Beethoven', 1.62, 1, 1, 2.5, 'boss', 5, 2, 0xd8c8a8) }, roster: Array(12).fill(KIND), SHY: [], WANT: {}, WIND: {}, TELL: {}, GO: {}, ARMOUR: {}, BOSS: {}, FX: {
       // The set of his clothes: every third hit, da da da DUM.
       fifth: (R, p, at) => { [0, .14, .28, .52].forEach((t, i) => R.after(.04 + t, () => { if (!R.alive(p)) return; const big = i === 3, r = big ? 5.4 : 2.4; R.say('mqfall', r2(at.x), r2(at.z), { r, t: .02, k: big ? 'dum' : 'da', i: p.id, p: .3 }); for (const m of R.near(at.x, at.z, r)) R.strike(p, m, big ? 58 : 13, { push: big ? 14 : 2, lift: big ? 7 : 2, stun: big ? .6 : .1, heavy: big, el: 'Force' }); })); }

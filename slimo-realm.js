@@ -132,7 +132,7 @@ globalThis.SlimoRealm = (() => {
   // Finishers this skill makes possible with what you already know.
   const comboWith = (id, hero) => Object.entries(combos).filter(([pair]) => { const [a, b] = pair.split('>'); return a === id && hero.skills[b] || b === id && hero.skills[a]; }).map(([pair, c]) => ({ pair: pair.split('>'), ...c }));
   // Damage = (power x combo) - 65% of defence, within 8% either way, never below 1.
-  // How much health is left, in thousandths. The big ones get four digits more: a thousandth of 250 million is a quarter of a million.
+  // How much health is left, in thousandths. The big ones get four digits more: a thousandth of 100 million is a hundred thousand.
   const shown = m => m.maxHp > 5000 ? Math.max(.0001, Math.round(m.hp / m.maxHp * 1e7) / 1e4) : Math.max(1, Math.round(m.hp / m.maxHp * 1000));
   const finalDamage = (power, combo, defense, roll = .5) => Math.max(1, Math.round(Math.max(1, Math.round(power * combo - defense * .65)) * (.92 + roll * .16)));
 
