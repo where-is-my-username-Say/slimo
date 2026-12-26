@@ -1,3 +1,7 @@
+# The road to the Farlands
+
+Take the jet and fly far to the west. Mountains stand in the sea there, and somebody does not want you to come through: two black jets, two warships and one very big ship. Dodge, throw flares when a missile is close, and hit the guns while they load. When the last gun has fallen, land on the deck and look who drives. The storm behind it goes away. Three new films and two new boss songs.
+
 # Sunrise and sunset
 
 The sun rises, moves and sets, clouds and sea take its colours, the moon comes at night. Jets, rain, sea, voices and buttons have sliders of their own, rain, waves and thunder are new. Many graphics settings and a page for the picture. The Earth is no longer white from space.

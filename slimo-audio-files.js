@@ -66,6 +66,8 @@ const AUDIO_FILES = {
   "music-boss-bamboo": "./music-boss-bamboo.mp3",
   "music-boss-thunder": "./music-boss-thunder.mp3",
   "music-boss-temple": "./music-boss-temple.mp3",
+  "music-boss-road": "./music-boss-road.mp3",
+  "music-boss-carrier": "./music-boss-carrier.mp3",
   "music-boss-kraken": "./music-boss-kraken.mp3",
   "music-boss-serpent": "./music-boss-serpent.mp3",
   "music-boss-captain": "./music-boss-captain.mp3",
