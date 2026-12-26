@@ -1,3 +1,7 @@
+# Thick forests in the Farlands
+
+The Farlands are full of trees now, as on the map: spruce woods on both sides of the way, over the hills and round the ironworks, with stones, stumps and young firs between them. The port, the ironworks, the station and the gate have many more houses. The lakes are frozen.
+
 # The Farlands are open
 
 Whoever opened the storm can go on: fly west with the jet, or sail there with a ship. You arrive at Belyi Port, walk over boardwalks through the frozen marshes, past the ironworks and the station, and over the big bridge to the gate of Morozgrad. The game remembers where you were, and friends can come along. M shows the map. The city behind the gate comes later.
