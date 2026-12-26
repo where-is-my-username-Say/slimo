@@ -18,6 +18,13 @@ function wing(m, bone, pts, thick, color, o = {}) { // pts: outline seen from ab
   m.mesh(bone, v, f, color, { mat: o.mat || SKIN, crease: .9, ...(o.hue ? { hue: o.hue } : {}) });
 }
 const saw = (m, bone, a, b, y, n, w, c = G3) => { for (let i = 0; i < n; i++) { const p = [0, 1].map(q => mix(a[q], b[q], (i + .5) / n)), l = Math.hypot(b[0] - a[0], b[1] - a[1]) / n; m.block(bone, [p[0], y(p[0]), p[1]], [l * .5, .006, w], c, { mat: DARK, bevel: .002, rot: [0, Math.atan2(-(b[1] - a[1]), b[0] - a[0]) + (i % 2 ? .5 : -.5), 0] }); } };
+// Drawn too stout at first. This makes all of it lean at once, so that everything still meets: a narrow, flat, long body, and the wings keep their span.
+const LONG = 1.15, thin = x => { const a = Math.abs(x), s = Math.sign(x); return s * (a < 1.84 ? a * .66 : 1.2144 + (a - 1.84) * 1.20); }, flat = y => y > .62 ? .4712 + (y - .62) * .94 : y > -.8 ? y * .76 : -.608 + (y + .8) * 1.21;
+function slim(m, from) {
+  const round = new Set(['nozzle', 'flame'].map(n => m.id(n))), legs = new Set(['gearN', 'gearR', 'gearL'].map(n => m.id(n)));
+  for (const h of m.hard.slice(from)) { const b = h.bone; h.pts = h.pts.map(([x, y, z]) => round.has(b) ? [x * .80, (y - .02) * .80 + .01, z < -5.5 ? -5.5 * LONG + (z + 5.5) : z * LONG] : legs.has(b) ? [x * .82, y, z + (z > 2 ? .6 : -.1)] : [thin(x), flat(y), z * LONG]); }
+  for (const b of m.bones.slice(1)) { const [x, y, z] = b.at, n = b.name; b.at = n.startsWith('gear') ? [x * .82, y, z + (z > 2 ? .6 : -.1)] : n === 'flame' ? [0, 1.73, -5.5 * LONG - 1.1] : [thin(x), 1.72 + flat(y - 1.72), z * LONG]; }
+}
 function jet(kind) {
   const m = new Model(kind); m.tag('real', 1); m.tag('cells', 70); m.bone('hull', 'root', 0, 1.72, 0); m.bone('canopy', 'hull', 0, 2.30, 2.35); m.bone('nozzle', 'hull', 0, 1.74, -5.6); m.bone('flame', 'nozzle', 0, 1.74, -6.6); m.bone('gearN', 'hull', 0, 1.12, 4.3); m.both((e, s) => { m.bone('flap' + s, 'hull', e * 3.4, 1.80, -2.55); m.bone('tail' + s, 'hull', e * 1.3, 1.78, -4.9); m.bone('rud' + s, 'hull', e * 1.62, 2.7, -5.1); m.bone('gear' + s, 'hull', e * 1.15, 1.10, -.7); });
   const lift = m.hard.length; body(m);
@@ -48,6 +55,6 @@ function jet(kind) {
   // Wheels.
   const wheel = (b, x, y, z, r, w) => { m.lathe(b, [[r * .55, -w], [r, -w * .8], [r * 1.04, 0], [r, w * .8], [r * .55, w]], 0x1c1d1f, { n: 22, at: [x, y, z], rot: [0, 0, PI / 2], mat: TYRE }); m.lathe(b, [[r * .54, -w * .7], [r * .54, w * .7]], 0xb8bec2, { n: 14, at: [x, y, z], rot: [0, 0, PI / 2], mat: STEEL }); };
   m.tube('gearN', [[0, -.55, 4.3], [0, -1.42, 4.42]], [.07, .05], 0xd4d8da, { n: 10, mat: STEEL }); wheel('gearN', .13, -1.45, 4.42, .27, .09); wheel('gearN', -.13, -1.45, 4.42, .27, .09); m.both((e, s) => { m.tube('gear' + s, [[e * 1.1, -.5, -.7], [e * 1.42, -1.32, -.78]], [.09, .07], 0xd4d8da, { n: 10, mat: STEEL }); wheel('gear' + s, e * 1.56, -1.32, -.78, .40, .13); m.block('gear' + s, [e * 1.62, -.74, -.7], [.02, .34, .62], G2, { mat: SKIN, rot: [0, 0, e * .30] }); }); m.block('gearN', [.22, -.86, 4.3], [.015, .28, .48], G2, { mat: SKIN });
-  m.move(lift, m.hard.length, [0, 1.72, 0], [0, 0, 0]); return m;
+  slim(m, lift); m.move(lift, m.hard.length, [0, 1.72, 0], [0, 0, 0]); return m;
 }
 export default { jet };

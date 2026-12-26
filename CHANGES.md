@@ -1,3 +1,7 @@
+# A leaner jet
+
+The jet has lost a third of its width: a flatter, longer, sharper body, with the same wings.
+
 # The jet, made real
 
 Shiny metal with panels and rivets, a clear canopy with a real cockpit, a burnt steel nozzle. Missiles lock on to monsters and chase them, there is a gun and there are flares, all with their own sounds. Fly fast enough and you break the sound barrier.
