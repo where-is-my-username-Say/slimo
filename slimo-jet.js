@@ -5,7 +5,7 @@
 // Loads after slimo-seafoes.js, before slimo-realm.js. What it looks like and how it is steered: slimo-jet-ui.js.
 globalThis.SlimoJet = (() => {
   const W = globalThis.SlimoWorld, S = Math.sin, C = Math.cos, FAST = 120, CRUISE = 48, SLOW = 26, TOP = 330, EDGE = (globalThis.SlimoIsles?.EDGE || 2700) - 20, clamp = (v, a, b) => v < a ? a : v > b ? b : v, wrap = a => Math.atan2(S(a), C(a)), near = (r, dt) => 1 - Math.exp(-r * dt);
-  const owns = h => !!(h?.jet || h?.bosses?.maestro > 0);
+  const owns = h => !!(h?.jet || h?.bosses?.maestro > 0 || Array.isArray(h?.seen) && h.seen.includes('jetgift'));
   // One step of flying. j: { x, y, z, a (where to), p (nose up), r (leans), v, phase: up, fly, down, t }. stick: x to the right, y up, fast.
   // ground(x, z): how high the land or the sea lies there. Tells 'down' when the wheels touch.
   function step(j, stick, dt, ground) {

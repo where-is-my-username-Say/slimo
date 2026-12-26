@@ -1,3 +1,11 @@
+# The first flight
+
+Take off in the jet for the first time and something strange passes in front of the moon: a new film with Santa, six reindeer and a sleigh. V is now the key for the jet and G for the boat, and with a mouse the small buttons stand in one row down on the left.
+
+# The first flight
+
+Take off in the jet for the first time and something strange passes in front of the moon. A new film with Santa, six reindeer and a sleigh, all sculpted for it.
+
 # A leaner jet
 
 The jet has lost a third of its width: a flatter, longer, sharper body, with the same wings.

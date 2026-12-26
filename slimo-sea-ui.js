@@ -11,7 +11,7 @@ globalThis.SlimoSeaUI = (() => {
   // ------------------------------------------------------------ the boat
   const btn = el('button', 'sea-boat'); btn.id = 'boatButton'; btn.type = 'button'; btn.hidden = true; btn.append(svg('M3 15h18l-3 5H6zM11 13V3l-6 10zM13 13V6l5 7z'), el('span', '', 'Boat')); document.body.append(btn); btn.onclick = () => toggle();
   function toggle() { if (!inWorld() || !owned() || globalThis.SlimoStoryUI?.busy) return; say({ t: 'boat', on: !me().boat }); }
-  addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(document.activeElement?.tagName) || e.code !== 'KeyV' || !inWorld() || document.body.classList.contains('in-board')) return; toggle(); });
+  addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(document.activeElement?.tagName) || e.code !== 'KeyV' && e.code !== 'KeyG' || (e.code === 'KeyV' ? globalThis.SlimoJetUI?.mineKey() : !globalThis.SlimoJet?.owns(hero()) || globalThis.SlimoJetUI?.U.mine) || !inWorld() || document.body.classList.contains('in-board')) return; toggle(); });
   // The key the warlord leaves fits the boat house on the west shore.
   function moor() {
     if (S.moor || !keyed() || owned() || !W.boathouse || far(me(), W.boathouse.door) > 3.4 || globalThis.SlimoStoryUI?.busy || document.body.classList.contains('in-board')) return; S.moor = 1; resetInputs(); playSound('charged');

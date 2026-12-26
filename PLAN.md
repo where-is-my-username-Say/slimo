@@ -214,4 +214,5 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 11.31, 10.53.0: the jet.** Beat Beethoven and you own a realistic stealth jet of our own design. It rises on its own fire, flies over the whole map and lands on any firm ground.
 - [x] **Phase 11.32, 10.53.1: the jet made real: metal, cockpit, missiles that lock on, gun, flares, its own sounds**
 - [x] **Phase 11.33, 10.53.2: a leaner jet**
+- [x] **Phase 11.34, 10.54.0: the film of the first flight: a shadow, a missile, and Santa. The owner has the jet at once**
 - [ ] **Next: more than 60 frames on 120 Hz phones.** Chrome on Android holds a page at 60 since version 145. A worker with a canvas of its own is not held back.
