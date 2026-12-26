@@ -3,7 +3,7 @@
 // place gives a postcard the first time you photograph it. Loads last. What you own is a number in save.totals, so save
 // codes and the cloud keep it; the small pictures stay on this device.
 globalThis.SlimoPhoto = (() => {
-  const ISLE = { desert: 0xf0c070, coral: 0xff8f9e, candy: 0xffa0d8, carnival: 0xff6a5a, clock: 0xd9a44a, sky: 0x9fd4ff, dark: 0x7be08a };
+  const ISLE = { desert: 0xf0c070, coral: 0xff8f9e, candy: 0xffa0d8, carnival: 0xff6a5a, clock: 0xd9a44a, sky: 0x9fd4ff, dark: 0x7be08a, maestro: 0xf0d890 };
   const PLACES = [['Town', 'town', 'Slimo City', 0xffd28a], ...WORLD.zones.map(z => [z.id[0].toUpperCase() + z.id.slice(1), z.id, z.name, z.color]), ['Castle', 'castle', WORLD.castle.name, 0x9a7bff], ...WORLD.isles.filter(q => !q.giant).map(q => [q.id[0].toUpperCase() + q.id.slice(1), q.id, q.name, ISLE[q.id]]), ['Sea', 'sea', 'The Open Sea', 0x4fb3d9]].map(([key, id, name, color]) => ({ key: 'card' + key, id, name, color: '#' + color.toString(16).padStart(6, '0') }));
   const PAY = 150, ALL = 2500, POSES = [['smile', 'Smile'], ['wave', 'Wave'], ['cheer', 'Cheer'], ['leap', 'Leap'], ['sit', 'Sit'], ['cool', 'Cool'], ['sleepy', 'Sleepy'], ['silly', 'Silly']];
   // Each look is a flat colour laid over the picture, so what you see is what is saved, in every browser.

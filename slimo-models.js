@@ -24,7 +24,13 @@ globalThis.SlimoModels = (() => {
   // ------------------------------------------------------------ the surface
   const shade = `
     attribute vec3 surf; varying vec3 vSurf;`;
-  function surface(o = {}, shared) {
+  // One of them is not from around here (sculpt/make-maestro.mjs): skin with pores, cloth that is woven. The grain is read where the body was
+  // sculpted, so it does not swim when he moves. Which stuff it is, the roughness says.
+  const REAL = `
+    float h31(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+    float n31(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
+    float grain(vec3 p,float skin,float wool){if(skin>.5){float a=n31(p*620.);return (n31(p*1350.)*.5-pow(a,5.)*1.9+n31(p*240.)*.55)*.00042;}return wool>.5?(sin(p.x*1900.+sin(p.y*50.))*sin(p.y*1700.)*.5+n31(p*420.)*.9)*.0005:0.;}`;
+  function surface(o = {}, shared) { const real = o.real; if (real) { o = { ...o }; delete o.real; }
     const u = shared || { uFlash: { value: 0 }, uGlow: { value: 1 }, uGone: { value: 0 }, uTint: { value: new T.Color(1, 1, 1) }, uSkin: { value: new T.Color(1, 1, 1) } }, m = new T.MeshStandardMaterial({ vertexColors: true, skinning: true, roughness: 1, metalness: 1, envMapIntensity: .55, ...o }); m.u = u;
     if (globalThis.SlimoHills) SlimoHills.solid(m);
     m.onBeforeCompile = s => { Object.assign(s.uniforms, u);
@@ -34,7 +40,12 @@ globalThis.SlimoModels = (() => {
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=max(.05,vSurf.x);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vSurf.y;')
         .replace('#include <emissivemap_fragment>', 'float glows=smoothstep(.5,1.,vSurf.z);totalEmissiveRadiance+=diffuseColor.rgb*.17;totalEmissiveRadiance+=mix(diffuseColor.rgb*mix(vSurf.z,.12,skin),pow(diffuseColor.rgb,vec3(1.55))*1.3*uGlow,glows);diffuseColor.rgb*=1.-glows*.7;')
         .replace('#include <tonemapping_fragment>', 'float rim=1.-abs(dot(normalize(normal),normalize(vViewPosition)));gl_FragColor.rgb+=vec3(.55,.62,.75)*pow(rim,3.5)*.16*(1.-glows);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.),uFlash);\n#include <tonemapping_fragment>'); };
-    if (o.transparent) { const was = m.onBeforeCompile; m.onBeforeCompile = s => { was(s); s.fragmentShader = s.fragmentShader.replace('#include <tonemapping_fragment>', 'gl_FragColor.a=mix(gl_FragColor.a,1.,max(pow(rim,2.)*.85,smoothstep(.9,2.5,max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b)))));\n#include <tonemapping_fragment>'); }; } m.customProgramCacheKey = () => 'slimo-model' + (o.transparent ? '-film' : ''); return m;
+    if (real) { const was = m.onBeforeCompile; m.u.uReal = { value: 1 }; m.onBeforeCompile = s => { was(s); s.vertexShader = s.vertexShader.replace('varying vec3 vSurf;', 'varying vec3 vSurf,vRest;').replace('vSurf=surf;', 'vSurf=surf;vRest=position;'); s.fragmentShader = s.fragmentShader.replace('varying vec3 vSurf;', 'varying vec3 vSurf,vRest;' + REAL)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        float isSkin=(1.-smoothstep(.02,.05,abs(vSurf.x-.52)))*(1.-step(.03,vSurf.z)),isWool=step(.82,vSurf.x),fine=(1.-smoothstep(3.,11.,vViewPosition.z))*uReal;{vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),c1=cross(py,normal),c2=cross(normal,px);float det=dot(px,c1),g0=grain(vRest,isSkin,isWool);vec2 dg=vec2(dFdx(g0),dFdy(g0))*fine;normal=normalize(abs(det)*normal-sign(det)*(dg.x*c1+dg.y*c2));}
+        if(isSkin>.5){diffuseColor.rgb*=mix(vec3(1.),vec3(.80,.62,.55),pow(n31(vRest*620.),5.)*.9*fine);diffuseColor.rgb*=mix(vec3(1.06,1.02,.98),vec3(.93,.80,.76),n31(vRest*85.))*(.92+.16*n31(vRest*300.));}if(isWool>.5)diffuseColor.rgb*=.80+.36*n31(vRest*700.);diffuseColor.a=0.;` /* no outlines round him, see slimo-graphics.js */)
+      .replace('#include <tonemapping_fragment>', 'if(isSkin>.5){float k=1.-abs(dot(normalize(normal),normalize(vViewPosition)));gl_FragColor.rgb+=diffuseColor.rgb*vec3(.55,.10,.05)*pow(k,2.)*.35;}\n#include <tonemapping_fragment>').replace('uniform float uFlash,', 'uniform float uReal,uFlash,'); }; }
+    if (o.transparent) { const was = m.onBeforeCompile; m.onBeforeCompile = s => { was(s); s.fragmentShader = s.fragmentShader.replace('#include <tonemapping_fragment>', 'gl_FragColor.a=mix(gl_FragColor.a,1.,max(pow(rim,2.)*.85,smoothstep(.9,2.5,max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b)))));\n#include <tonemapping_fragment>'); }; } m.customProgramCacheKey = () => 'slimo-model' + (o.transparent ? '-film' : '') + (real ? '-real' : ''); return m;
   }
   const deep = T && (m => globalThis.SlimoHills ? SlimoHills.solid(m) : m)(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, skinning: true }));
 
@@ -77,7 +88,7 @@ globalThis.SlimoModels = (() => {
 
   // ------------------------------------------------------------ drawing
   const M4 = T && new T.Matrix4(), Q1 = T && new T.Quaternion(), P1 = T && new T.Vector3(), S1 = T && new T.Vector3(), UP = T && new T.Vector3(0, 1, 0), sight = T && new T.Frustum(), ball = T && new T.Sphere(); let looked = -1;
-  function make(kind) { const M = store.get(kind), skin = surface(), mesh = new T.SkinnedMesh(M.geo, M.film ? [skin, surface({ transparent: true, opacity: M.tags.film ?? .4, envMapIntensity: 1.2 }, skin.u)] : skin); mesh.u = skin.u; mesh.skeleton = new Bones(M); mesh.bindMode = 'detached'; mesh.matrixAutoUpdate = false; mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true; mesh.customDepthMaterial = deep; mesh.name = 'model ' + kind; return mesh; }
+  function make(kind) { const M = store.get(kind), skin = surface(M.tags.real ? { real: 1 } : {}), mesh = new T.SkinnedMesh(M.geo, M.film ? [skin, surface({ transparent: true, opacity: M.tags.film ?? .4, envMapIntensity: 1.2 }, skin.u)] : skin); mesh.u = skin.u; mesh.skeleton = new Bones(M); mesh.bindMode = 'detached'; mesh.matrixAutoUpdate = false; mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true; mesh.customDepthMaterial = deep; mesh.name = 'model ' + kind; return mesh; }
   function take(kind, house) { let p = pools.get(kind); if (!p) pools.set(kind, p = { list: [], used: 0 }); let q = p.list[p.used]; if (!q) p.list.push(q = make(kind)); p.used++; if (q.parent !== house) house.add(q); q.visible = true; return q; }
   // Before every picture of the world.
   function begin() { for (const p of pools.values()) { for (let i = 0; i < p.list.length; i++) if (p.list[i].visible) p.list[i].visible = false; p.used = 0; } looked = -1; }
@@ -86,7 +97,7 @@ globalThis.SlimoModels = (() => {
   function draw(kind, b, a, o = {}) {
     if (!has(kind)) return null; const M = store.get(kind); if (!M?.geo) { want(kind); return null; }
     const up = o.lift || 0, s = b.s, G = M.geo.boundingSphere; if (o.camera && !seen(o.camera, b.x, b.y + up + G.center.y * s, b.z, G.radius * s + 2.5)) return hidden; if (o.camera && globalThis.SlimoHide?.near && globalThis.SlimoHide.ball(b.x, b.y + up + G.center.y * s + (globalThis.SlimoHills?.frame?.[2] || 0), b.z, G.radius * s + .5)) return hidden;
-    const q = take(kind, o.house || scene); q.castShadow = o.shadow !== false; const K = q.skeleton.clear(), near = !o.camera || o.near || M.hi[1] * s * renderer.domElement.height * .5 * o.camera.projectionMatrix.elements[5] > 180 * Math.hypot(b.x - o.camera.position.x, b.y + up - o.camera.position.y, b.z - o.camera.position.z), move = MOVES()[kind]; if (q.geometry !== (near ? M.geo : M.low)) q.geometry = near ? M.geo : M.low; move(K, a); K.done(); Q1.setFromAxisAngle(UP, b.yaw); if (b.lean) Q1.premultiply(b.lean); q.matrix.compose(P1.set(b.x, b.y + up, b.z), Q1, S1.set(s * b.wide, s * b.tall, s * b.wide)); q.matrixWorldNeedsUpdate = true; q.updateMatrixWorld(true);
+    const q = take(kind, o.house || scene); q.castShadow = o.shadow !== false; const K = q.skeleton.clear(), near = !o.camera || o.near || M.hi[1] * s * renderer.domElement.height * .5 * o.camera.projectionMatrix.elements[5] > (M.tags.real ? 430 : 180) * Math.hypot(b.x - o.camera.position.x, b.y + up - o.camera.position.y, b.z - o.camera.position.z), move = MOVES()[kind]; if (q.geometry !== (near ? M.geo : M.low)) q.geometry = near ? M.geo : M.low; move(K, a); K.done(); Q1.setFromAxisAngle(UP, b.yaw); if (b.lean) Q1.premultiply(b.lean); q.matrix.compose(P1.set(b.x, b.y + up, b.z), Q1, S1.set(s * b.wide, s * b.tall, s * b.wide)); q.matrixWorldNeedsUpdate = true; q.updateMatrixWorld(true);
     const u = q.u; u.uFlash.value = b.white ? .85 : 0; u.uGlow.value = a.heat ?? 1; u.uGone.value = a.gone || 0; if (a.tint) u.uTint.value.setHex(a.tint); else u.uTint.value.setRGB(1, 1, 1); if (o.skin) u.uSkin.value.copy(o.skin); return K;
   }
   const hidden = { point: () => null, away: true };

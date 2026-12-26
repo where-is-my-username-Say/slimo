@@ -1,3 +1,7 @@
+# Beethoven, and levels up to 250
+
+Far in the south a man plays the piano on an island of his own. Step on his stage and he fights you with his Fifth: everything he does falls on the beat. Slap on the beat to hit much harder. 250 million health, level 150, any time you like. He gives a set of his own. The highest level is now 250.
+
 # Your whole health is shown
 
 The health bar stopped counting at 1600 and the number at 6500. Now you see all of it, and so do your friends.

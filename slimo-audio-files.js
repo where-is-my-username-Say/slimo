@@ -17,6 +17,8 @@ const AUDIO_FILES = {
   "music-windbone": "./music-windbone.mp3",
   "music-boss-crown": "./music-boss-crown.mp3",
   "music-crown": "./music-crown.mp3",
+  "music-boss-maestro": "./music-boss-maestro.mp3",
+  "music-maestro": "./music-maestro.mp3",
   "music-boss-meadow": "./music-boss-meadow.mp3",
   "music-boss-hollow": "./music-boss-hollow.mp3",
   "music-boss-lake": "./music-boss-lake.mp3",

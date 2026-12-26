@@ -9,7 +9,7 @@ globalThis.SlimoTreasure = (() => {
   // What a save may hold: the map in your hand (or none), and how many treasures you dug up.
   function clean(raw) { const m = raw?.m, ok = m && num(m.x) && num(m.z) && Math.abs(m.x) < 4000 && Math.abs(m.z) < 4000 && typeof m.land === 'string' && !!landOf(m.land) && num(m.cx) && num(m.cz); return { n: whole(raw?.n, 99999), m: ok ? { x: +m.x, z: +m.z, cx: +m.cx, cz: +m.cz, land: m.land, gold: !!m.gold, h: whole(m.h, SLAPS - 1) } : null }; }
   // Lands you know and can walk in without being eaten. The newest ones come up most.
-  function lands(hero) { const w = W(), l = [...w.zones.filter(z => z.level <= Math.max(1, hero.level)), ...w.isles.filter(q => !q.city && (hero.isles || []).includes(q.id) && q.level <= hero.level + 1)]; return l.sort((a, b) => a.level - b.level).slice(-4); }
+  function lands(hero) { const w = W(), l = [...w.zones.filter(z => z.level <= Math.max(1, hero.level)), ...w.isles.filter(q => !q.city && !q.solo && (hero.isles || []).includes(q.id) && q.level <= hero.level + 1)]; return l.sort((a, b) => a.level - b.level).slice(-4); }
   // Somewhere quiet: open ground on all sides, away from bosses, bases, roads and people.
   function spotIn(q, roll) {
     const w = W(), free = (x, z) => w.isPositionWalkable(x, z, 2) && w.landAt(x, z)?.id === q.id && !w.inTown(x, z, 10) && far(q.arena, { x, z }) > (q.arena.r || 13) + 9 && (!q.base || far(q.base, { x, z }) > (q.base.r || 10) + 6) && !(q.areas || []).some(o => far(o, { x, z }) < Math.min(16, (o.r || 10) + 3)) && !(w.roadDistance(x, z) < 5) && !w.onWay?.(x, z);

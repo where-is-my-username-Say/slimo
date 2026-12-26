@@ -5,7 +5,7 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, Number.isFinite(v) ? v : a));
   const slots = { weapon: 'Sword', shield: 'Shield', helm: 'Helmet', armor: 'Armour', charm: 'Charm', boots: 'Boots' }, slotIds = Object.keys(slots);
   const rarities = [{ name: 'Common', color: 0xb9c6bd, mult: 1 }, { name: 'Fine', color: 0x7ddc5a, mult: 1.2 }, { name: 'Rare', color: 0x4fb4ff, mult: 1.45 }, { name: 'Epic', color: 0xb777ff, mult: 1.75 }, { name: 'Legendary', color: 0xffb52c, mult: 2.15 }, { name: 'Mythic', color: 0xff3f7f, mult: 2.6 }], MYTHIC = 5;
-  const SPAN = [0, 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 58, 61, 64, 67, 70, 73, 76, 80, 90, 100, 110, 120], MAX_UP = 5, BAG = 96, MAX_LEVEL = 120;
+  const SPAN = [0, 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 58, 61, 64, 67, 70, 73, 76, 80, 90, 100, 110, 120, 150], MAX_UP = 5, BAG = 96, MAX_LEVEL = 250;
   // tier is the first zone tier it drops in; least is its lowest rarity. k scales its main number.
   const B = (slot, name, tier, least, k, extra = {}) => ({ slot, name, tier, least, k, ...extra });
   const bases = {
@@ -339,7 +339,7 @@
   const PIECE = { normal: .34, elite: 1, boss: 1 }, AGAIN = { normal: .09, elite: .6, boss: 1 };
   function piece(random, kind, found, level, source = 'normal') {
     const list = pieces[kind]; if (!list) return null; const left = list.filter((_, i) => !((found?.[kind] || 0) >> i & 1)); if (random() >= (left.length ? PIECE : AGAIN)[source]) return null; const b = (left.length ? left : list)[Math.floor(random() * (left.length || list.length))], c = chances[source]; let n = random() * c.reduce((x, y) => x + y), r = 0; while (r < 4 && (n -= c[r]) >= 0) r++; r = Math.max(bases[b].least, r);
-    return { b, r, l: Math.round(clamp(Math.min(Math.max(level, bases[b].minLevel), SPAN[bases[b].tier] + 5 + Math.floor(random() * 4) + (source === 'boss' ? 3 : 0)), 1, MAX_LEVEL)), u: 0, a: lines(random, r) };
+    return { b, r, l: Math.round(clamp(Math.min(Math.max(level, bases[b].minLevel), bases[b].tier > 24 ? MAX_LEVEL /* the last boss gives what fits you, however far you are */ : SPAN[bases[b].tier] + 5 + Math.floor(random() * 4) + (source === 'boss' ? 3 : 0)), 1, MAX_LEVEL)), u: 0, a: lines(random, r) };
   }
   // How many pieces of a whole set you have had, whoever dropped them.
   const foundOf = (set, found) => globalThis.SlimoIsleSets.sets[set].items.reduce((n, [b]) => n + ((found?.[bases[b].from] || 0) >> pieces[bases[b].from].indexOf(b) & 1), 0);

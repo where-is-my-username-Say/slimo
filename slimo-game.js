@@ -3618,7 +3618,7 @@ function aimCamera(dt, realDt) {
     }
   }
   // The land under you is the zero of every height, see slimo-hills.js. The inventory and the arenas are level.
-  const stand = globalThis.SlimoCinema?.spot || fighters[localSlot]; SlimoHills.follow(inMeadow() && !globalThis.SlimoBag?.open, stand.x, stand.z, realDt); const wild = inMeadow() && !globalThis.SlimoCinema?.on && globalThis.SlimoSea?.lens(cameraSpot, cameraTarget, realDt); SlimoHills.camera(cameraSpot, cameraTarget, stand.x, stand.z, realDt); if (wild) SlimoSea.dry(cameraSpot); if (inMeadow() && !globalThis.SlimoCinema?.on) globalThis.SlimoSea?.plunge(cameraSpot); if (inMeadow() && !globalThis.SlimoCinema?.on) globalThis.SlimoBigWave?.lens(cameraSpot, cameraTarget);
+  const stand = globalThis.SlimoCinema?.spot || fighters[localSlot]; SlimoHills.follow(inMeadow() && !globalThis.SlimoBag?.open, stand.x, stand.z, realDt); const wild = inMeadow() && !globalThis.SlimoCinema?.on && globalThis.SlimoSea?.lens(cameraSpot, cameraTarget, realDt); SlimoHills.camera(cameraSpot, cameraTarget, stand.x, stand.z, realDt); if (wild) SlimoSea.dry(cameraSpot); if (inMeadow() && !globalThis.SlimoCinema?.on) globalThis.SlimoSea?.plunge(cameraSpot); if (inMeadow() && !globalThis.SlimoCinema?.on) { globalThis.SlimoBigWave?.lens(cameraSpot, cameraTarget); globalThis.SlimoMaestroUI?.lens(cameraSpot, cameraTarget); }
   document.body.classList.toggle('cinema', mix > .29 && !state.paused);
   if (view.fresh) {
     camera.position.copy(cameraSpot);
@@ -5405,7 +5405,7 @@ function selectMusic() {
   if (inRing && !audio.inRing) audio.ringTrack = (audio.ringTrack + 1) % fightTracks.length;
   audio.inRing = inRing;
   if (mode === 'lobby' || state.phase !== 'fight' || state.paused) return lobbyTrack;
-  if (mode === 'public') return inRing ? fightTracks[audio.ringTrack] : globalThis.SlimoMusic?.pick() || lobbyTrack;
+  if (mode === 'public') return inRing ? fightTracks[audio.ringTrack] : globalThis.SlimoMaestroUI?.playing ? SlimoMusic.pick() : globalThis.SlimoMusic?.pick() || lobbyTrack;
   const round = Number.isInteger(state.round) && state.round > 0 ? state.round : 1;
   return fightTracks[(round - 1) % fightTracks.length];
 }

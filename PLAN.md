@@ -209,5 +209,6 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 11.26, 10.50.4: friends connect straight to each other.** Joining a friend no longer sends every step through a far server.
 - [x] **Phase 11.27, 10.51.0: four new skill trees, guides with pictures, a new tsunami.** Double XP and an easier start until level 20, carrying opens at level 3.
 - [x] **Phase 11.28, 10.51.1: faster, same picture.** Soft shadows by the graphics chip, less work for every draw, the world is made faster at the start.
-- [ ] **Phase 11.29, 10.51.2: your whole health is shown.** The bar stopped at 1600, the number at 6500.
+- [x] **Phase 11.29, 10.51.2: your whole health is shown.** The bar stopped at 1600, the number at 6500.
+- [x] **Phase 11.30, 10.52.0: the last boss, Beethoven.** A realistic man at a piano, alone on an island in the far south, 250 million health, any time. Everything he does falls on the beat of his Fifth. Level cap 250.
 - [ ] **Next: more than 60 frames on 120 Hz phones.** Chrome on Android holds a page at 60 since version 145. A worker with a canvas of its own is not held back.

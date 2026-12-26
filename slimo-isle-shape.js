@@ -52,6 +52,8 @@ globalThis.SlimoIsleShape = (() => {
     H.rock = rock; return H;
   }
   const shapes = {
+    // The last concert: a low round island, level enough to walk on in good shoes. The way from the pier is straight.
+    maestro(q, S, CELL, x0, z0, t) { const { noise } = t, a = q.arena; return finish(q, S, CELL, x0, z0, t, (x, z) => 1.6 + 1.5 * noise(x, z, 26, 401) + .3 * noise(x, z, 8, 402), { flats: [{ x: a.x, z: a.z, r: a.r + 5, fade: 9, to: 2.2 }, { x: q.landing.x, z: q.landing.z, r: 9, fade: 12, to: .7 }, { x: q.x, z: q.z - 36, r: 11, fade: 10, to: 1.9 }], beach: 13 }); },
     // Long dunes with a sharp back that all lie across the wind, red table mountains in the west, a bowl for the boss.
     desert(q, S, CELL, x0, z0, t) {
       const { noise, smooth } = t, dune = (x, z) => { const a = .55, x1 = x - q.mx, z1 = z - q.mz, u = x1 * Math.cos(a) + z1 * Math.sin(a) + noise(x, z, 70, 41) * 46, v = -x1 * Math.sin(a) + z1 * Math.cos(a), len = 34, f = ((u / len) % 1 + 1) % 1, back = f < .72 ? smooth(0, .72, f) : 1 - smooth(.72, 1, f); return back * (2.2 + 5.6 * noise(v * .7, u * .25, 40, 42)); };

@@ -100,12 +100,12 @@ globalThis.SlimoRealm = (() => {
 
   // ------------------------------------------------------------ hero: what your save brings into the world
   const apart = (a, b) => a.x > 1700 && !!globalThis.SlimoTall?.apart(a, b); // A cliff of the last island is in between.
-  const LEVELS = 120, relics = {
+  const LEVELS = 250, relics = {
     power: { name: 'Titan Tooth', text: '+6% damage', cost: 140, icon: 'burst' }, vigor: { name: 'Heart Jelly', text: '+20 health', cost: 120, icon: 'cross' }, shell: { name: 'Pebble Skin', text: '5% less damage taken', cost: 140, icon: 'shield' },
     luck: { name: 'Four-leaf Goo', text: '+4% chance of a critical hit', cost: 160, icon: 'star' }, haste: { name: 'Clockwork Core', text: 'Skills recharge 5% faster', cost: 180, icon: 'beat' }, greed: { name: 'Golden Magnet', text: '+10% coins', cost: 200, icon: 'spark' }
   };
   const BAKERY = globalThis.SlimoBakery, treats = BAKERY.food, taste = BAKERY.taste, TREAT_TIME = BAKERY.TIME, treatCost = level => BAKERY.cost('bun', level); // Food and drink: slimo-bakery.js.
-  const RELIC_MAX = 5, relicCost = (id, owned) => Math.round(relics[id].cost * (owned + 1) ** 1.55 / 10) * 10, xpFor = level => Math.round(level <= 36 ? 52 * level ** 1.42 : 52 * 36 ** 1.42 + (level - 36) * 160);
+  const RELIC_MAX = 5, relicCost = (id, owned) => Math.round(relics[id].cost * (owned + 1) ** 1.55 / 10) * 10, xpFor = level => Math.round(level <= 36 ? 52 * level ** 1.42 : 52 * 36 ** 1.42 + (level - 36) * 160 + Math.max(0, level - 120) * 440);
   const age = { titan: 1, gale: 1, shadow: 1, winter: 1, wild: 1, tide: 1, legend: 2 }, order = [...treeIds].sort((a, b) => (age[tree[a].branch] || 0) - (age[tree[b].branch] || 0) || tree[a].row - tree[b].row); // A tree comes after the two that open it.
   const extra = hero => Math.floor(Math.min(30, hero.angler || 0) / 3) + Math.min(15, hero.friends || 0);
   function cleanHero(raw) {

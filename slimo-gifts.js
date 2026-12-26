@@ -2,7 +2,7 @@
 // Gifts from the owner of the game to a player: what may be given, and how it goes into a save. Rules only, no drawing: the browser
 // and the account server both run this file. Who may give is decided on the server alone (accounts.mjs). Loads after slimo-fleet.js.
 globalThis.SlimoGifts = (() => {
-  const GEAR = globalThis.SlimoGear, FLEET = globalThis.SlimoFleet, TOP = 120, MOST = { coins: 100000000, cores: 9999, levels: TOP - 1 }, whole = (v, a, b) => Math.max(a, Math.min(b, Math.floor(Number(v)))), num = n => n.toLocaleString('en');
+  const GEAR = globalThis.SlimoGear, FLEET = globalThis.SlimoFleet, TOP = 250, MOST = { coins: 100000000, cores: 9999, levels: TOP - 1 }, whole = (v, a, b) => Math.max(a, Math.min(b, Math.floor(Number(v)))), num = n => n.toLocaleString('en');
   const KINDS = { coins: 'Gold', cores: 'Fusion cores', levels: 'Levels', item: 'Items', ship: 'Ship' };
   // Anything in, a gift that is allowed out, or null.
   function clean(raw) {
