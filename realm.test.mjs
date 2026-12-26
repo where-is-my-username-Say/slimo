@@ -205,3 +205,9 @@ test('the first twenty levels are friendlier, but never against a boss', () => {
   assert.ok(hurt(1, 'normal') <= 13 && hurt(20, 'normal') >= 19 && hurt(10, 'normal') < 17); assert.ok(hurt(1, 'boss') >= 19); assert.ok(hurt(1, 'normal', 7) >= 19); assert.equal(R.young({ level: 1 }), 1); assert.equal(R.young({ level: 20 }), 0); assert.equal(R.young({ level: 90 }), 0);
   assert.match(read('./slimo-land.js'), /h\.xp \+= q\.xp \* \(h\.level < R\.EASY \? 2 : 1\)/);
 });
+
+test('big health reaches the screen whole', () => {
+  const game = read('./slimo-game.js'), at = game.indexOf('const wireLife'), c = vm.createContext({ Math }); vm.runInContext(game.slice(at, game.indexOf('\n', at)).replace('const wireLife', 'var wireLife').replace(', readLife', '; var readLife'), c);
+  for (const hp of [0, .1, 99.9, 1600, 2000, 2001, 6500, 12345, 47000]) { const n = c.wireLife(hp); assert.ok(n >= 0 && n < 65536); assert.equal(c.readLife(n), hp); }
+  assert.match(game, /maxHp: Number\.isFinite\(p\.maxHp\) \? clamp\(p\.maxHp, 1, 1e6\)/);
+});

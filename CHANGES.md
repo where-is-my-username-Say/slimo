@@ -1,3 +1,7 @@
+# Your whole health is shown
+
+The health bar stopped counting at 1600 and the number at 6500. Now you see all of it, and so do your friends.
+
 # Faster, with the same picture
 
 Shadows now need a quarter of the lookups, every draw costs less, and the world is made faster when the game opens. Nothing looks different. The Android app now gets the new sounds and the guide pictures too.

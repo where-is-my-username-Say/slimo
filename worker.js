@@ -161,7 +161,7 @@ export class GameRoom extends DurableObject {
     for(const p of players){
       v.setUint16(o,p.id);num(o+2,p.x,12);num(o+4,p.z,12);num(o+6,wrap(p.r),10000);
       num(o+8,p.vx,300);num(o+10,p.vz,300);num(o+12,p.kx,300);num(o+14,p.kz,300);
-      v.setUint16(o+16,Math.round(p.hp*10));v.setUint8(o+18,Math.round(p.en));
+      v.setUint16(o+16,Math.round(p.hp<=2000?p.hp*10:18000+Math.min(47000,p.hp)));v.setUint8(o+18,Math.round(p.en));
       const guard=p.ranks.guard>0&&!p.guarded;
       v.setUint8(o+19,({slap:1,spit:2,nova:3}[p.attack]||0)|(p.combo&3)<<2|(p.counterUntil>this.combat.time?16:0)|(p.respawnAt?32:0)|(p.hit>0?64:0)|(guard?128:0));
       timer(o+20,p.attackTime);timer(o+21,p.duration);timer(o+22,p.contactTime);

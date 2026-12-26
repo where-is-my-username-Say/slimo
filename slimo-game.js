@@ -437,6 +437,8 @@ function cleanRoomChat(value) {
 
 /* Compact 20 Hz movement and projectile snapshots for the shared meadow. */
 const ROOM_CAP = 50;
+// Health in two bytes: tenths up to 2000, whole points above, up to 47,000.
+const wireLife = hp => Math.round(hp <= 2000 ? hp * 10 : 18000 + hp), readLife = n => n <= 20000 ? n / 10 : n - 18000;
 const MEADOW_ROOM = 'Slimo City';
 const MEADOW_PROTOCOL = WORLD.protocol;
 const ROOM_INPUT = 54;
@@ -492,7 +494,7 @@ function encodeRoomState(tick, ack, players, bullets) {
     v.setUint16(o, p.id);
     number(o + 2, p.x, VAST); number(o + 4, p.z, VAST); number(o + 6, wireAngle(p.r), 10000);
     number(o + 8, p.vx, 300); number(o + 10, p.vz, 300); number(o + 12, p.kx, 300); number(o + 14, p.kz, 300);
-    v.setUint16(o + 16, Math.round(wireNumber(p.hp, 0, 6500) * 10));
+    v.setUint16(o + 16, wireLife(wireNumber(p.hp, 0, 47000)));
     v.setUint8(o + 18, Math.round(wireNumber(p.en, 0, 100)));
     v.setUint8(o + 19, (meleeFlag[p.attack] || 0) | (p.combo & 3) << 2 | (p.countering ? 16 : 0) |
       (p.respawnAt ? 32 : 0) | (p.hit > .05 ? 64 : 0) | (p.shield > 0 ? 128 : 0));
@@ -537,7 +539,7 @@ function decodeRoomState(buffer) {
     players.push({
       id: v.getUint16(o), x: v.getInt16(o + 2) / steps, z: v.getInt16(o + 4) / steps, r: v.getInt16(o + 6) / 10000,
       vx: v.getInt16(o + 8) / 300, vz: v.getInt16(o + 10) / 300,
-      kx: v.getInt16(o + 12) / 300, kz: v.getInt16(o + 14) / 300, hp: v.getUint16(o + 16) / 10, en: v.getUint8(o + 18),
+      kx: v.getInt16(o + 12) / 300, kz: v.getInt16(o + 14) / 300, hp: readLife(v.getUint16(o + 16)), en: v.getUint8(o + 18),
       attack: meleeName[flag & 3], combo: (flag >> 2) & 3, countering: !!(flag & 16), knockedOut: !!(flag & 32),
       hit: flag & 64 ? .2 : 0, shield: !!(flag & 128), attackTime: v.getUint8(o + 20) / 100,
       duration: v.getUint8(o + 21) / 100, contactTime: v.getUint8(o + 22) / 100, dashTime: v.getUint8(o + 23) / 100,
@@ -6022,7 +6024,7 @@ async function openPublicConnection() {
         const ranks = cleanBuild(p.ranks);
         players.set(p.id, {
           id: p.id, name: p.name.slice(0, 16), ranks, color: Number.isInteger(p.color) ? clamp(p.color, 0, 3) : 0,
-          maxHp: Number.isFinite(p.maxHp) ? clamp(p.maxHp, 1, 1600) : 100 + skillValue({ ranks }, 'colossus', 'hp'), level: Number.isInteger(p.level) ? clamp(p.level, 1, 99) : 1, look: p.look && typeof p.look === 'object' ? p.look : null, gear: globalThis.SlimoGear?.cleanSet(p.gear) || {}, size: 1 + skillValue({ ranks }, 'colossus', 'size'),
+          maxHp: Number.isFinite(p.maxHp) ? clamp(p.maxHp, 1, 1e6) : 100 + skillValue({ ranks }, 'colossus', 'hp'), level: Number.isInteger(p.level) ? clamp(p.level, 1, SlimoRealm.LEVELS) : 1, look: p.look && typeof p.look === 'object' ? p.look : null, gear: globalThis.SlimoGear?.cleanSet(p.gear) || {}, size: 1 + skillValue({ ranks }, 'colossus', 'size'),
           wins: Number.isInteger(p.wins) ? Math.max(0, p.wins) : 0, hat:p.hat, accent:p.accent, owner:p.owner===true, royal:p.royal===true, pet:globalThis.SlimoLegend?.pets[p.pet]?p.pet:'', duel:Number.isInteger(p.duel)?Math.max(0,p.duel):0
         });
       }
