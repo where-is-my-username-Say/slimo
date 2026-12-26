@@ -219,4 +219,5 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 11.36, 10.54.2: Beethoven has 100 million health and level 125, and so have his things**
 - [x] **Phase 11.37, 10.55.0: the jet flies with the mouse, a painted skin and small parts, Santa moves better and has a real voice**
 - [x] **Phase 11.38, 10.55.1: every film is in the list of story films**
+- [x] **Phase 11.39, 10.55.2: the jet is still yours after a refresh**
 - [ ] **Next: more than 60 frames on 120 Hz phones.** Chrome on Android holds a page at 60 since version 145. A worker with a canvas of its own is not held back.

@@ -38,3 +38,7 @@ test('it follows the ring that you aim with: it leans, turns, stops right there 
 test('aimed at the ground it still does not hit it', () => {
   for (const v of [48, 118]) for (const g of [() => 0, (x, z) => 12 + Math.sin(z * .02) * 11, (x, z) => z > 300 ? Math.min(90, (z - 300) * .5) : 0]) { const j = { x: 0, y: 200, z: 0, a: 0, p: 0, r: 0, v, phase: 'fly', t: 0 }; let low = 99; for (let i = 0; i < 900; i++) { J.step(j, { x: 0, y: 0, aim: { a: 0, p: -1.1 }, fast: v > 100 }, 1 / 60, g); low = Math.min(low, j.y - g(j.x, j.z)); } assert.ok(low > 2, 'as low as ' + low); }
 });
+test('after a refresh it is still yours: the world hears it the moment you come in', () => {
+  for (const sheet of [{ jet: true }, { bosses: { maestro: 1 } }, { seen: ['jetgift'] }]) assert.equal(R.cleanHero({ level: 60, ...sheet }).jet, true); assert.equal(R.cleanHero({ level: 60 }).jet, undefined); assert.equal(R.cleanHero(null).jet, undefined);
+  const r = new R.Realm(new Map(), Math.random), at = J.landing(222, -108), p = { id: 1, joined: true, name: 'p', color: 0, actions: {}, ranks: {}, hero: R.cleanHero({ level: 60, jet: true }) }; r.players.set(1, p); r.prepare(p); Object.assign(p, { x: at.x, z: at.z, hp: p.maxHp, air: 0 }); r.receive(p, { t: 'jet', on: true }); assert.ok(p.jet, 'joined, nothing else said, and up it goes');
+});
