@@ -1,3 +1,7 @@
+# The jet
+
+Whoever beats Beethoven gets his jet. Press Jet outside the city: it rises, flies over the whole map and lands on any firm ground. Hold Faster for the afterburner. If you have beaten him already, it is waiting for you.
+
 # Beethoven, and levels up to 250
 
 Far in the south a man plays the piano on an island of his own. Step on his stage and he fights you with his Fifth: everything he does falls on the beat. Slap on the beat to hit much harder. 250 million health, level 150, any time you like. He gives a set of his own. The highest level is now 250.

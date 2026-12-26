@@ -3368,7 +3368,7 @@ function animateRoomFighter(m, p, dt, time, selected) {
   const f = damp(22, dt);
   m.x = lerp(m.x, p.x, f); m.z = lerp(m.z, p.z, f);
   m.yaw += angleDiff(m.yaw, p.r) * f;
-  m.root.visible = !p.knockedOut || !!m.rag;
+  m.root.visible = (!p.knockedOut || !!m.rag) && !globalThis.SlimoJetUI?.hides(p);
   m.shadow.visible = m.root.visible;
   if (!m.root.visible) return;
   if (m.perch?.seat) m.yaw = m.perch.yaw;
@@ -3618,7 +3618,7 @@ function aimCamera(dt, realDt) {
     }
   }
   // The land under you is the zero of every height, see slimo-hills.js. The inventory and the arenas are level.
-  const stand = globalThis.SlimoCinema?.spot || fighters[localSlot]; SlimoHills.follow(inMeadow() && !globalThis.SlimoBag?.open, stand.x, stand.z, realDt); const wild = inMeadow() && !globalThis.SlimoCinema?.on && globalThis.SlimoSea?.lens(cameraSpot, cameraTarget, realDt); SlimoHills.camera(cameraSpot, cameraTarget, stand.x, stand.z, realDt); if (wild) SlimoSea.dry(cameraSpot); if (inMeadow() && !globalThis.SlimoCinema?.on) globalThis.SlimoSea?.plunge(cameraSpot); if (inMeadow() && !globalThis.SlimoCinema?.on) { globalThis.SlimoBigWave?.lens(cameraSpot, cameraTarget); globalThis.SlimoMaestroUI?.lens(cameraSpot, cameraTarget); }
+  const stand = globalThis.SlimoCinema?.spot || globalThis.SlimoJetUI?.stand || fighters[localSlot]; SlimoHills.follow(inMeadow() && !globalThis.SlimoBag?.open, stand.x, stand.z, realDt); const wild = inMeadow() && !globalThis.SlimoCinema?.on && globalThis.SlimoSea?.lens(cameraSpot, cameraTarget, realDt); SlimoHills.camera(cameraSpot, cameraTarget, stand.x, stand.z, realDt); if (wild) SlimoSea.dry(cameraSpot); if (inMeadow() && !globalThis.SlimoCinema?.on) globalThis.SlimoSea?.plunge(cameraSpot); if (inMeadow() && !globalThis.SlimoCinema?.on) { globalThis.SlimoBigWave?.lens(cameraSpot, cameraTarget); globalThis.SlimoMaestroUI?.lens(cameraSpot, cameraTarget); globalThis.SlimoJetUI?.lens(cameraSpot, cameraTarget); }
   document.body.classList.toggle('cinema', mix > .29 && !state.paused);
   if (view.fresh) {
     camera.position.copy(cameraSpot);
@@ -6299,7 +6299,7 @@ function animatePublic(dt, time) {
     else if (p.emote) p.emoteAge += step;
     AIR.step(p,input,step,[],{emit(){},hit(){},canHarm:()=>false});
     drivePlayer(p, input, step);
-    if (p.boat) globalThis.SlimoFleetUI?.bow(p, step); if (globalThis.SlimoFleetUI?.place(p, step)) room.history.length = 0; // On deck you stand where your place on the ship is.
+    if (p.boat) globalThis.SlimoFleetUI?.bow(p, step); if (globalThis.SlimoJetUI?.place(p, step) || globalThis.SlimoFleetUI?.place(p, step)) room.history.length = 0; // On deck you stand where your place on the ship is.
     if (!p.attack && p.stun <= 0 && input.ready) p.r = input.aim;
     if(!SlimoNetwork.stationary(input,p))room.history.push({ sequence: room.sequence + 1, input, dt: step });
     else room.history.length=0;
