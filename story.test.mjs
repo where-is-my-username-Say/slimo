@@ -54,3 +54,7 @@ test('only the Owner can watch the films again, and nothing else is heard while 
   assert.equal(make(null), false); assert.equal(make({ username: 'x', atomic: true, beatenOwner: true }), false); assert.equal(make({ username: 'x', owner: true }), true); assert.match(ui, /function replay\(name\) \{ if \(!owner\(\)/);
   assert.match(read('./slimo-game.js'), /SlimoCinema\?\.deaf\) return false/); assert.match(read('./slimo-soundscape.js'), /!document\.hidden && dim > 0/);
 });
+test('every film there is can be watched again in the settings', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs'), dir = new URL('./', import.meta.url), reels = readFileSync(new URL('slimo-story-ui.js', dir), 'utf8').match(/const REELS = (\[\[.*?\]\])/)[1]; let n = 0;
+  for (const f of readdirSync(dir).filter(f => /^slimo-.*\.js$/.test(f) && !f.includes('live-client'))) for (const m of readFileSync(new URL(f, dir), 'utf8').matchAll(/\.films\.([a-z]+) = \{/g)) { n++; assert.ok(reels.includes("['" + m[1] + "',"), m[1] + ' is not in the list'); } assert.ok(n >= 9, 'found ' + n);
+});
