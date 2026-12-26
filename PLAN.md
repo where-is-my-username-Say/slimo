@@ -230,6 +230,7 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 11.47, 10.62.0: The road to the Farlands.** The film of the last percent with two real men and the biggest bomb, the broken and radioactive city, the rescue to Saffra, the sea in the west on the chart.
 - [x] **Phase 11.48, 10.63.0: Real mountains, a real carrier, and the island is gone.** The rescue is out of the tale.
 - [x] **Phase 11.49, 10.64.0: The bomber, and the sea under a jet.**
+- [x] **Phase 11.50, 10.65.0: Real actors.** Rule from here on: no complex human acting out of formulas, only recorded takes (slimo-acts.js); every shot is made and looked at on its own; the camera never moves to hide weak acting.
 - [ ] **Next: more than 60 frames on 120 Hz phones.** Chrome on Android holds a page at 60 since version 145. A worker with a canvas of its own is not held back.
 
 # The plan of 26 December: Dracula, the jet, the road to the Farlands (the player's own words, in order)

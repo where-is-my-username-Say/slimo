@@ -8,6 +8,8 @@
   const hair = (K, k, t) => { K.rot('hairT', -.05 * k + S(t * 1.3) * .012, 0, S(t * 1.1) * .012).size('hairT', 1, 1 + k * .05, 1).rot('hairR', 0, 0, -.07 * k + S(t * 1.7) * .01).rot('hairL', 0, 0, .07 * k - S(t * 1.6) * .01); };
   const tails = (K, x, sway) => { for (const [s, e] of [['R', 1], ['L', -1]]) K.rot('tail1' + s, x, 0, e * .02 + sway * .5).rot('tail2' + s, x * .8, 0, sway * .6).rot('tail3' + s, x * .7, 0, sway * .7); };
   const maestro = (K, a) => {
+    if (a.act && globalThis.SlimoActs) { // In the films a real man moves him (slimo-acts.js). His own: eyes, breath, hair, coat.
+      const { t } = a, look = a.up || 0, br = S(t * 1.5), was = K.act0, turn1 = a.act[4], sway = was === undefined ? 0 : Math.max(-.5, Math.min(.5, (turn1 - was) * 6)); K.act0 = turn1; SlimoActs.play(K, 'maestro', a.act, { nod: -look * .50, look: a.aside || 0 }); K.rot('chest', br * .012 - look * .10, 0, 0).move('brows', 0, look * .004 - .001, 0).rot('jaw', look * .10, 0, 0); hair(K, .25 + look * .5, t); tails(K, Math.max(-.2, -a.act[3]) + Math.max(0, -a.act[1]) * .8, sway + S(t * 1.7) * .02); K.rot('gripR', .2, 0, 0); return; }
     const U = globalThis.SlimoMaestroUI, B = U?.beat?.() ?? null, { t, g } = a, tired = ease(cl(a.tired)), br = S(t * 1.5);
     if (B === null && !a.film) { // On the chair, at the piano. The left hand holds, the right hand goes round in threes.
       K.move('hips', 0, -.40, 0).rot('hips', .02, 0, 0).rot('spine', .10 + br * .010 + S(t * .42) * .03, S(t * .31) * .04, S(t * .42) * .025).rot('chest', .10 + br * .012, 0, 0).rot('head', .24 + S(t * .42 + .6) * .06, S(t * .31 + .4) * .07, S(t * .42) * .04);

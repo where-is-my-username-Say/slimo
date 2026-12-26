@@ -1,3 +1,7 @@
+# Real actors play Beethoven and Dracula
+
+In the films Beethoven and Dracula are moved by real people now, recorded with motion capture: a conductor who is stopped in the middle of a bar and ducks under the bomber, a captain who steers, turns round, asks What? with both arms, and shuts the window with his whole weight.
+
 # A real bomber, and the sea moves under your jet
 
 The aircraft of the film is a real strategic bomber now: four engines, eight propellers, 50 metres of wing, and the bomb inside behind two doors. The doors open, it falls, three parachutes pull out the big one, and the bomber turns away. Fly low over the sea and your jet tears it white behind you, touch it and the water stands up on both sides, hover and it runs away in rings, fall in and a column goes up.
