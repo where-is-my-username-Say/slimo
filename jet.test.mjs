@@ -26,8 +26,8 @@ test('four missiles, then you wait; nothing behind you can be locked', () => {
 test('the gun hits, and what was hit does not heal at once', () => {
   const { r, p, m, run } = hunt(); m.maxHp = m.hp = 1e7; for (let i = 0; i < 20; i++) { r.receive(p, { t: 'jetfire', k: 'g' }); run(.15); } const left = m.hp; assert.ok(left < 1e7); run(3); assert.ok(m.hp <= left);
 });
-test('Beethoven does not care about jets', () => {
-  const { r, p, m, run } = hunt('maestro'); assert.ok(m); const hp = m.hp; r.receive(p, { t: 'jetfire', k: 'm', m: m.id }); r.receive(p, { t: 'jetfire', k: 'g' }); run(3); assert.equal(m.hp, hp);
+test('a missile takes 50 million from whoever it hits: Beethoven needs two, and you get his things', () => {
+  const { r, p, m, run } = hunt('maestro'); assert.ok(m); const full = m.maxHp, gain = []; assert.equal(full, 100000000); const tell = r.tell.bind(r); r.tell = (q, o) => { gain.push(o); return tell(q, o); }; r.receive(p, { t: 'jetfire', k: 'm', m: m.id }); run(3); assert.equal(m.hp, full - 50000000); r.receive(p, { t: 'jetfire', k: 'm', m: m.id }); run(2); assert.ok(m.hp <= 0); assert.ok(gain.some(o => o.t === 'gain' && o.kind === 'maestro'), 'the win is yours'); assert.ok(p.jet && Math.abs(p.z - p.jet.z) < 2, 'and you are where you were');
 });
 test('no weapon without a jet, and rubbish is thrown away', () => {
   const { r, p } = field({}); for (const q of [{}, { k: 'm' }, { k: 'm', m: 'x' }, { k: 'g' }, { k: 7 }]) r.receive(p, { t: 'jetfire', ...q }); const h = hunt(); for (const q of [{}, { k: 'm' }, { k: 'm', m: {} }, { k: 7 }]) h.r.receive(h.p, { t: 'jetfire', ...q }); assert.ok(h.p.jet);

@@ -26,18 +26,22 @@ globalThis.SlimoJet = (() => {
   // May it come down here? On firm ground with a little room, not in town and not on water.
   const landing = (x, z) => { if (W.inTown(x, z, 4) || W.sea.atSea(x, z)) return null; const q = W.nearestWalkable(x, z, 1.6); return q && Math.hypot(q.x - x, q.z - z) < 9 && !W.sea.atSea(q.x, q.z) && !W.inTown(q.x, q.z, 2) ? q : null; };
   // What it carries. Heat seekers: four, a new one every RELOAD seconds. They run after what was locked and burst there. The cannon hits what stands
-  // before the nose. The man at the piano does not mind any of it: he wants to be beaten on his stage.
-  const ARMS = { missiles: 4, reload: 2.4, range: 300, cone: .62, speed: 150, r: 6, power: 210, gun: { every: .11, range: 170, wide: 5, power: 24 } }, PROOF = 'maestro';
+  // before the nose. A missile takes 50 million from everything it reaches, whoever that is: two of them end a concert.
+  const ARMS = { missiles: 4, reload: 2.4, range: 300, cone: .62, speed: 150, r: 6, damage: 50000000, gun: { every: .11, range: 170, wide: 5, power: 24 } };
   const ahead = (j, m) => { const dx = m.x - j.x, dz = m.z - j.z, on = dx * S(j.a) + dz * C(j.a), off = Math.abs(dx * C(j.a) - dz * S(j.a)); return { on, off, d: Math.hypot(dx, dz), a: Math.atan2(off, on) }; };
   const extend = Base => class extends Base {
     // Hits from up there count as if you stood beside it, or nobody would get anything for it.
     jetHit(p, m, power, times, o = {}) { const { x, z } = p; p.x = m.x; p.z = m.z; this.jetGo = true; try { for (let i = 0; i < times && m.hp > 0; i++) this.strike(p, m, power, { x: m.x, z: m.z, push: 0, heavy: true, el: 'Fire', ...o }); } finally { this.jetGo = false; p.x = x; p.z = z; } m.jetAt = this.time; }
-    jetAims(p) { const j = p.jet; return this.monsters.filter(m => m.hp > 0 && m.kind !== PROOF && m.state !== 'return' && !W.inTown(m.x, m.z)).map(m => ({ m, ...ahead(j, m) })).filter(q => q.on > 24 && q.d < ARMS.range && q.a < ARMS.cone); }
+    jetBurst(p, m) {
+      const n = Math.min(ARMS.damage, m.hp), { x, z } = p; m.hp -= n; m.flash = .15; m.jetAt = p.lastHit = this.time; m.hitBy.set(p.id, (m.hitBy.get(p.id) || 0) + n); if (m.rank !== 'boss') { m.stun = Math.max(m.stun, .6); m.vy = Math.max(m.vy || 0, 5); } this.say('mhit', m.x, m.z, { i: p.id, m: m.id, n: m.hp <= 0 ? n : ARMS.damage, crit: true, heavy: true, el: 'Fire', y: +(m.air + m.size * 1.5).toFixed(2) });
+      if (m.hp <= 0) { p.x = m.x; p.z = m.z; try { this.slay(m, p); } finally { p.x = x; p.z = z; } } // For the prize it counts as if you stood there.
+    }
+    jetAims(p) { const j = p.jet; return this.monsters.filter(m => m.hp > 0 && m.state !== 'return' && !W.inTown(m.x, m.z)).map(m => ({ m, ...ahead(j, m) })).filter(q => q.on > 24 && q.d < ARMS.range && q.a < ARMS.cone); }
     jetFire(p, q) {
       const j = p.jet; if (!j || j.ph !== 'fly') return; if (q.k === 'g') { if (this.time < (j.gunAt || 0)) return; j.gunAt = this.time + ARMS.gun.every - .02; const at = this.jetAims(p).filter(o => o.d < ARMS.gun.range && o.off < ARMS.gun.wide + o.d * .05).sort((a, b) => a.d - b.d)[0]; this.say('jetgun', j.x, j.z, { i: p.id, ...(at ? { x2: +at.m.x.toFixed(1), z2: +at.m.z.toFixed(1) } : {}) }); if (at) this.after(.12, () => { if (at.m.hp > 0 && p.joined) this.jetHit(p, at.m, ARMS.gun.power, 1, { heavy: false, stun: .1 }); }); return; }
       if (q.k === 'f') { if (this.time < (j.flareAt || 0)) return; j.flareAt = this.time + 2.5; this.say('jetflare', j.x, j.z, { i: p.id }); return; }
       if (q.k !== 'm') return; j.shots = (j.shots || []).filter(t => t > this.time); if (j.shots.length >= ARMS.missiles || this.time < (j.misAt || 0)) return; const at = this.jetAims(p).find(o => o.m.id === q.m); if (!at) return; const m = at.m; j.misAt = this.time + .3; j.shots.push((j.shots.at(-1) || this.time) + ARMS.reload); const t = .45 + Math.hypot(at.d, j.y) / ARMS.speed; m.jetAt = this.time; this.say('jetmis', j.x, j.z, { i: p.id, m: m.id, x2: +m.x.toFixed(1), z2: +m.z.toFixed(1), t: +t.toFixed(2) });
-      this.after(t, () => { if (!p.joined) return; this.say('jethit', m.x, m.z, { i: p.id, r: ARMS.r }); const all = this.monsters.filter(o => o.hp > 0 && o.kind !== PROOF && Math.hypot(o.x - m.x, o.z - m.z) < ARMS.r + o.size * .8); for (const o of all) this.jetHit(p, o, ARMS.power * (o === m ? 1 : .6), o.rank === 'normal' ? 6 : o.rank === 'elite' ? 4 : 2, { stun: .5, lift: 5 }); });
+      this.after(t, () => { if (!p.joined) return; this.say('jethit', m.x, m.z, { i: p.id, r: ARMS.r }); const all = this.monsters.filter(o => o.hp > 0 && Math.hypot(o.x - m.x, o.z - m.z) < ARMS.r + o.size * .8); for (const o of all) this.jetBurst(p, o); });
     }
     prepare(p) { super.prepare(p); p.jet = null; return p; }
     setHero(p, raw) { super.setHero(p, raw); if (owns(raw)) p.hero.jet = true; }

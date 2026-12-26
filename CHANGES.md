@@ -1,3 +1,7 @@
+# The jet, built again
+
+Real wings that grow out of the body, satin paint instead of gloss, only a few seams, honest light, shade where parts meet, and a true afterburner. A missile takes 50 million from whatever it hits.
+
 # Still yours tomorrow
 
 After a refresh the world sometimes forgot that you own the jet and sent you back to Beethoven. Now it knows it the moment you come in.

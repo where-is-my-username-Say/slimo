@@ -220,4 +220,6 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 11.37, 10.55.0: the jet flies with the mouse, a painted skin and small parts, Santa moves better and has a real voice**
 - [x] **Phase 11.38, 10.55.1: every film is in the list of story films**
 - [x] **Phase 11.39, 10.55.2: the jet is still yours after a refresh**
+- [x] **Phase 11.40, 10.56.0: the jet again: true wings, satin paint, few lines, neutral light, baked depth, a real afterburner; missiles take 50 million**
+- Next: a real sky. Clouds with volume in layers (mist, stratus, cumulus, altocumulus, cirrus, thunderheads), lit from inside, that you can fly through; cheap enough for phones.
 - [ ] **Next: more than 60 frames on 120 Hz phones.** Chrome on Android holds a page at 60 since version 145. A worker with a canvas of its own is not held back.
