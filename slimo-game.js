@@ -563,7 +563,7 @@ function decodeRoomState(buffer) {
 
 let renderer;
 try {
-  renderer = new T.WebGLRenderer({ antialias: settings.quality === 0 || typeof WebGL2RenderingContext === 'undefined', /* the picture passes smooth edges themselves */ alpha: false, powerPreference: 'high-performance' });
+  renderer = new T.WebGLRenderer({ antialias: settings.quality === 0 || typeof WebGL2RenderingContext === 'undefined', /* the picture passes smooth edges themselves */ alpha: false, stencil: false, powerPreference: 'high-performance' });
 } catch (error) {
   setStatus('This game needs WebGL. Open it in a browser with hardware acceleration enabled.');
   for (const id of ['practiceSetup', 'host', 'join', 'openSet', 'friends', 'openGuide']) $(id).disabled = true;

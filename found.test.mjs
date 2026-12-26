@@ -1,0 +1,4 @@
+// The places written down in slimo-world.js (FOUND) are the ones the search finds today.
+import test from 'node:test'; import assert from 'node:assert/strict'; import { execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
+const run = search => execFileSync(process.execPath, ['--input-type=module', '-e', `globalThis.SlimoSearch=${search};for(const f of ['giant','tall','isles','firm','world'])await import('./slimo-'+f+'.js');const W=globalThis.SlimoWorld,h=(await import('node:crypto')).createHash('sha1');h.update(JSON.stringify([W.cover,W.nodes,W.chests,W.npcs]));console.log(JSON.stringify([W.trade.docks.map(d=>[d.id,d.garage&&[d.garage.x,d.garage.z,d.garage.yaw]]),W.trade.inland.map(d=>[d.id,d.x,d.z,d.yaw]),h.digest('hex')]));`], { cwd: fileURLToPath(new URL('.', import.meta.url)), encoding: 'utf8' });
+test('garages and depots stand where the search puts them', () => assert.equal(run(false), run(true)));

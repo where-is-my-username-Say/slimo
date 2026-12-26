@@ -9,7 +9,8 @@ globalThis.SlimoSmooth = (() => {
   // The same as in three.js, but it does not go into anything that is not shown. Such a branch is marked, and catches up in the frame it is shown.
   function place(o, force) {
     if (o.updateMatrixWorld !== own && o !== scene) { o.updateMatrixWorld(force); return; }
-    if (o.matrixAutoUpdate) o.updateMatrix();
+    // What did not move keeps its matrix: ten numbers are compared instead of a matrix built and multiplied, for the thing and all its parts.
+    if (o.matrixAutoUpdate) { const p = o.position, q = o.quaternion, k = o.scale, m = o._was; if (m === undefined) { o._was = [p.x, p.y, p.z, q._x, q._y, q._z, q._w, k.x, k.y, k.z]; o.updateMatrix(); } else if (m[0] !== p.x || m[2] !== p.z || m[1] !== p.y || m[4] !== q._y || m[6] !== q._w || m[3] !== q._x || m[5] !== q._z || m[7] !== k.x || m[8] !== k.y || m[9] !== k.z) { m[0] = p.x; m[1] = p.y; m[2] = p.z; m[3] = q._x; m[4] = q._y; m[5] = q._z; m[6] = q._w; m[7] = k.x; m[8] = k.y; m[9] = k.z; o.updateMatrix(); } } else o._was = undefined;
     if (o.matrixWorldNeedsUpdate || force) { if (o.parent === null) o.matrixWorld.copy(o.matrix); else o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix); o.matrixWorldNeedsUpdate = false; force = true; }
     const list = o.children; for (let i = 0, n = list.length; i < n; i++) { const c = list[i]; if (c.visible) place(c, force); else if (force) c.matrixWorldNeedsUpdate = true; }
   }

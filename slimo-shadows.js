@@ -30,7 +30,7 @@ const SlimoShadows = (() => {
   }
   const buffer = t => renderer.properties.get(t).__webglFramebuffer;
   // Goes where the shadow map would be wiped: puts the still picture there instead, colour and depth.
-  function copy() { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, buffer(still)); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, buffer(live)); gl.blitFramebuffer(0, 0, still.width, still.height, 0, 0, live.width, live.height, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, buffer(live)); }
+  function copy() { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, buffer(still)); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, buffer(live)); gl.blitFramebuffer(0, 0, still.width, still.height, 0, 0, live.width, live.height, gl.DEPTH_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, buffer(live)); }
   if (can) map.render = function (lights, where, eye) {
     if (!map.enabled || !lights.length || !map.autoUpdate && !map.needsUpdate) return;
     if (!groveRoot.visible) { if (still) forget(); plain.call(map, lights, where, eye); return; }
