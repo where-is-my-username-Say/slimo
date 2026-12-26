@@ -32,3 +32,9 @@ test('Beethoven does not care about jets', () => {
 test('no weapon without a jet, and rubbish is thrown away', () => {
   const { r, p } = field({}); for (const q of [{}, { k: 'm' }, { k: 'm', m: 'x' }, { k: 'g' }, { k: 7 }]) r.receive(p, { t: 'jetfire', ...q }); const h = hunt(); for (const q of [{}, { k: 'm' }, { k: 'm', m: {} }, { k: 7 }]) h.r.receive(h.p, { t: 'jetfire', ...q }); assert.ok(h.p.jet);
 });
+test('it follows the ring that you aim with: it leans, turns, stops right there and does not swing', () => {
+  const flat = () => 0; for (const [a, v] of [[1.4, 48], [-2.4, 48], [.3, 110], [2.6, 110]]) { const j = { x: 0, y: 150, z: 0, a: 0, p: 0, r: 0, v, phase: 'fly', t: 0 }, aim = { a, p: .1 }; let over = 0, lean = 0, last = 0, jerk = 0, t = 0; for (; t < 7; t += 1 / 60) { const was = j.wa || 0; J.step(j, { x: 0, y: 0, aim, fast: v > 100 }, 1 / 60, flat); over = Math.max(over, Math.sign(a) * (j.a - a)); lean = Math.max(lean, Math.abs(j.r)); jerk = Math.max(jerk, Math.abs((j.wa || 0) - was)); if (Math.abs(j.a - a) > .03) last = t; } assert.ok(last < 5.2, 'there after ' + last); assert.ok(over < .03, 'goes too far by ' + over); assert.ok(lean > .5 && lean < 1.45); assert.ok(jerk < .16, 'a jolt of ' + jerk); assert.ok(Math.abs(j.r) < .03 && Math.abs(j.p - .1) < .02); }
+});
+test('aimed at the ground it still does not hit it', () => {
+  for (const v of [48, 118]) for (const g of [() => 0, (x, z) => 12 + Math.sin(z * .02) * 11, (x, z) => z > 300 ? Math.min(90, (z - 300) * .5) : 0]) { const j = { x: 0, y: 200, z: 0, a: 0, p: 0, r: 0, v, phase: 'fly', t: 0 }; let low = 99; for (let i = 0; i < 900; i++) { J.step(j, { x: 0, y: 0, aim: { a: 0, p: -1.1 }, fast: v > 100 }, 1 / 60, g); low = Math.min(low, j.y - g(j.x, j.z)); } assert.ok(low > 2, 'as low as ' + low); }
+});

@@ -1,3 +1,7 @@
+# The jet, flown with the mouse
+
+Push the ring with the mouse and the jet leans, turns and follows, smoothly and with weight. Its skin is painted by hand now: seams, hatches, screws, numbers, dirt, and there is a pilot. On a phone, drag to aim. Santa moves better and has a real voice.
+
 # Beethoven at level 125
 
 He has 100 million health instead of 250 million, and he and his things are level 125 now.

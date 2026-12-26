@@ -12,12 +12,16 @@ globalThis.SlimoJet = (() => {
     dt = clamp(dt, 0, .05); j.t = (j.t || 0) + dt; const g = ground(j.x, j.z);
     if (j.phase === 'up') { j.lift = (j.lift || 0) + (clamp(j.t * 6, 0, 9) - (j.lift || 0)) * near(3, dt); j.y += j.lift * dt; j.r += (0 - j.r) * near(3, dt); j.p += (.06 - j.p) * near(3, dt); if (j.y > g + 16) { j.phase = 'fly'; j.t = 0; } return ''; }
     if (j.phase === 'down') { j.v += (0 - j.v) * near(1.8, dt); j.x += S(j.a) * j.v * dt; j.z += C(j.a) * j.v * dt; j.r += (0 - j.r) * near(3.5, dt); j.p += (.03 - j.p) * near(3, dt); const h = j.y - g; j.y -= clamp(h * .75, 2.2, 26) * dt * (j.v > 14 ? .25 : 1); if (j.y <= g) { j.y = g; j.v = 0; j.p = 0; return 'down'; } return ''; }
-    const want = stick.fast ? FAST : stick.slow ? SLOW : CRUISE; j.v += (want - j.v) * near(want > j.v ? .9 : .7, dt);
-    j.r += (stick.x * 1.12 - j.r) * near(3.4, dt); j.p += (stick.y * .62 - j.p) * near(2.6, dt); j.a = wrap(j.a - S(j.r) * (1.05 - .30 * clamp((j.v - CRUISE) / (FAST - CRUISE), 0, 1)) * dt);
+    // It has weight. You say where the nose should go (stick.aim: a, p; or x and y from where it looks now), and it gets there like a real
+    // one: first it leans, then it pulls round, and everything it does begins and ends softly. A dive makes it faster, a climb slower.
+    const want = (stick.fast ? FAST : stick.slow ? SLOW : CRUISE) - S(j.p) * (stick.fast ? 26 : 13); j.v += (want - j.v) * near(want > j.v ? .75 : .6, dt); j.v = clamp(j.v, SLOW * .8, FAST);
+    const quick = clamp((j.v - CRUISE) / (FAST - CRUISE), 0, 1), far0 = Math.max(Math.abs(j.x), Math.abs(j.z)) > EDGE - 160, to = far0 ? Math.atan2(-j.x, -j.z) : stick.aim ? stick.aim.a : j.a - stick.x * .95, over = Math.max(g, ground(j.x + S(j.a) * j.v * .9, j.z + C(j.a) * j.v * .9), ground(j.x + S(j.a) * j.v * 1.7, j.z + C(j.a) * j.v * 1.7)) + 13, up = Math.min(j.y > TOP - 30 ? (TOP - j.y) * .02 : 9, Math.max(stick.aim ? stick.aim.p : stick.y * .75, clamp((over - j.y) * .055, -1.2, .8)));
+    const ea = wrap(to - j.a), ep = clamp(up, -1.15, 1.15) - j.p, lean = clamp(-ea * 2.3, -1.32, 1.32), ready = .3 + .7 * clamp(Math.abs(lean) < .05 ? 1 : j.r / lean, 0, 1), most = 1.30 - .42 * quick; j.wr = (j.wr || 0) + (clamp((lean - j.r) * 5, -3.6, 3.6) - (j.wr || 0)) * near(9, dt); j.r = clamp(j.r + j.wr * dt, -1.45, 1.45);
+    j.wa = (j.wa || 0) + (clamp(ea * 2.1, -most, most) * ready - (j.wa || 0)) * near(7, dt); j.a = wrap(j.a + j.wa * dt); j.wp = (j.wp || 0) + (clamp(ep * 2.3, -1.05, 1.05) - (j.wp || 0)) * near(7, dt); j.p = clamp(j.p + j.wp * dt, -1.2, 1.2); j.pull = Math.hypot(j.wa * C(j.p), j.wp) * j.v / 9.8;
     j.x += S(j.a) * C(j.p) * j.v * dt; j.z += C(j.a) * C(j.p) * j.v * dt; j.y += S(j.p) * j.v * dt;
-    // It does not fly into anything: near the ground, or a slope in front, the nose comes up by itself. There is a ceiling, and an end of the map.
-    const ahead = Math.max(g, ground(j.x + S(j.a) * j.v * .7, j.z + C(j.a) * j.v * .7), ground(j.x + S(j.a) * j.v * 1.3, j.z + C(j.a) * j.v * 1.3)) + 9; if (j.y < ahead) { j.y += (ahead - j.y) * near(2.4, dt); j.p += (.30 - j.p) * near(4, dt); } { const under = ground(j.x, j.z) + 4; if (j.y < under) j.y = under; } if (j.y > TOP) { j.y = TOP; j.p = Math.min(j.p, 0); }
-    const far = Math.max(Math.abs(j.x), Math.abs(j.z)); if (far > EDGE - 160) { const home = Math.atan2(-j.x, -j.z); j.a = wrap(j.a + clamp(wrap(home - j.a), -1.3, 1.3) * dt * 1.6); } j.x = clamp(j.x, -EDGE, EDGE); j.z = clamp(j.z, -EDGE, EDGE); return '';
+    // It does not fly into anything: a slope in front has already brought the nose up. This is only the last resort.
+    { const low = ground(j.x, j.z), next = ground(j.x + S(j.a) * j.v * .5, j.z + C(j.a) * j.v * .5), least = Math.max(low, next) + 5; if (j.y < least) j.y += (least - j.y) * near(5, dt); if (j.y < low + 3) j.y = low + 3; } if (j.y > TOP) j.y = TOP;
+    j.x = clamp(j.x, -EDGE, EDGE); j.z = clamp(j.z, -EDGE, EDGE); return '';
   }
   // May it come down here? On firm ground with a little room, not in town and not on water.
   const landing = (x, z) => { if (W.inTown(x, z, 4) || W.sea.atSea(x, z)) return null; const q = W.nearestWalkable(x, z, 1.6); return q && Math.hypot(q.x - x, q.z - z) < 9 && !W.sea.atSea(q.x, q.z) && !W.inTown(q.x, q.z, 2) ? q : null; };

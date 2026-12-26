@@ -3622,7 +3622,7 @@ function aimCamera(dt, realDt) {
   document.body.classList.toggle('cinema', mix > .29 && !state.paused);
   if (view.fresh) {
     camera.position.copy(cameraSpot);
-    camera.fov = fov;
+    camera.fov = fov + (globalThis.SlimoJetUI?.wide || 0);
     view.fresh = false;
   } else {
     let soft = mix > .1 ? 24 : mode === 'lobby' ? 4.7 : 17;
@@ -3641,7 +3641,7 @@ function aimCamera(dt, realDt) {
   }
   view.wasYaw = view.yaw; view.wasPitch = view.pitch;
   camera.lookAt(cameraTarget);
-  if (mode !== 'lobby' && !settings.reduced) camera.rotateZ(view.roll + (globalThis.SlimoStorm?.roll() || 0) + mix * .026 * (view.finish?.side ?? 0));
+  if (mode !== 'lobby' && !settings.reduced) camera.rotateZ(view.roll + (globalThis.SlimoCinema?.on ? 0 : globalThis.SlimoJetUI?.roll || 0) + (globalThis.SlimoStorm?.roll() || 0) + mix * .026 * (view.finish?.side ?? 0));
   camera.updateProjectionMatrix();
   globalThis.SlimoBossUI?.aim(camera);
   globalThis.SlimoCinema?.aim(camera);
@@ -3834,6 +3834,7 @@ canvas.addEventListener('pointermove', event => {
     if ((view.lock || mode === 'public' && publicRoom.locked) && !globalThis.SlimoPad?.swipe(drag.x - drag.originX)) lockOn(false);
   }
   if (!drag.turned) return;
+  if (globalThis.SlimoJetUI?.mouse(dx * 1.9, dy * 1.9)) return;
   const sensitivity = 680 / Math.max(innerHeight, 360);
   const acceleration = 1 + settings.dyn * smooth(.35, 2.5, speed) * 1.55;
   view.targetYaw = (view.targetYaw - dx * .0041 * settings.sens * sensitivity * acceleration) % TAU;

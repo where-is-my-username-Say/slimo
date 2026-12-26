@@ -1,4 +1,7 @@
 const AUDIO_FILES = {
+  "santa-ho": "./santa-ho.mp3",
+  "santa-laugh": "./santa-laugh.mp3",
+  "santa-huh": "./santa-huh.mp3",
   "meadow-music": "./meadow-music.mp3",
   "fight-music-1": "./fight-music-1.mp3",
   "fight-music-2": "./fight-music-2.mp3",
