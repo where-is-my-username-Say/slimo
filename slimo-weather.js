@@ -21,7 +21,7 @@ globalThis.SlimoWeather = (() => {
     first = false; now.name = want.name; now.fall = now.rain * (1 - frozen); shared.gfxWet.value[0] = now.wet; shared.gfxWet.value[1] = now.fall; return now;
   }
   // Snow land: there it stays dry, the flakes of slimo-nature.js fall instead.
-  const frozenAt = (x, z) => { const W = globalThis.SlimoWorld, q = W.zones.find(z => z.id === 'lake'); return W.landAt(x, z).id === 'lake' && !W.inTown(x, z) ? ease(q.r + 22, q.r - 6, Math.hypot(x - q.x, z - q.z)) : 0; };
+  const frozenAt = (x, z) => { if (x < -9000) return 1; /* the Farlands: slimo-farzone-view.js */ const W = globalThis.SlimoWorld, q = W.zones.find(z => z.id === 'lake'); return W.landAt(x, z).id === 'lake' && !W.inTown(x, z) ? ease(q.r + 22, q.r - 6, Math.hypot(x - q.x, z - q.z)) : 0; };
 
   // ------------------------------------------------------------ shared values for the ground, the roofs and the stones
   // gfxWet: how wet, how hard it rains, how to reflect (0 sky colours, 1 last picture, 2 mirror), seconds

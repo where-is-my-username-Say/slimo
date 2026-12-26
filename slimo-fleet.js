@@ -32,7 +32,7 @@ globalThis.SlimoFleet = (() => {
   }
   const CRASH = 7, RANGE = 62, SHOT = 74, FREE = 6, COME = 14, REST = .035; // REST: how much is mended in a second while the ship lies still.
   // Out: this far from every beach the crew brings the ship to you. Near: closer than this it drops anchor and you row. It stays where you left it.
-  const outFrom = s => sizes[s].L * .8 + 10, near = s => sizes[s].B + 5, S = Math.sin, C = Math.cos, docks = () => W.trade.docks || [], lair = p => p.moor?.dock || (p.hero?.tale && globalThis.SlimoTale?.broken({ s: p.hero.tale }) ? 'saffra' : 'port') /* where a ship waits that nobody left anywhere else */, berth = (d, s) => d.berth(sizes[s].L, sizes[s].B), plank = (d, s) => d.world(d.side * (d.half - 1.1), Math.min(d.long - 3, d.from(sizes[s].L, sizes[s].B) + sizes[s].L * .9));
+  const outFrom = s => sizes[s].L * .8 + 10, near = s => sizes[s].B + 5, S = Math.sin, C = Math.cos, FZ = globalThis.SlimoFarzone, docks = () => FZ?.on ? [...W.trade.docks || [], FZ.DOCK] : W.trade.docks || [], lair = p => p.moor?.dock || (p.hero?.tale && globalThis.SlimoTale?.broken({ s: p.hero.tale }) ? 'saffra' : 'port') /* where a ship waits that nobody left anywhere else */, berth = (d, s) => d.berth(sizes[s].L, sizes[s].B), plank = (d, s) => d.world(d.side * (d.half - 1.1), Math.min(d.long - 3, d.from(sizes[s].L, sizes[s].B) + sizes[s].L * .9));
 
   function extend(Realm) {
     return class extends Realm {

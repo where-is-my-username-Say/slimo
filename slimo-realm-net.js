@@ -43,7 +43,7 @@ globalThis.SlimoRealmNet = (() => {
         if (p.joined) return; if (m.protocol !== MEADOW_PROTOCOL) { p.post(JSON.stringify({ t: 'error', message: 'You and your friend have different versions of Slimo. Reload both.' })); return this.leave(p); }
         if (this.size >= CAP) { p.post(JSON.stringify({ t: 'error', message: 'This world is full.' })); return this.leave(p); }
         p.joined = true; p.name = clean(m.name, 16) || 'Slime'; p.color = Math.min(3, Math.max(0, m.color | 0)); p.hero = cleanHero(m.hero); this.realm.prepare(p);
-        Object.assign(p, WORLD.nearestWalkable(WORLD.spawn.x + (p.id - 1) % 4 * 2.2 - (p.id > 1 ? 3 : 0), WORLD.spawn.z, 1)); p.post(JSON.stringify({ t: 'joined', id: p.id, players: this.size, roster: this.roster() })); return this.tellRoster();
+        Object.assign(p, WORLD.nearestWalkable(WORLD.spawn.x + (p.id - 1) % 4 * 2.2 - (p.id > 1 ? 3 : 0), WORLD.spawn.z, 1)); this.realm.setHero(p, m.hero); p.post(JSON.stringify({ t: 'joined', id: p.id, players: this.size, roster: this.roster() })); this.realm.comeIn?.(p); return this.tellRoster();
       }
       if (!p.joined || this.realm.receive(p, m)) return;
       if (m.t === 'ping') p.post(JSON.stringify({ t: 'pong', stamp: m.stamp }));

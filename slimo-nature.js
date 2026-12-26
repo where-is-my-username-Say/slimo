@@ -20,7 +20,7 @@ globalThis.SlimoNature = (() => {
     fragmentShader: 'varying float vA,vE;uniform vec3 uTone;void main(){float a=vA*(1.-vE*vE*vE*vE)*.75;if(a<.01)discard;gl_FragColor=vec4(uTone,a);}' }));
   let lineNext = 0, lineSlot = 0;
   function blow(now) {
-    if (now < lineNext) return; const sea = globalThis.SlimoSea?.state, far0 = sea?.sea && sea.to, wild = far0 ? globalThis.SlimoSea.big.value : 0; lineNext = now + (far0 ? .09 + rollFx() * .07 - wild * .03 : .5 + rollFx() * .75); const i = lineSlot++ % LINES, a = view.yaw + (rollFx() - .5) * (far0 ? 1.9 : 1.5), d = far0 ? 6 + rollFx() * 20 : 6 + rollFx() * 13, w = Math.hypot(wind.value.x, wind.value.y) || 1, l = (9 + rollFx() * 7) * (far0 ? 1.8 : 1);
+    if (now < lineNext || globalThis.SlimoFarzoneUI?.here) return; const sea = globalThis.SlimoSea?.state, far0 = sea?.sea && sea.to, wild = far0 ? globalThis.SlimoSea.big.value : 0; lineNext = now + (far0 ? .09 + rollFx() * .07 - wild * .03 : .5 + rollFx() * .75); const i = lineSlot++ % LINES, a = view.yaw + (rollFx() - .5) * (far0 ? 1.9 : 1.5), d = far0 ? 6 + rollFx() * 20 : 6 + rollFx() * 13, w = Math.hypot(wind.value.x, wind.value.y) || 1, l = (9 + rollFx() * 7) * (far0 ? 1.8 : 1);
     lineAt.setXYZW(i, camera.position.x + Math.sin(a) * d - wind.value.x / w * l * .5, .7 + rollFx() * 3.4, camera.position.z + Math.cos(a) * d - wind.value.y / w * l * .5, now); lineHow.setXYZW(i, l, (rollFx() < (far0 ? .3 : .72) ? .34 + rollFx() * .42 : .001) * (rollFx() < .5 ? -1 : 1), rollFx() * 6, (2.3 + rollFx() * 1.1) * (far0 ? .72 - wild * .25 : 1)); lineAt.needsUpdate = lineHow.needsUpdate = true;
   }
 

@@ -283,7 +283,8 @@ globalThis.SlimoWorld = (() => {
   const coverCells = new Map(), key = (a, b) => a * 1000 + b;
   for (const c of cover) for (let a = Math.floor((c.x - c.r) / 8); a <= Math.floor((c.x + c.r) / 8); a++) for (let b = Math.floor((c.z - c.r) / 8); b <= Math.floor((c.z + c.r) / 8); b++) { const k = key(a, b); if (!coverCells.has(k)) coverCells.set(k, []); coverCells.get(k).push(c); }
   // Solid things within reach of a point, without walking the whole list.
-  function coverNear(px, pz, reach = 8) { const found = new Set(); for (let a = Math.floor((px - reach) / 8); a <= Math.floor((px + reach) / 8); a++) for (let b = Math.floor((pz - reach) / 8); b <= Math.floor((pz + reach) / 8); b++) for (const c of coverCells.get(key(a, b)) || []) found.add(c); return [...found]; }
+  const FZ = globalThis.SlimoFarzone, FARX = -9000; /* west of that line: slimo-farzone.js */
+  function coverNear(px, pz, reach = 8) { if (px < FARX) return FZ?.cover(px, pz, reach) || []; const found = new Set(); for (let a = Math.floor((px - reach) / 8); a <= Math.floor((px + reach) / 8); a++) for (let b = Math.floor((pz - reach) / 8); b <= Math.floor((pz + reach) / 8); b++) for (const c of coverCells.get(key(a, b)) || []) found.add(c); return [...found]; }
   // The dark castle stands on the last island, far out in the north-west: four round yards in a row with a gate before each. s runs
   // along the row, away from the shore where you land; t to its right. Walls are walls from both sides.
   let sea = null; const castle = (() => {
@@ -308,6 +309,7 @@ globalThis.SlimoWorld = (() => {
     return true;
   }
   function isPositionWalkable(px, pz, clearance = .9) {
+    if (px < FARX) return !!FZ?.walkable(px, pz, clearance);
     if (castle.inside(px, pz, clearance)) return true;
     { const q = ISLES.isleAt(px, pz); if (q) return ISLES.depth(q, px, pz) > clearance + 1.5 && !(q.castle && castle.solid(px, pz, clearance)) && !ISLES.airy(px, pz, Math.min(1, clearance * .6)) && open(px, pz, clearance); }
     if (!Number.isFinite(px) || !Number.isFinite(pz) || (opened ? sea.coast(px, pz) < clearance : Math.hypot(px / (x - clearance), pz / (z - clearance)) > 1)) return false;
@@ -315,6 +317,7 @@ globalThis.SlimoWorld = (() => {
   }
   // The closest free spot, searched in growing circles. Used for every player and monster spawn.
   function nearestWalkable(px, pz, clearance = .9) {
+    if (px < FARX && FZ?.on) return FZ.nearest(px, pz, clearance); // Never a place of the old world.
     if (isPositionWalkable(px, pz, clearance)) return { x: px, z: pz };
     for (let r = .8; r < 40; r += .8) for (let i = 0, n = Math.ceil(r * 5); i < n; i++) { const a = i / n * Math.PI * 2, qx = px + Math.sin(a) * r, qz = pz + Math.cos(a) * r; if (isPositionWalkable(qx, qz, clearance)) return { x: qx, z: qz }; }
     return { x: 0, z: 18.5 };

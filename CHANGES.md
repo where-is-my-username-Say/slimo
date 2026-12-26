@@ -1,3 +1,7 @@
+# The Farlands are open
+
+Whoever opened the storm can go on: fly west with the jet, or sail there with a ship. You arrive at Belyi Port, walk over boardwalks through the frozen marshes, past the ironworks and the station, and over the big bridge to the gate of Morozgrad. The game remembers where you were, and friends can come along. M shows the map. The city behind the gate comes later.
+
 # Heard and felt
 
 The bomb film has real recorded sounds now: engines that come and go, doors, cloth, breath, wind, breaking glass and your shockwave exactly when the front hits. It has its own music, with silence before the light. The shockwave bends the air, tears up the sea and hits grass, cloths, glass and paper one after the other.

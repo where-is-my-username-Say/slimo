@@ -491,7 +491,7 @@ function encodeRoomState(tick, ack, players, bullets) {
   const time = (at, n) => v.setUint8(at, Math.round(wireNumber(n, 0, 2.55) * 100));
   for (const p of players) {
     v.setUint16(o, p.id);
-    number(o + 2, p.x, VAST); number(o + 4, p.z, VAST); number(o + 6, wireAngle(p.r), 10000);
+    const far = p.x < -9000 && globalThis.SlimoFarzone ? SlimoFarzone.wire(p.x, p.z) : null; if (far) { number(o + 2, p.x - far.x, far.k); number(o + 4, p.z - far.z, far.k); } else { number(o + 2, p.x, VAST); number(o + 4, p.z, VAST); } number(o + 6, wireAngle(p.r), 10000);
     number(o + 8, p.vx, 300); number(o + 10, p.vz, 300); number(o + 12, p.kx, 300); number(o + 14, p.kz, 300);
     v.setUint16(o + 16, wireLife(wireNumber(p.hp, 0, 47000)));
     v.setUint8(o + 18, Math.round(wireNumber(p.en, 0, 100)));
@@ -502,7 +502,7 @@ function encodeRoomState(tick, ack, players, bullets) {
     time(o + 26, p.stun); time(o + 27, p.chill);
     v.setUint8(o + 28, Math.round(wireNumber(p.chillAmount, 0, 1) * 100));
     v.setUint8(o + 29, p.burnTicks || 0);
-    v.setUint8(o + 30, (p.emote || 0) | (p.attackPlayful ? 8 : 0));
+    v.setUint8(o + 30, (p.emote || 0) | (p.attackPlayful ? 8 : 0) | (far ? far.b : 0)); // the upper four: which square of the Farlands, 0 is the old world
     v.setUint16(o + 31, Math.round(wireNumber(p.emoteAge, 0, 65.535) * 1000));
     v.setUint8(o+33,Math.round(wireNumber(p.mana ?? 100,0,100)));
     v.setUint8(o+34,p.airMove||0);v.setUint8(o+35,Math.round(wireNumber(p.airCharge,0,1.05)*200));number(o+36,p.vy||0,100);time(o+38,p.suplexTime||0);time(o+39,p.grabTime||0);
@@ -511,8 +511,8 @@ function encodeRoomState(tick, ack, players, bullets) {
   for (const q of bullets) {
     v.setUint32(o, q.id);
     v.setUint16(o + 4, q.owner);
-    number(o + 6, q.x, VAST); number(o + 8, q.z, VAST); number(o + 10, q.vx, 300); number(o + 12, q.vz, 300);
-    v.setUint8(o + 14, q.color || 0);
+    const far = q.x < -9000 && globalThis.SlimoFarzone ? SlimoFarzone.wire(q.x, q.z) : null; number(o + 6, far ? q.x - far.x : q.x, far ? far.k : VAST); number(o + 8, far ? q.z - far.z : q.z, far ? far.k : VAST); number(o + 10, q.vx, 300); number(o + 12, q.vz, 300);
+    v.setUint8(o + 14, (q.color || 0) & 3 | (far ? far.b : 0));
     v.setUint8(o + 15, q.fire || 0);
     v.setUint8(o + 16, q.frost || 0);
     v.setUint8(o + 17, q.seeker || 0);
@@ -534,9 +534,9 @@ function decodeRoomState(buffer) {
   if (count > ROOM_CAP || shots > 120 || buffer.byteLength !== 12 + count * PLAYER_BYTES + shots * GLOB_BYTES) return null;
   let o = 12;
   for (let i = 0; i < count; i++) {
-    const flag = v.getUint8(o + 19), social = v.getUint8(o + 30);
+    const flag = v.getUint8(o + 19), social = v.getUint8(o + 30), far = social & 48 && globalThis.SlimoFarzone ? SlimoFarzone.unwire(social) : null;
     players.push({
-      id: v.getUint16(o), x: v.getInt16(o + 2) / steps, z: v.getInt16(o + 4) / steps, r: v.getInt16(o + 6) / 10000,
+      id: v.getUint16(o), x: far ? far.x + v.getInt16(o + 2) / far.k : v.getInt16(o + 2) / steps, z: far ? far.z + v.getInt16(o + 4) / far.k : v.getInt16(o + 4) / steps, r: v.getInt16(o + 6) / 10000,
       vx: v.getInt16(o + 8) / 300, vz: v.getInt16(o + 10) / 300,
       kx: v.getInt16(o + 12) / 300, kz: v.getInt16(o + 14) / 300, hp: readLife(v.getUint16(o + 16)), en: v.getUint8(o + 18),
       attack: meleeName[flag & 3], combo: (flag >> 2) & 3, countering: !!(flag & 16), knockedOut: !!(flag & 32),
@@ -550,8 +550,8 @@ function decodeRoomState(buffer) {
     o += PLAYER_BYTES;
   }
   for (let i = 0; i < shots; i++) {
-    bullets.push({
-      id: v.getUint32(o), owner: v.getUint16(o + 4), x: v.getInt16(o + 6) / steps, z: v.getInt16(o + 8) / steps,
+    const far = v.getUint8(o + 14) & 48 && globalThis.SlimoFarzone ? SlimoFarzone.unwire(v.getUint8(o + 14)) : null; bullets.push({
+      id: v.getUint32(o), owner: v.getUint16(o + 4), x: far ? far.x + v.getInt16(o + 6) / far.k : v.getInt16(o + 6) / steps, z: far ? far.z + v.getInt16(o + 8) / far.k : v.getInt16(o + 8) / steps,
       vx: v.getInt16(o + 10) / 300, vz: v.getInt16(o + 12) / 300, color: v.getUint8(o + 14) % 4,
       fire: Math.min(3, v.getUint8(o + 15)), frost: Math.min(3, v.getUint8(o + 16)), seeker: Math.min(3, v.getUint8(o + 17)),
       y:v.getInt16(o+22)/100,vy:v.getInt16(o+24)/100, charged: !!(v.getUint8(o+21)&1), rock: !!(v.getUint8(o+21)&2), scale: v.getUint8(o+21)&1 ? 1.45 : 1,
@@ -1315,7 +1315,7 @@ let groveAmbientFrame=0;
 function animateGroveAmbient(time){
   if(!groveRoot.visible)return;
   // Animate at 20fps max, skip expensive decorative work on low quality.
-  if(settings.quality===0||settings.reduced){breeze.visible=false;butterflies.visible=false;return;}
+  if(settings.quality===0||settings.reduced||globalThis.SlimoFarzoneUI?.here){breeze.visible=false;butterflies.visible=false;return;}
   breeze.visible=butterflies.visible=true;
   if(++groveAmbientFrame%3!==0)return;
   const bp=breezeGeo.attributes.position,fp=butterflyGeo.attributes.position;
@@ -1371,7 +1371,7 @@ function animateMeadow(time) {
   animateGroveAmbient(time);
   foliageTime.value = settings.reduced ? 0 : time;
   const attribute = driftMeadowGeo.attributes.position;
-  if (settings.quality === 0 || settings.reduced) { driftMeadow.visible = false; return; }
+  if (settings.quality === 0 || settings.reduced || globalThis.SlimoFarzoneUI?.here) { driftMeadow.visible = false; return; }
   driftMeadow.visible = true;
   for (const [i, [x, y, z, p]] of groveDrift.entries()) {
     attribute.setXYZ(i, x + Math.sin(time * .41 + p) * 3, y + Math.sin(time * .62 + p) * .56, z + Math.cos(time * .33 + p) * 2.3);
