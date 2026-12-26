@@ -12,3 +12,23 @@ test('up there nothing bites, nothing starts, nobody jumps through the map, and 
   const { r, p, run } = field({ jet: true }); r.receive(p, { t: 'jet', on: true }); run(.2); const A = globalThis.SlimoMaestro.arena; assert.equal(r.wound(p, 1e6, p), false); assert.equal(r.press(p, 'slap'), false); r.receive(p, { t: 'jetat', x: A.x, y: 60, z: A.z, a: 0, p: 0, r: 0, v: 48, ph: 'fly' }); run(.1); assert.ok(Math.hypot(p.x - 222, p.z + 108) < 60, 'too far for so short a time');
   p.jet.x = A.x; p.jet.z = A.z - 10; run(3); assert.equal(r.monsters.find(m => m.kind === 'maestro').song, null, 'he does not play for somebody who flies over'); assert.ok(r.view(p).jt.length === 1); assert.equal(p.hp, p.maxHp); r.receive(p, { t: 'jet', on: false }); assert.equal(p.jet, null); assert.ok(W.isPositionWalkable(p.x, p.z, .6)); assert.ok(p.joined);
 });
+// A jet in the air at 60 metres, looking at one monster 120 metres away.
+function hunt(kind) {
+  const { r, p } = field({ bosses: { maestro: 1 }, jet: true }), m = kind ? r.monsters.find(m => m.kind === kind) : r.monsters.find(m => m.hp > 0 && m.rank === 'normal' && m.node?.zone === 'meadow' && !W.inTown(m.x, m.z)); r.monsters = [m]; Object.assign(p, { x: m.x, z: m.z - 120 }); p.hero.jet = true; p.jet = { x: m.x, z: m.z - 120, y: 60, a: 0, p: 0, r: 0, v: 40, at: r.time, from: r.time, ph: 'fly' };
+  const run = s => { for (let i = 0; i < s * 20; i++) { p.jet.at = r.time; r.tick(.05); } }; return { r, p, m, run };
+}
+test('a missile finds what it was locked on, and it counts as yours', () => {
+  const { r, p, m, run } = hunt(); m.maxHp = m.hp = 80; r.receive(p, { t: 'jetfire', k: 'm', m: m.id }); assert.equal(m.hp, 80, 'it has to fly there first'); run(2.5); assert.ok(m.hp <= 0); assert.ok(p.jet, 'and you are still in the air'); assert.ok(p.x === p.jet.x || Math.hypot(p.x - p.jet.x, p.z - p.jet.z) < 1, 'and not pulled down to it');
+});
+test('four missiles, then you wait; nothing behind you can be locked', () => {
+  const { r, p, m, run } = hunt(); m.maxHp = m.hp = 1e9; let n = 0; const say = r.say.bind(r); r.say = (t, ...a) => { if (t === 'jetmis') n++; return say(t, ...a); }; for (let i = 0; i < 6; i++) { r.receive(p, { t: 'jetfire', k: 'm', m: m.id }); run(.35); } assert.ok(n >= 4 && n <= 5, 'fired ' + n); p.jet.a = Math.PI; run(12); n = 0; r.receive(p, { t: 'jetfire', k: 'm', m: m.id }); assert.equal(n, 0);
+});
+test('the gun hits, and what was hit does not heal at once', () => {
+  const { r, p, m, run } = hunt(); m.maxHp = m.hp = 1e7; for (let i = 0; i < 20; i++) { r.receive(p, { t: 'jetfire', k: 'g' }); run(.15); } const left = m.hp; assert.ok(left < 1e7); run(3); assert.ok(m.hp <= left);
+});
+test('Beethoven does not care about jets', () => {
+  const { r, p, m, run } = hunt('maestro'); assert.ok(m); const hp = m.hp; r.receive(p, { t: 'jetfire', k: 'm', m: m.id }); r.receive(p, { t: 'jetfire', k: 'g' }); run(3); assert.equal(m.hp, hp);
+});
+test('no weapon without a jet, and rubbish is thrown away', () => {
+  const { r, p } = field({}); for (const q of [{}, { k: 'm' }, { k: 'm', m: 'x' }, { k: 'g' }, { k: 7 }]) r.receive(p, { t: 'jetfire', ...q }); const h = hunt(); for (const q of [{}, { k: 'm' }, { k: 'm', m: {} }, { k: 7 }]) h.r.receive(h.p, { t: 'jetfire', ...q }); assert.ok(h.p.jet);
+});

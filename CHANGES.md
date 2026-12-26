@@ -1,3 +1,7 @@
+# The jet, made real
+
+Shiny metal with panels and rivets, a clear canopy with a real cockpit, a burnt steel nozzle. Missiles lock on to monsters and chase them, there is a gun and there are flares, all with their own sounds. Fly fast enough and you break the sound barrier.
+
 # The jet
 
 Whoever beats Beethoven gets his jet. Press Jet outside the city: it rises, flies over the whole map and lands on any firm ground. Hold Faster for the afterburner. If you have beaten him already, it is waiting for you.
