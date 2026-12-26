@@ -138,6 +138,8 @@ const SlimoGround = (() => {
           vec3 gap=mix(texelColor.rgb*vec3(.50,.45,.38),vec3(.11,.16,.055),moss*.7);
           vec3 earth=diffuseColor.rgb*mix(.74,1.24,h)*mix(.86,1.14,wide)*(1.+lit);
           diffuseColor.rgb=mix(earth,mix(gap,rock,joint),stone);h=mix(h,hs,stone);/*pool*/`}}`);
+        // Burnt land round the city in the tale of slimo-tale.js: grey, and glassy in the middle.
+        if (globalThis.SlimoRuins) { shader.uniforms.uDead = SlimoRuins.dead; shader.fragmentShader = 'uniform float uDead;\n' + shader.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif(uDead>0.){float a9=atan(vAt.y,vAt.x),l9=length(vAt)+sin(a9*9.)*7.+sin(a9*23.)*4.,d9=uDead*smoothstep(190.,86.,l9);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.5,.2)))*vec3(.58,.49,.42),d9);}'); }
         globalThis.SlimoWeather?.puddles(shader, { land: 'clamp(1.-k.x*1.3-k.w*2.-vSteep*4.,0.,1.)', road: `mix(smoothstep(.55,.95,diffuseColor.a),1.,clamp(1.-wet4.x*1.3,0.,1.))*smoothstep(.85,.5,wet4.w)`, town: '1.' }[kind]);
       });
     }
@@ -160,8 +162,8 @@ const SlimoGround = (() => {
     const groundMap = { value: painted }, maskMap = { value: mask }, area = { value: new T.Vector4(0, 0, G.width, G.height) }, paintArea = { value: new T.Vector4(0, 0, W, D) }, MAIN = { x: 0, z: 0, w: G.width, h: G.height, tw: TW, th: TH, grows }, isles = globalThis.SlimoIsleGrass?.create(T, world); let field1 = MAIN;
     const ringOn = { value: 0 }, trim = { value: new T.Vector4(0, 0, 1, 0) }, eye = { value: new T.Vector3() }, push = { value: [0, 1, 2, 3].map(() => new T.Vector4(0, 0, 1, 0)) };
     const mat = patch(new T.MeshLambertMaterial({ color: 0xffffff, side: T.DoubleSide }), 'blades', shader => {
-      Object.assign(shader.uniforms, { gfxTime: time, gfxPush: push, gfxGround: groundMap, gfxMask: maskMap, gfxRing: ringOn, gfxTrim: trim, windVector: wind, gfxNear: R1, gfxFar: R2, gfxDens: dens, gfxSunDir: sunDir, gfxEye: eye, gfxArea: area, gfxPaint: paintArea }); // The engine gives this material no camera position.
-      shader.vertexShader = `attribute vec4 seed;attribute vec2 more;attribute vec3 tile;uniform float gfxTime,gfxRing,gfxNear,gfxFar,gfxDens;uniform vec4 gfxPush[4],gfxTrim;uniform vec2 windVector;uniform vec3 gfxSunDir,gfxEye;uniform vec4 gfxArea,gfxPaint;uniform sampler2D gfxMask,gfxGround;varying vec3 vCol;varying vec3 vBlade;\n` + shader.vertexShader.replace('#include <begin_vertex>', `
+      Object.assign(shader.uniforms, { gfxTime: time, gfxPush: push, gfxGround: groundMap, gfxMask: maskMap, gfxRing: ringOn, gfxTrim: trim, windVector: wind, gfxNear: R1, gfxFar: R2, gfxDens: dens, gfxSunDir: sunDir, gfxEye: eye, gfxArea: area, gfxPaint: paintArea, uDead: globalThis.SlimoRuins?.dead || { value: 0 } }); // The engine gives this material no camera position.
+      shader.vertexShader = `attribute vec4 seed;attribute vec2 more;attribute vec3 tile;uniform float uDead,gfxTime,gfxRing,gfxNear,gfxFar,gfxDens;uniform vec4 gfxPush[4],gfxTrim;uniform vec2 windVector;uniform vec3 gfxSunDir,gfxEye;uniform vec4 gfxArea,gfxPaint;uniform sampler2D gfxMask,gfxGround;varying vec3 vCol;varying vec3 vBlade;\n` + shader.vertexShader.replace('#include <begin_vertex>', `
         // The same tile is turned four ways, so it never looks repeated.
         vec2 at=seed.xy-.5;float spin=seed.w+tile.z*1.5708;if(tile.z>2.5)at=vec2(at.y,-at.x);else if(tile.z>1.5)at=-at;else if(tile.z>.5)at=vec2(-at.y,at.x);at=tile.xy+at*${TILE.toFixed(1)};
         float far=distance(at,gfxEye.xz),rank=position.z;
@@ -182,7 +184,7 @@ const SlimoGround = (() => {
         vec3 gr=pow(texture2D(gfxGround,vec2((at.x-gfxPaint.x)/gfxPaint.z+.5,.5-(at.y-gfxPaint.y)/gfxPaint.w)).rgb,vec3(2.2));float green=clamp((gr.g-max(gr.r,gr.b))*9.,0.,1.),tone=dot(gr,vec3(.3,.6,.1));
         vec3 fresh=gr*mix(vec3(.86,1.34,.52),vec3(1.46,1.66,.60),more.y),dry=mix(mix(gr*2.2,vec3(tone)*2.4,.30)*mix(vec3(1.,.96,1.04),vec3(1.22,1.02,1.12),more.y),tone*mix(vec3(1.70,1.36,.50),vec3(2.05,1.76,.78),more.y),max(green,clamp((gr.r-gr.b)*9.,0.,1.))); /* Dry tufts take the colour of their land: straw on clay, violet on violet, frost on snow. */
         float straw=mix(.35,max(step(.94,more.y)*.6,land.b*step(.6,more.y)*.6),green);fresh=mix(fresh,dry,straw*smoothstep(.1,.8,t+.2));
-        vCol=mix(fresh*mix(vec3(.30,.36,.34),vec3(.62),1.-green),fresh*mix(1.1,1.75,t),smoothstep(0.,.62,t))*(.90+.20*smoothstep(.3,1.,swell)*t);
+        vCol=mix(fresh*mix(vec3(.30,.36,.34),vec3(.62),1.-green),fresh*mix(1.1,1.75,t),smoothstep(0.,.62,t))*(.90+.20*smoothstep(.3,1.,swell)*t);if(uDead>0.){float d9=uDead*smoothstep(180.,92.,length(at));vCol=mix(vCol,vec3(dot(vCol,vec3(.3,.5,.2)))*mix(vec3(.62,.50,.38),vec3(.95,.78,.55),t),d9);}
         // How the flat of the blade meets the sun, and how much sun comes through it toward you.
         vec3 flatOn=normalize(vec3(lean.x,.55+over*.6,lean.y)),eyeTo=normalize(gfxEye-transformed);float face=abs(dot(flatOn,gfxSunDir));
         vBlade=vec3(position.x,.80+.34*face,pow(max(0.,dot(-eyeTo,gfxSunDir)),3.)*.9*t+pow(max(0.,dot(reflect(-gfxSunDir,flatOn),eyeTo)),14.)*.55*t);`);

@@ -17,13 +17,24 @@ globalThis.SlimoMaestro = (() => {
   const beatOf = (m, time) => (time - m.song.t0) / m.song.P;
   const laneOf = (x, z, n) => { const s = S(A.yaw), c = C(A.yaw), off = (x - A.x) * c - (z - A.z) * s; return Math.floor((off + STAGE) / (STAGE * 2) * n); };
 
+  // The last percent (slimo-tale.js). Whatever would take him below one million stops there, once for everybody whose tale has not begun. Nobody hurts
+  // anybody any more, everyone sees the film, and when all have seen it, or it must be over, he counts as beaten, exactly once and with everything that
+  // belongs to it. Whoever has the tale behind him fights to the end as ever.
+  const TALE = globalThis.SlimoTale, FILM = 130;
   const extend = Base => class extends Base {
-    born(m) { super.born(m); if (m.kind !== KIND) return m; Object.assign(m, { maxHp: HP, hp: HP, song: null, g: 0, r: A.yaw, lone: 0, still: 0, quiet: true, trial: 0, grooves: new Map() }); return m; }
+    mqEnds(m) { if (!TALE?.S.open || m.last || m.ended) return false; const list = [...m.hitBy].filter(([id, n]) => n >= m.maxHp * .04).map(([id]) => this.players.get(id)).filter(p => p?.joined && Math.hypot(p.x - A.x, p.z - A.z) < STAGE + 34); return list.some(p => !p.hero.tale) ? list : false; }
+    mqLast(m, by, list) {
+      m.hp = TALE.LAST; m.last = { by: by?.id ?? by, wait: new Set(list.filter(p => !p.hero.tale).map(p => p.id)), until: this.time + FILM }; m.song = null; m.state = 'idle'; m.stun = m.wind = 0; m.kx = m.kz = 0; m.still = m.last.until; this.movers = this.movers.filter(q => q.m !== m); this.swells = (this.swells || []).filter(q => q.m !== m.id); for (const p of list) p.inv = Math.max(p.inv || 0, FILM); this.say('mqlast', m.x, m.z, { m: m.id, i: m.last.by, p: [...m.last.wait] }); }
+    // Someone has seen it, or did not want to.
+    mqSeen(p) { for (const m of this.monsters) if (m.last?.wait.delete(p.id)) { p.inv = Math.min(p.inv || 0, 3); p.hero.tale = 1; } }
+    mqSettle(m) { const by = this.players.get(m.last.by) || [...m.hitBy.keys()].map(id => this.players.get(id)).find(p => p?.joined); for (const p of this.players.values()) if (m.hitBy.has(p.id)) p.inv = Math.min(p.inv || 0, 3); m.last = null; m.ended = true; if (by) this.slay(m, by); else { m.hp = 0; m.deadAt = this.time; m.state = 'dead'; m.hitBy.clear(); } }
+    born(m) { super.born(m); if (m.kind !== KIND) return m; Object.assign(m, { last: null, ended: false, maxHp: HP, hp: HP, song: null, g: 0, r: A.yaw, lone: 0, still: 0, quiet: true, trial: 0, grooves: new Map() }); return m; }
+    receive(p, q) { if (q.t === 'taleseen') { this.mqSeen(p); return true; } return super.receive(p, q); }
     suit(m) { if (m.kind !== KIND) super.suit(m); } // His health is what it is, whoever comes.
     mqHere(p, more = 0) { return p.joined && this.alive(p) && !p.boat && Math.hypot(p.x - A.x, p.z - A.z) < STAGE + more; }
     // ------------------------------------------------------------ him
     act(m, dt, people) {
-      if (m.kind !== KIND) return super.act(m, dt, people);
+      if (m.kind !== KIND) return super.act(m, dt, people); if (m.last) return;
       const here = people.filter(p => this.mqHere(p, m.song ? 9 : -1));
       if (!m.song) { m.state = 'idle'; m.wind = 0; const seat = m.node; m.x += (seat.x - m.x) * Math.min(1, dt * 3); m.z += (seat.z - m.z) * Math.min(1, dt * 3); m.r = A.yaw + Math.PI; if (!here.length) m.quiet = true; else if (m.quiet && this.time > (m.wait || 0)) this.mqBegin(m, here[0]); return; }
       if (!here.length) { m.lone += dt; if (m.lone > 4) this.mqLeave(m); return; } m.lone = 0;
@@ -71,12 +82,13 @@ globalThis.SlimoMaestro = (() => {
     boss(m, t, dt) { if (m.kind !== KIND) super.boss(m, t, dt); }
     // ------------------------------------------------------------ slapping on the beat
     strike(p, m, power, o = {}) {
-      if (m.kind !== KIND) return super.strike(p, m, power, o); if (!m.song) { if (this.time < (m.wait || 0)) return 0; m.quiet = true; this.mqBegin(m, p); return 0; }
+      if (m.kind !== KIND) return super.strike(p, m, power, o); if (m.last) return 0; if (!m.song) { if (this.time < (m.wait || 0)) return 0; m.quiet = true; this.mqBegin(m, p); return 0; }
       if (o.basic && this.time >= m.song.t0) { const age = p.attack === 'slap' ? Math.max(0, p.duration - p.attackTime) : 0 /* what counts is when you pressed, not when it lands */, b = beatOf(m, this.time - age), off = Math.abs(b - Math.round(b)) * m.song.P, g = m.grooves.get(p.id) || { n: 0, at: -9 }, ok = off < NEAR; if (g.at !== Math.round(b)) { g.n = ok ? Math.min(8, g.n + 1) : Math.max(0, g.n - 2); g.at = ok ? Math.round(b) : -9; m.grooves.set(p.id, g); this.say('mqbeat', m.x, m.z, { i: p.id, n: g.n, ok }); } power *= ok ? 1.8 + g.n * .2 : 1.2; } else power *= .4; // Tricks do not impress him. Rhythm does.
       return super.strike(p, m, power, o);
     }
-    slay(m, by) { if (m.kind === KIND) { m.song = null; this.movers = this.movers.filter(q => q.m !== m); this.say('mqend', m.x, m.z, { m: m.id, i: by.id }); } super.slay(m, by); }
+    slay(m, by) { if (m.kind === KIND && m.last) { m.hp = TALE.LAST; return; } if (m.kind === KIND) { const list = this.mqEnds(m); if (list) return this.mqLast(m, by, list); } if (m.kind === KIND) { m.song = null; this.movers = this.movers.filter(q => q.m !== m); this.say('mqend', m.x, m.z, { m: m.id, i: by.id }); } super.slay(m, by); }
     tickMonsters(dt) { // He is back on his chair a few seconds later. To play again: leave the stage and come back, or slap him.
+      for (const m of this.monsters) if (m.kind === KIND && m.hp > 0) { if (m.last) { m.hp = TALE.LAST; if (this.time > m.last.until || ![...m.last.wait].some(id => this.players.get(id)?.joined)) this.mqSettle(m); } else if (TALE && m.hp <= TALE.LAST) { const list = this.mqEnds(m); if (list) this.mqLast(m, [...m.hitBy.keys()].at(-1), list); } }
       for (const m of this.monsters) if (m.kind === KIND && m.hp <= 0 && this.time - m.deadAt > AGAIN) { const id = m.id; this.born(m); m.id = id; m.quiet = false; m.wait = this.time + 1.5; this.say('mborn', m.x, m.z, { m: m.id }); } super.tickMonsters(dt); }
   };
   const PI2 = Math.PI / 2;

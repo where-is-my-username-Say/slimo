@@ -227,6 +227,7 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 11.44, 10.60.0: real hours of the day, sound sliders, many graphics settings, fixes from the bug list.**
 - [x] **Phase 11.45, 10.61.0: the road to the Farlands. Mountains in the western sea, two jets, two warships, the Night Carrier, who drives it, and the storm opens. The Farlands themselves: talk first.**
 - [x] **Phase 11.46, 10.61.1: no marks on the glass during a film.**
+- [x] **Phase 11.47, 10.62.0: The road to the Farlands.** The film of the last percent with two real men and the biggest bomb, the broken and radioactive city, the rescue to Saffra, the sea in the west on the chart.
 - [ ] **Next: more than 60 frames on 120 Hz phones.** Chrome on Android holds a page at 60 since version 145. A worker with a canvas of its own is not held back.
 
 # The plan of 26 December: Dracula, the jet, the road to the Farlands (the player's own words, in order)
@@ -236,3 +237,14 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [ ] **B The jet can break, and can be made better:** upgrades, new weapons.
 - [ ] **C The road to the Farlands.** Only by jet. Not an island: the sea before the Farlands, modern, warships and carriers. You fly between mountains, through huge places. On the way 2 jets attack you out of nowhere, then 2 warships shoot at you: dodge, use the flares at the right moment, make them reload, and while they reload shoot their guns, which fall off one by one. Then the boss, a huge aircraft carrier, fought from the jet, the same way. When it is beaten you land on it and see who drives it: Dracula. He does not fight, he only drives, he can not be hurt. The storm behind the boss slowly goes away and opens the way.
 - The Farlands themselves are not designed yet: stop when the storm is open, then talk about them.
+
+## The Road to Farlands: story (brief of 2026-12-26, answers of the owner)
+Full brief kept outside the repository: /home/claude/brief/road-to-farlands.md. Order:
+- [ ] **S1. The last percent.** Beethoven is stopped at 1,000,000 of 100,000,000 HP (every road of damage), the fight slows, turns grey, black. Central Command in the Farlands (deep voice, general, no face), Su-57 leaves, black, back in the same second of the duel, the jet passes 3 to 4 metres over both, boom, the bomb falls on Slimo City, flash, aftermath. The fight then counts as won once.
+- [ ] **S2. The broken city.** Basin in the square, broken arch, market, breach in the wall, one pier left, shelter, no tower. Ground, collision, water, map, shops (moved to the harbour), safe places.
+- [ ] **S3. The rescue.** Three groups (market, wall, shelter), found / aboard / safe, on your own ship, sail to Saffra (Bazaar), they step ashore.
+- [ ] **S4. The investigation.** Harbour recording, navigator, "Investigate Farlands" opens the sea on the map up to the storm, then the sea fight that exists, then the storm opens.
+Answers: (1) The city does not stay broken forever: it is rebuilt in a later story that is not to be talked about yet. Until then it stays broken for whoever has come this far. (2) The carrier is fought with the jet. (3) Dracula stays: he is homeless and looks for work. (4) Whoever has already beaten Beethoven has to beat him again to start this story.
+Do not design the Farlands.
+
+**State of S1 (26 Dec, 20:35, not released, `SlimoTale.S.open=false`):** the two men are now snow elves of their own: `slimo-snow-cast.js` (own scene, shader, lights, shadow, depth of field; loaded in the film's `start`, freed in `stop`), `models/snow-general.bin`, `models/snow-commander.bin` (gzip inside), `snow-*.webp`. General: ushanka, fur collar, greatcoat, long white hair, pointed ears, loose white winter mask (no lips visible), salute. Commander: black, face never visible. Built in /home/claude/human (`export.py`), pictures with `../lab/snow.mjs` and `../lab/tale.mjs`. Voices are new mixes of Kokoro voices. Left for S1: harbour and blast shot, name line under the black bar, take `tale-general/voice` out of `sculpt/make-tale.mjs`, REELS, README, script counts, models test, early loading during the fight, a real phone. Then S2, S3, S4.

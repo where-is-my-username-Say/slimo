@@ -61,14 +61,14 @@ const SlimoCity = (() => {
       // Shutters, beams and goods are a mesh of their own for every two or three houses, and only there when you are near.
       const parts = new Map(); for (const h of q.houses) { const id = Math.round(h.z / 26) + ':' + Math.round(h.x / 26); if (!parts.has(id)) parts.set(id, []); parts.get(id).push(h); }
       // The walls and roofs: one mesh for every house, so a house that stands behind another is not drawn at all.
-      const shell = new Map(q.houses.map(h => [h, kit(section(h.x, h.z, 230))])), hull = h => at((g, m, X, y, Z, ...more) => shell.get(h)(g, m, X - h.x, y, Z - h.z, ...more), h);
-      for (const list of HOUSE ? parts.values() : []) { const x = list.reduce((a, h) => a + h.x, 0) / list.length, z = list.reduce((a, h) => a + h.z, 0) / list.length, fine = kit(section(x, z, 58)); for (const h of list) HOUSE.house(hull(h), at((g, m, X, y, Z, ...more) => fine(g, m, X - x, y, Z - z, ...more), h), h); fine.done().traverse(o => { o.castShadow = false; }); }
+      const shell = new Map(q.houses.map(h => { const s = kit(section(h.x, h.z, 230)); last().home = [h.n]; return [h, s]; })), hull = h => at((g, m, X, y, Z, ...more) => shell.get(h)(g, m, X - h.x, y, Z - h.z, ...more), h);
+      for (const list of HOUSE ? parts.values() : []) { const x = list.reduce((a, h) => a + h.x, 0) / list.length, z = list.reduce((a, h) => a + h.z, 0) / list.length, fine = kit(section(x, z, 58)); last().home = list.map(h => h.n); for (const h of list) HOUSE.house(hull(h), at((g, m, X, y, Z, ...more) => fine(g, m, X - x, y, Z - z, ...more), h), h); fine.done().traverse(o => { o.castShadow = false; }); }
       for (const s of shell.values()) s.done();
       for (const [i, s] of q.sheds.entries()) shed(at(k, s), s, i + q.houses[0].n); for (const g of q.gardens) garden(k, g); fences(k, q.fences);
       for (const o of world.props) if (o.district === q.id && park[o.kind]) park[o.kind](at(k, o), o, styleOf(Math.abs(Math.round(o.x))));
       k.done(); label(q.name, '', q.x, 9, q.z, 5.6);
     }
-    HOUSE?.signs();
+    { const n = places.length; HOUSE?.signs(); for (let i = n; i < places.length; i++) places[i].fest = true; }
 
     // ------------------------------------------------------------ the market: wings of the shops, stalls, the well and the people's stands
     {
@@ -116,7 +116,7 @@ const SlimoCity = (() => {
         c.strokeStyle = '#a7a29b'; c.lineWidth = .34 * u; /* kerb stones */ for (const q of world.blocks) { c.strokeRect(to(q.x0) - u * .1, to(q.z0) - u * .1, (q.x1 - q.x0) * u, (q.z1 - q.z0) * u); }
       });
     }
-    globalThis.SlimoCityDress?.create({ T, root, world, M, kit, section, places, picture, shapes, at, live });
+    { const n = places.length; globalThis.SlimoCityDress?.create({ T, root, world, M, kit, section, places, picture, shapes, at, live }); for (let i = n; i < places.length; i++) places[i].fest = true; }
     return { ground, update(time, still) { for (const f of live) f(still ? 1 : time); } };
   }
 
@@ -182,7 +182,7 @@ const SlimoCity = (() => {
   function sellers(tools, dt, time, me) {
     const L = globalThis.SlimoTownhouse?.SHOPS; if (!L) return; const night = globalThis.SlimoSunlight?.now.night > .8;
     for (const c of counters) {
-      const s = c.s, gap = Math.hypot(s.x - me.x, s.z - me.z); if (gap > 40) { c.sold = c.p.sold || 0; continue; } const front = s.world(0, 1), wx = front.x - s.x, wz = front.z - s.z; if (typeof camera !== 'undefined' && (camera.position.x - s.x) * wx + (camera.position.z - s.z) * wz < .4) continue; // Seen only from the street.
+      if (globalThis.SlimoRuins?.on && SlimoRuins.gone(c.s.house ?? c.s.n)) continue; const s = c.s, gap = Math.hypot(s.x - me.x, s.z - me.z); if (gap > 40) { c.sold = c.p.sold || 0; continue; } const front = s.world(0, 1), wx = front.x - s.x, wz = front.z - s.z; if (typeof camera !== 'undefined' && (camera.position.x - s.x) * wx + (camera.position.z - s.z) * wz < .4) continue; // Seen only from the street.
       const S0 = L[s.type], here = c.p.slots.map(q => q.who).filter(q => q && q.state === 'busy' && q.goal === c.p), mine = gap < 3.6, sold = (c.p.sold || 0) !== c.sold; if (sold) { c.sold = c.p.sold; c.gave = time; if (gap < 26) { playSound('coin', s.x, s.z); globalThis.SlimoTalk?.icon('heart', c.head.x, c.head.y + .3, c.head.z, .2, 1); } }
       const gave = time - (c.gave ?? -9) < 1.3, turn = Math.floor(time / 2.3 + c.i * .7), who = mine ? me : here.length ? here[turn % here.length] : null, says = !!who && !mine && turn % 3 !== 2 || time - (c.spoke ?? -9) < 2.2, yaw = s.house.yaw + s.side * Math.PI / 2; c.talk = near1(c.talk, says ? 1 : 0, dt, 9); c.k = near1(c.k, gave || !who && Math.sin(time * .5 + c.i * 2) > .82 ? 1 : 0, dt, 8);
       const a = who ? clampTo(angleDiff(yaw, Math.atan2((who.x ?? who.px) - s.x, (who.z ?? who.pz) - s.z)), .9) : Math.sin(time * .35 + c.i) * .5; c.look = near1(c.look, a, dt, 5); const slide = Math.sin(time * .22 + c.i * 1.7) * Math.min(.7, s.w / 2 - 1.5), p = s.world(who ? slide * .3 : slide, -.6); if (c.x === undefined) { c.x = p.x; c.z = p.z; } c.x = near1(c.x, p.x, dt, 3); c.z = near1(c.z, p.z, dt, 3); const go = Math.hypot(p.x - c.x, p.z - c.z);
@@ -194,7 +194,7 @@ const SlimoCity = (() => {
     void night;
   }
   // You can buy at every counter: each has a shelf of one of the big shops.
-  const asks = new Map(); function reach(p) { const L = globalThis.SlimoTownhouse?.SHOPS; if (!L || p.boat || !W.home(p.x, p.z, 5)) return null; for (const c of counters) { const s = c.s; if (Math.hypot(s.go.x - p.x, s.go.z - p.z) > 2.1) continue; if (!asks.has(s.id)) { const q = L[s.type], at = { id: q.shop, tab: q.tab, name: s.name, keeper: q.name, x: s.x, z: s.z, yaw: s.yaw, stand: true, r: 3, world: s.world }; asks.set(s.id, { id: 'street-' + s.id, text: q.text, run: () => globalThis.SlimoLand.openShop(q.shop, at) }); } return asks.get(s.id); } return null; }
+  const asks = new Map(); function reach(p) { const L = globalThis.SlimoTownhouse?.SHOPS; if (!L || p.boat || !W.home(p.x, p.z, 5)) return null; for (const c of counters) { const s = c.s; if (globalThis.SlimoRuins?.on && SlimoRuins.gone(s.house ?? s.n)) continue; if (Math.hypot(s.go.x - p.x, s.go.z - p.z) > 2.1) continue; if (!asks.has(s.id)) { const q = L[s.type], at = { id: q.shop, tab: q.tab, name: s.name, keeper: q.name, x: s.x, z: s.z, yaw: s.yaw, stand: true, r: 3, world: s.world }; asks.set(s.id, { id: 'street-' + s.id, text: q.text, run: () => globalThis.SlimoLand.openShop(q.shop, at) }); } return asks.get(s.id); } return null; }
   const clampTo = (v, m) => v < -m ? -m : v > m ? m : v;
   // One citizen. go: how fast it walks, act: what it is doing, say: its turn to talk.
   function townsman(tools, s, dt, time, q) {
@@ -214,7 +214,7 @@ const SlimoCity = (() => {
   function apart(s, crowd, dt) { s.ax ??= 0; s.az ??= 0; let x = 0, z = 0; const own = s.size * s.big + .12, px = s.x + s.ax, pz = s.z + s.az, off = (cx, cz, need, w = 1) => { const dx = px - cx, dz = pz - cz, d = Math.hypot(dx, dz) || .01; if (d < need) { x += dx / d * (need - d) * w; z += dz / d * (need - d) * w; } }; for (const c of W.coverNear(px, pz, 2)) off(c.x, c.z, c.r + own); for (const p of beds) off(p.x, p.z, p.r + own); for (const q of crowd) if (q !== s && !(q.show < .5) && Math.abs(q.x - s.x) < 2) off(q.x + (q.ax || 0), q.z + (q.az || 0), own + q.size * q.big, .5); const f = Math.min(1, dt * 8); s.ax += (x ? x * f : -s.ax * Math.min(1, dt * 1.2)); s.az += (z ? z * f : -s.az * Math.min(1, dt * 1.2)); const l = Math.hypot(s.ax, s.az); if (l > 1.6) { s.ax *= 1.6 / l; s.az *= 1.6 / l; } }
 
   function citizens(tools, dt, time, me) {
-    if (!W.home(me.x, me.z, 45)) return; MODEL ||= globalThis.SlimoModels; keepers(tools, dt, time, me); sellers(tools, dt, time, me); const { at, body, white, dark, floor, cube, ball, spike } = tools, few = [28, 60, COUNT][settings.quality] * (globalThis.SlimoLoad?.k ?? 1) | 0, TALK = globalThis.SlimoTalk, night = globalThis.SlimoSunlight?.now.night > .5, own = fighters[0], rolling = me.dashTime > 0 || Math.hypot(own.vx || 0, own.vz || 0) > 9;
+    if (!W.home(me.x, me.z, 45)) return; MODEL ||= globalThis.SlimoModels; keepers(tools, dt, time, me); sellers(tools, dt, time, me); const { at, body, white, dark, floor, cube, ball, spike } = tools, few = globalThis.SlimoRuins?.on ? 0 : [28, 60, COUNT][settings.quality] * (globalThis.SlimoLoad?.k ?? 1) | 0, TALK = globalThis.SlimoTalk, night = globalThis.SlimoSunlight?.now.night > .5, own = fighters[0], rolling = me.dashTime > 0 || Math.hypot(own.vx || 0, own.vz || 0) > 9;
     const crowd = folk.slice(0, few); for (const s of crowd) s.head ||= { x: 0, y: 0, z: 0 }; slapped(me, crowd.filter(s => !(s.show < .6)).concat(guests));
     const env = { night, rain: (globalThis.SlimoWeather?.now.fall || 0) > .25, roll: rollFx }, out = crowd.filter(s => s.home); LIFE.meet(out, env, dt); for (const s of out) s.go = LIFE.step(s, dt, env, s.scared > 0 || s.dizzy > 0 || s.air > 0 || !!s.talk || s.role !== 'hen' && s.show > .9 && s.calm > .5);
     for (const s of crowd) {

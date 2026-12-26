@@ -50,7 +50,7 @@ globalThis.SlimoStoryUI = (() => {
 
   // ------------------------------------------------------------ the next thing to do, for the goal box and the trail
   function goal() {
-    { const s = globalThis.SlimoTradeUI?.goal() || globalThis.SlimoSeaUI?.goal(); if (s) return s; }
+    { const s = globalThis.SlimoRescue?.goal() || globalThis.SlimoTradeUI?.goal() || globalThis.SlimoSeaUI?.goal(); if (s) return s; }
     if ((hero().done || 0) < 6 && !X.has(st(), 0)) return null; const n = X.next(hero()); if (!n.ready) return null; const z = n.land && W.zones.find(z => z.id === n.land);
     // Not strong enough yet: say so, and lead to the small goal instead of into a boss who is far too big.
     if (n.k === 'mind' && z && hero().level < z.level + 5) return { text: 'Level ' + (z.level + 5) + ' first, then face the ' + R.kinds[n.id].name, run: () => LAND.goalGuide(true) };
@@ -99,7 +99,7 @@ globalThis.SlimoStoryUI = (() => {
     const s = st(), w = c.canvas.width, flag = (x, y, color) => { c.strokeStyle = '#1a1408'; c.lineWidth = unit * 1.5; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 13 * unit); c.stroke(); c.fillStyle = color; c.beginPath(); c.moveTo(x, y - 13 * unit); c.lineTo(x + 10 * unit, y - 9.500 * unit); c.lineTo(x, y - 6 * unit); c.closePath(); c.fill(); c.stroke(); }; X.lands.forEach((id, i) => { if (X.has(s, i)) { const a = W.zones.find(z => z.id === id).arena; flag(to.x(a.x) + 6 * unit, to.z(a.z) - 4 * unit, '#7fe08a'); } });
   }
   // Seeing the films again is for the Owner's account alone. Settings, Story films.
-  const REELS = [['world', 'What went wrong'], ['chicken', 'Save your chicken!'], ['squish', 'One step too many'], ['diary', 'The diary'], ['rescue', 'The rescue'], ['home', 'At home'], ['stay', 'The coconut'], ['saffra', 'The city in the north'], ['santa', 'The first flight'], ['dracula', 'One coin'], ['farships', 'Two warships'], ['farboss', 'The Night Carrier'], ['farland', 'Who drives']], owner = () => typeof slimoAccount !== 'undefined' && slimoAccount?.owner === true;
+  const REELS = [['world', 'What went wrong'], ['chicken', 'Save your chicken!'], ['squish', 'One step too many'], ['diary', 'The diary'], ['rescue', 'The rescue'], ['home', 'At home'], ['stay', 'The coconut'], ['lastnote', 'After the last note'], ['saffra', 'The city in the north'], ['santa', 'The first flight'], ['dracula', 'One coin'], ['farships', 'Two warships'], ['farboss', 'The Night Carrier'], ['farland', 'Who drives']], owner = () => typeof slimoAccount !== 'undefined' && slimoAccount?.owner === true;
   function replay(name) { if (!owner() || F.on || S.talk || S.mind) return false; if (mode !== 'public' || !(me().hp > 0)) { toast('Enter the world first.'); return false; } closeOverlay(false); globalThis.SlimoLegendUI?.closeBoard(true);
     let left = 40; (function go() { if (publicRoom.id) F.play(name); else if (mode === 'public' && left-- > 0) setTimeout(go, 200); })(); return true; } // Online, closing the settings joins the room again first.
   return { S, receive, event, view, draw, frame, reach, goal, map, story, shadow, intro, REELS, owner, replay, choice, ending, talk, bench, knock, get gloom() { return S.gloom; }, get busy() { return F.on || !!S.talk || !!S.mind; } };

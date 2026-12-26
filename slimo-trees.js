@@ -177,7 +177,7 @@ const SlimoTrees = (() => {
   function sort() {
     const q = settings.quality, thrift = globalThis.SlimoLoad?.k ?? 1, e = camera.position; if (seenQuality === q * thrift && Math.abs(seenFov - camera.fov) < .5 && seenAt.distanceToSquared(e) < .35 && Math.abs(seenBy.dot(camera.quaternion)) > .99996) return; seenAt.copy(e); seenBy.copy(camera.quaternion); seenQuality = q * thrift; seenFov = camera.fov;
     camera.updateMatrixWorld(); frustum.setFromProjectionMatrix(M4.multiplyMatrices(camera.projectionMatrix, M4.copy(camera.matrixWorld).invert())); const near = (q === 0 ? 14 : q === 1 ? 27 : REACH[0]) * thrift, mid = (q === 0 ? 50 : q === 1 ? 70 : REACH[1]) * thrift, bushes = (q === 0 ? 45 : 75) * thrift;
-    for (const p of order) { const dx = p.x - e.x, dz = p.z - e.z; p.d = Math.sqrt(dx * dx + dz * dz); ball3.center.set(p.x, p.y, p.z); ball3.radius = p.r + 1.2; p.on = p.d < (p.bush ? bushes : REACH[2] * [.6, .85, 1][q] * thrift) && frustum.intersectsSphere(ball3); }
+    const burnt = globalThis.SlimoRuins?.on ? 118 : 0; for (const p of order) { const dx = p.x - e.x, dz = p.z - e.z; p.d = Math.sqrt(dx * dx + dz * dz); ball3.center.set(p.x, p.y, p.z); ball3.radius = p.r + 1.2; p.on = p.d < (p.bush ? bushes : REACH[2] * [.6, .85, 1][q] * thrift) && frustum.intersectsSphere(ball3) && !(burnt && Math.hypot(p.x, p.z) < burnt); }
     const seen = order.filter(p => p.on).sort((a, b) => a.d - b.d); /* only what is in the picture is put in order */ for (const set of Object.values(batches)) for (const m of set) if (m) m.count = 0;
     for (const p of seen) { const set = batches[p.kind], size = p.d / Math.max(.6, p.s), m = p.bush ? set[p.d < near * .7 ? 0 : 1] : set[size < near ? 0 : size < mid ? 1 : 2]; m.instanceMatrix.array.set(p.m, m.count++ * 16); }
     for (const set of Object.values(batches)) for (const m of set) if (m) { m.visible = m.count > 0; if (m.count) { m.instanceMatrix.updateRange.count = m.count * 16; m.instanceMatrix.needsUpdate = true; } }
@@ -187,7 +187,7 @@ const SlimoTrees = (() => {
   function fell(id) { const old = groves.get(id); if (!old) return; groves.delete(id); const gone = new Set(old); order = order.filter(p => !gone.has(p)); for (const it of shadows) if (it.mine.some(p => gone.has(p))) it.mine = it.mine.filter(p => !gone.has(p)); seenQuality = -1; }
   function grow(id, list) { fell(id); if (!list?.length) return; const mine = list.map(t => plantOf(t.kind, t.x, t.z, t.s, t.tall, t.yaw, t.y)); groves.set(id, mine); order.push(...mine); for (const k of new Set(mine.map(p => p.kind))) { const own = mine.filter(p => p.kind === k), it = room4(k, (shades[k]?.mine.length || 0) + own.length); it.mine.push(...own); } seenQuality = -1; }
   // Called just before the still part of the shadow map is drawn again.
-  function castFrom(x, z, reach) { for (const { mesh, mine } of shadows) { mesh.count = 0; for (const p of mine) if (Math.abs(p.x - x) < reach && Math.abs(p.z - z) < reach) mesh.instanceMatrix.array.set(p.m, mesh.count++ * 16); mesh.visible = mesh.count > 0; mesh.instanceMatrix.needsUpdate = true; } }
+  function castFrom(x, z, reach) { for (const { mesh, mine } of shadows) { mesh.count = 0; const burnt = globalThis.SlimoRuins?.on ? 118 : 0; for (const p of mine) if (!(burnt && Math.hypot(p.x, p.z) < burnt) && Math.abs(p.x - x) < reach && Math.abs(p.z - z) < reach) mesh.instanceMatrix.array.set(p.m, mesh.count++ * 16); mesh.visible = mesh.count > 0; mesh.instanceMatrix.needsUpdate = true; } }
 
   // ------------------------------------------------------------ petals on the wind. The light between the crowns is made in slimo-sunlight.js
   const quad = [-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], cloud = (data, name, size, material) => { const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(quad, 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute(name, new T.InstancedBufferAttribute(new Float32Array(data), size)); g.instanceCount = data.length / size; const m = new T.Mesh(g, material); m.frustumCulled = false; m.raycast = () => {}; groveRoot.add(m); return m; };
@@ -201,7 +201,7 @@ const SlimoTrees = (() => {
 
   function frame(time) {
     if (!groveRoot.visible) return; shared.uTime.value = settings.reduced ? 2 : time; SlimoFire.frame(time, settings.reduced); nightly.value = globalThis.SlimoSunlight?.now.night || 0; const p = state.p[localSlot], m = fighters[0]; shared.uHero.value.set(m.x, .9 + (p?.air || 0), m.z); sort();
-    petals.visible = settings.quality > 0 && !settings.reduced;
+    petals.visible = settings.quality > 0 && !settings.reduced && !globalThis.SlimoRuins?.on;
   }
-  return { frame, castFrom, grow, fell, plants, kinds, shared, petals, batches, shadows };
+  return { again() { seenQuality = -1; }, frame, castFrom, grow, fell, plants, kinds, shared, petals, batches, shadows };
 })();

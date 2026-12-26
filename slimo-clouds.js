@@ -90,5 +90,5 @@ globalThis.SlimoClouds = (() => {
   const TMP = new T.Vector3(); addEventListener('visibilitychange', () => { was.ok = false; });
   // Will there be clouds in the picture that is drawn now? The sky asks before it paints its own.
   const will = (q, cutback) => U.ready && !U.failed && !!march && !!globalThis.SlimoGfx.cloud(q, cutback);
-  return { density, will, pass: pass1, U, load, SHARED, BODY, SHADE, LOW, HIGH, get on() { return U.on; } };
+  return { boxes: () => U.ready ? { N3, D3, CURL } : null /* for slimo-tsar.js */, density, will, pass: pass1, U, load, SHARED, BODY, SHADE, LOW, HIGH, get on() { return U.on; } };
 })();

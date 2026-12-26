@@ -100,7 +100,7 @@ float crag(vec3 p){float a=qn(p*vec3(.055,.016,.055)),b=qn(p*vec3(.17,.05,.17)+a
   function leave() { F.R = null; bar.hidden = warn.hidden = true; }
   const once = (k, s, sub) => { if (F.said[k]) return; F.said[k] = true; if (sub) callout(s, sub, 3.6); else toast(s); };
   function step(j, dt) {
-    if (!F.R) { if (j.phase !== 'fly' || j.x > R0.GATE || Math.abs(j.z) > R0.WIDE + 60 || j.y > 2400) return; begin(j); } if (j.x > R0.GATE + 170) return leave(); const R = F.R; if (UI.G.flared && performance.now() - UI.G.flared < 90) R.flare = R.time;
+    if (!F.R) { if (j.phase !== 'fly' || j.x > R0.GATE || Math.abs(j.z) > R0.WIDE + 60 || j.y > 2400 || globalThis.SlimoRescue && !globalThis.SlimoRescue.mayGo()) return; begin(j); } if (j.x > R0.GATE + 170) return leave(); const R = F.R; if (UI.G.flared && performance.now() - UI.G.flared < 90) R.flare = R.time;
     R0.step(R, j, dt); const say = R.say.splice(0); for (const q of say) if (R === F.R) event(q, j); if (R.hurt > 0 && R.stage < 5) UI.hurt(R.hurt); for (const q of R0.ARCHES) { const dx = j.x - q.x, dz = j.z - q.z, along = dx * S(q.a) + dz * C(q.a); if (Math.abs(along) > 13) continue; const o = dx * C(q.a) - dz * S(q.a); for (let i = 0; i <= 20; i++) { const [a, b] = R0.ARCHES && over(q, i / 20); if (hyp(a - o, b - j.y - 1.7) < thick(i / 20) * .85 + 2 && performance.now() - (F.bump || 0) > 900) { F.bump = performance.now(); UI.hurt(260); UI.bang(j.x, j.y, j.z, .5); j.p = -.3; break; } } }
     if (j.x < R0.STORM + 90 && !F.said.wall) { F.said.wall = 1; setTimeout(() => { F.said.wall = 0; }, 9000); toast(F.want ? 'The Farlands begin here. They are not ready for you yet.' : 'The storm throws you back.'); if (!F.want) { AIMback(j); } }
   }

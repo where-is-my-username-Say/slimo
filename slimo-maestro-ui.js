@@ -106,5 +106,7 @@ globalThis.SlimoMaestroUI = (() => {
     if (u < .36) { const q = soft(0, .36, u); v1.set(m.x + s * mix(7, 5.4, q) + c * mix(4.6, 3.2, q), mix(1.4, 1.9, q), m.z + c * mix(7, 5.4, q) - s * mix(4.6, 3.2, q)); v2.set(m.x, y * .72, m.z); } else { const q = (u - .36) / .54; v1.set(m.x + s * mix(1.62, 1.12, q) + c * mix(.42, .16, q), y + mix(.06, -.02, q), m.z + c * mix(1.62, 1.12, q) - s * mix(.42, .16, q)); v2.set(m.x + s * .1, y - .03, m.z + c * .1); }
     spot.lerp(v1, u < .36 ? on : 1 - soft(.90, 1, u)); target.lerp(v2, u < .36 ? on : 1 - soft(.90, 1, u));
   }
-  return { event, draw: paint, frame, lens, beat, get dark() { return dim; }, get gloom() { return B.hush ? soft(0, .10, B.hush.t0 / B.hush.t) : 0; }, get hush() { return B.hush ? soft(0, .25, B.hush.t0 / B.hush.t) : 0; }, get dum() { return B.dum; }, get playing() { return B.on; }, get film() { return !!B.film; }, B, E, MU, PART, follow };
+  // The film of the last percent takes over: no song, nothing on the floor.
+  const still = () => { stop(.8); for (const k of Object.keys(E)) E[k].length = 0; };
+  return { quiet: still, event, draw: paint, frame, lens, beat, get dark() { return dim; }, get gloom() { return B.hush ? soft(0, .10, B.hush.t0 / B.hush.t) : 0; }, get hush() { return B.hush ? soft(0, .25, B.hush.t0 / B.hush.t) : 0; }, get dum() { return B.dum; }, get playing() { return B.on; }, get film() { return !!B.film; }, B, E, MU, PART, follow };
 })();

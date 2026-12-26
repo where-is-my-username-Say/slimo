@@ -23,7 +23,7 @@ async function file(req, path) {
 }
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return; if (e.request.mode === 'navigate') { if (u.pathname === '/' || u.pathname === '/index.html') e.respondWith(page(e.request)); return; }
-  const path = decodeURIComponent(u.pathname.slice(1)); if (/^(?:models\/)?[\w.-]+\.(?:js|css|mp3|bin)$/.test(path) && path !== 'sw.js') e.respondWith(file(e.request, path));
+  const path = decodeURIComponent(u.pathname.slice(1)); if (/^(?:models\/)?[\w.-]+\.(?:js|css|mp3|bin|webp)$/.test(path) && path !== 'sw.js') e.respondWith(file(e.request, path));
 });
 // The page asks for everything once it stands. What is there already is not fetched again; what no version needs any more is thrown away.
 async function all(tell) {
