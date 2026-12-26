@@ -91,6 +91,10 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-saffra-house.js` - the tall houses of Saffra and the fronts, goods and names of its shops. Loads after `slimo-giant-things.js`.
 - `slimo-screen.js` - the full screen button, installing the game as an app, and the card for iPhones. With `manifest.webmanifest`, `sw.js` (keeps every file of the newest version on the device) and `icon-*.png`. Loads after `slimo-pc.js`.
 - `slimo-giant.js` - the giant island in the north: coast, lands, roads, the plan of Saffra, the three ways over the sea, what stands where. Loads before `slimo-isles.js`. `slimo-giant-things.js` - how all of it looks. `slimo-saffra-ui.js` - people, boats, keepers and the film of the city; bodies in `sculpt/make-saffra.mjs`.
+- `slimo-planet.js` - from the ground into space: the round planet, its air and the stars. `planet-map.jpg` is the real map from above.
+- `slimo-jet-sound.js` - how a jet sounds from where you stand: delay, Doppler, sides, the boom. Layers: `sculpt/make-jet-sounds.py`.
+- `slimo-jet-air.js` - what the air does with a jet: vapour, trails, cone, hot air, clouds, spray, rough air.
+- `slimo-hangar-ui.js` - the hangar: parts and weapons for the jet.
 - `slimo-jet.js` - the prize for the last boss: a jet of this game's own design. How it flies, where it may land, and that nothing up there bites. `slimo-jet-ui.js` steers it, hangs the camera behind it, draws it and makes its sound. Body: `sculpt/make-jet.mjs`.
 - `slimo-clouds.js` - the sky: clouds with volume in layers, lit by a short ray to the sun, drawn small and laid over the picture; also their shadows on the ground. Its noise is `clouds.bin`, made by `sculpt/make-clouds.c`.
 - `slimo-dracula.js` - Count Dracula, a joke: where he sits, his close-up, his coin. Body: `sculpt/make-dracula.mjs`.

@@ -1,3 +1,7 @@
+# Into space
+
+Fly up to 100 kilometres: the planet gets round, the sky black, the sound thin. The jet can break now. In the hangar you make it better and buy a swarm, a rail gun and a big bomb. A jet over you sounds like a real one, also late and with a double bang.
+
 # Dracula
 
 Someone sits in the city and needs one coin. The jet is slimmer, flies at 1930 km/h and can stop in the air (hold S, or Stop). Clouds no longer repeat, and there are layers up to 15 kilometres. Seagulls do not vanish.
