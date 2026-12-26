@@ -1,4 +1,12 @@
 const AUDIO_FILES = {
+  "dracula-evening": "./dracula-evening.mp3",
+  "dracula-thanks": "./dracula-thanks.mp3",
+  "dracula-egg": "./dracula-egg.mp3",
+  "dracula-shh": "./dracula-shh.mp3",
+  "dracula-sun": "./dracula-sun.mp3",
+  "dracula-warm": "./dracula-warm.mp3",
+  "dracula-captain": "./dracula-captain.mp3",
+  "dracula-way": "./dracula-way.mp3",
   "santa-ho": "./santa-ho.mp3",
   "santa-laugh": "./santa-laugh.mp3",
   "santa-huh": "./santa-huh.mp3",

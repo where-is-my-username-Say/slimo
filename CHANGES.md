@@ -1,3 +1,7 @@
+# Dracula
+
+Someone sits in the city and needs one coin. The jet is slimmer, flies at 1930 km/h and can stop in the air (hold S, or Stop). Clouds no longer repeat, and there are layers up to 15 kilometres. Seagulls do not vanish.
+
 # A real sky
 
 Clouds with volume: mist after rain, stratus and cumulus you can fly through, thunderheads in a storm, small heaps and ice clouds high above. The sun shines into them, they glow at the edge, and their shadows move over land and sea. The jet climbs to 700 metres, above them all.

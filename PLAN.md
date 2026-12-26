@@ -222,4 +222,13 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 11.39, 10.55.2: the jet is still yours after a refresh**
 - [x] **Phase 11.40, 10.56.0: the jet again: true wings, satin paint, few lines, neutral light, baked depth, a real afterburner; missiles take 50 million**
 - [x] **Phase 11.41, 10.57.0: a real sky: clouds with volume in layers, lit from inside, with shadows, that you fly through and above**
+- [x] **Phase 11.42, 10.58.0: Dracula, a slim fast jet that hovers, better clouds.**
 - [ ] **Next: more than 60 frames on 120 Hz phones.** Chrome on Android holds a page at 60 since version 145. A worker with a canvas of its own is not held back.
+
+# The plan of 26 December: Dracula, the jet, the road to the Farlands (the player's own words, in order)
+- [ ] **A1 Dracula, only as a joke.** On the first island, in the main city, he sits there as a homeless man. You can give him 1 coin. Go past him and it gets close: the camera goes to his face, with a sound. In many places he turns up: in the Skylands he sits in the place of the boss's egg, with a sound when you come close. At Beethoven the only ones who sit in the seats and watch are Dracula and seagulls.
+- [ ] **A2 Seagulls** must never vanish or appear while the camera sees them.
+- [ ] **A3** In the jet you must not see your own slime under it.
+- [ ] **B The jet can break, and can be made better:** upgrades, new weapons.
+- [ ] **C The road to the Farlands.** Only by jet. Not an island: the sea before the Farlands, modern, warships and carriers. You fly between mountains, through huge places. On the way 2 jets attack you out of nowhere, then 2 warships shoot at you: dodge, use the flares at the right moment, make them reload, and while they reload shoot their guns, which fall off one by one. Then the boss, a huge aircraft carrier, fought from the jet, the same way. When it is beaten you land on it and see who drives it: Dracula. He does not fight, he only drives, he can not be hurt. The storm behind the boss slowly goes away and opens the way.
+- The Farlands themselves are not designed yet: stop when the storm is open, then talk about them.
