@@ -44,7 +44,7 @@ globalThis.SlimoSunlight=(()=>{
     const target=(w,h)=>{const t=new T.WebGLRenderTarget(w,h,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false,stencilBuffer:false});t.texture.generateMipmaps=false;return t;};
     function release(){occlusion?.dispose();scattered?.dispose();occlusion=scattered=null;}
     function follow({meadow,player,sunOffset}){
-      if(meadow){
+      if(meadow){if(typeof SlimoShadows==='object'&&SlimoShadows.from)sunOffset=SlimoShadows.from(sunOffset);
         // Moves in steps of 4, each a whole number of shadow pixels, so shadow edges never crawl while you walk.
         focus.set(Math.round(player.x/4)*4,0,Math.round(player.z/4)*4);const lens=sun.shadow.camera,wide=lens.right-lens.left,tall=lens.top-lens.bottom;
         look.copy(sunOffset).normalize();side.set(look.z,0,-look.x).normalize();rise.crossVectors(look,side);
@@ -57,7 +57,7 @@ globalThis.SlimoSunlight=(()=>{
     }
     // Where the sun is on the screen, and how strong its rays are from here.
     function aim(){
-      direction.copy(sun.position).sub(sun.target.position).normalize();camera.getWorldDirection(look);const power=facing(look,direction);
+      if(wasMeadow)direction.set(...now.look);else direction.copy(sun.position).sub(sun.target.position).normalize();camera.getWorldDirection(look);const power=facing(look,direction);
       spot.copy(direction).multiplyScalar(300).add(camera.position).project(camera);const x=spot.x*.5+.5,y=spot.y*.5+.5,off=Math.max(0,-x,x-1)*.8+Math.max(0,-y,y-1)*.22;
       return {x,y,power:power*(1-smooth(.35,1.1,off))};
     }
@@ -78,14 +78,10 @@ globalThis.SlimoSunlight=(()=>{
     function render(options){if(disposed)return;follow(options);if(options.quality===0)release();renderer.render(scene,camera);}
     return {render,follow,trace,aim,release,get supported(){return supported;},get targets(){return occlusion?[occlusion,scattered]:[];},dispose(){disposed=true;release();quad.geometry.dispose();occlude.dispose();scatter.dispose();}};
   }
-  // One day lasts 20 minutes by the clock on the wall, so it is the same hour for everyone. 60% day, 25% night, the rest
-  // is dusk and dawn. The sun stays where it is, which keeps the shadows cached: only colours and brightness move.
-  const DAY=1200000,ease=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);};
-  function daylight(ms){
-    const t=(ms%DAY+DAY)%DAY/DAY,night=ease(.60,.70,t)*(1-ease(.91,.99,t)),warm=Math.max(ease(.54,.61,t)*(1-ease(.63,.70,t)),ease(.90,.94,t)*(1-ease(.96,1,t)));
-    return {t,night,warm};
-  }
-  const now={night:0,warm:0};let base=null,tones=null;
+  // The hours and their colours: slimo-day.js. The sun really moves, in small steps, so the shadows are drawn anew only now and then and in parts.
+  const D=globalThis.SlimoDay,DAY=D?.DAY||1800000;
+  function daylight(ms){const h=D?D.hour(ms):12;return {t:(ms%DAY+DAY)%DAY/DAY,h,night:D?D.night(h):0,warm:D?D.warm(h):0};}
+  const HOME=[-.5716,.6509,-.4985],now={night:0,warm:0,pal:null,look:HOME.slice(),h:12};let base=null,tones=null;
   // Rays are pale gold at noon, amber in the evening and morning, and faint silver under the moon.
   function tint(out,T){tones||=[new T.Color(1,.9,.62),new T.Color(1,.56,.24),new T.Color(.42,.56,.9)];const power=Math.max(out.r,out.g,out.b);return out.copy(tones[0]).lerp(tones[1],now.warm).lerp(tones[2],now.night).multiplyScalar(power*(1+now.warm*.35-now.night*.35));}
   // How the light and the air change in each land: sun, sky, fog.
@@ -99,14 +95,17 @@ globalThis.SlimoSunlight=(()=>{
   }
   function paint({sun,hemisphere,rim,fog,sky,renderer},ms,live=true,place=null,cloud=0){
     const T=globalThis.THREE,c=n=>new T.Color(n);base||={sun:sun.color.clone(),sky:hemisphere.color.clone(),ground:hemisphere.groundColor.clone(),fog:fog.color.clone(),nightSun:c(0x8fa8ff),nightSky:c(0x7f93d8),nightGround:c(0x2c3a5c),nightFog:c(0x26375c),warmSun:c(0xffa05a),warmSky:c(0xe8b8b0),warmFog:c(0xc99a86)};
-    let {night,warm}=globalThis.SlimoHome?.light||(live?globalThis.SlimoCinema?.light||daylight(ms):{night:0,warm:0});{const k=Math.max(globalThis.SlimoPathsUI?.dark||0,globalThis.SlimoBigWave?.dark||0,globalThis.SlimoMaestroUI?.dark||0);if(k)night=Math.max(night,k*.9);}{const at=typeof place==='string'?place:place?.id;air.eve=(air.eve||0)+((at==='carnival'?1:at==='dark'?.72:0)-(air.eve||0))*.03;air.out=(air.out||0)+((at==='carnival'&&globalThis.SlimoCarnival?.dark(globalThis.SlimoSea?.state.clock||0)===1?1:0)-(air.out||0))*.05;if(air.eve>.004&&!globalThis.SlimoCinema?.light){night=Math.max(night,(.60+.36*air.out)*air.eve);warm=Math.max(warm,.62*air.eve*(1-night*.2));}} /* Over the Haunted Carnival it is always evening. */const mix=(out,day,w,n)=>out.copy(day).lerp(w,warm*.75).lerp(n,night);now.night=night;now.warm=warm;
-    mix(sun.color,base.sun,base.warmSun,base.nightSun);mix(hemisphere.color,base.sky,base.warmSky,base.nightSky);mix(hemisphere.groundColor,base.ground,base.ground,base.nightGround);mix(fog.color,base.fog,base.warmFog,base.nightFog);
+    const own=globalThis.SlimoHome?.light||(live?globalThis.SlimoCinema?.light||null:{night:0,warm:0}),real=own||daylight(ms);let {night,warm}=real;const n0=night;now.real=!own;now.h=own?12:real.h;{const k=Math.max(globalThis.SlimoPathsUI?.dark||0,globalThis.SlimoBigWave?.dark||0,globalThis.SlimoMaestroUI?.dark||0);if(k)night=Math.max(night,k*.9);}{const at=typeof place==='string'?place:place?.id;air.eve=(air.eve||0)+((at==='carnival'?1:at==='dark'?.72:0)-(air.eve||0))*.03;air.out=(air.out||0)+((at==='carnival'&&globalThis.SlimoCarnival?.dark(globalThis.SlimoSea?.state.clock||0)===1?1:0)-(air.out||0))*.05;if(air.eve>.004&&!globalThis.SlimoCinema?.light){night=Math.max(night,(.60+.36*air.out)*air.eve);warm=Math.max(warm,.62*air.eve*(1-night*.2));}} /* Over the Haunted Carnival it is always evening. */const mix=(out,day,w,n)=>out.copy(day).lerp(w,warm*.75).lerp(n,night);now.night=night;now.warm=warm;
+    if(D){let p=own?D.blend(D.blend(D.at(12),D.at(17.6),warm),D.at(23),night):D.at(real.h);if(!own&&night>n0+.001)p=D.blend(p,D.at(23.5),(night-n0)/Math.max(.001,1-n0));if(air.eve>.01&&!own)p=D.blend(p,D.at(19.1),Math.min(1,air.eve));now.pal=p;now.strong=own?1-night*.45:D.strength(real.h);const look=own?HOME:D.byMoon(real.h)?D.up(D.moonAt(real.h),.03):D.sunAt(real.h),lamp=own?HOME:D.lamp(real.h);now.look=look;now.sun=own?(night>.5?[-HOME[0],-HOME[1],-HOME[2]]:HOME):D.sunAt(real.h);now.moon=own?HOME:D.moonAt(real.h);
+      if(typeof meadowSun!=='undefined'){const long=62.98,step=matchMedia('(pointer:coarse)').matches?.045:.021,dot=(meadowSun.x*lamp[0]+meadowSun.y*lamp[1]+meadowSun.z*lamp[2])/meadowSun.length();if(dot<Math.cos(step))meadowSun.set(lamp[0]*long,lamp[1]*long,lamp[2]*long);}}
+    const tone=(c,k)=>{const m=Math.max(...c,.001);return c.map(v=>1+(v/m-1)*k);},times=(c,v)=>{c.r*=v[0];c.g*=v[1];c.b*=v[2];};
+    if(now.pal){sun.color.copy(base.sun).lerp(base.nightSun,night);times(sun.color,tone(now.pal.sun,.82*(1-night)));hemisphere.color.copy(base.sky);const q=now.pal,m=q.top.map((v,i)=>v*.45+q.low[i]*.55);times(hemisphere.color,tone(m,.55*(1-night)));hemisphere.color.lerp(base.nightSky,night);}else{mix(sun.color,base.sun,base.warmSun,base.nightSun);mix(hemisphere.color,base.sky,base.warmSky,base.nightSky);}mix(hemisphere.groundColor,base.ground,base.ground,base.nightGround);mix(fog.color,base.fog,base.warmFog,base.nightFog);
     // The day values are the ones slimo-graphics.js sets for the meadow.
     breathe(live?place:null,sun.color,hemisphere.color,fog.color,sky,night,cloud,T);sun.baseFog||=fog.density;{const q=globalThis.SlimoSea?.storm.value||0;const w=globalThis.SlimoSea?.big.value||0;fog.density=sun.baseFog*(1+cloud*.5+q*4.2+w*.9)*(globalThis.SlimoJetUI?.thin||1);if(w>.01){sun.color.multiplyScalar(1-w*.52*(1-night*.6));hemisphere.color.lerp(air.wet||=new T.Color(0x8fa0ae),w*.45*(1-night)).multiplyScalar(1-w*.24*(1-night));} /* Under storm clouds there is hardly any sun, on the land as on the sea. */if(w>.01)fog.color.lerp(air.gale||=new T.Color(0x46525f),Math.min(.94,w*1.4)*(1-night*.7));const u=globalThis.SlimoSea?.state.under||0,k=globalThis.SlimoSea?.state.murk||0;if(u>.001){air.deep||=new T.Color();air.deep.setRGB(.045,.36,.50).multiplyScalar((1-night*.62)*(1-k*.93));fog.color.lerp(air.deep,u);fog.density+=(.0165+k*.03-fog.density)*u;}if(q>.01)fog.color.lerp(air.dust||=new T.Color(0xd9a868),q*.8*(1-night*.7));}
     // What is far away fades into the sky right behind it: the painted colour of the land is only a hint in it, except in dust and under water.
-    {const v=sky.uniforms,get=k=>v[k]?.value||0,L=v.land?.value,q=Math.min(1,(globalThis.SlimoSea?.storm.value||0)),deep=globalThis.SlimoSea?.state.under||0,A=globalThis.SlimoAir,at={storm:get('storm'),gale:get('gale'),land:L?[L.r,L.g,L.b]:[.6,.7,.7],landOn:get('landOn'),warm:get('warm'),night:get('night')};if(A){const low=A.sky(at,false),k=Math.max(.30*(1-at.gale),q*.85,deep);now.low=low.map((n,i)=>n+([fog.color.r,fog.color.g,fog.color.b][i]-n)*k);now.high=A.sky(at,true);fog.color.setRGB(...now.low);if(v.air)v.air.value.copy(fog.color);}}
-    sun.intensity=1.4336*(1-night*.45)*(1-cloud*.52);hemisphere.intensity=.7052*(1+cloud*.16)*(1-(globalThis.SlimoSea?.big.value||0)*.38)*(1+(globalThis.SlimoSea?.flash.value||0)*1.1);{const S=globalThis.SlimoSea?.state,u=S?.under||0,k=S?.murk||0;if(u>.001){sun.color.lerp(air.blue||=new T.Color(.62,.95,1),u*.6);hemisphere.color.lerp(air.blue,u*.5);hemisphere.groundColor.lerp(air.blue,u*.3);sun.intensity*=1-u*(.12+k*.8);hemisphere.intensity*=1+u*(.28-k*1.05);}}rim.intensity=.231;renderer.toneMappingExposure=.73-.04*warm-.35*night;
-    sky.uniforms.night.value=night;sky.uniforms.warm.value=warm;
+    {const v=sky.uniforms,get=k=>v[k]?.value||0,L=v.land?.value,q=Math.min(1,(globalThis.SlimoSea?.storm.value||0)),deep=globalThis.SlimoSea?.state.under||0,A=globalThis.SlimoAir,at={storm:get('storm'),gale:get('gale'),land:L?[L.r,L.g,L.b]:[.6,.7,.7],landOn:get('landOn'),warm,night,day:now.pal};if(A){const low=A.sky(at,false),k=Math.max(.30*(1-at.gale),q*.85,deep);now.low=low.map((n,i)=>n+([fog.color.r,fog.color.g,fog.color.b][i]-n)*k);now.high=A.sky(at,true);fog.color.setRGB(...now.low);if(v.air)v.air.value.copy(fog.color);}}
+    sun.intensity=1.4336*(now.pal?now.strong:1-night*.45)*(1-cloud*.62)*(1-(globalThis.SlimoWeather?.now?.rain||0)*.35);hemisphere.intensity=.7052*(1+cloud*.16)*(now.pal?1-.16*warm*(1-night):1)*(1-(globalThis.SlimoWeather?.now?.rain||0)*.14)*(1-(globalThis.SlimoSea?.big.value||0)*.38)*(1+(globalThis.SlimoSea?.flash.value||0)*1.1);{const S=globalThis.SlimoSea?.state,u=S?.under||0,k=S?.murk||0;if(u>.001){sun.color.lerp(air.blue||=new T.Color(.62,.95,1),u*.6);hemisphere.color.lerp(air.blue,u*.5);hemisphere.groundColor.lerp(air.blue,u*.3);sun.intensity*=1-u*(.12+k*.8);hemisphere.intensity*=1+u*(.28-k*1.05);}}rim.intensity=.231;renderer.toneMappingExposure=.73-.04*warm-.35*night;
+    sky.uniforms.night.value=night;sky.uniforms.warm.value=warm;if(now.pal&&sky.uniforms.dOn){const u=sky.uniforms,q=now.pal;u.dOn.value=1;u.dTop.value.setRGB(...q.top);u.dLow.value.setRGB(...q.low);u.dSun.value.setRGB(...q.sun);u.dDir.value.set(...now.sun);u.dMoon.value.set(...now.moon);}
   }
   return Object.freeze({create,daylight,paint,tint,facing,now,DAY});
 })();

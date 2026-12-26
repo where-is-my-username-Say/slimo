@@ -224,6 +224,7 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 11.41, 10.57.0: a real sky: clouds with volume in layers, lit from inside, with shadows, that you fly through and above**
 - [x] **Phase 11.42, 10.58.0: Dracula, a slim fast jet that hovers, better clouds.**
 - [x] **Phase 11.43, 10.59.0: from the ground into space, the hangar, a jet that breaks, real jet sounds.**
+- [x] **Phase 11.44, 10.60.0: real hours of the day, sound sliders, many graphics settings, fixes from the bug list.**
 - [ ] **Next: more than 60 frames on 120 Hz phones.** Chrome on Android holds a page at 60 since version 145. A worker with a canvas of its own is not held back.
 
 # The plan of 26 December: Dracula, the jet, the road to the Farlands (the player's own words, in order)

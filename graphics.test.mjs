@@ -9,8 +9,8 @@ test('the renderer loads after the scenery it upgrades and the game can run with
 });
 test('low quality and old browsers skip the image passes, and slow devices can step down twice', () => {
   const g = read('slimo-graphics.js');
-  assert.match(g, /if \(!gl2 \|\| settings\.quality === 0\) \{ mirrorOn\.value = 0; if \(options\.meadow\) weather\(false, false\); sunLighting\.render/);
-  assert.match(g, /if \(cutback < 2\) \{ cutback\+\+; return true; \}/);
+  assert.match(g, /if \(!gl2 \|\| settings\.quality === 0\) \{ mirrorOn\.value = 0; if \(options\.meadow\) weather\(false, false\); if \(options\.sky\?\.vol\) options\.sky\.vol\.value = 0; sunLighting\.render/);
+  assert.match(g, /if \(cutback < 3\) \{ cutback\+\+; return true; \}/);
   assert.match(read('slimo-game.js'), /SlimoGraphics\.ease\(what\)/);
 });
 test('every arena has a colour grade and an exposure', () => {
@@ -29,7 +29,7 @@ test('trees stand exactly where the world puts them, and shadows, trees and grap
   for (const [a, b] of [['slimo-game.js', 'slimo-trees.js'], ['slimo-trees.js', 'slimo-shadows.js'], ['slimo-shadows.js', 'slimo-graphics.js']]) assert.ok(at(a) > 0 && at(a) < at(b), a);
   assert.match(trees, /for \(const \[i, t\] of WORLD\.trees\.entries\(\)\)/); assert.match(trees, /plant\(kind, t\.x, t\.z, t\.s/);
   assert.match(shadows, /blitFramebuffer/); assert.match(shadows, /finally \{ renderer\.clear = clear; \}/);
-  assert.match(read('slimo-game.js'), /shadowMap\.enabled = sun\.castShadow = q > 0/);
+  assert.match(read('slimo-game.js'), /shadowMap\.enabled = sun\.castShadow = wantShadow > 0/);
 });
 test('the sky closes without a seam: every layer of cloud noise repeats a whole number of times', () => {
   const sky = read('slimo-game.js').match(/float fb\(vec2 p\)\{return ([^}]+)\}/)[1]; const layers = [...sky.matchAll(/n\(p(?:\*(\d+)\.\+vec2\(0\.,[\d.]+\))?,(\d+)\.\)/g)]; assert.equal(layers.length, 4); for (const [, times = 1, period] of layers) assert.equal(Number(period), 22 * Number(times));

@@ -200,7 +200,7 @@ const SlimoGround = (() => {
     function update(camera, quality, ease, duel) {
       const on = quality > 0; group.visible = on; for (const o of tufts) o.visible = !on; if (!on) return;
       ringOn.value = duel ? 1 : 0; eye.value.copy(camera.position); sunDir.value.copy(sun.position).sub(sun.target.position).normalize(); sunTo.value.set(sunDir.value.x, sunDir.value.z).normalize();
-      const share = [0, .66, 1][quality] * (ease > 1 ? .55 : ease ? .8 : 1); dens.value = share; const reach = R2.value = (coarse ? 34 : 50) * (quality > 1 ? 1 : .85) * (ease > 1 ? .75 : 1), near = R1.value, x = camera.position.x, z = camera.position.z, mid = near + (reach - near) * (FAR - LAST) / (FAR - .09);
+      const more = globalThis.SlimoGfx?.get('ggrass', 1) ?? 1, share = Math.min(1, [0, .66, 1][quality] * (ease > 1 ? .55 : ease ? .8 : 1) * more); dens.value = share; const reach = R2.value = (coarse ? 34 : 50) * (.5 + .5 * more) * (quality > 1 ? 1 : .85) * (ease > 1 ? .75 : 1), near = R1.value, x = camera.position.x, z = camera.position.z, mid = near + (reach - near) * (FAR - LAST) / (FAR - .09);
       camera.updateMatrixWorld(); cone.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); for (const f of found) f.length = 0;
       // On an island the same blades stand in a window of its own ground (slimo-isle-grass.js).
       const own = isles?.at(x, z), F = own || MAIN; if (own ? field1 !== own : field1 !== MAIN) { field1 = F; maskMap.value = own ? own.maskMap : mask; groundMap.value = own ? own.paintMap : painted; if (own) { area.value.set(own.x, own.z, isles.SIZE, isles.SIZE); paintArea.value.copy(area.value); } else { area.value.set(0, 0, G.width, G.height); paintArea.value.set(0, 0, W, D); } }

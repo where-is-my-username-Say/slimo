@@ -1,3 +1,7 @@
+# Sunrise and sunset
+
+The sun rises, moves and sets, clouds and sea take its colours, the moon comes at night. Jets, rain, sea, voices and buttons have sliders of their own, rain, waves and thunder are new. Many graphics settings and a page for the picture. The Earth is no longer white from space.
+
 # Into space
 
 Fly up to 100 kilometres: the planet gets round, the sky black, the sound thin. The jet can break now. In the hangar you make it better and buy a swarm, a rail gun and a big bomb. A jet over you sounds like a real one, also late and with a double bang.

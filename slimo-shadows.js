@@ -21,12 +21,16 @@ const SlimoShadows = (() => {
     try { plain.call(map, [sun], scene, stillEye); } finally { renderer.clear = clear; for (const o of list) o.castShadow = false; guests.forEach((o, i) => { o.visible = seen[i][0]; o.geometry.setDrawRange(0, seen[i][1]); }); } if (sheet === 'still') still = sun.shadow.map; else { next = sun.shadow.map; sun.shadow.map = live0; } back(); map.needsUpdate = true;
   }
   // Asked before the sun moves along with you: may it stand there already? Far jumps are answered at once.
+  // The way to the light that the shadows are drawn with now. When the sun has moved on, the new one takes over with the next finished sheet.
+  let way = null, wanted = null; const lent = new T.Vector3(); function from(offset) { wanted = offset; if (!way || !can || !still || !live || stale) way = offset.clone(); return lent.copy(way); }
   function step(focus, from) {
     // Both sheets change places here, before the sun moves, so the picture and the sun always belong together.
-    if (job?.done) { [still, next] = [next, still]; at.copy(job.position); passed.copy(job.aim); job = null; stats.still++; globalThis.SlimoHills?.shadowAt(passed.x, passed.z); return passed; }
-    if (!can || !groveRoot.visible || !still || !live || stale || !map.enabled || passed.equals(focus) || meadowExpansion.roofs() !== roofs) { passed.copy(focus); return focus; }
+    if (job?.done) { way = job.way; [still, next] = [next, still]; at.copy(job.position); passed.copy(job.aim); job = null; stats.still++; globalThis.SlimoHills?.shadowAt(passed.x, passed.z); return passed; }
+    // From high above nobody sees them, and at that speed they would never be ready: they wait until you come down.
+    if ((globalThis.SlimoJetUI?.U?.mine?.y || 0) > 110 && still && live && !stale) { job = null; return passed; }
+    if (!can || !groveRoot.visible || !still || !live || stale || !map.enabled || passed.equals(focus) && (!wanted || way.equals(wanted)) || meadowExpansion.roofs() !== roofs) { passed.copy(focus); return focus; }
     if (Math.hypot(passed.x - focus.x, passed.z - focus.z) > 14) { job = null; passed.copy(focus); return focus; }
-    if (!job) job = { part: 0, aim: focus.clone(), position: focus.clone().add(from) }; return passed;
+    if (!job) job = { part: 0, aim: focus.clone(), way: (wanted || from).clone(), position: focus.clone().add(wanted || from) }; return passed;
   }
   const buffer = t => renderer.properties.get(t).__webglFramebuffer;
   // Goes where the shadow map would be wiped: puts the still picture there instead, colour and depth.
@@ -44,5 +48,5 @@ const SlimoShadows = (() => {
     if (!live) { live = new T.WebGLRenderTarget(still.width, still.height, { minFilter: T.NearestFilter, magFilter: T.NearestFilter, format: T.RGBAFormat }); live.texture.name = 'sun.shadowMap'; }
     sun.shadow.map = live; const clear = renderer.clear; renderer.clear = copy; try { plain.call(map, lights, where, eye); } finally { renderer.clear = clear; } stats.moving++;
   };
-  return { stats, step, add, remove, refresh() { stale = true; }, supported: can };
+  return { stats, from, step, add, remove, refresh() { stale = true; }, supported: can };
 })();

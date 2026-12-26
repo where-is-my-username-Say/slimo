@@ -178,8 +178,8 @@ const SlimoTrees = (() => {
     const q = settings.quality, thrift = globalThis.SlimoLoad?.k ?? 1, e = camera.position; if (seenQuality === q * thrift && Math.abs(seenFov - camera.fov) < .5 && seenAt.distanceToSquared(e) < .35 && Math.abs(seenBy.dot(camera.quaternion)) > .99996) return; seenAt.copy(e); seenBy.copy(camera.quaternion); seenQuality = q * thrift; seenFov = camera.fov;
     camera.updateMatrixWorld(); frustum.setFromProjectionMatrix(M4.multiplyMatrices(camera.projectionMatrix, M4.copy(camera.matrixWorld).invert())); const near = (q === 0 ? 14 : q === 1 ? 27 : REACH[0]) * thrift, mid = (q === 0 ? 50 : q === 1 ? 70 : REACH[1]) * thrift, bushes = (q === 0 ? 45 : 75) * thrift;
     for (const p of order) { const dx = p.x - e.x, dz = p.z - e.z; p.d = Math.sqrt(dx * dx + dz * dz); ball3.center.set(p.x, p.y, p.z); ball3.radius = p.r + 1.2; p.on = p.d < (p.bush ? bushes : REACH[2] * [.6, .85, 1][q] * thrift) && frustum.intersectsSphere(ball3); }
-    order.sort((a, b) => a.d - b.d); for (const set of Object.values(batches)) for (const m of set) if (m) m.count = 0;
-    for (const p of order) { if (!p.on) continue; const set = batches[p.kind], size = p.d / Math.max(.6, p.s), m = p.bush ? set[p.d < near * .7 ? 0 : 1] : set[size < near ? 0 : size < mid ? 1 : 2]; m.instanceMatrix.array.set(p.m, m.count++ * 16); }
+    const seen = order.filter(p => p.on).sort((a, b) => a.d - b.d); /* only what is in the picture is put in order */ for (const set of Object.values(batches)) for (const m of set) if (m) m.count = 0;
+    for (const p of seen) { const set = batches[p.kind], size = p.d / Math.max(.6, p.s), m = p.bush ? set[p.d < near * .7 ? 0 : 1] : set[size < near ? 0 : size < mid ? 1 : 2]; m.instanceMatrix.array.set(p.m, m.count++ * 16); }
     for (const set of Object.values(batches)) for (const m of set) if (m) { m.visible = m.count > 0; if (m.count) { m.instanceMatrix.updateRange.count = m.count * 16; m.instanceMatrix.needsUpdate = true; } }
   }
   let order = [...plants]; const groves = new Map();

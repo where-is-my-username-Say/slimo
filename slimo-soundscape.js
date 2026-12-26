@@ -41,15 +41,16 @@ globalThis.SlimoSoundscape = (() => {
   function mix(x, z, night = 0, rain = 0) {
     const atSea = W.sea.atSea(x, z), town = W.inTown(x, z), zone = town ? 'town' : W.landAt(x, z)?.id || 'meadow', green = { meadow: 1, hollow: .7, town: .25, lake: .25 }[zone] || .05, day = (1 - night) * (1 - rain * .85), stall = town ? near(x, z, W.buildings, 1, 9) : 0;
     return {
-      rain: rain * (town ? .24 - .12 * stall : atSea ? .66 : .46), wind: atSea ? .3 + .3 * rain : { town: .10, meadow: .14, hollow: .13, lake: .34, ruins: .28, crystals: .2, obsidian: .26, desert: .36 + .5 * (globalThis.SlimoSea?.storm.value || 0), coral: .03, candy: .22, carnival: .34, clock: .1, sky: .5 + .45 * (globalThis.SlimoSea?.state.gust || 0), dark: .42 }[zone] ?? .3, leaves: .2 * green, water: Math.max(.34 * near(x, z, fountain, 2, 17), .3 * near(x, z, river, 2, 18), .2 * near(x, z, W.ponds, 1, 10)),
+      rain: 0 /* slimo-mixer.js */, wind: atSea ? .3 + .3 * rain : { town: .10, meadow: .14, hollow: .13, lake: .34, ruins: .28, crystals: .2, obsidian: .26, desert: .36 + .5 * (globalThis.SlimoSea?.storm.value || 0), coral: .03, candy: .22, carnival: .34, clock: .1, sky: .5 + .45 * (globalThis.SlimoSea?.state.gust || 0), dark: .42 }[zone] ?? .3, leaves: .2 * green, water: Math.max(.34 * near(x, z, fountain, 2, 17), .3 * near(x, z, river, 2, 18), .2 * near(x, z, W.ponds, 1, 10)),
       chatter: town ? Math.max(.3 * near(x, z, [tavern], 6, 24), .2 * near(x, z, [{ x: 0, z: 0 }], 12, 46) * (.35 + .65 * day)) : 0, crickets: .12 * night * (1 - rain) * (green > .2 ? 1 : 0), frogs: zone === 'hollow' ? .1 + .2 * night : 0, birds: green * day, clang: town ? near(x, z, [forge], 5, 30) : zone === 'obsidian' ? .5 : 0
     };
   }
   function frame(dt) {
+    globalThis.SlimoMixer?.frame();
     if (S.bendLeft > 0) { S.bendLeft = Math.max(0, S.bendLeft - dt); const k = 1 - S.bendLeft / S.bendTime; S.rate = S.bendFrom + (1 - S.bendFrom) * k * k * k; applyRate(); }
     build(); const now = performance.now() / 1000; if (now < S.at) return; S.at = now + .3; if (!start()) return;
     const p = state.p[localSlot], film = !!globalThis.SlimoCinema?.on, dim = film && !globalThis.SlimoCinema.quiet ? .5 : film ? 0 : 1, on = inMeadow() && !document.hidden && dim > 0, night = globalThis.SlimoSunlight?.now.night || 0, at = globalThis.SlimoCinema?.spot || p, m = mix(at?.x || 0, at?.z || 0, night, globalThis.SlimoWeather?.now.fall || 0), quiet = globalThis.SlimoLand?.G?.fought > performance.now() - 3000 ? .55 : 1;
-    S.bus.gain.setTargetAtTime(on ? (settings.amb ?? .7) * quiet * (mode === 'lobby' ? .6 : 1) * dim : 0, S.ctx.currentTime, film ? .3 : .4); for (const id of Object.keys(loops)) level(id, on && settings.amb !== 0 ? m[id] : 0);
+    S.bus.gain.setTargetAtTime(on ? (settings.amb ?? .7) * quiet * (mode === 'lobby' ? .6 : 1) * dim / (1 + ((globalThis.SlimoJetUI?.U?.mine?.y || 0) / 30) ** 2) : 0, S.ctx.currentTime, film ? .3 : .4); for (const id of Object.keys(loops)) level(id, on && settings.amb !== 0 ? m[id] : 0);
     if (!on || !settings.amb) return;
     if (now > S.birdAt) { S.birdAt = now + 1.6 + Math.random() * 5 / Math.max(.2, m.birds); if (m.birds > .1) one('tweet', .16 * Math.min(1, m.birds + .3), .8 + Math.random() * .55); else if (night > .5 && Math.random() < .3) one('hoot', .16, .9 + Math.random() * .2); }
     if (now > S.clangAt) { S.clangAt = now + (Math.random() < .6 ? .62 : 3 + Math.random() * 4); if (m.clang > .05) one('clang', .22 * m.clang, .96 + Math.random() * .08); }

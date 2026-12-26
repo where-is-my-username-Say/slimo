@@ -21,8 +21,8 @@ globalThis.SlimoAir = (() => {
   }
   // The colour of the sky low over the horizon and high up, out of the same numbers as its shader. now: { storm, gale, land, landOn, warm, night }.
   function sky(u, high) {
-    const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), mul = (a, b) => a.map((v, i) => v * (Array.isArray(b) ? b[i] : b)); let c = high ? [.25, .57, .83] : [.72, .86, .86]; if (u.storm > 0) { let lid = high ? [.43, .50, .59] : [.60, .67, .72]; lid = mix(lid, mul(mul(lid, [.40, .45, .52]), .95), u.gale); c = mix(c, lid, u.storm * .94); }
-    if (!high) c = mix(c, u.land, u.landOn * .5); const w = mul(c, [1.08, .74, .66]); if (!high) { w[0] += .30; w[1] += .12; w[2] += .04; } c = mix(c, w, u.warm * .85);
+    const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), mul = (a, b) => a.map((v, i) => v * (Array.isArray(b) ? b[i] : b)); let c = u.day ? high ? u.day.top.slice() : mix(u.day.low, u.day.top, .06 + .30 * u.warm + .1 * u.night) : high ? [.25, .57, .83] : [.72, .86, .86]; if (u.storm > 0) { let lid = high ? [.43, .50, .59] : [.60, .67, .72]; lid = mix(lid, mul(mul(lid, [.40, .45, .52]), .95), u.gale); c = mix(c, lid, u.storm * .94); }
+    if (!high) c = mix(c, u.land, u.landOn * .5 * (u.day ? 1 - u.night * .9 - u.warm * .5 : 1)); if (u.day) return u.storm > 0 && u.night > 0 ? mix(c, mul(high ? [.06, .08, .15] : [.10, .13, .22], .9), u.storm * .92 * u.night) : c; const w = mul(c, [1.08, .74, .66]); if (!high) { w[0] += .30; w[1] += .12; w[2] += .04; } c = mix(c, w, u.warm * .85);
     if (u.night > 0) { const l = c[0] * .3 + c[1] * .59 + c[2] * .11, d = high ? [.04, .067, .19] : [.10, .15, .32], add = [.10, .13, .22]; let n = d.map((v, i) => v + add[i] * l * l * .7); n = mix(n, mul(high ? [.06, .08, .15] : [.10, .13, .22], .8 + l * .5), u.storm * .92); c = mix(c, n, u.night); } return c;
   }
   if (globalThis.THREE) start(globalThis.THREE);

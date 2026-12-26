@@ -21,12 +21,12 @@ globalThis.SlimoSmooth = (() => {
   const S = { queue: [], known: new WeakSet(), at: 0, made: 0, time: () => performance.now() }; let tiny = null;
   // compile() looks at a whole scene. This one says it is the scene, with its light, fog and sky, but holds one thing at a time.
   const slice = Object.create(scene); let one = null; slice.traverse = run => { if (one) run(one); }; slice.traverseVisible = run => scene.traverseVisible(run);
-  function collect() { S.queue.length = 0; scene.traverse(o => { const list = Array.isArray(o.material) ? o.material : o.material ? [o.material] : null; if (!list || !o.geometry) return; for (const m of list) if (!S.known.has(m)) { S.known.add(m); S.queue.push(o); break; } }); }
+  function collect() { const waits = new Set(S.queue); scene.traverse(o => { const list = Array.isArray(o.material) ? o.material : o.material ? [o.material] : null; if (!list || !o.geometry) return; for (const m of list) if (!S.known.has(m) && !waits.has(o)) { S.queue.push(o); break; } }); }
   function ready(ms) {
     if (!S.queue.length) return; const was = renderer.getRenderTarget(); if (!tiny) { tiny = new T.WebGLRenderTarget(4, 4); tiny.texture.encoding = T.sRGBEncoding; } renderer.setRenderTarget(tiny); const from = S.time();
-    try { do { one = S.queue.pop(); renderer.compile(slice, camera); S.made++; } while (S.queue.length && S.time() - from < ms); } catch { S.queue.length = 0; } finally { one = null; renderer.setRenderTarget(was); }
+    try { do { one = S.queue.pop(); for (const m of Array.isArray(one.material) ? one.material : [one.material]) if (m) S.known.add(m); try { renderer.compile(slice, camera); S.made++; } catch { S.failed = (S.failed || 0) + 1; } } while (S.queue.length && S.time() - from < ms); } finally { one = null; renderer.setRenderTarget(was); }
   }
   return { S, collect, ready, frame() {
-    if (mode !== 'public' || !publicRoom.id || !inMeadow() || !settings.quality) { S.at = 0; return; } const now = performance.now(); if (!S.at || now - S.at > 4000) { S.at = now; collect(); } ready(document.body.classList.contains('in-film') ? 6 : 1);
+    if (mode !== 'public' || !publicRoom.id || !inMeadow() || !settings.quality) { S.at = 0; return; } const now = performance.now(); if (!S.at || now - S.at > (S.calm ? 12000 : 4000)) { S.at = now; collect(); } ready(document.body.classList.contains('in-film') ? 6 : 1);
   } };
 })();

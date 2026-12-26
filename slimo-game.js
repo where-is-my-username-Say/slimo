@@ -58,17 +58,14 @@ const config = [
     ['fov', 'Field of view', 45, 85, 1], ['dist', 'Camera distance', 3, 18, .25], ['shake', 'Screen shake', 0, 1.5, .1],
     ['cinema', 'Cinematic knockouts'], ['frames', 'Impact frames (black-and-white flashes)'], ['jiggle', 'Jelly wobble'], ['oldwalk', 'Old walk (as before version 9)'], ['reduced', 'Reduce motion'], ['hints', 'Small tips for new players']
   ]],
-  ['Audio & vibration', [['vol', 'Master volume', 0, 1, .05], ['music', 'Background music', 0, 1, .05], ['sfx', 'Combat sounds', 0, 1, .05], ['amb', 'Nature and town', 0, 1, .05], ['alerts', 'Charge, Nova and low-health sound cues'], ['haptic', 'Mobile vibration']]],
-  ['Graphics', [
-    ['quality', 'Quality (0 low, 1 medium, 2 high)', 0, 2, 1], ['parts', 'Particles', .2, 1, .1], ['weather', 'Weather (0 changing, 1 clear, 2 rain)', 0, 2, 1],
-    ['crowd', 'Animated crowd'], ['adaptive', 'Adaptive render resolution'], ['dmg', 'Damage numbers'], ['vig', 'Hit vignette'], ['cross', 'Reticle'], ['fps', 'Show FPS']
-  ]],
+  ['Sound', [['vol', 'Everything', 0, 1, .05, 'percent'], ['music', 'Music', 0, 1, .05, 'percent'], ['sfx', 'Fights and things', 0, 1, .05, 'percent'], ['jet', 'Jets', 0, 1, .05, 'percent'], ['rain', 'Rain and thunder', 0, 1, .05, 'percent'], ['sea', 'Sea and waves', 0, 1, .05, 'percent'], ['amb', 'Nature and town', 0, 1, .05, 'percent'], ['voice', 'Voices', 0, 1, .05, 'percent'], ['ui', 'Buttons', 0, 1, .05, 'percent'], ['alerts', 'Charge, Nova and low-health sound cues'], ['haptic', 'Mobile vibration']]],
+  ['Graphics', SlimoGfx.rows],
   ['Practice', [['bot', 'Difficulty (0 easy, 1 normal, 2 hard)', 0, 2, 1]]]
 ];
 const defaults = {
   sens: 1, sensY: 1, dyn: .35, smooth: .24, inv: false, floating: true, stickSize: 1, dead: .1, btn: 1, btnOp: 1,
   assist: .32, hold: true, autoLock: coarse, fov: 56, dist: 7.25, shake: prefersReduced ? .25 : .85,
-  cinema: !prefersReduced, frames: !prefersReduced, reduced: false, jiggle: true, oldwalk: false, hints: true, vol: .85, music: .25, sfx: .90, amb: .7, alerts: true, haptic: true,
+  cinema: !prefersReduced, frames: !prefersReduced, reduced: false, jiggle: true, oldwalk: false, hints: true, vol: .85, music: .25, sfx: .90, amb: .7, jet: .8, rain: .7, sea: .7, voice: 1, ui: .8, ...SlimoGfx.defaults, alerts: true, haptic: true,
   quality: coarse ? 1 : 2, parts: 1, crowd: true, adaptive: true, dmg: true, vig: true, cross: true, fps: false, bot: 1, weather: 0
 };
 function readStore(key, fallback) {
@@ -88,7 +85,7 @@ for (const [, group] of config) {
     if (typeof value === 'boolean' && min === undefined) settings[key] = value;
     if (Number.isFinite(value) && min !== undefined) {
       settings[key] = clamp(value, min, max);
-      if (key === 'quality' || key === 'bot') settings[key] = Math.round(settings[key]);
+      if (['quality', 'bot', 'gcap', 'gshadow', 'gcloud', 'weather'].includes(key)) settings[key] = Math.round(settings[key]);
     }
   }
 }
@@ -171,7 +168,7 @@ function buildSettings() {
     const heading = document.createElement('h3');
     heading.textContent = group;
     body.append(heading);
-    for (const [key, title, min, max, step] of controls) {
+    for (const [key, title, min, max, step, words] of controls) {
       const row = document.createElement('label');
       row.className = 'srow';
       const label = document.createElement('span');
@@ -185,6 +182,8 @@ function buildSettings() {
           settings[key] = input.checked;
           saveSettings(key);
         };
+      } else if (Array.isArray(words)) {
+        const list = document.createElement('select'); words.forEach((t, i) => list.append(new Option(t, String(min + i * step), false, settings[key] === min + i * step))); list.setAttribute('aria-label', title); list.onchange = () => { settings[key] = Number(list.value); saveSettings(key); }; row.append(list); body.append(row); continue;
       } else {
         input.type = 'range';
         input.min = min;
@@ -192,7 +191,7 @@ function buildSettings() {
         input.step = step;
         input.value = settings[key];
         const value = document.createElement('output');
-        const show = () => { value.value = key === 'quality' ? ['Low', 'Medium', 'High'][settings[key]] : Number(settings[key]).toFixed(step < 1 ? 2 : 0); };
+        const show = () => { value.value = words === 'percent' ? Math.round(settings[key] * 100) + '%' : Number(settings[key]).toFixed(step < 1 ? 2 : 0); };
         show();
         row.append(value);
         input.oninput = () => {
@@ -210,7 +209,7 @@ function saveSettings(key) {
   if (key === 'reduced') settings.motionSet = true;
   writeStore('slimeRomeSettings', settings);
   applySettings(key);
-  if (key === 'music' || key === 'sfx' || key === 'vol' || !key) unlockAudio();
+  if (['music', 'sfx', 'vol', 'jet', 'rain', 'sea', 'amb', 'voice', 'ui'].includes(key) || !key) unlockAudio(); if (key === 'gshadow' || key === 'gres') updateQuality();
   if (key === 'bot') {
     practiceOptions.difficulty = settings.bot;
     preservePractice();
@@ -1176,10 +1175,10 @@ function groveBatch(geometry, material, transforms, cast = false) {
   return mesh;
 }
 const groveSky = addMesh(new T.SphereGeometry(440, 40, 22), new T.ShaderMaterial({
-  uniforms: { night: { value: 0 }, warm: { value: 0 }, vol: { value: 0 } }, side: T.BackSide, depthWrite: false, fog: false,
+  uniforms: { night: { value: 0 }, warm: { value: 0 }, vol: { value: 0 }, dOn: { value: 0 }, dTop: { value: new T.Color(.09, .42, .77) }, dLow: { value: new T.Color(.73, .87, 1) }, dSun: { value: new T.Color(1, .98, .93) }, dDir: { value: new T.Vector3(-.57, .65, -.5) }, dMoon: { value: new T.Vector3(.57, -.65, .5) } }, side: T.BackSide, depthWrite: false, fog: false,
   vertexShader: 'varying vec3 vSky; void main(){vSky=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: [
-    'varying vec3 vSky;uniform float vol;uniform float night,warm;',
+    'varying vec3 vSky;uniform float vol,dOn;uniform vec3 dTop,dLow,dSun,dDir,dMoon;uniform float night,warm;float lidded(){return 0.;}',
     'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
     // Noise that repeats every w steps sideways, so the sky closes without a seam.
     'float n(vec2 p,float w){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=mod(i.x,w),b=mod(i.x+1.,w);return mix(mix(hash(vec2(a,i.y)),hash(vec2(b,i.y)),f.x),mix(hash(vec2(a,i.y+1.)),hash(vec2(b,i.y+1.)),f.x),f.y);}',
@@ -1187,20 +1186,23 @@ const groveSky = addMesh(new T.SphereGeometry(440, 40, 22), new T.ShaderMaterial
     // Painted summer sky: deep blue overhead, pale at the horizon, and cumulus with white tops and blue undersides.
     'void main(){vec3 v=normalize(vSky);float h=max(0.,v.y);',
     ' vec3 color=mix(vec3(.72,.86,.86),vec3(.33,.68,.87),smoothstep(0.,.30,h));color=mix(color,vec3(.12,.40,.76),smoothstep(.22,.95,h));',
-    ' vec3 sd=normalize(vec3(-36.,41.,-31.4));float sunDot=max(0.,dot(v,sd));',
-    ' color+=vec3(.30,.18,.05)*pow(sunDot,9.)*.4;',
+    ' if(dOn>.5)color=mix(dLow,dTop,pow(smoothstep(0.,.92,h),.52));',
+    ' vec3 sd=dOn>.5?dDir:normalize(vec3(-36.,41.,-31.4));float sunDot=max(0.,dot(v,sd));',
+    // Round the low sun the horizon burns, across from it lies the shadow of the earth, blue and violet.
+    ' if(dOn>.5&&warm>.0){float az=dot(normalize(v.xz+1e-4),normalize(sd.xz+1e-4))*.5+.5;color=mix(color,mix(color,dTop*1.25+vec3(.10,.05,.10),.55),warm*(1.-az)*smoothstep(.75,.0,h));}',
+    ' if(dOn<.5)color+=vec3(.30,.18,.05)*pow(sunDot,9.)*.4;',
     ' if(vol<.5&&h>.02&&h<.82){vec2 p=vec2(atan(v.z,v.x)/6.2831853+.5,h);float big=n(vec2(p.x*12.,h*2.2+1.),12.);p*=vec2(22.,10.);float c=fb(p+vec2(0.,5.));',
     '  float body=c+big*.34-.17,edge=.50+smoothstep(.30,.80,h)*.2+smoothstep(.10,.02,h)*.3,cover=smoothstep(edge,edge+.035,body);',
     '  if(cover>0.){float up=fb(p+vec2(-.16,5.46))+big*.34-.17,lit=smoothstep(-.10,.11,body-up+.02),thick=smoothstep(edge,edge+.25,body);',
     '   vec3 cloud=mix(vec3(.54,.68,.88),vec3(.74,.83,.93),smoothstep(.24,.36,lit));cloud=mix(cloud,vec3(.90,.91,.90),smoothstep(.46,.58,lit));cloud=mix(cloud,vec3(.90),(1.-thick)*.25);',
     '   color=mix(color,cloud,cover*smoothstep(.02,.09,h)*.97);}}',
-    ' color=mix(color,vec3(1.,.97,.82),smoothstep(.9975,.9990,sunDot));',
+    ' if(dOn<.5)color=mix(color,vec3(1.,.97,.82),smoothstep(.9975,.9990,sunDot));',
     // Evening: a warm band at the horizon. Night: the same clouds in blue, stars and a moon where the sun was.
-    ' color=mix(color,color*vec3(1.08,.74,.66)+vec3(.30,.12,.04)*(1.-smoothstep(0.,.34,h)),warm*.85);',
-    ' if(night>0.){float l=dot(color,vec3(.3,.59,.11));vec3 dark=mix(vec3(.10,.15,.32),vec3(.025,.05,.16),smoothstep(0.,.6,h))+vec3(.10,.13,.22)*l*l*.7;',
+    ' color=mix(color,color*vec3(1.08,.74,.66)+vec3(.30,.12,.04)*(1.-smoothstep(0.,.34,h)),warm*.85*(1.-dOn));',
+    ' if(night>0.){float l=dot(color,vec3(.3,.59,.11));vec3 dark=dOn>.5?color:mix(vec3(.10,.15,.32),vec3(.025,.05,.16),smoothstep(0.,.6,h))+vec3(.10,.13,.22)*l*l*.7;',
     '  vec2 g=vec2((atan(v.z,v.x)/6.2831853+.5)*180.,h*90.),id=floor(g);float s=hash(id),near=length(fract(g)-.5-vec2(hash(id+3.),hash(id+7.))*.5+.25);dark+=vec3(.9,.95,1.)*step(.93,s)*smoothstep(.16,.02,near)*smoothstep(.05,.25,h)*(.4+.6*hash(id+1.))*(1.-smoothstep(.45,.7,l));',
-    '  dark=mix(dark,vec3(.95,.96,.88),smoothstep(.9975,.9982,sunDot))+vec3(.18,.22,.34)*pow(sunDot,60.)*.6;color=mix(color,dark,night);}',
-    ' gl_FragColor=vec4(color,1.);}'
+    '  float md=max(0.,dOn>.5?dot(v,dMoon):sunDot);dark=mix(dark,vec3(.95,.96,.88)*(.86+.14*n(v.xy*90.,1e4)),smoothstep(.9975,.9982,md))+vec3(.18,.22,.34)*pow(md,60.)*.6;color=mix(color,dark,night);}',
+    ' gl_FragColor=vec4(color,1.);if(dOn>.5){float e=smoothstep(-.14,.03,dDir.y)*(1.-lidded()),a=max(0.,dot(v,dDir));vec3 g=min(vec3(1.),dSun*(pow(a,7.)*.24*(.35+.65*warm)+pow(a,60.)*.30+pow(a,900.)*.5)*e);gl_FragColor.rgb=1.-(1.-min(gl_FragColor.rgb,1.))*(1.-g);gl_FragColor.rgb=mix(gl_FragColor.rgb,min(vec3(1.),dSun*.30+.74),smoothstep(.99945,.99970,a)*e);}}'
   ].join('\n')
 }), groveRoot);
 groveSky.material.userData.level = true; groveSky.renderOrder = 50; // Last of the solid things, so hidden sky costs nothing.
@@ -3927,7 +3929,7 @@ for (const button of abilityButtons) {
 
 // How large the world is drawn: slimo-pace.js decides. With effects on, the last step makes it sharp at full size again.
 let resolutionScale = 1; const pace = SlimoPace.make({ start: (() => { try { return +localStorage.slimoPace || 1; } catch { return 1; } })() }); resolutionScale = pace.scale;
-function fitScale() { const own = typeof SlimoGraphics === 'object' && SlimoGraphics.sharpens && settings.quality > 0; if (typeof SlimoGraphics === 'object') SlimoGraphics.scale = own ? resolutionScale : 1; return own ? 1 : resolutionScale; }
+function fitScale() { const own = typeof SlimoGraphics === 'object' && SlimoGraphics.sharpens && settings.quality > 0; if (typeof SlimoGraphics === 'object') SlimoGraphics.scale = own ? resolutionScale * settings.gres : 1; return own ? 1 : resolutionScale; }
 function resizeView() {
   renderer.setSize(innerWidth, innerHeight, false);
   camera.aspect = innerWidth / Math.max(1, innerHeight);
@@ -3954,8 +3956,8 @@ function applySettings(key) {
 function updateQuality() {
   const q = settings.quality;
   renderer.setPixelRatio(Math.min(devicePixelRatio, [1, 1.25, coarse ? 1.5 : 1.8][q]) * fitScale());
-  renderer.shadowMap.enabled = sun.castShadow = q > 0; // Without castShadow, low quality kept showing the last shadows, frozen in place.
-  const size = q === 2 ? 2048 : 1536;
+  const wantShadow = SlimoGfx.shadow(q); renderer.shadowMap.enabled = sun.castShadow = wantShadow > 0; // Without castShadow, low quality kept showing the last shadows, frozen in place.
+  const size = wantShadow || 1536;
   if (sun.shadow.mapSize.x !== size) {
     sun.shadow.mapSize.set(size, size);
     sun.shadow.map?.dispose();
@@ -5378,6 +5380,7 @@ function unlockAudio() {
         voices: 0, selection: '', inRing: false, ringTrack: -1,
         musicAt: -Infinity, observed: null, resultKey: ''
       };
+      globalThis.SlimoMixer?.open(audio);
       ctx.addEventListener?.('statechange', updateAudioControls);
     }
     // Chrome never answers a resume() that came before the first real tap, so ask again on every tap and never wait for an old one.
@@ -5417,7 +5420,7 @@ function refreshAudio(selection) {
   audio.selection = selection ?? selectMusic();
   const volume = document.hidden ? 0 : settings.vol;
   master.gain.setTargetAtTime(volume, now, .075);
-  effects.gain.setTargetAtTime(settings.sfx, now, .05);
+  effects.gain.setTargetAtTime(settings.sfx, now, .05); globalThis.SlimoMixer?.set(audio);
   music.gain.cancelScheduledValues(now);
   music.gain.setTargetAtTime(settings.music * musicLevel, now, .14);
   const audible = volume > 0 && settings.music > 0;
@@ -5487,7 +5490,7 @@ function audioFrame() {
   else if (!document.hidden && settings.vol > 0 && settings.music > 0) startMusic(audio.tracks.get(next));
 }
 function playSound(kind, x = null, z = null, heavy = false) {
-  if (!audio || audio.ctx.state !== 'running' || document.hidden || !settings.vol || !settings.sfx || audio.voices >= 24 || globalThis.SlimoCinema?.deaf) return false;
+  if (!audio || audio.ctx.state !== 'running' || document.hidden || !settings.vol || !(globalThis.SlimoMixer?.wanted(kind) ?? settings.sfx) || audio.voices >= 24 || globalThis.SlimoCinema?.deaf) return false;
   const p = state.p[localSlot];
   const spatial = !centeredCues.has(kind) && Number.isFinite(x) && Number.isFinite(z);
   const d = spatial ? Math.hypot(x - p.x, z - p.z) : 0;
@@ -5498,7 +5501,7 @@ function playSound(kind, x = null, z = null, heavy = false) {
   if (!buffer) return false; (audio.beats ||= new Map()).set(kind, beat);
   globalThis.SlimoSoundscape?.layer(kind, x, z, heavy);
   const owner = audio;
-  const { ctx, effects } = owner;
+  const { ctx } = owner, side = globalThis.SlimoMixer?.of(kind), effects = side && side !== 'sfx' && owner.road?.[side] || owner.effects;
   const source = ctx.createBufferSource();
   const gain = ctx.createGain();
   const level = {
@@ -7154,7 +7157,9 @@ prepareLobby();
 prepareSocialControls();
 applySettings();
 let previous = performance.now(), accumulator = 0, worldTime = 0, shadowAt = -Infinity;
+let framePaid = 0;
 function frame(now) {
+  const most = SlimoGfx.cap() || (mode === 'lobby' && !coarse ? 60 : 0); if (most) { if (now < framePaid - 1.5) { requestAnimationFrame(loop); return; } framePaid = Math.max(framePaid + 1000 / most, now - 1000 / most); }
   const elapsed = Math.max(0, (now - previous) / 1000);
   previous = now;
   if (document.hidden || graphicsLost) {

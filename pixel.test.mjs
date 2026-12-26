@@ -17,8 +17,9 @@ test('a saved layout is used, kept apart for upright and sideways, and broken on
   const mine = { land: { slap: [.5, .5, 1.4, .6], stick: ['x', 1, 1, 1], nova: [9, -4, 99, 0] }, port: { slap: [.2, .8, 1, 1] }, hack: 1 }; const P = pads(844, 390, mine), V = pads(390, 844, mine); assert.deepEqual([...P.where('slap')], [.5, .5, 1.4, .6]); assert.deepEqual([...V.where('slap')], [.2, .8, 1, 1]); assert.deepEqual([...P.where('stick')], [...P.home('stick')]); assert.deepEqual([...P.where('nova')], [1, 0, 2, .15]);
   for (const bad of [null, 5, 'x', [], { land: 7 }]) assert.deepEqual([...pads(844, 390, bad).where('jump')], [...pads(844, 390).home('jump')]);
 });
+await import('./slimo-gfx.js');
 test('every setting has a place on one of the pages', () => {
-  const game = read('./slimo-game.js'), list = read('./slimo-layout.js'), keys = [...game.slice(game.indexOf('const defaults = {'), game.indexOf('};', game.indexOf('const defaults = {'))).matchAll(/([a-zA-Z]+):/g)].map(m => m[1]).filter(k => k !== 'prefersReduced'); assert.ok(keys.length > 25);
+  const game = read('./slimo-game.js'), list = read('./slimo-layout.js'), keys = [...game.slice(game.indexOf('const defaults = {'), game.indexOf('};', game.indexOf('const defaults = {'))).matchAll(/([a-zA-Z]+):/g)].map(m => m[1]).filter(k => k !== 'prefersReduced').concat(Object.keys(globalThis.SlimoGfx.defaults)); assert.ok(keys.length > 25);
   for (const k of keys) assert.equal(list.split(`['${k}', `).length - 1, 1, k); for (const p of ['Graphics', 'Controls', 'Sensitivity', 'Sound', 'Camera', 'Game']) assert.ok(list.includes(`['${p}', [`), p);
 });
 test('selling pays much less than buying costs, and monsters carry less', () => {

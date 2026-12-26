@@ -5,7 +5,7 @@
 globalThis.SlimoPace = (() => {
   function make({ least = .6, start = 1, slow = 19.2, good = 17.6 } = {}) {
     const s = { scale: Math.min(1, Math.max(least, start)), top: 1, calm: 0, rest: 0, from: 0, was: 0, up: 0, ease: false, cpu: 0 }; let list = [], sum = 0;
-    const reset = scale => { Object.assign(s, { scale: Math.min(1, Math.max(least, scale ?? 1)), top: 1, calm: 0, rest: 0, from: 0, was: 0, up: 0, ease: false }); list = []; sum = 0; };
+    const reset = scale => { Object.assign(s, { scale: Math.min(1, Math.max(least, scale ?? 1)), top: 1, calm: 0, rest: 0, from: 0, was: 0, up: 0, ease: false, cpu: 0 }); list = []; sum = 0; };
     // One picture took ms. Returns true when the size changes. s.ease says what else to try when size alone does not help: 'world' or 'picture'.
     function sample(ms) {
       if (!(ms > 0) || ms > 250) { list = []; sum = 0; return false; } list.push(ms); sum += ms; if (sum < 1000 || list.length < 12) return false;
