@@ -29,6 +29,7 @@ globalThis.SlimoWake = (() => {
           while (wet && d >= gap && guard++ < 12) { const u = gap / d; last.x += (x - last.x) * u; last.z += (z - last.z) * u; d -= gap; spot.array[n * 4] = last.x; spot.array[n * 4 + 1] = last.z; spot.array[n * 4 + 3] = speed; way.array[n * 2] = s; way.array[n * 2 + 1] = c; born[n] = clock - d / Math.max(speed, 1); n = (n + 1) % N; way.needsUpdate = true; }
           it.age();
         },
+        power(k) { meshes.forEach(m => { m.material.uniforms.uShip.value.y = force(B, size) * gap * k; }); }, // Less than its own weight: something that only presses on the water from the air.
         rest(dt) { clock += dt; speed = 0; last = null; it.age(); },
         age() { let some = false; for (let i = 0; i < N; i++) { const t = clock - born[i]; spot.array[i * 4 + 2] = t; if (t < life && spot.array[i * 4 + 3] >= 1.5) some = true; } spot.needsUpdate = true; it.on = some; for (const m of meshes) m.visible = some; },
         drop() { for (const m of meshes) { stage.remove(m); m.material.dispose(); } geo.dispose(); all.delete(it); } }; all.add(it); return it;

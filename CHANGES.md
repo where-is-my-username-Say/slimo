@@ -1,3 +1,7 @@
+# A real bomber, and the sea moves under your jet
+
+The aircraft of the film is a real strategic bomber now: four engines, eight propellers, 50 metres of wing, and the bomb inside behind two doors. The doors open, it falls, three parachutes pull out the big one, and the bomber turns away. Fly low over the sea and your jet tears it white behind you, touch it and the water stands up on both sides, hover and it runs away in rings, fall in and a column goes up.
+
 # Real mountains, a real carrier, and the island is gone
 
 The way to the west now leads through a real fjord, and what you fly into breaks your jet: nothing pulls you up any more. The Night Carrier is built new, with a tower, hangars and aircraft on its deck, and Dracula walks on his own feet. The film of the last percent is shorter and cut again, the bomb can be heard, and afterwards Slimo City and its island are gone. The rescue is gone too: you go on from Saffra. The map of the west is drawn from the real land.

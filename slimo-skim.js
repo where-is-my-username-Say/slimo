@@ -1,0 +1,53 @@
+'use strict';
+// What a jet does to the sea. Low over it the air under the wings presses the water down and tears it white behind you: two furrows that drift apart, with mist
+// that curls up out of them. Touch it and it stands up on both sides in sheets. Stand on your fire over it and it runs away from you in rings. Fall into it and
+// a column goes up, the water closes, and waves run out. The waves are real ones (slimo-wake.js), the white on the water lies in the same map as that of the ships
+// (slimo-boat.js: skim, patch), the spray is here. Nothing of it ever hangs on the lens. Loads after slimo-jet-ui.js, called from slimo-sea.js once a frame.
+globalThis.SlimoSkim = (() => {
+  if (typeof document === 'undefined') return {};
+  const T = globalThis.THREE, H = globalThis.SlimoHills, W = globalThis.SlimoWorld, S = Math.sin, C = Math.cos, TAU = Math.PI * 2, R = k => (Math.random() - .5) * k, cl = v => v < 0 ? 0 : v > 1 ? 1 : v, mix = (a, b, f) => a + (b - a) * f, near = (r, dt) => 1 - Math.exp(-r * dt);
+  const weak = matchMedia('(pointer: coarse)').matches, N = weak ? 700 : 1500, SEA = () => globalThis.SlimoIsles.SEA, wet = (x, z) => x < -2400 ? !(globalThis.SlimoFjord?.at(x, z) > 0) : W.sea.atSea(x, z);
+  // How much the water feels of it: 1 right over it at speed, 0 above 24 metres. low: metres between the belly and the water.
+  const press = (low, v) => cl(1 - low / 24) ** 1.7 * cl((v - 22) / 60);
+
+  // ------------------------------------------------------------ spray: points that fly like water, up and down again
+  let mesh = null, i = 0, dirty = false, end = 0; const U = { uTime: { value: 0 }, uFrom: { value: 0 }, uTall: { value: 600 }, uDim: { value: 0 }, uSea: { value: 0 }, uAir: { value: new T.Color(.8, .88, .92) } }, A = {};
+  function build() {
+    const g = new T.BufferGeometry(); for (const [k, s] of [['position', 3], ['aV', 4], ['aA', 4], ['aB', 2]]) { A[k] = new Float32Array(N * s); const q = new T.BufferAttribute(A[k], s); q.setUsage(T.DynamicDrawUsage); g.setAttribute(k, q); } A.aA.fill(-99);
+    // aV: speed and how strongly it falls. aA: born, life, size, how much it grows. aB: how thick, how torn (0 mist, 1 drops).
+    const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, uniforms: U,
+      vertexShader: 'attribute vec4 aV,aA;attribute vec2 aB;uniform float uTime,uTall,uSea;uniform highp float uFrom;varying float vA,vS,vT,vU,vL;void main(){float t=uTime-aA.x,u=clamp(t/max(aA.y,.01),0.,1.);if(t<0.||t>aA.y){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;return;}float b=mix(1.3,.35,aB.y),slow=(1.-exp(-t*b))/b;vec3 p=position+vec3(aV.x*slow,aV.y*mix(slow,t,aB.y),aV.z*slow);p.y-=.5*aV.w*t*t;float over=p.y-uSea;p.y-=uFrom;vec4 e=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*e;float size=aA.z+aA.w*sqrt(u);gl_PointSize=min(uTall*.5,size*uTall*projectionMatrix[1][1]/max(.5,-e.z));vA=aB.x*smoothstep(0.,.06,u)*pow(1.-u,mix(1.3,.7,aB.y))*smoothstep(-.6,.4,over+size*.4)*smoothstep(8.,17.,-e.z);vS=fract(aA.x*7.31+position.x)*40.;vT=aB.y;vU=u;vL=clamp(over*.12,0.,1.);}',
+      fragmentShader: 'uniform float uDim;uniform vec3 uAir;varying float vA,vS,vT,vU,vL;float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}void main(){vec2 q=gl_PointCoord*2.-1.;float d=length(q),c=n(q*2.3+vS)*.6+n(q*5.5+vS*1.7)*.4,soft1=smoothstep(1.,.1,d+(c-.5)*.9),torn=n(q*9.+vS)*.55+n(q*19.+vS*2.3)*.45,drops=smoothstep(1.,.25,d+(c-.5)*.8)*smoothstep(.40+vU*.22,.62+vU*.2,torn+soft1*.18),a=mix(soft1*.8,drops,vT)*vA;if(a<.012)discard;vec3 k=mix(vec3(.60,.73,.80),vec3(.97,.99,1.),smoothstep(.8,-.8,q.y+(c-.5))*.65+vL*.35);k=mix(k,uAir,.18*(1.-vT))*(1.-uDim*.74);gl_FragColor=vec4(k,a);}' });
+    m.userData.level = true; mesh = new T.Points(g, m); mesh.frustumCulled = false; mesh.renderOrder = 61; mesh.name = 'spray'; scene.add(mesh); }
+  function put(x, y, z, vx, vy, vz, fall, life, size, grow, thick, torn) { if (!mesh) build(); const k = i++ % N, t = U.uTime.value; A.position.set([x, y, z], k * 3); A.aV.set([vx, vy, vz, fall], k * 4); A.aA.set([t, life, size, grow], k * 4); A.aB.set([thick, torn], k * 2); dirty = true; end = Math.max(end, t + life); }
+
+  // ------------------------------------------------------------ one jet after the other
+  const all = new Map(), sound = { hiss: 0, slap: 0 }; const water = () => globalThis.SlimoSea?.boat, noise = (...a) => globalThis.SlimoJetUI?.film?.puff(...a);
+  function jet(id, j, dt, mine) {
+    const sea = SEA(), low = j.y - 1.4 - Math.max(sea, 0), v = j.v || 0, over = low < 26 && wet(j.x, j.z), k = over ? press(low, v) : 0, stands = over ? cl(1 - low / 17) * cl(1 - v / 32) : 0; let q = all.get(id); if (!q) { if (!k && !stands) return; all.set(id, q = { x: j.x, z: j.z, k: 0, due: 0, wake: null, was: false, slap: 0, ring: 0 }); }
+    q.seen = true; q.k = mix(q.k, k, near(k > q.k ? 14 : 5, dt)); const B = water(); if (B?.skim && settings.quality > 0) { q.wake ||= B.skim(); q.wake.go(j.x, j.z, j.a, q.k, dt); }
+    const s = S(j.a), c = C(j.a), dx = j.x - q.x, dz = j.z - q.z, gone = Math.hypot(dx, dz) > 60, touch = over && low < .75 && v > 20; q.x = j.x; q.z = j.z; if (gone) return; const at = (u, side, back) => [j.x - dx * u + c * side - s * back, j.z - dz * u - s * side - c * back];
+    if (k > .02 || touch) {
+      // Mist out of the two furrows, thicker the nearer you are. It goes a little with you, outward and up, and rolls over.
+      q.due += dt * (touch ? 210 : 150 * k) * (weak ? .5 : 1); let n = Math.min(40, Math.floor(q.due)); q.due -= n; while (n--) { const e = Math.random() < .5 ? -1 : 1, u = Math.random(), [x, z] = at(u, e * (1.5 + Math.random() * 1.6), 2 + Math.random() * 7), up = mix(2.5, 9, k) * (.5 + Math.random() * .8), out = e * (2 + 6 * k) * (.5 + Math.random()), go = v * (.10 + Math.random() * .14); put(x, sea + .3, z, c * out + s * go, up, -s * out + c * go, 5.5, 1.1 + Math.random() * .9, .7 + k, 3.2 + 3 * k, .10 + .34 * k, Math.random() < .4 ? .8 : .1); }
+    }
+    if (touch) {
+      // The belly cuts it: a sheet stands up on each side, and a tail of water comes down behind.
+      const hard = cl(v / 110); let n = Math.min(60, Math.round(dt * (weak ? 330 : 760))); while (n--) { const u = Math.random(), tail = Math.random() < .3, e = tail ? R(.7) : Math.random() < .5 ? -1 : 1, [x, z] = at(u, e * .9, tail ? 7 : Math.random() * 7 - 1), up = (tail ? 13 : 8) * (.45 + Math.random() * .9) * mix(.6, 1.35, hard), out = e * (5 + Math.random() * 9) * mix(.6, 1.2, hard), go = v * (.22 + Math.random() * .25); put(x, sea + .1, z, c * out + s * go, up, -s * out + c * go, 17, .9 + Math.random() * .8, .5 + Math.random() * .6, 2.6, .85, 1); }
+      if (!q.was) { for (let m = 0; m < (weak ? 34 : 70); m++) { const a = Math.random() * TAU, o = 4 + Math.random() * 11; put(j.x + S(a), sea + .1, j.z + C(a), S(a) * o + s * v * .3, 6 + Math.random() * 13, C(a) * o + c * v * .3, 17, 1 + Math.random() * .7, .6, 3.2, .9, 1); } B?.patch?.(j.x, j.z, 9, 1); if (mine) { noise(3400, 260, .8, .5, 70); if (!settings.reduced) kickCamera(.16, .01); vibrate('light'); } } if (mine && (sound.slap -= dt) < 0) { sound.slap = .16; noise(2600, 700, .34, .22); } }
+    else if (mine && k > .12 && (sound.hiss -= dt) < 0) { sound.hiss = .22; noise(1900, 900, .5, .05 + .10 * k); }
+    q.was = touch;
+    if (stands > .04) { // It stands on its fire: the water runs away on all sides.
+      let n = Math.min(30, Math.round(dt * 190 * stands * (weak ? .5 : 1) + Math.random())); while (n--) { const a = Math.random() * TAU, d = 2 + Math.random() * 3.5, o = (9 + Math.random() * 11) * (.5 + .5 * stands); put(j.x + S(a) * d, sea + .15, j.z + C(a) * d, S(a) * o, 1 + Math.random() * 3.4 * stands, C(a) * o, 3.2, .9 + Math.random() * .9, .7, 3.6, .30 * stands + .06, Math.random() < .5 ? .85 : .1); } if ((q.ring -= dt) < 0) { q.ring = .42; B?.patch?.(j.x, j.z, 8 + 8 * stands, .75 * stands, true); } }
+  }
+  // Something heavy falls in. k: 1 a jet.
+  function splash(x, z, k = 1) {
+    const sea = SEA(), n = Math.round((weak ? 150 : 330) * Math.min(1.4, k)); for (let m = 0; m < n; m++) { const a = Math.random() * TAU, w = m / n, core = w < .5; if (core) { const r = Math.random() ** .7, up = (1 - r * .72) * (15 + Math.random() * 24), o = r * (3 + Math.random() * 5.5); put(x + S(a) * r * 2.4 * k, sea + .1, z + C(a) * r * 2.4 * k, S(a) * o * k, up * Math.sqrt(k), C(a) * o * k, 15, 1.7 + Math.random() * 1.7, (.7 + Math.random()) * k, (2.6 + Math.random() * 4) * k, .30 + Math.random() * .42, Math.random() < .8 ? 1 : .2); } else { const o = 8 + Math.random() * 17; put(x + S(a) * 3 * k, sea + .1, z + C(a) * 3 * k, S(a) * o * k, (3 + Math.random() * 11) * Math.sqrt(k), C(a) * o * k, 15, 1.2 + Math.random() * 1.3, (.5 + Math.random() * .6) * k, (2.6 + Math.random() * 2) * k, .3 + Math.random() * .4, Math.random() < .75 ? 1 : .2); } }
+    const B = water(); B?.patch?.(x, z, 26 * k, 1); B?.patch?.(x, z, 13 * k, 1); B?.thump?.(x, z, k); const v = cl(1 - Math.hypot(camera.position.x - x, camera.position.z - z) / 480); if (v > .02) { noise(1400, 60, 2.6, .55 * v, 42); noise(5200, 900, 1.8, .28 * v); } }
+  function frame(dt) {
+    U.uTime.value += dt; if (U.uTime.value > 4000 && U.uTime.value > end) { U.uTime.value = end = 0; if (mesh) { A.aA.fill(-99); dirty = true; } }
+    const J = globalThis.SlimoJetUI, film = globalThis.SlimoCinema?.on; for (const q of all.values()) q.seen = false; if (J && !film) { if (J.U.mine && !J.U.mine.broken) jet('me', J.U.mine, dt, true); for (const [id, o] of J.U.others) if (Math.hypot(o.x - camera.position.x, o.z - camera.position.z) < 380) jet(id, o, dt, false); const R1 = globalThis.SlimoFarroadUI?.F.R; if (R1) for (const e of R1.jets) if (!e.gone) jet('e' + e.id, e, dt, false); }
+    for (const [id, q] of all) if (!q.seen) { q.k *= Math.exp(-dt * 5); q.wake?.go(q.x, q.z, 0, 0, dt); if (!q.wake?.on) { q.wake?.drop(); all.delete(id); } } water()?.age?.(dt);
+    if (!mesh) return; mesh.visible = U.uTime.value < end; if (!mesh.visible) return; U.uFrom.value = H.frame[2]; U.uSea.value = SEA(); U.uTall.value = renderer.domElement.height * .5; U.uDim.value = globalThis.SlimoSunlight?.now?.night || 0; if (typeof FOG !== 'undefined' && FOG.color) U.uAir.value.copy(FOG.color); if (dirty) { dirty = false; for (const k of ['position', 'aV', 'aA', 'aB']) mesh.geometry.attributes[k].needsUpdate = true; } }
+  return { frame, splash, press, wet, all };
+})();

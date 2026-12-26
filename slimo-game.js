@@ -1878,7 +1878,7 @@ function animateFighters(dt, time) { for (const [i, m] of fighters.entries()) an
 function animateFighter(m, p, i, dt, time) {
   {
     globalThis.SlimoKnockout?.tidy(m);
-    const present = p.active && !(mode === 'public' && i === 1);
+    const present = p.active && !(mode === 'public' && (i === 1 || globalThis.SlimoJetUI?.hides(p))); /* in the jet it sits inside */
     m.root.visible = m.shadow.visible = present;
     m.dizzy.visible = false;
     if (!present) return;

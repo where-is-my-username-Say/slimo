@@ -127,7 +127,7 @@ float bump3=0.,snow3=0.;`).replace('#include <color_fragment>', `
       case 'launch': J.puff(4200, 300, 2.2, .10 + .25 * v, 80); for (let i = 0; i < 8; i++) J.smoke(q.x + R2(4), q.y + R2(2), q.z + R2(4), 3, 9, 2.6, 0xdedad2, .7, R2(9), 1 + Math.random() * 4, R2(9)); break;
       case 'fooled': toast('It follows the flares!'); J.tone(520, .2, .04); break; case 'dodge': toast('He threw flares!'); break;
       case 'splash': if (d < 650) for (let i = 0; i < 7; i++) J.smoke(q.x + R2(2), 1, q.z + R2(2), 1.6, 4.5, 1.1 + i * .08, 0xe8f0f2, .75, R2(3), 9 + i * 2.6, R2(3)); break;
-      case 'bang': UI.bang(q.x, q.y, q.z, q.k); break; case 'burst': UI.bang(q.x, q.y, q.z, q.k === 'bomb' ? 2.2 : q.k === 'swarm' ? .5 : .8); if (d < 160) kickCamera(.12, .006); break;
+      case 'bang': UI.bang(q.x, q.y, q.z, q.k); if (q.y < 4 && d < 700 && globalThis.SlimoSkim?.wet(q.x, q.z)) globalThis.SlimoSkim.splash(q.x, q.z, q.k * .7); break; case 'burst': UI.bang(q.x, q.y, q.z, q.k === 'bomb' ? 2.2 : q.k === 'swarm' ? .5 : .8); if (d < 160) kickCamera(.12, .006); break;
       case 'load': clank(.10 + .25 * v, 150); setTimeout(() => clank(.05 + .15 * v, 210), 420); break; case 'fire': alarm(.05 + .16 * v); break;
       case 'armour': UI.tone(210, .05, .03); if (performance.now() > (F.arm || 0)) { F.arm = performance.now() + 7000; toast('Armour. Wait until it loads, then shoot.'); } break;
       case 'harm': if (performance.now() > (F.hitAt || 0)) { F.hitAt = performance.now() + 70; UI.tone(1650, .03, .025); } J.smoke(q.x, q.y, q.z, 1.6, 2, .16, 0xffe0a0, 1.6); break;
