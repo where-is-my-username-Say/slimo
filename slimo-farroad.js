@@ -8,12 +8,7 @@ globalThis.SlimoFarroad = (() => {
   const GATE = -2560, WIDE = J.ROAD.wide, END = J.ROAD.end, ENTRY = { x: -2480, z: 0 }, STORM = -8650, LEVEL = 125;
   // The way through the mountains, and where everybody waits.
   const mid = x => 210 * S((x + 2700) / 330) * clamp((-2700 - x) / 300, 0, 1) * clamp((x + 4750) / 300, 0, 1), PLACE = { jets: -4550, ships: [{ x: -5750, z: -190, a: .5 }, { x: -6060, z: 230, a: 2.7 }], boss: { x: -7750, z: 0, a: PI * .5 } };
-  let seed = 41; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const ROCKS = (() => { const out = []; for (let i = 0; i < 34; i++) { const x = -2820 - i * 56, side = i % 2 ? 1 : -1, r = 62 + rnd() * 46, c = mid(x); out.push({ x, z: c + side * (r + 46 + rnd() * 26), r, h: 150 + rnd() * 270, n: i }); if (i % 2 === 0) out.push({ x: x - 20, z: c - side * (260 + rnd() * 160), r: 90 + rnd() * 60, h: 240 + rnd() * 240, n: i + 40 }); } for (let i = 0; i < 16; i++) { const a = i * 2.4, x = -5150 - i * 205; out.push({ x, z: (i % 2 ? 1 : -1) * (560 + rnd() * 260), r: 60 + rnd() * 70, h: 90 + rnd() * 240, n: i + 80, a }); } return out; })();
-  // Arches: two rocks and a bridge of stone high over the water.
-  const ARCHES = [-3240, -3800, -4360].map((x, i) => ({ x, z: mid(x), wide: 78, y: 118 + i * 22, a: Math.atan2(mid(x - 6) - mid(x + 6), -12) }));
-  const edge = (r, a, n) => r * (1 + .13 * S(a * 3 + n) + .08 * S(a * 7 + n * 2.3));
-  function rock(x, z) { let h = 0; for (const q of ROCKS) { const dx = x - q.x, dz = z - q.z; if (Math.abs(dx) > q.r * 1.3 || Math.abs(dz) > q.r * 1.3) continue; const d = hyp(dx, dz) / edge(q.r, Math.atan2(dx, dz), q.n); if (d < 1) h = Math.max(h, q.h * (1 - d ** 5) ** .8 * (1 - .28 * d)); } return h; }
+  const rock = (x, z) => globalThis.SlimoFjord.at(x, z); // How high the land stands there: 0 is open water.
   // The deck and the tower of the big one, and the hulls of the others, so nobody flies through steel.
   const SHIP = { L: 78, B: 9.5, deck: 9 }, BIG = { L: 168, B: 38, deck: 24 };
   const inShip = (s, x, z, q) => { const dx = x - s.x, dz = z - s.z, c = C(s.a), n = S(s.a), along = dx * n + dz * c, off = dx * c - dz * n; return Math.abs(along) < q.L && Math.abs(off) < q.B ? [off, along] : null; };
@@ -27,7 +22,7 @@ globalThis.SlimoFarroad = (() => {
   // stage: 1 between the mountains, 2 the two jets, 3 the two ships, 4 the big one, 5 it is beaten, 6 you have stood on it, the way is open.
   function make(stage = 1) { const R = { stage: 0, t: 0, time: 0, jets: [], ships: [], boss: null, shells: [], miss: [], shots: [], say: [], flare: -99, rest: {}, ammo: null, hurt: 0, loads: 0 }; go(R, stage); return R; }
   const tell = (R, k, o = {}) => R.say.push({ e: k, ...o });
-  const START = { 1: [-2620, 90, 0], 2: [PLACE.jets + 330, 120, 0], 3: [-5180, 120, 0], 4: [-7050, 150, 0], 5: [-7300, 120, 0], 6: [-7750, 60, 0] };
+  const START = { 1: [-2620, 90, 0], 2: [PLACE.jets + 330, 120, mid(PLACE.jets + 330)], 3: [-5180, 120, 0], 4: [-7050, 150, 0], 5: [-7300, 120, 0], 6: [-7750, 60, 0] };
   function go(R, stage) { R.stage = stage; R.t = 0; R.shells.length = R.miss.length = R.shots.length = 0; R.jets = []; R.boss = stage >= 3 ? { ...PLACE.boss, guns: arm(BIGGUNS, true), mode: 'fire', t: 0, n: 0, sink: 0, awake: false, ray: null } : null; R.ships = stage === 3 || stage === 2 ? PLACE.ships.map((q, i) => ({ ...q, i, guns: arm(SHIPGUNS), mode: i ? 'load' : 'fire', t: 0, n: 0, sink: 0 })) : []; if (stage >= 5 && R.boss) for (const g of R.boss.guns) { g.hp = 0; g.fell = 9; } tell(R, 'stage', { stage }); }
   const alive = g => g.hp > 0, sum = s => s.guns.reduce((a, g) => a + Math.max(0, g.hp), 0);
 
@@ -52,7 +47,8 @@ globalThis.SlimoFarroad = (() => {
       if (q.hp <= 0) { q.dead = (q.dead || 0) + dt; q.p = Math.max(-1.2, q.p - .5 * dt); q.r += 3.2 * dt; q.x += S(q.a) * C(q.p) * q.v * dt; q.z += C(q.a) * C(q.p) * q.v * dt; q.y += S(q.p) * q.v * dt; if (q.y < 2 && !q.gone) { q.gone = true; tell(R, 'bang', { x: q.x, y: 2, z: q.z, k: 1.6 }); } continue; }
       const dx = j.x - q.x, dy = j.y - q.y, dz = j.z - q.z, d = hyp(dx, dz), to = Math.atan2(dx, dz), off = Math.abs(wrap(to - q.a)); q.wt -= dt; q.cool -= dt;
       if (q.way === 'pass' && q.wt < 0) { q.way = 'hunt'; q.wt = 12; } else if (q.way === 'hunt' && (d < 62 || q.wt < 0)) { q.way = 'break'; q.wt = 3 + Math.random() * 1.6; q.side = Math.random() < .5 ? -1 : 1; } else if (q.way === 'break' && q.wt < 0) { q.way = 'hunt'; q.wt = 13; }
-      const inn = clamp((Math.abs(q.z) - 520) / 200, 0, 1), aim = q.way === 'pass' ? { a: q.a, p: .03 } : q.way === 'break' ? { a: wrap(to + PI * .62 * q.side), p: clamp(.35 + (90 - q.y) * .004, -.3, .6) } : { a: to, p: clamp(Math.atan2(dy, d), -.6, .6) }; if (inn > 0) aim.a = Math.atan2(PLACE.jets - 300 - q.x, -q.z); if (q.y > 380) aim.p = Math.min(aim.p, -.15);
+      const inn = clamp((Math.abs(q.z) - 520) / 200, 0, 1), aim = q.way === 'pass' ? { a: q.a, p: .03 } : q.way === 'break' ? { a: wrap(to + PI * .62 * q.side), p: clamp(.35 + (90 - q.y) * .004, -.3, .6) } : { a: to, p: clamp(Math.atan2(dy, d), -.6, .6) }; if (inn > 0) aim.a = Math.atan2(PLACE.jets - 300 - q.x, -q.z); if (q.y > 380) aim.p = Math.min(aim.p, -.15); for (const e of [.6, 1.3, 2.2]) { const l = q.v * e, top = rock(q.x + S(q.a) * l, q.z + C(q.a) * l); if (top > 0 && top + 30 > q.y + S(q.p) * l) aim.p = .95; } // They know these mountains.
+     
       J.step(q, { aim, fast: q.way !== 'hunt' || d > 520, slow: q.way === 'hunt' && d < 130, engine: 1.1 }, dt, (x, z) => rock(x, z)); q.hover = false; q.v = Math.max(q.v, 52); q.burn = q.way !== 'hunt' || d > 520 ? 1.25 : .4;
       if (q.way === 'hunt' && off < .42 && d < 620 && d > 110 && q.cool < 0 && R.miss.length < 2) { q.cool = 7.5 + Math.random() * 3; missile(R, { x: q.x, y: q.y, z: q.z, a: q.a, p: q.p }, 'jet'); }
       if (q.way === 'hunt' && off < .16 && d < 270) { q.gun -= dt; if (q.gun < 0) { q.burst = ((q.burst || 0) + 1) % 9; q.gun = q.burst ? .11 : 1.7; shell(R, { x: q.x + S(q.a) * 9, y: q.y + 1.4, z: q.z + C(q.a) * 9 }, j, .05, 330); } }
@@ -98,5 +94,5 @@ globalThis.SlimoFarroad = (() => {
   // One step. j: your jet, as slimo-jet.js moves it. Afterwards R.hurt says what you lost and R.say what happened.
   function step(R, j, dt) { dt = clamp(dt, 0, .05); R.time += dt; R.t += dt; R.hurt = 0; if (R.stage === 1 && j.x < PLACE.jets + 40) { go(R, 2); R.called = false; R.down = 0; } if (R.stage === 2) jets(R, j, dt); else if (R.jets.length) jets(R, j, dt); ships(R, j, dt); fly(R, j, dt); land(R, dt); }
   const left = (R, kit) => kit.n - (R.ammo ? R.ammo.list.filter(t => t > R.time).length : 0), wait = (R, k) => Math.max(0, (R.rest[k] || 0) - R.time);
-  return Object.freeze({ GATE, WIDE, END, ENTRY, STORM, LEVEL, PLACE, ROCKS, ARCHES, SHIP, BIG, SHIPGUNS, BIGGUNS, LIFE, START, mid, rock, edge, solid, make, go, step, targets, fire, burst, harm, where, world, sum, alive, left, wait });
+  return Object.freeze({ GATE, WIDE, END, ENTRY, STORM, LEVEL, PLACE, SHIP, BIG, SHIPGUNS, BIGGUNS, LIFE, START, mid, rock, solid, make, go, step, targets, fire, burst, harm, where, world, sum, alive, left, wait });
 })();

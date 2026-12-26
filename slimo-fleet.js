@@ -32,7 +32,7 @@ globalThis.SlimoFleet = (() => {
   }
   const CRASH = 7, RANGE = 62, SHOT = 74, FREE = 6, COME = 14, REST = .035; // REST: how much is mended in a second while the ship lies still.
   // Out: this far from every beach the crew brings the ship to you. Near: closer than this it drops anchor and you row. It stays where you left it.
-  const outFrom = s => sizes[s].L * .8 + 10, near = s => sizes[s].B + 5, S = Math.sin, C = Math.cos, docks = () => W.trade.docks || [], berth = (d, s) => d.berth(sizes[s].L, sizes[s].B), plank = (d, s) => d.world(d.side * (d.half - 1.1), Math.min(d.long - 3, d.from(sizes[s].L, sizes[s].B) + sizes[s].L * .9));
+  const outFrom = s => sizes[s].L * .8 + 10, near = s => sizes[s].B + 5, S = Math.sin, C = Math.cos, docks = () => W.trade.docks || [], lair = p => p.moor?.dock || (p.hero?.tale && globalThis.SlimoTale?.broken({ s: p.hero.tale }) ? 'saffra' : 'port') /* where a ship waits that nobody left anywhere else */, berth = (d, s) => d.berth(sizes[s].L, sizes[s].B), plank = (d, s) => d.world(d.side * (d.half - 1.1), Math.min(d.long - 3, d.from(sizes[s].L, sizes[s].B) + sizes[s].L * .9));
 
   function extend(Realm) {
     return class extends Realm {
@@ -95,7 +95,7 @@ globalThis.SlimoFleet = (() => {
         const k = clamp((v - CRASH) / 24, 0, 1), j = p.job, had = j?.leg === 'sea' ? j.left : 0, n = had ? Math.min(had, Math.max(1, Math.round(j.total * (.06 + .24 * k)))) : 0; p.bumpAt = this.time + 1.6; if (n) { j.left -= n; this.tell(p, { t: 'job', s: 'crash', n, left: j.left }); } this.say('crash', p.x, p.z, { i: p.id, k: +k.toFixed(2), a: +(p.bumpA ?? p.head).toFixed(2), n, s: p.ship.s }); this.hurtShip(p, p.ship.hull * (.03 + .11 * k), null, 'crash');
       }
       // Where a ship lies that nobody steers: at a pier, or where you left it.
-      lies(p) { if (!p.ship?.s || p.out || p.lentTo || p.lent) return null; if (!p.moor || p.moor.dock) { const d = docks().find(d => d.id === (p.moor?.dock || 'port')); return d ? berth(d, p.ship.s) : null; } return p.moor; }
+      lies(p) { if (!p.ship?.s || p.out || p.lentTo || p.lent) return null; if (!p.moor || p.moor.dock) { const d = docks().find(d => d.id === lair(p)); return d ? berth(d, p.ship.s) : null; } return p.moor; }
       // Everything on the water that is as hard as wood, for the rule that keeps hulls apart (slimo-isles.js).
       hulls() { const list = []; for (const p of this.players.values()) { if (!p.joined || !p.ship?.s) continue; const q = sizes[p.ship.s]; if (p.out) list.push({ ...this.shipAt(p), L: q.L, B: q.B, who: p.id }); else if (!p.lentTo) { if (p.moor && !p.moor.dock) list.push({ ...p.moor, L: q.L, B: q.B, who: p.id }); } } for (const s of this.traffic || []) list.push({ x: s.x, z: s.z, yaw: s.yaw, ...s.size }); return list; }
       // Traders and fishermen. They really are there: everybody sees the same ones, and nobody sails through them.
@@ -118,7 +118,7 @@ globalThis.SlimoFleet = (() => {
       }
       // Up the rope ladder, or over the plank: from the little boat beside it, or from the pier where it lies.
       climb(p) {
-        const q = this.lies(p); if (!q || !this.alive(p) || p.hull <= 0 || p.trial || p.beam || p.leap) return false; if (p.job && p.job.leg !== 'sea') { this.tell(p, { t: 'nope', why: p.job.leg === 'load' ? 'The wagons are still rolling in.' : p.job.leg === 'unload' ? 'The wagons are still rolling out.' : p.job.leg === 'back' ? 'Pull your cargo up the ramp first.' : 'Bring your cargo to its place first.' }); return false; } const dock = !p.moor || p.moor.dock ? docks().find(d => d.id === (p.moor?.dock || 'port')) : null, size = sizes[p.ship.s], dx = p.x - q.x, dz = p.z - q.z, over = Math.abs(dx * C(q.yaw) - dz * S(q.yaw)) - size.B, along = Math.abs(dx * S(q.yaw) + dz * C(q.yaw)) - size.L;
+        const q = this.lies(p); if (!q || !this.alive(p) || p.hull <= 0 || p.trial || p.beam || p.leap) return false; if (p.job && p.job.leg !== 'sea') { this.tell(p, { t: 'nope', why: p.job.leg === 'load' ? 'The wagons are still rolling in.' : p.job.leg === 'unload' ? 'The wagons are still rolling out.' : p.job.leg === 'back' ? 'Pull your cargo up the ramp first.' : 'Bring your cargo to its place first.' }); return false; } const dock = !p.moor || p.moor.dock ? docks().find(d => d.id === lair(p)) : null, size = sizes[p.ship.s], dx = p.x - q.x, dz = p.z - q.z, over = Math.abs(dx * C(q.yaw) - dz * S(q.yaw)) - size.B, along = Math.abs(dx * S(q.yaw) + dz * C(q.yaw)) - size.L;
         if (p.boat ? Math.hypot(q.x - p.x, q.z - p.z) > size.L + 12 : !dock || over > 8 || along > 3) return false; let h = q.yaw; if (!this.open(q.x + S(h) * size.L * .9, q.z + C(h) * size.L * .9, 8)) h += Math.PI; Object.assign(p, { x: q.x, z: q.z, vx: 0, vz: 0, kx: 0, kz: 0, air: 0, vy: 0, boat: true, out: true, head: h, moor: null, keel: size, free: this.time + FREE, attack: '', attackTime: 0 }); this.tell(p, { t: 'ship', s: 'aboard', by: dock ? 'pier' : 'rope' }); this.tell(p, { t: 'moved', aim: h, ship: 1 }); this.say('gust', p.x, p.z, { i: p.id, a: 0 }); return true;
       }
       // The pier you could tie it to right now.

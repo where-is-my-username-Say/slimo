@@ -388,8 +388,8 @@ globalThis.SlimoRealm = (() => {
     }
     tickHero(p, dt) {
       if (!this.alive(p)) { p.leap = p.beam = null; return; }
-      // In the water where the bomb went off: after three seconds it hurts, a little at a time, and never to the end. Only in your own tale.
-      if (p.hero.tale && Math.hypot(p.x, p.z) < globalThis.SlimoTale.HOT && !p.jet && globalThis.SlimoTale.broken({ s: p.hero.tale })) { p.dose = (p.dose || 0) + dt; if (p.dose > 3) { p.lastHit = this.time; p.hp = Math.min(p.hp, Math.max(p.maxHp * .08, p.hp - p.maxHp * .26 * dt)); } } else p.dose = 0;
+      // Whose island is gone cannot stand on it: whoever wakes up there, lands there or goes ashore there is in Saffra. A boat is only turned back.
+      if (p.hero.tale && globalThis.SlimoTale.broken({ s: p.hero.tale }) && !p.jet) { const wet = W.sea.atSea(p.x, p.z), I1 = globalThis.SlimoIsles; if (wet && (p.boat || p.out)) p.wet = { x: p.x, z: p.z, at: this.time }; else if (Math.abs(p.x) < 640 && Math.abs(p.z) < 640 && !I1.isleAt(p.x, p.z, 0)) { if (p.wet && this.time - p.wet.at < 3) { const l = Math.hypot(p.wet.x, p.wet.z) || 1; Object.assign(p, { x: p.wet.x + p.wet.x / l * 6, z: p.wet.z + p.wet.z / l * 6, vx: 0, vz: 0, boat: true }); if (this.time > (p.toldGone || 0)) { p.toldGone = this.time + 8; this.tell(p, { t: 'nope', why: 'There is nothing left to land on.' }); } } else { const q = I1.all.find(o => o.id === 'saffra').landing, at = W.nearestWalkable(q.x, q.z, 1); Object.assign(p, { x: at.x, z: at.z, vx: 0, vz: 0, kx: 0, kz: 0, air: 0, vy: 0, boat: false, inv: 2 }); this.tell(p, { t: 'moved', aim: p.r || 0, name: 'Saffra' }); } } }
       if (p.hero.drink && !W.inTown(p.x, p.z)) { const heal = taste(p.hero, 'regen'), zap = taste(p.hero, 'zap'); if (heal && p.hp < p.maxHp) this.mend(p, heal * dt, true); if (zap) p.en = clamp(p.en + zap * dt, 0, 100); }
       const L = p.leap;
       if (L) { L.t += dt; const t = Math.min(1, L.t / L.time); p.x = L.x0 + (L.x1 - L.x0) * t; p.z = L.z0 + (L.z1 - L.z0) * t; p.air = L.high ? Math.sin(t * Math.PI) * L.high : 0; p.vy = p.vx = p.vz = p.kx = p.kz = 0; L.pass?.(); if (t >= 1) { p.leap = null; p.air = 0; L.done?.(); } }

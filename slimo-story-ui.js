@@ -50,7 +50,7 @@ globalThis.SlimoStoryUI = (() => {
 
   // ------------------------------------------------------------ the next thing to do, for the goal box and the trail
   function goal() {
-    { const s = globalThis.SlimoRescue?.goal() || globalThis.SlimoTradeUI?.goal() || globalThis.SlimoSeaUI?.goal(); if (s) return s; }
+    { const s = globalThis.SlimoChart?.goal() || globalThis.SlimoTradeUI?.goal() || globalThis.SlimoSeaUI?.goal(); if (s) return s; }
     if ((hero().done || 0) < 6 && !X.has(st(), 0)) return null; const n = X.next(hero()); if (!n.ready) return null; const z = n.land && W.zones.find(z => z.id === n.land);
     // Not strong enough yet: say so, and lead to the small goal instead of into a boss who is far too big.
     if (n.k === 'mind' && z && hero().level < z.level + 5) return { text: 'Level ' + (z.level + 5) + ' first, then face the ' + R.kinds[n.id].name, run: () => LAND.goalGuide(true) };

@@ -71,7 +71,7 @@ globalThis.SlimoTrade = (() => {
       dockTo(o) { return dockOf(places[o.to]?.pier || o.to); }
       ramp(p, d) { return rampOf(d, p.ship?.s || 0); }
       // A ship that lies somewhere else is brought to this pier.
-      fetch(p, d) { if (d && p.ship?.s && !p.out && (p.moor?.dock || (p.moor ? '' : 'port')) !== d.id) p.moor = { dock: d.id }; }
+      fetch(p, d) { if (d && p.ship?.s && !p.out && (p.moor?.dock || (p.moor ? '' : p.hero.tale >= 3 ? 'saffra' : 'port')) !== d.id) p.moor = { dock: d.id }; }
       deck(p) { const q = p.out ? p : p.ship?.s ? this.lies?.(p) : null; return q ? { x: q.x, z: q.z, L: globalThis.SlimoFleet.sizes[p.ship.s].L } : null; }
       stowed(p) { const j = p.job; return j.leg === 'load' ? Math.floor(j.left * clamp(j.stow, 0, 1)) : j.leg === 'unload' ? Math.ceil(j.left * (1 - clamp(j.stow, 0, 1))) : j.leg === 'sea' ? j.left : 0; }
       // The wagons roll in, or out again. Nobody has to stand there, but the ship does.

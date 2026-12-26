@@ -228,6 +228,7 @@ The owner's words: the game is about 5% finished. It is not to be launched anywh
 - [x] **Phase 11.45, 10.61.0: the road to the Farlands. Mountains in the western sea, two jets, two warships, the Night Carrier, who drives it, and the storm opens. The Farlands themselves: talk first.**
 - [x] **Phase 11.46, 10.61.1: no marks on the glass during a film.**
 - [x] **Phase 11.47, 10.62.0: The road to the Farlands.** The film of the last percent with two real men and the biggest bomb, the broken and radioactive city, the rescue to Saffra, the sea in the west on the chart.
+- [x] **Phase 11.48, 10.63.0: Real mountains, a real carrier, and the island is gone.** The rescue is out of the tale.
 - [ ] **Next: more than 60 frames on 120 Hz phones.** Chrome on Android holds a page at 60 since version 145. A worker with a canvas of its own is not held back.
 
 # The plan of 26 December: Dracula, the jet, the road to the Farlands (the player's own words, in order)

@@ -1,3 +1,7 @@
+# Real mountains, a real carrier, and the island is gone
+
+The way to the west now leads through a real fjord, and what you fly into breaks your jet: nothing pulls you up any more. The Night Carrier is built new, with a tower, hangars and aircraft on its deck, and Dracula walks on his own feet. The film of the last percent is shorter and cut again, the bomb can be heard, and afterwards Slimo City and its island are gone. The rescue is gone too: you go on from Saffra. The map of the west is drawn from the real land.
+
 # The road to the Farlands
 
 Beethoven has one percent left when somebody far away gives an order. A long film with two new men and the biggest bomb there is, a broken and radioactive Slimo City that is yours alone, three groups of survivors to find and bring to Saffra on your own ship, and a navigator who draws the sea up to the storm.

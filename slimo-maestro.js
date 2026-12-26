@@ -20,7 +20,7 @@ globalThis.SlimoMaestro = (() => {
   // The last percent (slimo-tale.js). Whatever would take him below one million stops there, once for everybody whose tale has not begun. Nobody hurts
   // anybody any more, everyone sees the film, and when all have seen it, or it must be over, he counts as beaten, exactly once and with everything that
   // belongs to it. Whoever has the tale behind him fights to the end as ever.
-  const TALE = globalThis.SlimoTale, FILM = 130;
+  const TALE = globalThis.SlimoTale, FILM = 104;
   const extend = Base => class extends Base {
     mqEnds(m) { if (!TALE?.S.open || m.last || m.ended) return false; const list = [...m.hitBy].filter(([id, n]) => n >= m.maxHp * .04).map(([id]) => this.players.get(id)).filter(p => p?.joined && Math.hypot(p.x - A.x, p.z - A.z) < STAGE + 34); return list.some(p => !p.hero.tale) ? list : false; }
     mqLast(m, by, list) {
