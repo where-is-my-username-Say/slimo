@@ -27,3 +27,7 @@ test('beaten he gives his own things at your level, and is back at the piano soo
 });
 test('level 250 can be reached, and every level costs more than the last', () => { for (let l = 1; l < 250; l++) assert.ok(R.xpFor(l + 1) >= R.xpFor(l), l); assert.equal(R.cleanHero({ level: 999 }).level, 250); });
 test('his song, his body and his stage are there', () => { for (const f of ['music-boss-maestro.mp3', 'music-maestro.mp3', 'models/maestro.bin', 'slimo-maestro-ui.js', 'slimo-maestro-moves.js']) assert.ok(existsSync(new URL('./' + f, import.meta.url)), f); const ui = readFileSync(new URL('./slimo-maestro-ui.js', import.meta.url), 'utf8'), at = JSON.parse(ui.match(/at: (\[[^\]]+\])/)[1]), len = JSON.parse(ui.match(/len: (\[[^\]]+\])/)[1]); X.BEAT.forEach((P, i) => { assert.ok(Math.abs(len[i] - 128 * P) < .001, 'part ' + i + ' has 32 bars'); if (i) assert.ok(at[i] >= at[i - 1] + len[i - 1]); }); });
+test('what you take from him is what you see, to a few points, not in steps of 250,000', () => {
+  const { r, p, m, run } = hall(250, worn(250)); run(3); const seen = () => { const q = r.view(p).m.find(q => q[0] === m.id); return q[7] / 1000 * q[10]; }; assert.equal(seen(), m.maxHp); for (const n of [90000, 137, 260000, 41234, 700000]) { m.hp -= n; assert.ok(Math.abs(seen() - m.hp) < 20, 'after ' + n + ': ' + (seen() - m.hp)); }
+  m.hp = 1; assert.ok(seen() > 0, 'and he is never shown dead before he is');
+});

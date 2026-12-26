@@ -1,3 +1,7 @@
+# Every hit counts, and you see it
+
+The health of Beethoven was only shown in steps of 250,000. Now you see every point you take from a big boss.
+
 # The first flight
 
 Take off in the jet for the first time and something strange passes in front of the moon: a new film with Santa, six reindeer and a sleigh. V is now the key for the jet and G for the boat, and with a mouse the small buttons stand in one row down on the left.

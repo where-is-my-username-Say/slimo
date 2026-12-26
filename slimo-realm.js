@@ -132,6 +132,8 @@ globalThis.SlimoRealm = (() => {
   // Finishers this skill makes possible with what you already know.
   const comboWith = (id, hero) => Object.entries(combos).filter(([pair]) => { const [a, b] = pair.split('>'); return a === id && hero.skills[b] || b === id && hero.skills[a]; }).map(([pair, c]) => ({ pair: pair.split('>'), ...c }));
   // Damage = (power x combo) - 65% of defence, within 8% either way, never below 1.
+  // How much health is left, in thousandths. The big ones get four digits more: a thousandth of 250 million is a quarter of a million.
+  const shown = m => m.maxHp > 5000 ? Math.max(.0001, Math.round(m.hp / m.maxHp * 1e7) / 1e4) : Math.max(1, Math.round(m.hp / m.maxHp * 1000));
   const finalDamage = (power, combo, defense, roll = .5) => Math.max(1, Math.round(Math.max(1, Math.round(power * combo - defense * .65)) * (.92 + roll * .16)));
 
   const GROW = { most: 8, hp: .06, atk: .045 };
@@ -539,7 +541,7 @@ globalThis.SlimoRealm = (() => {
     view(p) {
       const near = o => Math.abs(o.x - p.x) < 64 && Math.abs(o.z - p.z) < 64, f = n => Math.round(n * 100) / 100;
       return { t: 'realm', time: f(this.time), b: this.chests.filter(c => c.back <= this.time && near(c)).map(c => c.id),
-        m: this.monsters.filter(m => m.hp > 0 && near(m)).map(m => [m.id, kindIds.indexOf(m.kind), m.tier, rankIds.indexOf(m.rank), f(m.x), f(m.z), f(m.r), Math.max(1, Math.round(m.hp / m.maxHp * 1000)), (m.wind > 0 ? 1 : 0) | (m.frozen > 0 ? 2 : 0) | (m.slow > 0 ? 4 : 0) | (m.state === 'chase' ? 8 : 0) | (m.state === 'return' ? 16 : 0) | (m.stun > 0 ? 32 : 0) | this.flags(m), f(m.air), m.maxHp]),
+        m: this.monsters.filter(m => m.hp > 0 && near(m)).map(m => [m.id, kindIds.indexOf(m.kind), m.tier, rankIds.indexOf(m.rank), f(m.x), f(m.z), f(m.r), shown(m), (m.wind > 0 ? 1 : 0) | (m.frozen > 0 ? 2 : 0) | (m.slow > 0 ? 4 : 0) | (m.state === 'chase' ? 8 : 0) | (m.state === 'return' ? 16 : 0) | (m.stun > 0 ? 32 : 0) | this.flags(m), f(m.air), m.maxHp]),
         s: this.shots.filter(near).map(q => [q.id, f(q.x), f(q.z), f(q.vx), f(q.vz), q.foe ? 1 : 0, q.look]), f: this.fields.filter(near).map(q => [q.id, q.kind, f(q.x), f(q.z), q.r, f(q.time - q.age)]),
         d: this.drops.filter(d => d.to === p.id && near(d)).map(d => [d.id, f(d.x), f(d.z), d.coins, ...(d.gear ? [d.gear.r, GEAR.baseIds.indexOf(d.gear.b)] : [])]), c: this.clones.filter(near).map(c => [c.id, f(c.x), f(c.z), f(c.r), c.owner, c.decoy ? 1 : c.bone ? 2 : c.twin ? 3 : 0]),
 u: [...this.players.values()].filter(q => q.joined && (q.beam || q.ward > 0 || q.mega > this.time || q.blades || q.storm > this.time) && near(q)).map(q => [q.id, q.beam ? 2 : 0, q.ward > 0 ? 1 : 0, f(q.aim || 0), q.mega > this.time ? 1 : 0, q.blades?.n || 0, q.storm > this.time ? 1 : 0]) };
