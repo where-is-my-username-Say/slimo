@@ -5266,7 +5266,7 @@ const generatedCues = new Set(['splash', 'gull', 'chirp', 'spout', 'coin', 'cann
 const centeredCues = new Set(['levelup', 'start', 'tick', 'charged', 'ready', 'victory', 'defeat', 'draw', 'lowHealth', 'ui', 'back']);
 let savedMasterVolume = settings.vol || .85;
 const audioCredits = [
-  ['Voices of the general, the harbour radio and Dracula', 'made with elevenlabs.io', 'https://elevenlabs.io'],
+  ['Voices of the general, the commander, the harbour radio and Dracula', 'made with elevenlabs.io', 'https://elevenlabs.io'],
   ['Hits, steps, coins, doors, glass and bells', 'Kenney', 'https://kenney.nl/assets?q=audio'],
   ['Whooshes, slams, shimmers and pops (SFX Kit)', 'Wyzowl', 'https://github.com/wyzowl/sfx-kit'],
   ['The film of the last percent: engines, wind, thunder, breath, cloth, glass', 'Freesound clips marked CC0 in ESC-50, foley by fastmotion', 'https://github.com/karolpiczak/ESC-50'],

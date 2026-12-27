@@ -1,3 +1,7 @@
+# The commander speaks
+
+The man in black has a new voice.
+
 # New voices
 
 The general, the harbour radio and Dracula speak with new voices, and the films follow them.

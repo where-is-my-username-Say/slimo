@@ -21,7 +21,7 @@ globalThis.SlimoTaleFilms = (() => {
   const bars = () => { const w = CIN.tools.wide(), h = CIN.tools.tall(); if (h > w) return; pen.globalAlpha = 1; pen.fillStyle = '#000'; pen.fillRect(0, 0, w, h * .085); pen.fillRect(0, h * .915, w, h * .086); };
 
   // ------------------------------------------------------------ sounds: recordings, on the clock of the film. The desk is slimo-film-sound.js, what plays when stands at the end of this file.
-  const SND = globalThis.SlimoFilmSound, SHOCK = globalThis.SlimoShock, SAID = { g1: 2.0, u1: 3.9, g2: 1.5, u2: 6.7, g3: 1.0, u3: 5.0, g4: .9 }, heard = (id, x, y, z) => { if (SND?.on) SND.S.at[id] = [x, y - H.frame[2], z]; };
+  const SND = globalThis.SlimoFilmSound, SHOCK = globalThis.SlimoShock, SAID = { g1: 2.0, u1: 3.35, g2: 1.5, u2: 4.9, g3: 1.0, u3: 4.4, g4: .9 }, heard = (id, x, y, z) => { if (SND?.on) SND.S.at[id] = [x, y - H.frame[2], z]; };
   let lipsNow = 0; const lips = (t, name, on) => { let v = SND?.mouth('tale-' + name) ?? -1; if (v < 0) v = on ? Math.max(0, S(t * 19) * .6 + S(t * 12.1) * .5) : 0; lipsNow += (v - lipsNow) * .45; return lipsNow; };
 
   // ------------------------------------------------------------ two small places that belong to nobody's map: a room and a strip of concrete. The light in them is painted on.

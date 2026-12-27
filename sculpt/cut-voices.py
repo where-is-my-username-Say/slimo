@@ -1,11 +1,12 @@
-# The voices of the general, the harbour radio and Dracula: cut out of three takes made with ElevenLabs v4 (voices designed for this game,
-# takes chosen by the owner, 27 Dec 2026). python3 sculpt/cut-voices.py <folder with g.mp3 d1.mp3 d2.mp3>. These win over sculpt/make-voices.py.
+# The voices of the general, the commander, the harbour radio and Dracula: cut out of four takes made with ElevenLabs v4 (voices designed for this game,
+# takes chosen by the owner, 27 Dec 2026). python3 sculpt/cut-voices.py <folder with g.mp3 d1.mp3 d2.mp3 u.mp3>. These win over sculpt/make-voices.py.
 import sys, subprocess as sp, numpy as np
 from scipy.signal import butter, sosfilt
 SR, D = 44100, sys.argv[1]
 def load(f): return np.frombuffer(sp.run(['ffmpeg', '-v', 'error', '-i', f, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).astype(float)
-T = {n: load(f'{D}/{n}.mp3') for n in ('g', 'd1', 'd2')}
-CUT = { 'tale-g1': ('g', 0, 1.92, -16), 'tale-g2': ('g', 2.98, 4.39, -17), 'tale-g3': ('g', 5.76, 6.62, -17), 'tale-g4': ('g', 8.03, 8.78, -18),
+T = {n: load(f'{D}/{n}.mp3') for n in ('g', 'd1', 'd2', 'u')}
+CUT = { 'tale-u1': ('u', .24, 3.54, -17), 'tale-u2': ('u', 4.84, 9.69, -17), 'tale-u3': ('u', 11.05, 15.39, -16.5),
+  'tale-g1': ('g', 0, 1.92, -16), 'tale-g2': ('g', 2.98, 4.39, -17), 'tale-g3': ('g', 5.76, 6.62, -17), 'tale-g4': ('g', 8.03, 8.78, -18),
   'dracula-evening': ('d1', 0, 5.32, -16.5), 'dracula-egg': ('d1', 6.47, 9.06, -16.5), 'dracula-shh': ('d1', 9.56, 14.17, -16.5), 'dracula-sun': ('d1', 15.60, 19.70, -16.5),
   'dracula-warm': ('d2', 0, 5.89, -16.5), 'dracula-thanks': ('d2', 7.21, 11.53, -16.5), 'dracula-captain': ('d2', 12.78, 18.68, -16.5), 'dracula-way': ('d2', 19.64, 23.79, -16.5) }
 def loud(x):
