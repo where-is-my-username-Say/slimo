@@ -1,7 +1,7 @@
 # The game's sounds: real recordings (all CC0) and a few struck notes, layered. Writes sounds.bin. python3 mix.py
 import json,struct,sys,numpy as np
 from scipy.signal import butter,sosfilt,fftconvolve
-from src import raw,P,SR
+import importlib,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); raw,P,SR=(getattr(importlib.import_module('sound-sources'),k) for k in ('raw','P','SR'))
 np.random.seed(7); R=np.random.RandomState(7)
 def filt(x,kind,hz,o=2): return sosfilt(butter(o,min(hz,SR*.49),kind,fs=SR,output='sos'),x)
 def pitch(x,p):
@@ -181,6 +181,23 @@ amb['chatter']=loop(filt(raw('crowd-1'),'low',2300)[SR*4:],9)
 amb['leaves']=scatter(['leaves-1','leaves-3','leaves-4','leaves-5'],8,16,.75,1.05,dict(lp=7000,inn=.2))
 amb['crickets']=scatter(['crickets-3'],7,17,.93,1.1)
 amb['frogs']=scatter(['frog-1','frog-2','frog-3','frog-4'],10,12,.72,1.0)
+raw0=raw
+exec(open(__file__.replace('make-sounds','sound-real')).read())   # what the owner asked to have changed
+def bed(names,sec,**k):
+    # Recordings that go into each other softly, then a loop without a seam.
+    f=int(.8*SR); x=None
+    while x is None or len(x)<(sec+2)*SR:
+        for n,a,b in names:
+            q=raw(n)[int(a*SR):int(b*SR)]; q=q/np.sqrt((q**2).mean())
+            if k.get('hp'): q=filt(q,'high',k['hp'],3)
+            if k.get('lp'): q=filt(q,'low',k['lp'])
+            if x is None: x=q; continue
+            w=np.linspace(0,np.pi/2,f); x=np.concatenate([x[:-f],x[-f:]*np.cos(w)+q[:f]*np.sin(w),q[f:]])
+    return loop(x,sec)
+amb['leaves']=bed([('e:1-29532-A',0,5)],8,lp=5200,hp=180)
+amb['frogs']=bed([('e:5-187201-A',0,5),('e:5-187201-B',0,5)],8,hp=420,lp=6000)
+AMB['water']*=.45
+amb['chatter']=np.load('tavern.npy')
 if __name__=='__main__':
     ref=.16; cues={}; data=[]; pos=0; rep=[]
     IDX=[-1,-1,-1,-1,2,4,6,8]*2; ST=[7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767]

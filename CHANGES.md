@@ -1,3 +1,7 @@
+# New sounds
+
+The owner listened to every sound. 76 of them are new: real rain, thunder and sea, a real jet with real weapons, softer slime steps and jumps, new slaps and hits, new coins and level up, and new voices for the general, Santa and Dracula.
+
 # Thick forests in the Farlands
 
 The Farlands are full of trees now, as on the map: spruce woods on both sides of the way, over the hills and round the ironworks, with stones, stumps and young firs between them. The port, the ironworks, the station and the gate have many more houses. The lakes are frozen.
