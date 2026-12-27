@@ -1,7 +1,7 @@
 'use strict';
 // Count Dracula, only as a joke. Once he had a castle. Now he begs in the city for one coin, pretends to be an egg in the Skylands, sits in the first
 // row when Beethoven plays, burns on the beach and warms his hands where the lava is. Come close and he looks at you, very closely. He can not be
-// fought. Body: sculpt/make-dracula.mjs, voice: dracula-*.mp3 (Kokoro 82M, bm_lewis, Apache 2.0, made deeper). Loads after slimo-santa.js.
+// fought. Body: sculpt/make-dracula.mjs, voice: dracula-*.mp3 (sculpt/cut-voices.py). Loads after slimo-santa.js.
 globalThis.SlimoDracula = (() => {
   const S = Math.sin, C = Math.cos, PI = Math.PI, TAU = PI * 2, W = globalThis.SlimoWorld, I = globalThis.SlimoIsles, H = globalThis.SlimoHills, CIN = globalThis.SlimoCinema, M = globalThis.SlimoMoves, cl = v => v < 0 ? 0 : v > 1 ? 1 : v, soft = v => { v = cl(v); return v * v * (3 - 2 * v); }, mix = (a, b, f) => a + (b - a) * f;
   // ------------------------------------------------------------ how he moves. pose: floor, chair, egg, stand. v: his voice now. near: he leans to you. smile.
@@ -21,11 +21,11 @@ globalThis.SlimoDracula = (() => {
   // ------------------------------------------------------------ where he is. say: what is written, voice: how it sounds, beats: when his mouth is open.
   const sky = I.all.find(q => q.id === 'sky')?.nest, stage = I.all.find(q => q.id === 'maestro')?.things?.find(o => o.kind === 'candle' && o.n < 0), ground = (x, z) => H.at(x, z), land = (id, dx = 0, dz = 0) => { const q = W.zones?.find(q => q.id === id); return q && W.nearestWalkable(q.x + dx, q.z + dz, 1.2); };
   const SPOTS = [
-    { id: 'city', x: -7, z: 31, yaw: PI / 2, pose: 'floor', y: .02, cup: 1, sign: 1, voice: 'evening', say: 'Good evening. One coin... for a poor, old vampire?', long: 4.4 },
-    ...(sky ? [{ id: 'nest', x: sky.x, z: sky.z, yaw: .6, pose: 'egg', y: .34, voice: 'egg', say: 'Do not look at me. I am an egg.', long: 2.7 }] : []),
-    ...(stage ? [{ id: 'concert', x: stage.x + 2.25, z: stage.z - 6.46, yaw: 0, pose: 'chair', y: .72, clap: 1, voice: 'shh', say: 'Shhh. I am listening. This is my favourite part.', long: 5.1, away: 7 }] : []),
-    { id: 'beach', x: 38, z: 293, yaw: PI * .1, pose: 'floor', y: .02, smoke: 1, voice: 'sun', say: 'Hssss. Sun cream, factor five thousand.', long: 3.5 },
-    ...(land('obsidian') ? [{ id: 'warm', ...land('obsidian', 6, 6), yaw: -2.2, pose: 'floor', y: .02, warm: 1, voice: 'warm', say: 'At last, a warm place. My castle has no heating.', long: 4.1 }] : []) ];
+    { id: 'city', x: -7, z: 31, yaw: PI / 2, pose: 'floor', y: .02, cup: 1, sign: 1, voice: 'evening', say: 'Good evening. One coin... for a poor, old vampire?', long: 5.7 },
+    ...(sky ? [{ id: 'nest', x: sky.x, z: sky.z, yaw: .6, pose: 'egg', y: .34, voice: 'egg', say: 'Do not look at me. I am an egg.', long: 3.0 }] : []),
+    ...(stage ? [{ id: 'concert', x: stage.x + 2.25, z: stage.z - 6.46, yaw: 0, pose: 'chair', y: .72, clap: 1, voice: 'shh', say: 'Shhh. I am listening. This is my favourite part.', long: 5.0, away: 7 }] : []),
+    { id: 'beach', x: 38, z: 293, yaw: PI * .1, pose: 'floor', y: .02, smoke: 1, voice: 'sun', say: 'Hssss. Sun cream, factor five thousand.', long: 4.4 },
+    ...(land('obsidian') ? [{ id: 'warm', ...land('obsidian', 6, 6), yaw: -2.2, pose: 'floor', y: .02, warm: 1, voice: 'warm', say: 'At last, a warm place. My castle has no heating.', long: 6.2 }] : []) ];
   const me = () => state.p[0], hero = () => globalThis.SlimoSave.get(), U = { at: null, line: null, was: {}, t0: 0, face: 0, sign: null, gulls: null };
 
   // ------------------------------------------------------------ the sound when he looks at you: three violins that do not agree, and something under the floor
@@ -54,6 +54,6 @@ globalThis.SlimoDracula = (() => {
 
   // ------------------------------------------------------------ one coin
   const ask = { id: 'dracula-coin', text: 'Give him 1 coin', run: give }; function reach() { const p = me(), o = SPOTS[0]; return !p.boat && p.hp > 0 && !CIN.on && Math.hypot(o.x - p.x, o.z - p.z) < 3.2 ? ask : null; }
-  function give() { const s = hero(), o = SPOTS[0]; if (s.coins < 1) { toast('You have nothing either. He nods. He knows.'); return; } s.coins -= 1; s.totals.dracula = (s.totals.dracula || 0) + 1; globalThis.SlimoSave.store(); playSound('coin', o.x, o.z); show(o, 'thanks', 'You are too kind. I will not bite you. Today.', 3.5); }
+  function give() { const s = hero(), o = SPOTS[0]; if (s.coins < 1) { toast('You have nothing either. He nods. He knows.'); return; } s.coins -= 1; s.totals.dracula = (s.totals.dracula || 0) + 1; globalThis.SlimoSave.store(); playSound('coin', o.x, o.z); show(o, 'thanks', 'You are too kind. I will not bite you. Today.', 4.7); }
   return { draw, reach, show, speak, sting, body, lips, SPOTS, U };
 })();

@@ -1,3 +1,7 @@
+# New voices
+
+The general, the harbour radio and Dracula speak with new voices, and the films follow them.
+
 # Faster, and a better sea
 
 Three times the coins and three times the XP for everybody. The sea takes the colours of the sky: gold and red in the evening. The storm in the west is a giant wall of cloud with lightning. The middle of the screen is free now. Fusion cores are gone: fusing costs only coins. Merging is gone too. Santa has a real voice.
