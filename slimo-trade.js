@@ -97,7 +97,7 @@ globalThis.SlimoTrade = (() => {
       quit(p, why = 'quit') { const j = p.job; if (!j) return; p.job = null; this.jobs(p, why, { o: j.o }); }
       // The workers count what arrived. Broken or lost ones are not paid. All of them there: a little extra.
       pay(p, double) {
-        const j = p.job, o = j.o, whole = j.left === j.total, late = j.till && this.time > j.till, each = late ? o.base : o.pay, coins = Math.round(each * j.left * (1 + (double || 0)) * (whole ? 1.15 : 1) * (1 + (p.gear?.greed || 0) * .5) * (1 + (M ? M.bonus(rankOf(p.hero)) : 0))); p.job = null; this.jobs(p, 'paid', { o, n: j.left, of: j.total, coins, double: double || 0, whole: whole ? 1 : 0, ...(late ? { late: 1 } : {}), x: +p.x.toFixed(1), z: +p.z.toFixed(1) }); this.say('deal', p.x, p.z, { i: p.id });
+        const j = p.job, o = j.o, whole = j.left === j.total, late = j.till && this.time > j.till, each = late ? o.base : o.pay, coins = Math.round((o.good === 'catch' ? 1 : globalThis.SlimoPace?.coins || 1) /* a fish has its price already */ * each * j.left * (1 + (double || 0)) * (whole ? 1.15 : 1) * (1 + (p.gear?.greed || 0) * .5) * (1 + (M ? M.bonus(rankOf(p.hero)) : 0))); p.job = null; this.jobs(p, 'paid', { o, n: j.left, of: j.total, coins, double: double || 0, whole: whole ? 1 : 0, ...(late ? { late: 1 } : {}), x: +p.x.toFixed(1), z: +p.z.toFixed(1) }); this.say('deal', p.x, p.z, { i: p.id });
       }
       tickJob(p, dt) {
         const j = p.job; if (!j) return; const o = j.o, goal = this.goal(o, j.leg, p);

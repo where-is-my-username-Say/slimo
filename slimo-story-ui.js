@@ -33,7 +33,7 @@ globalThis.SlimoStoryUI = (() => {
   function rescue() { keep(); F.play('rescue', choice); }
   // ---- the choice at the end
   function choice() { if (tale().end) return; const b = globalThis.SlimoLegendUI.openBoard('You have your chicken back', 'What now?'); b.append(el('p', 'story-ask', 'The castle is quiet. You put the small book back on the small table. Your chicken looks at you.'), button('Go home', () => ending('home')), button('Stay out here a little longer', () => ending('stay'), '')); }
-  function ending(how) { globalThis.SlimoLegendUI.closeBoard(true); const first = !tale().end; tale().end = how; mark('end' + how); keep(); F.play(how, () => { if (first) { SAVE.get().coins += 5000; hero().cores = (hero().cores || 0) + 25; keep(); LAND.drawHero(); callout('You win!', 'The slimes you freed now help you clear the lands', 5); toast('+5,000 coins and 25 fusion cores.'); } if (publicRoom.ws?.readyState === 1) publicRoom.ws.send(JSON.stringify({ t: 'story', do: 'home' })); }); }
+  function ending(how) { globalThis.SlimoLegendUI.closeBoard(true); const first = !tale().end; tale().end = how; mark('end' + how); keep(); F.play(how, () => { if (first) { SAVE.get().coins += 5000 * (globalThis.SlimoPace?.coins || 1); keep(); LAND.drawHero(); callout('You win!', 'The slimes you freed now help you clear the lands', 5); toast('+' + (5000 * (globalThis.SlimoPace?.coins || 1)).toLocaleString('en') + ' coins.'); } if (publicRoom.ws?.readyState === 1) publicRoom.ws.send(JSON.stringify({ t: 'story', do: 'home' })); }); }
 
   // ------------------------------------------------------------ the key and the house
   const houseOf = p => W.houses.find(h => Math.hypot(h.door.x - p.x, h.door.z - p.z) < 2.6);

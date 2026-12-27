@@ -6,7 +6,7 @@ globalThis.SlimoSecretsUI = (() => {
   const V = { quirks: new Map(), cracks: new Map(), awake: new Set(), shake: new Map(), falls: [], hens: [], grow: new Map(), left: 0, dance: new Map(), prompt: {} };
   const modelOf = id => id === publicRoom.id ? fighters[0] : publicRoom.models.get(id), mine = () => V.quirks.get(publicRoom.id);
   function view(q) { V.quirks = new Map((q.q || []).map(([id, k, left]) => [id, { id: X.quirkIds[k], left }])); V.cracks = new Map(q.w || []); V.awake = new Set(q.y || []); }
-  const pay = (coins, cores, title, text) => { SAVE.get().coins += coins; hero().cores = (hero().cores || 0) + cores; SAVE.store(); LAND.drawHero(); callout(title, text, 3); playSound('levelup'); };
+  const pay = (coins, cores, title, text) => { SAVE.get().coins += coins; SAVE.store(); LAND.drawHero(); callout(title, text, 3); playSound('levelup'); };
   function receive(q) {
     if (q.t === 'shrine') {
       if (q.over) { toast('The blessing fades.'); return true; } const k = X.quirks[q.quirk], f = found(), fresh = !f.shrines.includes(q.id); if (fresh) { f.shrines = [...f.shrines, q.id].sort((a, b) => a - b); const n = f.shrines.length, coins = X.firstPay(hero().level) * (n === 8 ? 10 : 1); pay(coins, 0, k.name + '!', k.text); setTimeout(() => toast('Hidden shrine ' + n + ' of 8: +' + coins.toLocaleString('en') + ' coins.'), 1200); } else { callout(k.name + '!', k.text, 2.4); playSound('charged'); } return true;

@@ -121,7 +121,7 @@ globalThis.SlimoSolo = (() => {
     { id: 'damage', key: 'damage', n: 600, text: 'Deal 600 damage' }, { id: 'waves', key: 'wave', n: 5, text: 'Clear 5 Gauntlet waves' },
     { id: 'trilogy', key: 'trilogy', n: 5, text: 'Land 5 slap trilogies' }, { id: 'spits', key: 'spitHit', n: 12, text: 'Land 12 spits' }
   ];
-  const QUEST_COINS = 45, QUEST_XP = 50;
+  const QUEST_COINS = 45 * (globalThis.SlimoPace?.coins || 1), QUEST_XP = 50 * (globalThis.SlimoPace?.xp || 1);
   function seededPick(text, count, size) {
     let h = 2166136261;
     for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;

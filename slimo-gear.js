@@ -277,7 +277,7 @@
   const soak = (defence, level) => Math.min(.5, defence / (defence + 55 + level * 11));
   // One number to compare items in the same slot.
   function score(i) { const s = stats(i); return Math.round(s.attack * 1.5 + s.defence * 1.8 + s.life * .5 + (s.might * 1.2 + s.crit + s.haste + s.guard * 1.6 + s.block * 1.6 + s.greed * .5 + s.reap * .5 + s.pace * 2 + s.reach * .12 + (bases[i.b].fx ? .12 : 0) + (bases[i.b].fx2 ? .12 : 0)) * (60 + i.l * 8)); }
-  const worth = i => (6 + i.l * 3.2) * [1, 2, 4.5, 11, 28, 70][i.r] * (1 + .35 * i.u), value = i => Math.max(1, Math.round(worth(i) * .35)), price = i => Math.round(worth(i) * 4.2 / 5) * 5, /* what you get, what it costs */ upgradeCost = i => Math.round((18 + i.l * 7) * [1, 1.4, 2, 3, 4.5, 7][i.r] * (1 + i.u * .9) / 5) * 5;
+  const worth = i => (6 + i.l * 3.2) * [1, 2, 4.5, 11, 28, 70][i.r] * (1 + .35 * i.u), value = i => Math.max(1, Math.round(worth(i) * .35 * (globalThis.SlimoPace?.coins || 1))), price = i => Math.round(worth(i) * 4.2 / 5) * 5, /* what you get, what it costs */ upgradeCost = i => Math.round((18 + i.l * 7) * [1, 1.4, 2, 3, 4.5, 7][i.r] * (1 + i.u * .9) / 5) * 5;
   const chances = { normal: [67, 25.4, 6.7, .82, .08], elite: [38, 39, 18.5, 4, .5], boss: [0, 26, 52, 18, 4], shop: [38, 40, 18, 3.6, .4] };
   const lines = (random, r) => { const a = [], left = [...affixIds]; for (let i = 0; i < AFFIX_COUNT[r]; i++) a.push(left.splice(Math.floor(random() * left.length), 1)[0]); return a; };
   // Swords more than three levels above you do not drop. Each land gives its own things more often.
@@ -311,7 +311,7 @@
     return { ...roll(random, tier, level, source), b: g.items[Math.floor(random() * g.items.length)], r, a: lines(random, r) };
   }
   // Three items of the same rarity become one of the next. The kind comes from one of the three, the level from the best.
-  const FUSE = [{ coins: 60, cores: 0 }, { coins: 160, cores: 0 }, { coins: 420, cores: 1 }, { coins: 1100, cores: 3 }, { coins: 3000, cores: 8 }], fuseCost = r => FUSE[r] || null;
+  const FUSE = [{ coins: 60 }, { coins: 160 }, { coins: 420 }, { coins: 1100 }, { coins: 3000 }], fuseCost = r => FUSE[r] || null;
   function fuse(items, random = Math.random) {
     if (!Array.isArray(items) || items.length !== 3 || new Set(items).size !== 3) return null; const three = items.map(i => clean(i)); if (three.some(i => !i) || three.some(i => i.r !== three[0].r) || three[0].r >= MYTHIC) return null;
     const r = three[0].r + 1, from = three[Math.floor(random() * 3)], old = [...new Set(three.flatMap(i => i.a))], rest = affixIds.filter(id => !old.includes(id)), a = []; while (a.length < AFFIX_COUNT[r]) { const list = old.length ? old : rest; a.push(list.splice(Math.floor(random() * list.length), 1)[0]); } // Extra lines you already had come first.

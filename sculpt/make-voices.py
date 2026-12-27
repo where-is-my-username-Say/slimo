@@ -42,9 +42,7 @@ def ho(i,sec,a,b,form=.80,hold=.35):
     sp=sp[w0]**(1-fr)*sp[w1]**fr; ap=ap[w0]*(1-fr)+ap[w1]*fr; q=np.clip(np.arange(sp.shape[1])/form,0,sp.shape[1]-1); sp=np.array([np.interp(q,np.arange(sp.shape[1]),r) for r in sp]).copy(order='C'); g=np.where(u<.12,0,np.interp(u,[.12,.4,1],[a*1.04,a,b])*(1+.012*np.sin(u*sec*34)))
     y=W.synthesize(g,sp,np.clip(ap,0,.999).copy(order='C'),24000,5.0); y=up(y,24000); y=y/np.abs(y).max(); e=np.interp(np.arange(len(y))/len(y),[0,.10,.3,.6,1],[0,.55,1,.75,0]); return y*e
 def line(name,*p): o=np.zeros(int(2.1*SR)); [o.__setitem__(slice(int(t*SR),int(t*SR)+len(y)),o[int(t*SR):int(t*SR)+len(y)]+y*v) for t,y,v in p]; r=fftconvolve(o,R.standard_normal(int(.25*SR))*np.exp(-np.arange(int(.25*SR))/SR*26))[:len(o)]; save(name,filt(o+.05*r/np.abs(r).max(),'low',7000),96)
-line('santa-ho',(.03,ho(0,.44,128,108),1),(.66,ho(1,.46,120,100),.95),(1.42,ho(2,.54,112,86),.95))
-line('santa-laugh',(.03,ho(0,.34,140,122),1),(.41,ho(1,.38,134,116),1),(.95,ho(2,.30,126,110),.9),(1.27,ho(3,.36,118,92),.9))
-line('santa-huh',(.03,ho(1,.42,118,104),.9),(.51,ho(2,.48,110,92),.85),(1.46,ho(0,.50,104,176),1))
+# Not used any more: the owner sent a recording of his own for all three (README, slimo-santa.js).
 # --- the tavern: thirty people who really speak, near and far, all at once
 T=['Two more over here, please.','And then the whole boat was gone, I tell you.','Did you see the rain last night?','He said he would be back by Sunday.','The fish is good today.','No, no, that is not how it happened.','Pass me the bread.','She sold the whole cargo in one morning.','My brother works down at the docks.','I have never seen a wave that big.','That is far too much for a hat.','Well, what did you expect?','So I told him, put it back where you found it.','They are building another ship.','Is anybody sitting here?']
 V=['af_bella','am_michael','bf_emma','bm_george','af_nicole','am_adam','bf_isabella','am_eric','af_sarah','bm_daniel','am_liam','bm_fable']; n=int(11*SR); o=np.zeros(n)

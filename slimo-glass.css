@@ -139,3 +139,21 @@ html #tmapButton::after{content:'Y'}body.touch #tmapButton::after{content:none}
 @keyframes hintin{from{opacity:0}}
 @media(prefers-reduced-motion:no-preference){#hintRing{animation:hinted 1.5s ease-in-out infinite}@keyframes hinted{50%{transform:scale(1.06);opacity:.4}}}
 .touch .guide kbd{display:none}
+
+/* ------------------------------------------------------------ the middle belongs to the game (27 December 2026).
+   Raid: a small line under the task on the left. The jet's numbers: at the bottom. News: one quiet line at the top. On a phone everything is smaller. */
+.in-land #landRaid{left:max(12px,var(--pad-left,12px))!important;right:auto!important;top:auto!important;transform:none!important;width:auto!important;position:fixed!important;top:calc(max(10px,env(safe-area-inset-top)) + 136px)!important;margin-left:42px;padding:3px 10px!important;border-image:none!important;background:#10181ba8!important;font-size:12px!important;font-weight:600!important;text-align:left!important}
+.in-land #landRaid .bar{height:3px!important;margin-top:3px!important}
+html .jet-hud{top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 14px)!important;padding:5px 14px;border-radius:7px;background:#10181b8c;line-height:1.3}
+html body.in-land:has(.jet-hud:not([hidden])) #toast#toast{bottom:calc(env(safe-area-inset-bottom) + 92px)!important}
+.in-land:has(.jet-hud:not([hidden])) .far-bar{bottom:calc(env(safe-area-inset-bottom) + 96px)}
+@media (orientation:landscape) and (max-height:620px){
+  html body.in-land.touch #callout,html body.in-land #callout{top:calc(max(8px,env(safe-area-inset-top)) + 44px)!important;left:50%!important;max-width:min(330px,38vw)!important;gap:0!important}
+  html .in-land #calloutText{font-size:16px!important;line-height:1.15!important}
+  html .in-land #calloutDetail{font-size:11.5px!important;line-height:1.2!important;opacity:.86;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  html .in-land #landZone{top:calc(max(8px,env(safe-area-inset-top)) + 44px)!important} html .in-land #zoneName{font-size:18px!important}
+  html .jet-hud{font-size:12px!important;padding:4px 11px}
+  html body.in-land:has(.jet-hud:not([hidden])) #toast#toast{bottom:calc(env(safe-area-inset-bottom) + 82px)!important}
+  html .touch .jet-btn{left:calc(max(12px,env(safe-area-inset-left)) + 196px)!important} html .touch .hangar-btn{left:calc(max(12px,env(safe-area-inset-left)) + 292px)!important}
+  html .touch .jet-btn,html .touch .hangar-btn{transform:translateX(-50%) scale(.86)!important}
+}

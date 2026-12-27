@@ -45,7 +45,7 @@ globalThis.SlimoLegend = (() => {
   const BOUNTY_TIME = 4 * 3600e3, dice = seed => () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
   // Three contracts, the same for everyone of your level until the board changes. R is slimo-realm.js.
   function contracts(now, level, R) {
-    const at = Math.floor(now / BOUNTY_TIME), roll = dice((at * 7919 + level * 131) >>> 0); for (let i = 0; i < 5; i++) roll(); const open = W.zones.filter(z => z.level <= level + 1), z = open[Math.max(0, open.length - 1 - (roll() < .35 ? 1 : 0))], boss = open.filter(q => q.level + 2 <= level).pop() || W.zones[0], t = R.tiers[z.tier], pay = (n, tier = t) => Math.round(tier.coins[1] * n / 5) * 5;
+    const at = Math.floor(now / BOUNTY_TIME), roll = dice((at * 7919 + level * 131) >>> 0); for (let i = 0; i < 5; i++) roll(); const open = W.zones.filter(z => z.level <= level + 1), z = open[Math.max(0, open.length - 1 - (roll() < .35 ? 1 : 0))], boss = open.filter(q => q.level + 2 <= level).pop() || W.zones[0], t = R.tiers[z.tier], pay = (n, tier = t) => Math.round(tier.coins[1] * n / 5) * 5 * (globalThis.SlimoPace?.coins || 1);
     return { at, list: [{ k: 'hunt', t: R.roster[z.id][Math.floor(roll() * R.KINDS)], n: 8, coins: pay(12) }, { k: 'rush', t: R.roster[boss.id][R.KINDS], n: 1, s: 120, coins: pay(26, R.tiers[boss.tier]) }, { k: 'combo', n: 4, coins: pay(10) }] };
   }
   // Six slimes of the town who need a hand, once a day each.
@@ -60,7 +60,7 @@ globalThis.SlimoLegend = (() => {
       { id: 'rolf', name: 'Guard Rolf', color: 0xa8b8c8, hat: 'none', at: free(6.4, 62), what: 'flag', ask: 'Walk my round for me? All four gates.', thanks: 'All quiet? Good. My feet thank you.', title: 'Check the four gates', spots: W.gates.map(gate) },
       { id: 'basil', name: 'Chef Basil', color: 0x9fe08a, hat: 'cone', at: door(19), what: '', ask: 'Monsters scare my guests away. Beat ten of them, anywhere.', thanks: 'Dinner is on me. Well, half of it.', title: 'Beat 10 monsters', kills: 10 }
     ];
-  })(), errandPay = level => ({ coins: 60 + level * 14 });
+  })(), errandPay = level => ({ coins: (60 + level * 14) * (globalThis.SlimoPace?.coins || 1) });
 
   // ------------------------------------------------------------ what a save and an online score may contain
   const boards = { gauntlet: { name: 'Gauntlet', most: true }, ...Object.fromEntries(Object.keys(souls).map(id => [id, { most: false }])) };
@@ -164,7 +164,7 @@ globalThis.SlimoLegend = (() => {
       dropGear(p, m) { if (m.loot) { this.giveGear(p, m, m.tier, 'elite', 1); return; } super.dropGear(p, m); }
       attack(m, t) { super.attack(m, t); if (m.affix === 'swift') m.cool *= .6; }
       act(m, dt, people) {
-        if (m.kind === 'golden') { if (this.time >= (m.coinAt || 0) && m.state === 'chase' && people.some(p => this.alive(p) && far(p, m) < 16)) { m.coinAt = this.time + .55; for (const p of people) if (this.alive(p) && far(p, m) < 45) this.drops.push({ id: ++this.uid, to: p.id, x: m.x, z: m.z, coins: Math.max(1, Math.round(tiers[m.tier].coins[1] * .5)), until: this.time + 18, born: this.time }); if (this.drops.length > 200) this.drops.splice(0, this.drops.length - 200); } }
+        if (m.kind === 'golden') { if (this.time >= (m.coinAt || 0) && m.state === 'chase' && people.some(p => this.alive(p) && far(p, m) < 16)) { m.coinAt = this.time + .55; for (const p of people) if (this.alive(p) && far(p, m) < 45) this.drops.push({ id: ++this.uid, to: p.id, x: m.x, z: m.z, coins: Math.max(1, Math.round(tiers[m.tier].coins[1] * .5)) * (globalThis.SlimoPace?.coins || 1), until: this.time + 18, born: this.time }); if (this.drops.length > 200) this.drops.splice(0, this.drops.length - 200); } }
         if (m.raid && this.time > m.gone) { this.say('news', m.x, m.z, { text: 'It got away', sub: 'The Colossal Slime wandered off', all: 1 }); this.monsters = this.monsters.filter(o => o !== m && o.summoned !== m.id); return; } super.act(m, dt, people);
       }
       // ---- cursed totems
@@ -193,7 +193,7 @@ globalThis.SlimoLegend = (() => {
       }
       raidDone(m) {
         const all = [...m.hitBy].filter(([id]) => this.players.get(id)?.joined), sum = all.reduce((n, [, d]) => n + d, 0) || 1; m.hitBy.clear();
-        for (const [id, d] of all) { const p = this.players.get(id), share = d / sum; if (share < .01) continue; const good = Math.min(1, share * all.length); this.tell(p, { t: 'raid', share: Math.round(share * 100), cores: 2 + Math.round(good * 3) }); this.tell(p, { t: 'gain', xp: Math.round(tiers[m.tier].xp * (30 + 40 * good)), kind: 'raid', rank: 'boss', zone: m.node.zone }); this.drop(p, m.x, m.z, Math.round(tiers[m.tier].coins[1] * (30 + 50 * good)), 'boss'); this.giveGear(p, m, m.tier, 'boss', 2); if (good > .3) this.dropSpecial(p, m); if (good > .6) this.giveGear(p, m, m.tier, 'boss', 3); }
+        for (const [id, d] of all) { const p = this.players.get(id), share = d / sum; if (share < .01) continue; const good = Math.min(1, share * all.length); this.tell(p, { t: 'raid', share: Math.round(share * 100) }); this.tell(p, { t: 'gain', xp: Math.round(tiers[m.tier].xp * (30 + 40 * good)), kind: 'raid', rank: 'boss', zone: m.node.zone }); this.drop(p, m.x, m.z, Math.round(tiers[m.tier].coins[1] * (30 + 50 * good)), 'boss'); this.giveGear(p, m, m.tier, 'boss', 2); if (good > .3) this.dropSpecial(p, m); if (good > .6) this.giveGear(p, m, m.tier, 'boss', 3); }
         this.say('news', m.x, m.z, { text: 'Raid won!', sub: 'The Colossal Slime is beaten', all: 1, gold: 1 });
       }
       tick(dt, now) { super.tick(dt, now); if (!(dt > 0)) return; this.tickTotems(); this.tickRaid(); }

@@ -150,7 +150,7 @@ cue('gull',.34,3,lambda i:[L(('seagull-4','seagull-5','seagull-2')[i],1,(.95,.92
 cue('rustle',.22,3,lambda i:[L(('leaves-1','leaves-3','leaves-4')[i],1,.95,s=(.05,.06,.0)[i],d=(.5,.5,.6)[i],inn=.04,out=.3)])
 cue('clang',.52,4,lambda i:[L('hammer-%d'%(1,3,4,5)[i],.7,(.95,.9,.95,.88)[i]),L('clang-%d'%(i%3+1),.38,(1.25,1.1,1.3,1.15)[i],d=.8,out=.6,hp=260)],room=.1)
 _=__import__('importlib').util
-from slimosynth import old
+old=importlib.import_module("sound-synth").old
 c['chirp']=(.30,[mixd([(0,old['chirp'])],room=.25)])
 # ---- films: the same thing, closer and in a bigger room
 cue('film-roar',1.25,1,lambda i:[L('roar-3',1,.62,d=2.0,out=.9),L('roar-1',.7,.5,.05,d=1.6,out=.8),L('roar-2',.5,.6,0,d=1.6,out=.8),L('bass-rumble-medium',.6,1,0,d=2,out=.8)],drive=1.4,big=.30)

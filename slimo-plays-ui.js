@@ -12,11 +12,11 @@ globalThis.SlimoPlaysUI = (() => {
   const leap = p => V.calm && (p.air > .1 || p.vy > 0) ? 1.5 : 1;
 
   // ------------------------------------------------------------ messages to you alone
-  const pay = (coins, cores) => { SAVE.get().coins += coins; if (cores) hero().cores = (hero().cores || 0) + cores; SAVE.store(); LAND.drawHero(); }, worth = (coins, cores) => '+' + num(coins) + ' coins' + (cores ? ' and ' + cores + ' fusion cores' : '');
+  const pay = coins => { SAVE.get().coins += coins; SAVE.store(); LAND.drawHero(); }, worth = coins => '+' + num(coins) + ' coins';
   const clock = s => s.toFixed(1) + ' s', medal = t => ['Gold', 'Silver', 'Bronze'][[...X.plays.race.medals].reverse().findIndex(m => t <= m)] || '';
   function won(id, score) {
-    const h = mine(), first = !h.best[id], p = X.playPay(id, hero().level, first), low = id !== 'lanterns', was = h.best[id] || 0, better = first || (low ? score < was : score > was); if (better) h.best[id] = Math.max(.1, score); pay(p.coins, p.cores);
-    const text = id === 'lanterns' ? score > 1 ? 'Not one mistake!' : 'The song is done' : id === 'cart' ? 'The cart is home' : clock(score) + (id === 'race' && medal(score) ? ' · ' + medal(score) : '') + (better && !first ? ' · new best!' : ''); callout(X.plays[id].name + '!', text, 3); setTimeout(() => toast((first ? 'First time! ' : '') + worth(p.coins, p.cores) + '.'), 900); playSound('victory'); vibrate('heavy'); V.log++; LAND.goalStep?.('play', { land: X.plays[id].land });
+    const h = mine(), first = !h.best[id], p = X.playPay(id, hero().level, first), low = id !== 'lanterns', was = h.best[id] || 0, better = first || (low ? score < was : score > was); if (better) h.best[id] = Math.max(.1, score); pay(p.coins);
+    const text = id === 'lanterns' ? score > 1 ? 'Not one mistake!' : 'The song is done' : id === 'cart' ? 'The cart is home' : clock(score) + (id === 'race' && medal(score) ? ' · ' + medal(score) : '') + (better && !first ? ' · new best!' : ''); callout(X.plays[id].name + '!', text, 3); setTimeout(() => toast((first ? 'First time! ' : '') + worth(p.coins) + '.'), 900); playSound('victory'); vibrate('heavy'); V.log++; LAND.goalStep?.('play', { land: X.plays[id].land });
   }
   function receive(q) {
     if (q.t === 'play') {
@@ -24,15 +24,15 @@ globalThis.SlimoPlaysUI = (() => {
     }
     if (q.t === 'fish') {
       V.line = q.s === 'wait' || q.s === 'bite' ? q.s : ''; if (q.s === 'wait') toast('Wait for the splash...'); if (q.s === 'bite') { playSound('ping'); vibrate('heavy'); } if (q.s === 'early') toast('Too early. The fish laughed at you.'); if (q.s === 'away') toast('It got away.'); if (q.s === 'gone') toast('You walked off with the line.');
-      if (q.s === 'got') { const f = X.fishes.find(f => f[0] === q.f); if (!f) return true; const h = mine(), fresh = !h.fish[f[0]]; h.fish[f[0]] = (h.fish[f[0]] || 0) + 1; callout(f[1] + (fresh ? ' · new!' : ''), f[2], 2.6); playSound('levelup'); const n = Object.values(h.fish).reduce((a, b) => a + b, 0); SAVE.store(); if (n >= 3 && !h.best.fishing) { const p = X.playPay('fishing', hero().level, true); h.best.fishing = 1; pay(p.coins, p.cores); LAND.goalStep?.('play', { land: 'hollow' }); setTimeout(() => callout('Swamp Fishing!', worth(p.coins, p.cores), 2.6), 2700); } V.log++; } return true;
+      if (q.s === 'got') { const f = X.fishes.find(f => f[0] === q.f); if (!f) return true; const h = mine(), fresh = !h.fish[f[0]]; h.fish[f[0]] = (h.fish[f[0]] || 0) + 1; callout(f[1] + (fresh ? ' · new!' : ''), f[2], 2.6); playSound('levelup'); const n = Object.values(h.fish).reduce((a, b) => a + b, 0); SAVE.store(); if (n >= 3 && !h.best.fishing) { const p = X.playPay('fishing', hero().level, true); h.best.fishing = 1; pay(p.coins); LAND.goalStep?.('play', { land: 'hollow' }); setTimeout(() => callout('Swamp Fishing!', worth(p.coins), 2.6), 2700); } V.log++; } return true;
     }
     if (q.t === 'lost') {
       const h = mine(), s = X.lost[q.id - 1]; if (!s || h.lost.includes(s.id)) return true; V.prompt = null; h.lost = [...h.lost, s.id].sort((a, b) => a - b); V.freed.push({ ...s, t: 0 }); const n = h.lost.length, coins = 20 + hero().level * 8; pay(coins, 0); callout(X.NAMES[s.id - 1] + ' is free!', 'Lost slimes: ' + n + ' of ' + X.lost.length, 2.6); playSound('victory'); particles(s.x, 1, s.z, 40, 0x9fe8ff, 4, 6, .9, 'drop');
-      while (h.homes < X.homes.length && n >= X.homes[h.homes]) { const p = X.homePay(h.homes++); pay(p.coins, p.cores); setTimeout(() => callout('The families say thank you', worth(p.coins, p.cores), 3), 2700); } V.log++; LAND.goalStep?.('lost', { land: s.zone }); return true;
+      while (h.homes < X.homes.length && n >= X.homes[h.homes]) { const p = X.homePay(h.homes++); pay(p.coins); setTimeout(() => callout('The families say thank you', worth(p.coins), 3), 2700); } V.log++; LAND.goalStep?.('lost', { land: s.zone }); return true;
     }
     if (q.t === 'camp') { const h = mine(), c = X.camps[q.id - 1], first = c && !h.cleared.includes(c.id); h.camps++; if (first) h.cleared = [...h.cleared, c.id].sort((a, b) => a - b); pay(first ? 40 + hero().level * 12 : 0, first ? 1 : 0); callout('Camp cleared!', first ? 'A new check mark in your Adventure log' : 'They will be back', 2.6); playSound('victory'); V.log++; LAND.goalStep?.('camp', { land: c?.zone }); return true; }
     if (q.t === 'saved') { mine().calls++; pay(20 + hero().level * 9, 0); callout('Saved!', 'The little slime will never forget you', 2.4); playSound('victory'); return true; }
-    if (q.t === 'star') { pay(0, 1); callout('A fallen star!', 'It is warm. +1 fusion core', 2.2); playSound('levelup'); return true; } return false;
+    if (q.t === 'star') { { const n = 300 * (globalThis.SlimoPace?.coins || 1); pay(n); callout('A fallen star!', 'It is warm. ' + worth(n), 2.2); } playSound('levelup'); return true; } return false;
   }
 
   // ------------------------------------------------------------ things that happen in the world

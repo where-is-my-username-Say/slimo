@@ -1,4 +1,6 @@
 'use strict';
+// How fast everybody gets on: three times the coins and three times the experience (owner, 27 December 2026). Read wherever something is paid.
+globalThis.SlimoPace ||= Object.freeze({ coins: 3, xp: 3 });
 // The built-in Math.hypot takes any number of values and is slow and wasteful for two or three. The whole game asks it millions of times,
 // so client and server both get a plain one. The same file on both sides, so the worlds stay the same to the last bit.
 if (!Math.hypot.plain) { const all = Math.hypot; Math.hypot = function (a, b, c) { const n = arguments.length; return n === 2 ? Math.sqrt(a * a + b * b) : n === 3 ? Math.sqrt(a * a + b * b + c * c) : all.apply(Math, arguments); }; Math.hypot.plain = true; }

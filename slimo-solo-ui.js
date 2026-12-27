@@ -339,7 +339,7 @@
       record = s.cleared > 0 && (s.cleared > save.best.wave || s.cleared === save.best.wave && score > save.best.score);
       if (record) { save.best = { wave: s.cleared, score: Math.max(score, save.best.score) }; globalThis.SlimoLegendUI?.post('gauntlet', s.cleared); }
     } else if (!idle) reward = won ? { xp: 20, coins: 8 } : { xp: 8, coins: 2 };
-    const quests = commit(won); save.xp += reward.xp; save.coins += reward.coins; store();
+    reward = { xp: reward.xp * (globalThis.SlimoPace?.xp || 1), coins: reward.coins * (globalThis.SlimoPace?.coins || 1) }; const quests = commit(won); save.xp += reward.xp; save.coins += reward.coins; store();
     const after = SOLO.levelOf(save.xp);
     result = { won, at: performance.now() };
     const panel = $('soloResult'), boss = s.rival?.boss, g = s.kind === 'gauntlet' ? String(s.cleared) : SOLO.grade({ won, healthLeft, stats: s.stats });

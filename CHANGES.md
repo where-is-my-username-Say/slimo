@@ -1,3 +1,11 @@
+# Faster, and a better sea
+
+Three times the coins and three times the XP for everybody. The sea takes the colours of the sky: gold and red in the evening. The storm in the west is a giant wall of cloud with lightning. The middle of the screen is free now. Fusion cores are gone: fusing costs only coins. Merging is gone too. Santa has a real voice.
+
+# Santa's new voice
+
+Santa laughs with a real voice now, in all three places of his film.
+
 # New sounds
 
 The owner listened to every sound. 76 of them are new: real rain, thunder and sea, a real jet with real weapons, softer slime steps and jumps, new slaps and hits, new coins and level up, and new voices for the general, Santa and Dracula.

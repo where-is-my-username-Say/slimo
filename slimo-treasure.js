@@ -23,8 +23,8 @@ globalThis.SlimoTreasure = (() => {
   // A line that helps: so many steps from the nearest place with a name.
   function riddle(m) { const q = landOf(m.land), a = [...(q.areas || [])].sort((p, r) => far(p, m) - far(r, m))[0]; if (!a) return 'Somewhere in ' + q.name + '.'; const d = far(a, m); return d < 7 ? 'Right at “' + a.name + '”.' : Math.round(d / 5) * 5 + ' steps ' + wind(a, m) + ' of “' + a.name + '”.'; }
   const heat = d => d < 4 ? 'Here!' : d < 13 ? 'Hot' : d < 30 ? 'Warm' : d < 62 ? 'Cool' : '';
-  // What is in the chest: coins that grow with the land, cores, and something to wear.
-  function prize(m, count, tiers) { const q = landOf(m.land), t = tiers[q.tier || 1] || tiers[1], k = m.gold ? 3 : 1; return { coins: Math.round((90 + t.coins[1] * 26) * k / 5) * 5, cores: (m.gold ? 6 : 2) + Math.min(4, Math.floor(q.level / 15)), gear: m.gold ? 2 : 1, tier: q.tier || 1 }; }
+  // What is in the chest: coins that grow with the land, and something to wear.
+  function prize(m, count, tiers) { const q = landOf(m.land), t = tiers[q.tier || 1] || tiers[1], k = m.gold ? 3 : 1; return { coins: Math.round((90 + t.coins[1] * 26) * k / 5) * 5 * (globalThis.SlimoPace?.coins || 1), gear: m.gold ? 2 : 1, tier: q.tier || 1 }; }
   const rules = { WIDE, DEEP, REACH, SLAPS, GOLDEN, CHANCE, clean, lands, spotIn, make, riddle, wind, heat, prize };
   if (typeof document === 'undefined' || typeof state === 'undefined') return rules;
 
@@ -89,7 +89,7 @@ globalThis.SlimoTreasure = (() => {
   // ------------------------------------------------------------ digging
   function dig(m) {
     m.h++; SAVE.store(); vibrate('light'); playSound('smash', m.x, m.z); particles(m.x, .3, m.z, 26, 0x8a5f38, 3.6, 6, .8, 'drop'); particles(m.x, .2, m.z, 10, 0xc89a60, 2.4, 4, .7, 'dust'); if (m.h < SLAPS) return;
-    const b = book(), r = prize(m, b.n, globalThis.SlimoRealm.tiers), h = hero(); b.n++; b.m = null; S.up = { ...m, t: 0, r, paid: false }; SAVE.get().coins += r.coins; h.cores = (h.cores || 0) + r.cores; SAVE.store(); LAND().goalStep('dig');
+    const b = book(), r = prize(m, b.n, globalThis.SlimoRealm.tiers), h = hero(); b.n++; b.m = null; S.up = { ...m, t: 0, r, paid: false }; SAVE.get().coins += r.coins; SAVE.store(); LAND().goalStep('dig');
   }
   function frame(dt) {
     const m = book().m, p = state.p[0], live = mode === 'public' && p.hp > 0 && !globalThis.SlimoCinema?.on, show = !!m && live && !globalThis.SlimoFishingUI?.armed; if (btn.hidden === show) btn.hidden = !show; if (!m || !live) return;
@@ -112,7 +112,7 @@ globalThis.SlimoTreasure = (() => {
   function chest(dt, u, p, at, cube, floor) {
     u.t += dt; const a = u.t, rise = Math.min(1, a / .34), y = -1 + rise * 1.06 + Math.sin(Math.min(1, a / .62) * Math.PI) * 1.5, lid = Math.max(0, Math.min(1, (a - .74) / .24)), gone = Math.max(0, a - 4.4) / .5, s = Math.max(.01, 1 - gone), yaw = Math.atan2(p.x - u.x, p.z - u.z), c = Math.cos(yaw), n = Math.sin(yaw), g = u.gold ? 0xd8a83c : 0x7a4a26, band = u.gold ? 0xfff0b0 : 0xd8a83c, put = (x, h, z, w, hh, d, hex, tilt = 0) => { at(u.x + (x * c + z * n) * s, Math.max(-.6, y) + h * s, u.z + (z * c - x * n) * s, w * s, hh * s, d * s, yaw, tilt); cube.put(hex); };
     at(u.x, .05, u.z, 1.7, 1, 1.7); floor.put(0x3a2412); put(0, .34, 0, 1.5, .68, 1, g); for (const x of [-.62, 0, .62]) put(x, .35, 0, .14, .72, 1.04, band); put(0, .66, 0, 1.54, .07, 1.04, band); if (lid > 0) { put(0, .69, 0, 1.36, .05, .86, 0xffd45c); } const ang = lid * 1.9, top = (x, up, w, h, l, hex) => put(x, .70 + up * Math.cos(ang) + .5 * Math.sin(ang), -.5 - up * Math.sin(ang) + .5 * Math.cos(ang), w, h, l, hex, -ang); top(0, .15, 1.52, .3, 1.02, g); for (const x of [-.62, 0, .62]) top(x, .16, .15, .33, 1.05, band); if (!lid) put(0, .62, .52, .22, .28, .08, 0xf6e8b0);
-    if (!u.paid && a > .8) { u.paid = true; playSound('chestopen', u.x, u.z); playSound('victory'); vibrate('heavy'); particles(u.x, 1, u.z, 90, 0xffd45c, 5, 9, 1.2, 'drop'); shockRing(u.x, .1, u.z, .5, 5, 0xffd45c, .7, 1); callout(u.gold ? 'The golden treasure!' : 'Treasure!', '+' + fmt(u.r.coins) + ' coins, ' + u.r.cores + ' fusion cores', 3); LAND().drawHero(); const G = globalThis.SlimoGear; for (let i = 0; i < u.r.gear; i++) setTimeout(() => globalThis.SlimoBag?.found(G.roll(Math.random, u.r.tier, hero().level, 'boss')), 900 + i * 1400); }
+    if (!u.paid && a > .8) { u.paid = true; playSound('chestopen', u.x, u.z); playSound('victory'); vibrate('heavy'); particles(u.x, 1, u.z, 90, 0xffd45c, 5, 9, 1.2, 'drop'); shockRing(u.x, .1, u.z, .5, 5, 0xffd45c, .7, 1); callout(u.gold ? 'The golden treasure!' : 'Treasure!', '+' + fmt(u.r.coins) + ' coins', 3); LAND().drawHero(); const G = globalThis.SlimoGear; for (let i = 0; i < u.r.gear; i++) setTimeout(() => globalThis.SlimoBag?.found(G.roll(Math.random, u.r.tier, hero().level, 'boss')), 900 + i * 1400); }
     if (gone >= 1) S.up = null;
   }
   return { ...rules, S, give, chance, open, frame, draw, paint, get map() { return book().m; } };
