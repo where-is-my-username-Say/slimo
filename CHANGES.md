@@ -1,3 +1,7 @@
+# One big map
+
+The Farlands are on the same map now. The west lies in fog until the story opens it.
+
 # The capital is open
 
 Walk through the gate of Veliky Morozgrad: streets, a frozen canal, a market and the palace. The Farlands have a new map you can drag and zoom.
