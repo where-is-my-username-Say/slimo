@@ -48,11 +48,11 @@ globalThis.SlimoSea = (() => {
     return { part, quad, rock, at, done, sorted, sorting, rough: v => { rough = v; } /* below 1: fewer corners on round things */, get count() { return pos.length / 9; } };
   }
   const paint = (extra = {}) => { const m = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, ...extra }); H.solid(m); return m; }, stuff = paint(), lamp = { night: dim };
-  const solidMesh = (g, m = stuff, cast = true) => { const q = new T.Mesh(g, m); q.castShadow = cast; q.receiveShadow = true; q.customDepthMaterial = H.shade; q.frustumCulled = false; return q; };
+  const solidMesh = (g, m = stuff, cast = true) => { const q = new T.Mesh(g, m); q.castShadow = cast; q.receiveShadow = true; q.customDepthMaterial = H.shade; q.userData.still = true; /* its box may be asked: slimo-cull.js */ return q; };
 
   // ------------------------------------------------------------ rocks in the water
   const ROCKS = { meadow: [0x8d9488, 0x6f8f5a], hollow: [0x77806a, 0x6a7f4a], lake: [0xa9b8c8, 0xf2f8fc], ruins: [0xb0643f, 0xd08a5c], crystals: [0x8a7aa8, 0x9f90c0], obsidian: [0x6a5f64, 0x4f4549] };
-  { const k = maker(); for (const o of W.stacks) { const [a, b] = ROCKS[o.land], y = I.SEA - 5; k.at(o.x, y, o.z, o.yaw); const n = 2 + Math.round(o.r / 2); for (let i = 0; i < n; i++) { const t = i / n * TAU, d = i ? o.r * .42 : 0, h = (i ? .45 + rnd() * .3 : 1) * o.tall; k.part('rock', a, Math.sin(t) * d, 5 + h * .28 - .8, Math.cos(t) * d, o.r * (i ? .62 : .8), h * .8 + 1, o.r * (i ? .6 : .78), rnd() * 6, 0, 0, .12); } k.part('rock', b, 0, 5 + o.tall * .98 - .6, 0, o.r * .56, o.r * .20, o.r * .54, 1); k.part('rock', a, o.r * .9, 5.1, o.r * .5, o.r * .3, .8, o.r * .3); } root.add(solidMesh(k.done())); }
+  { const k = maker(); for (const o of W.stacks) { const [a, b] = ROCKS[o.land], y = I.SEA - 5; k.at(o.x, y, o.z, o.yaw); const n = 2 + Math.round(o.r / 2); for (let i = 0; i < n; i++) { const t = i / n * TAU, d = i ? o.r * .42 : 0, h = (i ? .45 + rnd() * .3 : 1) * o.tall; k.part('rock', a, Math.sin(t) * d, 5 + h * .28 - .8, Math.cos(t) * d, o.r * (i ? .62 : .8), h * .8 + 1, o.r * (i ? .6 : .78), rnd() * 6, 0, 0, .12); } k.part('rock', b, 0, 5 + o.tall * .98 - .6, 0, o.r * .56, o.r * .20, o.r * .54, 1); k.part('rock', a, o.r * .9, 5.1, o.r * .5, o.r * .3, .8, o.r * .3); } const m = solidMesh(k.done()); root.add(m); SlimoCull.pieces(m, 90); }
 
   // ------------------------------------------------------------ the boat house on the old shore
   const HOUSE = W.boathouse; const door = new T.Group(); if (HOUSE) {

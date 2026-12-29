@@ -1,3 +1,7 @@
+# Faster
+
+Things behind houses, hills and mountains are no longer drawn, and far things use lighter shapes. It looks exactly the same and runs lighter, most of all in the city and on the way to the Farlands.
+
 # Wild mountains
 
 The mountains in the western sea are new: wild, thick and as high as the whole map. The way through is a long canyon with sharp bends and three lakes. Stay low between the walls. If the jet breaks, you begin again at the last bend.

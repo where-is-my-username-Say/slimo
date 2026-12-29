@@ -1232,8 +1232,8 @@ for (let i = 0; i < 185; i++) {
   const s = .13 + meadowRand() * .49;
   meadowStones.push([x, -.008, z, a, s * 1.5, s * .56, s * 1.1, rockColors[i % 6], .27]);
 }
-groveBatch(ridgeGeometry, standard(0xffffff, { flatShading: true }), meadowStones, true);
-groveBatch(ridgeGeometry, standard(0xffffff, { flatShading: true }), mossPieces);
+const strewn = [groveBatch(ridgeGeometry, standard(0xffffff, { flatShading: true }), meadowStones, true),
+  groveBatch(ridgeGeometry, standard(0xffffff, { flatShading: true }), mossPieces)]; // Cut into fields by slimo-cull.js.
 
 function bladePatch() {
   const points = [];
