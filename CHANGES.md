@@ -1,3 +1,7 @@
+# Clouds on the map
+
+The fog in the west is drawn now.
+
 # One big map
 
 The Farlands are on the same map now. The west lies in fog until the story opens it.
