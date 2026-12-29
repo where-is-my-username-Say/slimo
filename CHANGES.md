@@ -1,3 +1,7 @@
+# Up to 190 km
+
+The jet climbs to 190 kilometres from everywhere, also over the storm. From up there the sea is deep, the clouds turn in great wheels, and the storm has no straight edges any more.
+
 # The capital is alive
 
 Crowds in the market, at the palace, at the gates and on the ice of the canal. Run at them and they step aside. Flowers, flags, lamps, banners, benches and snowmen everywhere.

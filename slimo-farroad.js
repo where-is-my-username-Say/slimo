@@ -17,7 +17,9 @@ globalThis.SlimoFarroad = (() => {
   // The clouds that lie on the range. Nothing flies over them: whoever is higher is pulled down, and on both sides of the range they stand like a wall up to the
   // sky, so nobody comes in from above. Tells how high you may be there.
   const EAST = -2600, WEST = -8700, WALL = 6, lid = (x, z) => ceiling(x, z) + 14 + Math.max(0, x - EAST, WEST - x) * WALL;
-  function press(j, dt) { const top = lid(j.x, j.z); let e = j.y - top; if (!(e > 0)) return 0; const was = e, down = Math.min(e, 420 * dt); j.y -= down; e -= down; const out = j.x > EAST ? 1 : j.x < WEST ? -1 : 0; if (e > 0) { if (out) j.x += out * Math.min(e / WALL, 700 * dt); else j.y -= Math.min(e, 1200 * dt); } j.p += (Math.min(j.p, -.12) - j.p) * near(6, dt); if (j.gp !== undefined) j.gp = Math.min(j.gp, j.p); return was; }
+  // SKY: above that you are over the storm and free, up to where the jet can go. Whoever comes down onto the storm from there is carried up again by it.
+  const SKY = 2200, HEAVE = 1400;
+  function press(j, dt) { if (j.y >= SKY) return 0; const top = lid(j.x, j.z); if (j.y > HEAVE && j.y > top) { j.y += Math.min(SKY - j.y, 330 * dt); j.p += (Math.max(j.p, .10) - j.p) * near(6, dt); if (j.gp !== undefined) j.gp = Math.max(j.gp, j.p); return 1; } let e = j.y - top; if (!(e > 0)) return 0; const was = e, down = Math.min(e, 420 * dt); j.y -= down; e -= down; const out = j.x > EAST ? 1 : j.x < WEST ? -1 : 0; if (e > 0) { if (out) j.x += out * Math.min(e / WALL, 700 * dt); else j.y -= Math.min(e, 1200 * dt); } j.p += (Math.min(j.p, -.12) - j.p) * near(6, dt); if (j.gp !== undefined) j.gp = Math.min(j.gp, j.p); return was; }
   // Where you go on after a crash when the way is free: a bit back on it, looking the way you flew.
   function back(j) { const q = onWay(j.x, j.z), dir = C(wrap(j.a - q.a)) >= 0 ? 1 : -1, i = clamp(q.i - dir * 14, 0, WAY.length - 1), w = WAY[i]; return { x: w[0], y: 80, z: w[1], a: dir > 0 ? w[2] : wrap(w[2] + PI) }; }
   const PLACE = { jets: -4550, ships: [{ x: -5750, z: -190, a: .5 }, { x: -6060, z: 230, a: 2.7 }], boss: { x: -7750, z: 0, a: PI * .5 } };
@@ -109,5 +111,5 @@ globalThis.SlimoFarroad = (() => {
   // One step. j: your jet, as slimo-jet.js moves it. Afterwards R.hurt says what you lost and R.say what happened.
   function step(R, j, dt) { dt = clamp(dt, 0, .05); R.time += dt; R.t += dt; R.hurt = 0; { const q = onWay(j.x, j.z, Math.max(0, (R.way || 0) - 4), (R.way || 0) + 40); if (q.d < 150 && q.i > (R.way || 0)) R.way = q.i; else if (q.d > 400) { const p = onWay(j.x, j.z); if (p.d < 90) R.way = p.i; } } if (R.stage === 1 && j.x < PLACE.jets + 40) { go(R, 2); R.called = false; R.down = 0; } if (R.stage === 2) jets(R, j, dt); else if (R.jets.length) jets(R, j, dt); ships(R, j, dt); fly(R, j, dt); land(R, dt); }
   const left = (R, kit) => kit.n - (R.ammo ? R.ammo.list.filter(t => t > R.time).length : 0), wait = (R, k) => Math.max(0, (R.rest[k] || 0) - R.time);
-  return Object.freeze({ GATE, WIDE, END, ENTRY, STORM, LEVEL, PATH, WAY, onWay, LAKES, lake, ceiling, lid, press, back, EAST, WEST, WALL, again, PLACE, SHIP, BIG, SHIPGUNS, BIGGUNS, LIFE, START, rock, solid, make, go, step, targets, fire, burst, harm, where, world, sum, alive, left, wait });
+  return Object.freeze({ GATE, WIDE, END, ENTRY, STORM, LEVEL, PATH, WAY, onWay, LAKES, lake, ceiling, lid, press, SKY, HEAVE, back, EAST, WEST, WALL, again, PLACE, SHIP, BIG, SHIPGUNS, BIGGUNS, LIFE, START, rock, solid, make, go, step, targets, fire, burst, harm, where, world, sum, alive, left, wait });
 })();
