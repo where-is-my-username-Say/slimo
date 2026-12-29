@@ -1,3 +1,7 @@
+# Two huge shopping halls
+
+The Winter Passage and the Frost Rows stand at the market of Veliky Morozgrad: forty shops under roofs of glass, a great fir under the dome, and people everywhere. Every counter sells something.
+
 # The Farlands live
 
 Snow Elves walk the streets, the army stands guard and jets fly over the land. You wear their coat and mask: walk calmly and you are one of them. Run, fight or go where nobody may go, and they know who you are.

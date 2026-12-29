@@ -3481,6 +3481,7 @@ function updateLook(dt) {
 let cityBoxes = null;
 let saffraBoxes = null;
 function houseLimit(ax, ay, az, point) {
+  if (ax < -9000) return inMeadow() ? globalThis.SlimoFarzone?.lens(ax, ay, az, point) ?? 1 : 1;
   const far = globalThis.SlimoGiant?.near(ax, az) && WORLD.inTown(ax, az, 6); if (!inMeadow() || !WORLD.houses || !far && Math.max(Math.abs(ax), Math.abs(az)) > WORLD.town.half + 4) return 1;
   if (far) saffraBoxes ||= SlimoGiant.boxes.map(h => ({ x: h.x, z: h.z, w: h.w / 2, d: h.d / 2, c: Math.cos(h.yaw || 0), s: Math.sin(h.yaw || 0), top: h.high, roof: h.high + 1 }));
   cityBoxes ||= [...WORLD.buildings.map(b => ({ b, x: b.x, z: b.z, w: b.w / 2, d: b.d / 2, c: Math.cos(b.yaw), s: Math.sin(b.yaw), top: 7.9, roof: 11.4 })), ...WORLD.houses.map(h => ({ x: h.x, z: h.z, w: h.w / 2, d: h.d / 2, c: Math.cos(h.yaw || 0), s: Math.sin(h.yaw || 0), top: h.top, roof: h.top + 3 })),
