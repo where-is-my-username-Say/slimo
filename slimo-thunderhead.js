@@ -32,7 +32,7 @@ globalThis.SlimoThunderhead = (() => {
         if(r>.004){float tau=0.,g=16.,x=0.,b2;for(int k=0;k<4;k++){x+=g;tau+=heap(p+uSun*x,0.,b2)*g;g*=2.1;}float un=tau*.020,high=clamp((p.y-base-30.)/900.,0.,1.),sig=r*mix(.020,.045,high);
           vec3 light=uSunC*glow*(exp(-un)*1.05+.26*exp(-un*.22)+.05*exp(-un*.05))*(1.-.40*exp(-r*7.-un*2.))*mix(.25,1.,smoothstep(0.,.22,high));light+=uRim*pow(max(c,0.),10.)*exp(-un*1.4);
           float open9=.30+.70*exp(-r*2.2);light+=mix(uLow*mix(.20,.50,smoothstep(0.,.12,high)),uTop*.92,smoothstep(.04,.9,high))*open9;
-          vec3 z=p-uBolt.xyz;light+=vec3(.75,.95,1.6)*uBolt.w*exp(-dot(z,z)*1.6e-5)*(.35+r);
+          light=mix(vec3(dot(light,vec3(.30,.50,.20))),light,.42); /* heavy cloud is grey, whatever colour the evening has */ vec3 z=p-uBolt.xyz;light+=vec3(.75,.95,1.6)*uBolt.w*exp(-dot(z,z)*1.6e-5)*(.35+r);
           float gone=exp(-sig*unit),hazy=1.-exp(-max(0.,t-700.)*.00016);light=mix(light,uAir*.9,hazy*.9);sum+=left*(1.-gone)*light;left*=gone;t+=unit;}
         else{gross(p,base);t+=max(unit*1.6,safe(p,d)*.9);}}}`;
   const here = () => !!globalThis.SlimoClouds?.U?.on; let next = 0;

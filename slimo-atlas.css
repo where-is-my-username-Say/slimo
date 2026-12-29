@@ -1,16 +1,22 @@
-/* The map: one sheet over the whole screen. Its page is slimo-atlas.js. */
-#atlas { position: fixed; inset: 0; z-index: 42; background: #1e7096; overflow: hidden; font-family: var(--ui, "Slimo Sans", Roboto, sans-serif); color: #f2f8fb; animation: atlas-in .22s ease-out; }
+/* The map: one sheet over the whole screen. Its page is slimo-atlas.js, the land in it slimo-worldmap.js. */
+#atlas { position: fixed; inset: 0; z-index: 42; background: #0c2438; overflow: hidden; font-family: var(--ui, "Slimo Sans", Roboto, sans-serif); color: #eef3f5; animation: atlas-in .26s ease-out; }
+#atlas.leave { opacity: 0; transition: opacity .19s ease-in; pointer-events: none; }
 #atlas[hidden] { display: none; }
 @keyframes atlas-in { from { opacity: 0; } }
-#atlas > canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; outline: none; }
-#atlas > canvas:active { cursor: grabbing; }
+#atlas > canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; outline: none; }
+.atlas-land { pointer-events: none; animation: atlas-near .42s cubic-bezier(.2,.8,.3,1); } @keyframes atlas-near { from { transform: scale(1.045); } }
+.atlas-names { cursor: grab; } .atlas-names:active { cursor: grabbing; }
 .atlas-top { position: absolute; left: max(16px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)); pointer-events: none; }
-.atlas-where { margin: 0; padding: 9px 15px; border-radius: 12px; background: #182428e0; font-size: 15px; font-weight: 600; }
-.atlas-side { position: absolute; right: max(14px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); display: grid; gap: 9px; }
-#atlas .atlas-tool { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 14px; background: #182428e0; color: #f2f8fb; }
-#atlas .atlas-tool svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-#atlas .atlas-tool:active { background: #24414f; }
-.atlas-card { position: absolute; left: max(16px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom)); width: min(330px, calc(100vw - 32px)); max-height: calc(100vh - 90px); overflow: auto; box-sizing: border-box; display: grid; gap: 9px; padding: 13px 15px 15px; border-radius: 16px; background: #182428f2; font-size: 14.5px; line-height: 1.4; animation: atlas-up .2s ease-out; }
+#atlas .atlas-where { margin: 0; padding: 7px 13px; border-radius: 9px; background: #0b1a26a6; box-shadow: none !important; font-size: 14px; font-weight: 500; letter-spacing: .02em; }
+.atlas-side { position: absolute; right: max(14px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); display: grid; gap: 7px; }
+.atlas-pair { display: grid; margin-top: 7px; border-radius: 10px; overflow: hidden; }
+#atlas .atlas-tool { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 10px; background: #0b1a26a6; box-shadow: none !important; color: #eef3f5; transition: background .15s; }
+#atlas .atlas-pair .atlas-tool { border-radius: 0; } #atlas .atlas-pair .atlas-tool + .atlas-tool { border-top: 1px solid #ffffff14; }
+#atlas .atlas-tool svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { #atlas .atlas-tool:hover { background: #17303fd0; } } #atlas .atlas-tool:active { background: #24414f; }
+.atlas-rule { position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); display: grid; justify-items: end; gap: 3px; font-size: 11.5px; letter-spacing: .03em; color: #e6eef1; text-shadow: 0 0 4px #06101a, 0 0 4px #06101a; pointer-events: none; } .atlas-rule i { display: block; height: 4px; border: solid #e6eef1; border-width: 0 1.5px 1.5px; filter: drop-shadow(0 0 2px #06101a); }
+.atlas-card { position: absolute; left: max(16px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom)); width: min(310px, calc(100vw - 32px)); max-height: calc(100vh - 90px); overflow: auto; box-sizing: border-box; display: grid; gap: 9px; padding: 13px 15px 14px; border-radius: 12px; background: #0b1a26d9; font-size: 14px; line-height: 1.4; animation: atlas-up .2s ease-out; }
+html #atlas .atlas-card { box-shadow: none !important; }
 .atlas-card[hidden] { display: none; }
 @keyframes atlas-up { from { transform: translateY(14px); opacity: 0; } }
 .atlas-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .atlas-head b { font-size: 18px; font-weight: 700; }

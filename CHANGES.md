@@ -1,3 +1,7 @@
+# A new map
+
+The map is made of the real world now: real mountains, sea floor, forests, roads and houses. Zoom from the whole planet's edge down to one roof. Fog lies over what you have not seen, and it lifts where you travel.
+
 # Space
 
 Climb above 65 km and fly round the whole planet. Dive at a light to land on one of 48 empty lands with their own trees and animals. The storm in the west is made of real cloud now, and the mountains have a natural shape.
