@@ -240,9 +240,9 @@ globalThis.SlimoRealm = (() => {
     wound(p, amount, from, o = {}) { if (from && apart(p, from)) return false; if (from?.rank && from.rank !== 'boss' && !(from.summoned > 0)) amount *= 1 - .4 * young(p.hero);
       if (!this.alive(p) || this.safe(p)) return false;
       if (p.inv > 0 || p.leap) { if (p.dashTime > 0 && .268 - p.dashTime < .154 && p.counterUntil <= this.time) { p.counterUntil = this.time + 1.65; this.emit('perfect', p.x, p.z, { i: p.id, color: p.color }); } return false; }
-      if (p.gear.block && this.random() < p.gear.block) { p.inv = .25; this.say('block', p.x, p.z, { i: p.id }); return false; }
+      if (!o.pure && p.gear.block && this.random() < p.gear.block) { p.inv = .25; this.say('block', p.x, p.z, { i: p.id }); return false; }
       const iron = p.ward > 0 && p.wardUntil > this.time, tough = (1 - .06 * this.has(p, 'skin')) * (p.mega > this.time ? .7 : 1) * (p.beam?.kind === 'roll' ? .5 : 1);
-      const n = Math.max(1, Math.round(amount * (.92 + this.random() * .16) * (1 - .05 * (p.hero.relics.shell || 0)) * tough * (1 - GEAR.soak(p.gear.defence, p.hero.level)) * (1 - p.gear.guard) * (1 - taste(p.hero, 'guard')))), dx = p.x - from.x, dz = p.z - from.z, d = Math.hypot(dx, dz) || 1, push = iron ? 0 : o.push ?? 4;
+      const n = o.pure ? Math.round(amount) : Math.max(1, Math.round(amount * (.92 + this.random() * .16) * (1 - .05 * (p.hero.relics.shell || 0)) * tough * (1 - GEAR.soak(p.gear.defence, p.hero.level)) * (1 - p.gear.guard) * (1 - taste(p.hero, 'guard')))), dx = p.x - from.x, dz = p.z - from.z, d = Math.hypot(dx, dz) || 1, push = iron ? 0 : o.push ?? 4;
       let left = n; if (iron) { const soak = Math.min(p.ward, n); p.ward -= soak; left = n - soak; this.say('ward', p.x, p.z, { i: p.id, n: Math.round(soak) }); if (p.ward <= 0) this.popWard(p); }
       p.hp = Math.max(0, p.hp - left); p.hit = .27; p.stun = Math.max(p.stun, iron ? 0 : o.stun ?? .08); p.kx += dx / d * push; p.kz += dz / d * push; p.lastHit = this.time; p.grace = this.time + GRACE; if (o.launch && !iron) { p.vy = o.launch; p.air = Math.max(.04, p.air); } p.en = clamp(p.en + 5, 0, 100);
       this.emit('hit', p.x, p.z, { i: p.id, j: 0, color: p.color, nx: dx / d, nz: dz / d, damage: n, source: 'mob', chain: 0, heavy: !!o.launch, height: p.air || 0 });
@@ -560,6 +560,6 @@ u: [...this.players.values()].filter(q => q.joined && (q.beam || q.ward > 0 || q
   }
   const Whole = SEAS.extend(globalThis.SlimoBoss.extend(ASC.extend(STORY.extend(FIGHTS.extend(PLAYS.extend(SECRETS.extend(LEGEND.extend(BEASTS.extend(Realm, { kinds, ranks, tiers }), { tiers, ranks, kinds, roster, KINDS, GEAR, COMBO_WINDOW }), { tiers, roster, kinds }), { tiers, roster, kinds, KINDS }), { kinds }), { tiers }), { tree }), { kinds, ranks }), { kinds, ranks });
   const Traded = globalThis.SlimoTrade ? globalThis.SlimoTrade.extend(Whole) : Whole, Sailed = globalThis.SlimoFleet && globalThis.SlimoTrade ? globalThis.SlimoFleet.extend(Traded) : Traded, Full = globalThis.SlimoSeafoes && Sailed !== Traded ? globalThis.SlimoSeafoes.extend(Sailed) : Sailed, Flown = globalThis.SlimoJet ? globalThis.SlimoJet.extend(Full) : Full; // Orders, the cart, and ships.
-  const Gone = globalThis.SlimoFarzone ? globalThis.SlimoFarzone.extend(Flown) : Flown;
+  const Gone0 = globalThis.SlimoFarzone ? globalThis.SlimoFarzone.extend(Flown) : Flown, Gone = globalThis.SlimoCitadel ? globalThis.SlimoCitadel.extend(Gone0) : Gone0;
   return Object.freeze({ EASY, young, SWARM, Realm: Gone, GROW, tree, treeIds, branches, ROW_NEEDS, MAX_RANK, skills, skillIds, combos, COMBO_WINDOW, kinds, kindIds, rankIds, ranks, tiers, roster, moves, KINDS, treats, TREAT_TIME, treatCost, relics, RELIC_MAX, relicCost, LEVELS, xpFor, cleanHero, gift, spent, points, blocked, comboWith, finalDamage });
 })();

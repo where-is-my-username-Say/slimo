@@ -1,3 +1,7 @@
+# The palace
+
+Blue and gold walls, painted domes, two kings of stone and a star that turns on the great tower. Behind the fence twelve tanks wait: one shell takes 10,000 health. Watch the ground and run.
+
 # The S-400 hunts you
 
 You see the rocket rise, chase you and leave its trail. Let it come close, then turn hard. Hold the red mark (X on a keyboard) to look back at it. Flares blind it for a moment.
