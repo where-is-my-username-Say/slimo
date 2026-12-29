@@ -113,6 +113,7 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-shock.js` - where you stand when the front of the blast arrives: grass, cloths, a hut, glass, tins, paper, each with its own moment, and the blow to the lens.
 - `slimo-farlands.js` + `farlands.bin` - the ground, ways, bridges, places and countries of the Farlands, traced from the owner's map by `sculpt/farlands` (trace, layers, heights, export). Data and questions only. Checked by `farlands.test.mjs`.
 - `slimo-farzone.js` - the Farlands as a place in the world (west of x = -9000): how high, where you can walk, ways, bridges with names of their own, houses, trees, checkpoints, the journey there and back with one number each, what is saved. Shared by page, realm and account server. Checked by `farzone.test.mjs` with the real rules of walking, flying and sailing.
+- `slimo-taiga.js` - the woods of the Farlands: painted trees near you, light ones far away, three lists of fields.
 - `slimo-farzone-view.js` - how it looks: ground in tiles, snow, woods, port, marsh post, ironworks, station, bridges, wall and skyline of the capital, smoke, snowfall, depth of the water for the sea.
 - `slimo-farzone-ui.js` - fetching the ground, the dark moment on the way, names of places, goals, signs, the map (M), wind.
 - `Slimo-Farlands-Mandatory-Rules.md` - the rules of the owner for all work, and the blueprint of the Farlands. `CLAUDE.md` points to it.

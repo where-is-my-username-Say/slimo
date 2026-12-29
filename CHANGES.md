@@ -1,3 +1,7 @@
+# New forests
+
+The Farlands have new forests: painted snow spruces, golden larches and frosted birches. From the jet they stay where they are and no longer jump.
+
 # Faster
 
 Things behind houses, hills and mountains are no longer drawn, and far things use lighter shapes. It looks exactly the same and runs lighter, most of all in the city and on the way to the Farlands.

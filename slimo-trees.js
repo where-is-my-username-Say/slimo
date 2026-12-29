@@ -203,5 +203,8 @@ const SlimoTrees = (() => {
     if (!groveRoot.visible) return; shared.uTime.value = settings.reduced ? 2 : time; SlimoFire.frame(time, settings.reduced); nightly.value = globalThis.SlimoSunlight?.now.night || 0; const p = state.p[localSlot], m = fighters[0]; shared.uHero.value.set(m.x, .9 + (p?.air || 0), m.z); sort();
     petals.visible = settings.quality > 0 && !settings.reduced && !globalThis.SlimoRuins?.on;
   }
-  return { again() { seenQuality = -1; }, frame, castFrom, grow, fell, plants, kinds, shared, petals, batches, shadows };
+  // The same trees for another land with a height of its own (slimo-taiga.js): they stand where their group stands, and from `edge` on somebody else draws them.
+  function foreign(k, edge) { const m = paint(k), V = VERTEX.replace('vec4 at=instanceMatrix*vec4(position,1.);', 'vec4 at=modelMatrix*(instanceMatrix*vec4(position,1.));'); for (const q of [m.seen, m.shadow]) { q.vertexShader = V; q.uniforms.uEdge = edge; q.userData.level = true; } m.seen.fragmentShader = PAINT.replace('uniform float uTime,uBirch', 'uniform float uEdge,uTime,uBirch').replace('if(close<2.6&&vInfo.x>.5&&smoothstep(1.1,2.6,close)<', 'if(close<10.&&vInfo.x>.5&&smoothstep(5.,10.,close)<').replace('smoothstep(.12+along*.7,.2+along*1.6,', 'smoothstep(.5+along*1.6,.9+along*3.2,').replace('float close=length(vW-cameraPosition)', 'if(smoothstep(uEdge*.86,uEdge,length(vW-cameraPosition))>=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;float close=length(vW-cameraPosition)'); return m; }
+  const shapeOf = (kind, d) => shapes[kind + d] ||= shape(kind, d);
+  return { foreign, shapeOf, again() { seenQuality = -1; }, frame, castFrom, grow, fell, plants, kinds, shared, petals, batches, shadows };
 })();
