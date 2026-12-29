@@ -224,7 +224,7 @@ globalThis.SlimoIsles = (() => {
   const BOAT = { sea: 2.15, land: .74, drift: .13, wind: .22 };
   function sail(p, dt, slope, sea, wind, swept) {
     if (!p.boat) { p.grip = 1; return 1; } if (sea && swept) { p.grip = BOAT.drift; const v = wind.fast * 12.5 * dt; p.kx += wind.x * v; p.kz += wind.z * v; return .22; } if (sea) { p.grip = p.keel ? helm(p.keel.L).grip : BOAT.drift; if (wind && !p.moored) { /* Whoever fishes has the anchor down. */ p.kx += wind.x * 12.5 * 7.35 * BOAT.wind * dt; p.kz += wind.z * 12.5 * 7.35 * BOAT.wind * dt; } return BOAT.sea; }
-    p.grip = .3; return BOAT.land; // It does not slide back down: the server does not know the hills, and a steep beach would never let anybody land.
+    if (p.tires && !p.keel) { p.grip = p.tires.grip; return p.tires.pace; } /* it has wheels: slimo-farzone.js */ p.grip = .3; return BOAT.land; // It does not slide back down: the server does not know the hills, and a steep beach would never let anybody land.
   }
   // A boat goes where its bow points. The stick says where you want to go, and the bow comes round to it, so it sails bends and never jumps sideways.
   // It reads the way from the speed alone, so the page and the world always agree.

@@ -3514,6 +3514,7 @@ function cameraLimit(anchorX, anchorY, anchorZ, point) {
     if (inMeadow() && f < .62) { cameraPinch = (.62 - f) / .57; point.y += cameraPinch * (1.5 + 3.1 * cameraPinch ** 2); /* With a wall right behind you the camera looks down on you, else it only leans. */ const k = Math.min(houseLimit(anchorX, anchorY, anchorZ, point), garage ? garage(anchorX, anchorY, anchorZ, point) : 1); if (k < 1) point.set(lerp(anchorX, point.x, k * .92), lerp(anchorY, point.y, k * .92), lerp(anchorZ, point.z, k * .92)); } // A wall right behind you: look down over your slime instead of into its back.
   }
   if (inMeadow() && WORLD.castle.inside(state.p[localSlot].x, state.p[localSlot].z)) return; // The walls are cut away: SlimoHills.clip.
+  if (inMeadow() && point.x < -9000) return; /* the Farlands: the walls are asked in houseLimit */
   if (inMeadow()) { const q = { x: point.x, z: point.z, boat: !!state.p[localSlot].boat }; if (WORLD.castle.hold(q, .5)) { point.x = q.x; point.z = q.z; return; } } // Between the walls of the castle.
   const bounds = arenaSize();
   const limit = Math.hypot(point.x / (bounds.x + .70), point.z / (bounds.z + .62));

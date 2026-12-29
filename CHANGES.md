@@ -1,3 +1,7 @@
+# Tires for your boat
+
+A workshop beside the south-west gate of the capital puts four tires under your little boat. It drives through the whole land, over ice and down the streets, and in the water the wheels fold up. Make the engine stronger, and take winter chains for the bends.
+
 # All aboard
 
 The train of the Farlands drives from Belyi Port over Uralis Station to the capital and back. Get on where it stops, take a seat in an open wagon and watch the land go by. Get off wherever you like.
