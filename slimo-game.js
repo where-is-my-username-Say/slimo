@@ -6307,7 +6307,7 @@ function animatePublic(dt, time) {
     else if (p.emote) p.emoteAge += step;
     AIR.step(p,input,step,[],{emit(){},hit(){},canHarm:()=>false});
     drivePlayer(p, input, step);
-    if (p.boat) globalThis.SlimoFleetUI?.bow(p, step); if (globalThis.SlimoJetUI?.place(p, step) || globalThis.SlimoFleetUI?.place(p, step)) room.history.length = 0; // On deck you stand where your place on the ship is.
+    if (p.boat) globalThis.SlimoFleetUI?.bow(p, step); if (globalThis.SlimoTrain?.place?.(p) || globalThis.SlimoJetUI?.place(p, step) || globalThis.SlimoFleetUI?.place(p, step)) room.history.length = 0; // On deck you stand where your place on the ship is.
     if (!p.attack && p.stun <= 0 && input.ready) p.r = input.aim;
     if(!SlimoNetwork.stationary(input,p))room.history.push({ sequence: room.sequence + 1, input, dt: step });
     else room.history.length=0;
