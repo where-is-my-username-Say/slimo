@@ -11,34 +11,36 @@ globalThis.SlimoFarzoneView = (() => {
 
   // ------------------------------------------------------------ the ground
   // aW: how far from the edge of a road or path (minus: on it), where across it, how far from the edge of the rails, road 1 or path 0. aG: marsh, how far from the water, wood, trodden place (1) or ice (-1).
-  const earth = (() => { const m = new T.MeshStandardMaterial({ roughness: .94, metalness: 0, envMapIntensity: .4 }); H.solid(m); m.onBeforeCompile = s => {
+  const earth = (() => { const m = new T.MeshStandardMaterial({ roughness: .94, metalness: 0, envMapIntensity: .4 }); H.solid(m); m.onBeforeCompile = s => { const P = globalThis.SlimoPainted; for (const [n, k] of [['uSnow3', 'snow'], ['uWood3', 'wood'], ['uTun3', 'tundra'], ['uRock3', 'rock'], ['uWay3', 'way'], ['uIce3', 'ice']]) s.uniforms[n] = { value: P.get(k) };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aW,aG;varying vec4 vW,vG;varying highp vec3 vP3;varying vec3 vN3;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP3=position;vN3=normal;vW=aW;vG=aG;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vW,vG;varying highp vec3 vP3;varying vec3 vN3;' + NOISE + 'float bump3=0.,wet3=0.;').replace('#include <color_fragment>', `
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vW,vG;varying highp vec3 vP3;varying vec3 vN3;uniform sampler2D uSnow3,uWood3,uTun3,uRock3,uWay3,uIce3;' + NOISE + `float bump3=0.,wet3=0.,snowy3=0.;vec4 px3(sampler2D t,highp vec2 u){vec4 a=texture2D(t,u);a.rgb*=a.rgb;return a;}
+// Laid twice, the second time larger and turned, one coming through the other: so the eye finds no square that repeats.
+vec4 lay3(sampler2D t,highp vec2 u,float k){highp vec2 v=vec2(u.x*.352+u.y*.206,-u.x*.206+u.y*.352)+.37;vec4 a=px3(t,u),b=px3(t,v);return mix(a,b,smoothstep(.40,.60,k+(a.a-b.a)*.35));}`).replace('#include <color_fragment>', `
 { highp vec2 p=vP3.xz;float y=vP3.y,ny=normalize(vN3).y,dist=vViewPosition.z,near3=1.-smoothstep(28.,110.,dist),mid3=1.-smoothstep(160.,620.,dist);
   float A=qn(p*.011),B=qn(p*.047+7.),C1=qn(p*.19+3.),D1=mix(.5,qn(p*.83),mid3),E1=mix(.5,qn(p*3.7),near3);
   // Snow that the wind has combed: long low ridges across the wind, blue in the hollows.
-  highp vec2 w=vec2(dot(p,vec2(.93,.37)),dot(p,vec2(-.37,.93)));float comb=qn(vec2(w.x*.55+B*3.,w.y*.10+C1)),fine3=mix(.5,qn(vec2(w.x*2.3+C1*2.,w.y*.42)),near3);vec3 snow=mix(vec3(.24,.33,.48),vec3(.49,.54,.615),clamp(-.10+.55*comb+.45*C1+.25*(B-.5)+.20*(fine3-.5),0.,1.));snow*=.97+.06*fine3+.05*(E1-.5);float bs=comb*.75+fine3*.10+C1*.9;
+  highp vec2 w=vec2(dot(p,vec2(.93,.37)),dot(p,vec2(-.37,.93)));vec4 s3=lay3(uSnow3,w.yx/15.,B);float far3=smoothstep(60.,420.,dist);vec3 snow=s3.rgb*(.80+.34*C1*(1.-far3)+.17*far3+.10*(A-.5));snow=mix(snow,vec3(.47,.525,.61)*(.86+.28*B),far3*.55);float comb=s3.a,fine3=s3.a,bs=s3.a*1.7+C1*.8;
   // Bare stone where it is steep or the wind took the snow away.
-  float lay=qn(vec2(y*.42+B*3.,A*7.+dot(p,vec2(.03,.02)))),vert=qn(vec2(dot(p,vec2(.7,-.7))*.32,y*.13+C1));vec3 rock=mix(vec3(.105,.112,.125),vec3(.265,.265,.27),lay*.55+vert*.45);rock=mix(rock,vec3(.235,.20,.165),smoothstep(.55,.85,B)*.4);rock*=.74+.36*D1+.16*E1;float br=lay*.9+vert*.9+D1*.35+E1*.05;
+  vec3 an=abs(normalize(vN3));vec4 r3=an.y>.80?lay3(uRock3,p/13.,B):an.x>an.z?px3(uRock3,vec2(vP3.z,y*1.2)/13.):px3(uRock3,vec2(vP3.x,y*1.2)/13.);vec3 rock=r3.rgb*(.78+.40*B);float br=r3.a*2.4;
   float bare=1.-smoothstep(.66,.83,ny+(C1-.5)*.20+(D1-.5)*.13);bare=max(bare,smoothstep(.70,.80,A*.55+B*.45)*smoothstep(.50,.66,D1*.6+C1*.4)*.8*smoothstep(3.,9.,y));
   vec3 c=mix(snow,rock,bare);bump3=mix(bs,br,bare);
   // The marsh: olive ground and dead grass under thin snow.
-  float thin=vG.x*smoothstep(.34,.66,C1*.5+D1*.5+(ny-1.)*2.+(1.-smoothstep(1.,5.,y))*.12);vec3 bog=mix(vec3(.085,.082,.040),vec3(.235,.205,.105),D1*.55+E1*.45);c=mix(c,bog,thin*.92);bump3=mix(bump3,D1*.35+E1*.10,thin);
+  float thin=vG.x*smoothstep(.34,.66,C1*.5+D1*.5+(ny-1.)*2.+(1.-smoothstep(1.,5.,y))*.12);if(vG.x>.005){vec4 t3=lay3(uTun3,p/7.5,C1);thin=vG.x*smoothstep(.30,.52,thin*.8+(t3.a-.4)*.35);c=mix(c,t3.rgb,thin);bump3=mix(bump3,t3.a*1.3,thin);}
   // Under the trees lie needles and shade.
-  float under3=vG.z*smoothstep(.40,.66,D1*.55+C1*.45)*(1.-bare)*(1.-vG.x);c=mix(c,mix(vec3(.105,.095,.070),vec3(.20,.18,.13),E1),under3*.55);c*=1.-vG.z*.14;
-  // Dead grass comes through the snow at the edge of the woods.
-  float turf=vG.z*smoothstep(.56,.74,B*.4+D1*.6)*.55;c=mix(c,mix(vec3(.13,.115,.065),vec3(.25,.21,.12),E1),turf*(1.-bare));c=mix(c,vec3(.055,.075,.062)*(.8+.5*C1),smoothstep(520.,900.,dist)*vG.z*.80);
+  float woods=vG.z*(1.-bare)*(1.-vG.x);if(woods>.01){vec4 w3=lay3(uWood3,p/7.,C1);float k=smoothstep(.10,.42,woods+(D1-.5)*.25);c=mix(c,w3.rgb,k);bump3=mix(bump3,w3.a*1.5,k);}c*=1.-vG.z*.10;
+  // Further away the wood is only a colour.
+  c=mix(c,vec3(.055,.075,.062)*(.8+.5*C1),smoothstep(520.,900.,dist)*vG.z*.80);
   // The shore: dark wet pebbles, then a white line of frozen spray.
   float line=y+(C1-.5)*1.1+(D1-.5)*.5,peb=1.-smoothstep(.55,1.35,line);vec3 stones=mix(vec3(.070,.078,.085),vec3(.235,.235,.23),E1*.7+D1*.3);c=mix(c,stones,peb*.95);bump3=mix(bump3,E1*.13+D1*.2,peb);wet3=peb*(1.-smoothstep(-1.2,.3,line));c*=1.-wet3*.45;
-  if(vG.w<-.02){float k=smoothstep(.0,.6,-vG.w),cr=abs(qn(p*.16+C1)-.5);vec3 ice=mix(vec3(.30,.43,.52),vec3(.62,.72,.79),smoothstep(.35,.7,B*.5+C1*.5));ice=mix(ice,vec3(.80,.87,.92),(1.-smoothstep(.0,.016,cr))*.7);c=mix(c,ice,k);bump3*=1.-k;}
+  if(vG.w<-.02){float k=smoothstep(.0,.6,-vG.w);vec4 i3=lay3(uIce3,p/22.,B);vec3 ice=mix(i3.rgb,vec3(.36,.47,.56),far3*.7);c=mix(c,ice,k);bump3=mix(bump3,i3.a*.7,k);snowy3=smoothstep(.42,.56,i3.a);}
   // Rails lie on broken stone.
   float bal=1.-smoothstep(-.6,.9,vW.z+(D1-.5)*1.1);if(bal>0.){vec3 grit=mix(vec3(.085,.085,.09),vec3(.27,.265,.26),E1*.75+D1*.25);grit=mix(grit,snow,smoothstep(.52,.74,C1*.6+D1*.4)*.55);c=mix(c,grit,bal);bump3=mix(bump3,E1*.16+D1*.1,bal);}
   // Ways: trodden snow over frozen earth. A road has two ruts and a ridge of pushed snow on both sides, a path is soft in the middle.
   float ed=vW.x+(C1-.5)*1.1+(D1-.5)*.6,on3=(1.-smoothstep(-1.,.35,ed))*(1.-bal),yard=max(0.,vG.w);if(on3+yard>.003){float x=abs(vW.y),rut=vW.w*(1.-smoothstep(.16,.42,abs(x-.92)+(D1-.5)*.12))+vW.w*(1.-smoothstep(.16,.42,abs(x-3.05)+(D1-.5)*.12))*.7;
-    vec3 mud=mix(vec3(.095,.075,.055),vec3(.215,.178,.138),D1*.5+E1*.5),pack=mix(vec3(.25,.27,.31),vec3(.42,.44,.47),C1*.5+D1*.5),way=mix(pack,mud,clamp(rut*.85+(1.-vW.w)*smoothstep(.42,.70,D1*.6+C1*.4)*.75+vW.w*.22*D1,0.,1.));way*=.93+.10*E1;float bw=-rut*.20+D1*.10;
-    vec3 floor3=mix(pack*.95,mud,smoothstep(.40,.68,D1*.5+C1*.5)*.8);c=mix(c,floor3,yard*(1.-on3)*(1.-peb));c=mix(c,way,on3);bump3=mix(bump3,bw,max(on3,yard));}
+    vec4 y3=lay3(uWay3,p/6.5,C1);vec3 mud=mix(vec3(.080,.064,.047),y3.rgb,.45)*(.8+.4*D1),pack=y3.rgb*1.04,way=mix(pack,mud,clamp(rut*.85+(1.-vW.w)*smoothstep(.42,.70,D1*.6+C1*.4)*.75+vW.w*.22*D1,0.,1.));way*=.93+.10*E1;float bw=-rut*.20+y3.a*1.2;
+    vec3 floor3=y3.rgb;c=mix(c,floor3,yard*(1.-on3)*(1.-peb));c=mix(c,way,on3);bump3=mix(bump3,bw,max(on3,yard));}
   float ridge=exp(-pow((vW.x-.75)/.62,2.))*(.4+.6*vW.w)*(1.-bal)*(1.-yard);c=mix(c,snow*1.10,ridge*.6*(1.-peb));bump3+=ridge*.22;
-  diffuseColor.rgb=c; }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.35,max(wet3,max(0.,-vG.w)*.7));').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + BUMP(1)); }; m.customProgramCacheKey = () => 'farearth1'; return m; })();
+  diffuseColor.rgb=c; }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.22,max(wet3,max(0.,-vG.w)*(1.-snowy3)));').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + BUMP(1)); }; m.customProgramCacheKey = () => 'farearth2'; return m; })();
   const N = 32, W1 = N + 1, LEVELS = 5, side = l => 64 << l, tkey = (l, i, j) => l * 1e6 + i * 1000 + j; const index = [null, null];
   // thin 1: every second corner, for weak phones and only further away.
   function indices(thin = 0) { if (index[thin]) return index[thin]; const e1 = 1 + thin, o = []; for (let j = 0; j < N; j += e1) for (let i = 0; i < N; i += e1) { const p = j * W1 + i, q = p + e1, r = p + e1 * W1, t = r + e1; o.push(p, r, t, p, t, q); } const B = W1 * W1, sd = (k, e) => e === 0 ? k : e === 1 ? k * W1 + N : e === 2 ? N * W1 + N - k : (N - k) * W1; for (let e = 0; e < 4; e++) for (let k = 0; k < N; k += e1) { const p = sd(k, e), q = sd(k + e1, e), r = B + e * W1 + k, t = r + e1; o.push(p, q, t, p, t, r); } return index[thin] = new T.BufferAttribute(Uint16Array.from(o), 1); }

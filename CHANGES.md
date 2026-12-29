@@ -1,3 +1,7 @@
+# New ground in the Farlands
+
+Snow the wind has cut, wood floor with needles and moss, colourful tundra, cracked ice on the lakes, broken rock: all the ground of the Farlands is painted new.
+
 # A new map
 
 The map is made of the real world now: real mountains, sea floor, forests, roads and houses. Zoom from the whole planet's edge down to one roof. Fog lies over what you have not seen, and it lifts where you travel.
