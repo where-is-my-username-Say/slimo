@@ -317,7 +317,7 @@ globalThis.SlimoWorld = (() => {
   }
   // The closest free spot, searched in growing circles. Used for every player and monster spawn.
   function nearestWalkable(px, pz, clearance = .9) {
-    if (px < FARX && FZ?.on) return FZ.nearest(px, pz, clearance); // Never a place of the old world.
+    if (px < FARX && (FZ?.on || px < -20000 && FZ)) return FZ.nearest(px, pz, clearance); // Never a place of the old world.
     if (isPositionWalkable(px, pz, clearance)) return { x: px, z: pz };
     for (let r = .8; r < 40; r += .8) for (let i = 0, n = Math.ceil(r * 5); i < n; i++) { const a = i / n * Math.PI * 2, qx = px + Math.sin(a) * r, qz = pz + Math.cos(a) * r; if (isPositionWalkable(qx, qz, clearance)) return { x: qx, z: qz }; }
     return { x: 0, z: 18.5 };

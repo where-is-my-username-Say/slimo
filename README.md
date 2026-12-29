@@ -118,6 +118,8 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-tires.js` - tires for the little boat: the workshop in the capital, its page, the wheels. What they cost and where they may drive: `TIRES`, `drive` in `slimo-farzone.js`.
 - `slimo-lid.js` - the strange clouds over the mountains on the way to the Farlands. The rule is `lid`, `press` and `back` in `slimo-farroad.js`.
 - `slimo-s400.js` - the air defence of the Farlands: radar lock, rockets, the free way for the jet, the batteries. Where they stand and what they guard: `SITES`, `guarded` in `slimo-farzone.js`.
+- `slimo-orbit.js` - space: the way round the globe, the lights over the places, coming down. `slimo-earth.js` the 48 empty places (rules, one recipe for all), `slimo-earth-view.js` how they look (ground, trees, far trees as pictures of themselves, animals).
+- `slimo-thunderhead.js` - the great storm in the west as a shape for the cloud drawing in `slimo-clouds.js`. `slimo-lid.js` and the wall in `slimo-farroad-ui.js` are what the lowest quality sees instead.
 - `slimo-farlife.js` - life in the Farlands: streets, passers-by, guards, patrols, your disguise, suspicion and alarm, jets overhead. Rules first, picture below. `slimo-frost-moves.js` - how the Snow Elves move, bodies in `sculpt/make-frost.mjs`. The enemies of an alarm come from `slimo-farzone.js` (`faralarm`).
 - `slimo-taiga.js` - the woods of the Farlands: painted trees near you, light ones far away, three lists of fields.
 - `slimo-farzone-view.js` - how it looks: ground in tiles, snow, woods, port, marsh post, ironworks, station, bridges, wall and skyline of the capital, smoke, snowfall, depth of the water for the sea.

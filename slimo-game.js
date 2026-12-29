@@ -534,7 +534,7 @@ function decodeRoomState(buffer) {
   if (count > ROOM_CAP || shots > 120 || buffer.byteLength !== 12 + count * PLAYER_BYTES + shots * GLOB_BYTES) return null;
   let o = 12;
   for (let i = 0; i < count; i++) {
-    const flag = v.getUint8(o + 19), social = v.getUint8(o + 30), far = social & 48 && globalThis.SlimoFarzone ? SlimoFarzone.unwire(social) : null;
+    const flag = v.getUint8(o + 19), social = v.getUint8(o + 30), far = social & 48 && globalThis.SlimoFarzone ? SlimoFarzone.unwire(social, v.getUint16(o)) : null;
     players.push({
       id: v.getUint16(o), x: far ? far.x + v.getInt16(o + 2) / far.k : v.getInt16(o + 2) / steps, z: far ? far.z + v.getInt16(o + 4) / far.k : v.getInt16(o + 4) / steps, r: v.getInt16(o + 6) / 10000,
       vx: v.getInt16(o + 8) / 300, vz: v.getInt16(o + 10) / 300,
@@ -550,7 +550,7 @@ function decodeRoomState(buffer) {
     o += PLAYER_BYTES;
   }
   for (let i = 0; i < shots; i++) {
-    const far = v.getUint8(o + 14) & 48 && globalThis.SlimoFarzone ? SlimoFarzone.unwire(v.getUint8(o + 14)) : null; bullets.push({
+    const far = v.getUint8(o + 14) & 48 && globalThis.SlimoFarzone ? SlimoFarzone.unwire(v.getUint8(o + 14), v.getUint16(o + 4)) : null; bullets.push({
       id: v.getUint32(o), owner: v.getUint16(o + 4), x: far ? far.x + v.getInt16(o + 6) / far.k : v.getInt16(o + 6) / steps, z: far ? far.z + v.getInt16(o + 8) / far.k : v.getInt16(o + 8) / steps,
       vx: v.getInt16(o + 10) / 300, vz: v.getInt16(o + 12) / 300, color: v.getUint8(o + 14) % 4,
       fire: Math.min(3, v.getUint8(o + 15)), frost: Math.min(3, v.getUint8(o + 16)), seeker: Math.min(3, v.getUint8(o + 17)),

@@ -1,5 +1,5 @@
 import numpy as np
-h=np.fromfile('h.f32',np.float32).reshape(560,614)
+h=np.fromfile('h.f32',np.float32).reshape(900,614)
 q=np.clip(np.round((h+24)*4),0,8191).astype(np.int32); q[h<-20]=0
 p=np.zeros_like(q); p[1:,1:]=q[1:,:-1]+q[:-1,1:]-q[:-1,:-1]; p[0,1:]=q[0,:-1]; p[1:,0]=q[:-1,0]
 d=(q-p).ravel().tolist()

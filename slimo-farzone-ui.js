@@ -29,7 +29,7 @@ globalThis.SlimoFarzoneUI = (() => {
   // ------------------------------------------------------------ every picture
   function frame(dt) {
     U.t += dt; const live = mode === 'public', p = me(), spot = globalThis.SlimoCinema?.on && globalThis.SlimoCinema.spot || jet() || p, x = spot.x; if (live && may() && !Z.on && !(performance.now() < (U.ask || 0))) { U.ask = performance.now() + 8000; void Z.want(); }
-    U.here = live && Z.zone(x) && Z.on; const on = live && Z.on && x < Z.LINE + (jet() ? 900 : 60), w = globalThis.SlimoWeather?.now; V.snow = Math.min(1, .55 + (w?.sky || 0) * .5);
+    U.here = live && Z.zone(x) && Z.on; const on = live && Z.on && x > -20000 && x < Z.LINE + (jet() ? 900 : 60), w = globalThis.SlimoWeather?.now; V.snow = Math.min(1, .55 + (w?.sky || 0) * .5);
     if (U.here && (!U.last || Math.hypot(p.x - U.last.x, p.z - U.last.z) > 160) && !jet()) { V.ready = false; if (!U.dark) { dark.style.transitionDuration = '0s'; const id = Z.placeAt(p.x, p.z, 60) || hero().fl?.cp || 'B01'; cover(Z.PLACE[id][0], Z.region(p.x, p.z).name || 'The Farlands'); void dark.offsetWidth; dark.style.transitionDuration = ''; } U.since = performance.now(); } U.last = U.here ? { x: p.x, z: p.z } : null;
     V.frame(dt, U.t, on, U.dark && U.here ? 26 : 0); globalThis.SlimoTrain?.frame?.(); globalThis.SlimoS400?.frame(); if (U.dark && performance.now() - U.since > 700 && (U.here ? V.ready : performance.now() - U.since > (live && hero().fl?.in ? 6000 : 1900)) || U.dark && performance.now() - U.since > 25000) lift();
     const aim = U.here ? jet() ? .20 : .16 : 1; U.clear = U.here && U.dark ? aim : U.clear + (aim - U.clear) * Math.min(1, dt * .8); U.cold = (U.cold || 0) + ((U.here ? 1 : 0) - (U.cold || 0)) * Math.min(1, dt * (U.dark ? 9 : .8)); blow(dt);

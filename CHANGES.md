@@ -1,3 +1,7 @@
+# Space
+
+Climb above 65 km and fly round the whole planet. Dive at a light to land on one of 48 empty lands with their own trees and animals. The storm in the west is made of real cloud now, and the mountains have a natural shape.
+
 # S-400
 
 Nine batteries guard the sky over the Farlands. Fly in along the east coast and over the southern sea, land at Belyi Port, and go on by train, on tires or on foot. Over the land the radar finds you, and you have a few seconds to turn back.
