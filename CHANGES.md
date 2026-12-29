@@ -1,3 +1,7 @@
+# A new way of walking
+
+Feet that stay where they stand, hips and shoulders that swing against each other, coats and hair that follow later. They lean when they start, stop and turn, and step aside before you run into them.
+
 # Things to do in the capital
 
 Throw snowballs at the range in the palace court, carry parcels to five doors, roll a snowman, or set off fireworks. The first three rounds a day bring the most coins. The map now shows the whole capital: what every shop sells, the boat workshop, the palace and the games.
