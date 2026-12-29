@@ -13,7 +13,13 @@ globalThis.SlimoFarroad = (() => {
   function onWay(x, z, from = 0, to = WAY.length) { let b = from, d = 1e9; for (let i = Math.max(0, from); i < Math.min(WAY.length, to); i++) { const q = hyp(WAY[i][0] - x, WAY[i][1] - z); if (q < d) { d = q; b = i; } } return { i: b, d, x: WAY[b][0], z: WAY[b][1], a: WAY[b][2], far: WAY[b][3] }; }
   const LAKES = [[-4790, 0, 450], [-5890, 0, 510], [-7750, 0, 610]], lake = (x, z) => { let b = null; for (const [a, c, r] of LAKES) { const d = hyp(a - x, c - z); if (!b || d - r < b.d - b.r) b = { x: a, z: c, r, d }; } return b; };
   // The radar on the peaks: between the walls you have to stay low, over the lakes you may climb.
-  const LOW = 220, HIGH = 420, ceiling = (x, z) => { const q = lake(x, z), t = clamp((q.d - q.r - 60) / 380, 0, 1); return HIGH + (LOW - HIGH) * t * t * (3 - 2 * t); };
+  const LOW = 150, HIGH = 340, ceiling = (x, z) => { const q = lake(x, z), t = clamp((q.d - q.r - 20) / 200, 0, 1); return HIGH + (LOW - HIGH) * t * t * (3 - 2 * t); };
+  // The clouds that lie on the range. Nothing flies over them: whoever is higher is pulled down, and on both sides of the range they stand like a wall up to the
+  // sky, so nobody comes in from above. Tells how high you may be there.
+  const EAST = -2600, WEST = -8700, WALL = 6, lid = (x, z) => ceiling(x, z) + 14 + Math.max(0, x - EAST, WEST - x) * WALL;
+  function press(j, dt) { const top = lid(j.x, j.z); let e = j.y - top; if (!(e > 0)) return 0; const was = e, down = Math.min(e, 420 * dt); j.y -= down; e -= down; const out = j.x > EAST ? 1 : j.x < WEST ? -1 : 0; if (e > 0) { if (out) j.x += out * Math.min(e / WALL, 700 * dt); else j.y -= Math.min(e, 1200 * dt); } j.p += (Math.min(j.p, -.12) - j.p) * near(6, dt); if (j.gp !== undefined) j.gp = Math.min(j.gp, j.p); return was; }
+  // Where you go on after a crash when the way is free: a bit back on it, looking the way you flew.
+  function back(j) { const q = onWay(j.x, j.z), dir = C(wrap(j.a - q.a)) >= 0 ? 1 : -1, i = clamp(q.i - dir * 14, 0, WAY.length - 1), w = WAY[i]; return { x: w[0], y: 80, z: w[1], a: dir > 0 ? w[2] : wrap(w[2] + PI) }; }
   const PLACE = { jets: -4550, ships: [{ x: -5750, z: -190, a: .5 }, { x: -6060, z: 230, a: 2.7 }], boss: { x: -7750, z: 0, a: PI * .5 } };
   const rock = (x, z) => globalThis.SlimoFjord.at(x, z); // How high the land stands there: 0 is open water.
   // The deck and the tower of the big one, and the hulls of the others, so nobody flies through steel.
@@ -103,5 +109,5 @@ globalThis.SlimoFarroad = (() => {
   // One step. j: your jet, as slimo-jet.js moves it. Afterwards R.hurt says what you lost and R.say what happened.
   function step(R, j, dt) { dt = clamp(dt, 0, .05); R.time += dt; R.t += dt; R.hurt = 0; { const q = onWay(j.x, j.z, Math.max(0, (R.way || 0) - 4), (R.way || 0) + 40); if (q.d < 150 && q.i > (R.way || 0)) R.way = q.i; else if (q.d > 400) { const p = onWay(j.x, j.z); if (p.d < 90) R.way = p.i; } } if (R.stage === 1 && j.x < PLACE.jets + 40) { go(R, 2); R.called = false; R.down = 0; } if (R.stage === 2) jets(R, j, dt); else if (R.jets.length) jets(R, j, dt); ships(R, j, dt); fly(R, j, dt); land(R, dt); }
   const left = (R, kit) => kit.n - (R.ammo ? R.ammo.list.filter(t => t > R.time).length : 0), wait = (R, k) => Math.max(0, (R.rest[k] || 0) - R.time);
-  return Object.freeze({ GATE, WIDE, END, ENTRY, STORM, LEVEL, PATH, WAY, onWay, LAKES, lake, ceiling, again, PLACE, SHIP, BIG, SHIPGUNS, BIGGUNS, LIFE, START, rock, solid, make, go, step, targets, fire, burst, harm, where, world, sum, alive, left, wait });
+  return Object.freeze({ GATE, WIDE, END, ENTRY, STORM, LEVEL, PATH, WAY, onWay, LAKES, lake, ceiling, lid, press, back, EAST, WEST, WALL, again, PLACE, SHIP, BIG, SHIPGUNS, BIGGUNS, LIFE, START, rock, solid, make, go, step, targets, fire, burst, harm, where, world, sum, alive, left, wait });
 })();

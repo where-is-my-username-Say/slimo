@@ -1,3 +1,7 @@
+# The mountains are real now
+
+The rock on the way to the Farlands is hard for everybody, and strange clouds lie over the whole range and pull down whoever flies higher. The only way leads between the walls. If you crash, you go on a little before that place.
+
 # Tires for your boat
 
 A workshop beside the south-west gate of the capital puts four tires under your little boat. It drives through the whole land, over ice and down the streets, and in the water the wheels fold up. Make the engine stronger, and take winter chains for the bends.
