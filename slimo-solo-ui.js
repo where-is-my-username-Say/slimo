@@ -99,7 +99,7 @@
     $('slimeName').value = profile.name; $('slimeName').readOnly = !!slimoAccount?.username;
     const grid = $('wardrobeGrid'), scroll = grid.scrollTop; grid.replaceChildren(); grid.classList.toggle('royal', shelf === 'royal');
     if (shelf === 'royal') { drawRoyal(grid); return; }
-    for (const item of SOLO.shelves[shelf]) {
+    for (const item of SOLO.shelves[shelf].filter(i => !i.shop || SOLO.owns(save, shelf, i.id))) {
       const owned = SOLO.owns(save, shelf, item.id), b = el('button', 'wear' + (owned ? ' owned' : '')); b.type = 'button';
       b.setAttribute('aria-pressed', String(look[shelf] === item.id));
       const img = el('img'); img.alt = ''; img.dataset.photo = shelf + ':' + item.id; const was = LOOK.taken(img.dataset.photo); if (was) img.src = was; b.append(img);

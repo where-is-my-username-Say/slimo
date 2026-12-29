@@ -1,3 +1,7 @@
+# Twenty special shops
+
+Furs, clocks, rugs, jewels, instruments, sabres, a samovar for your head: 61 new things to wear and 31 to eat and drink, each only in its own shop in the capital. And the crowd looks right from afar.
+
 # The palace
 
 Blue and gold walls, painted domes, two kings of stone and a star that turns on the great tower. Behind the fence twelve tanks wait: one shell takes 10,000 health. Watch the ground and run.

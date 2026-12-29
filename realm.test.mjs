@@ -120,7 +120,7 @@ test('a hosted world refuses another version, pauses, and slows down only when y
 });
 test('player health above 200 survives the trip to the browser', () => { const h = host(), a = h.join({ level: 36, relics: { vigor: 5 } }); h.run(200); const p = h.decode(a.box.filter(d => typeof d !== 'string').at(-1)).players[0]; assert.ok(p.hp > 450, p.hp); });
 test('the catalogue holds the promised items, all with a 3D builder, and drops junk from saves', async () => {
-  await import('./slimo-solo.js'); const S = globalThis.SlimoSolo, wardrobe = read('./slimo-wardrobe.js') + read('./slimo-closet.js'), n = s => S.shelves[s].filter(i => i.id !== 'none').length;
+  await import('./slimo-solo.js'); const S = globalThis.SlimoSolo, wardrobe = read('./slimo-wardrobe.js') + read('./slimo-closet.js') + read('./slimo-wares.js'), n = s => S.shelves[s].filter(i => i.id !== 'none').length;
   assert.ok(n('hat') >= 12 && n('hair') >= 8 && n('aura') >= 10 && n('face') >= 12 && n('finish') + n('trail') >= 8); assert.ok(['hat', 'hair', 'aura', 'face', 'finish', 'trail'].reduce((a, s) => a + n(s), 0) >= 40);
   for (const s of ['hair', 'face']) for (const i of S.shelves[s]) if (!['none', 'duck'].includes(i.id)) assert.match(wardrobe, new RegExp('\\b' + i.id + '\\(g\\)'), i.id);
 });
