@@ -85,7 +85,7 @@ globalThis.SlimoRealm = (() => {
     smith: M('Forge Smith', .92, 1.35, 1.25, 3.6, 'slam', 2.8, 2.8, 0xc9794a), drone: M('Spark Drone', .6, .85, 1.1, 5.2, 'shot', 12, 2.1, 0xd8a24a),
     brigand: M('Shadow Brigand', 1.6, .85, .9, 4.6, 'boss', 3.2, 2, 0x3f7f4a), abomination: M('Sewer Abomination', 2.1, 1, .9, 3.2, 'boss', 3.6, 2, 0x7fae3a), necromancer: M('Necromancer', 1.7, .95, 1.05, 3.6, 'boss', 3.4, 2, 0x7a4fc0),
     commander: M('Renegade Commander', 1.8, 1.05, 1.05, 4, 'boss', 3.5, 2, 0xd0342c), mage: M('Corrupted Mage', 1.7, 1, 1.15, 4, 'boss', 3.4, 2, 0x9a5fe8), warlord: M('Ironclad Warlord', 2.2, 1.15, 1.25, 3.3, 'boss', 4, 2, 0x8a8f9c),
-    mimic: M('Runaway Chest', .62, 1, 0, 7.5, 'flee', 0, 9, 0xc98a3c), raid: M('Colossal Slime', 4.2, 1, .8, 2.6, 'boss', 5.5, 2.2, 0x56c98f), ...BEASTS.list, target: M('Target', .7, 1, 0, 0, 'none', 0, 9, 0xff5a4a), ...STORY.kinds(M), ...SEAS.kinds
+    'frost-soldier': M('Snow Guard', .74, 1.1, 1.05, 4.7, 'shot', 14, 2.3, 0x9fd8ff), 'frost-officer': M('Snow Officer', .80, 1.7, 1.15, 5.0, 'charge', 8, 2.7, 0xb02a38), mimic: M('Runaway Chest', .62, 1, 0, 7.5, 'flee', 0, 9, 0xc98a3c), raid: M('Colossal Slime', 4.2, 1, .8, 2.6, 'boss', 5.5, 2.2, 0x56c98f), ...BEASTS.list, target: M('Target', .7, 1, 0, 0, 'none', 0, 9, 0xff5a4a), ...STORY.kinds(M), ...SEAS.kinds
   };
   const kindIds = Object.keys(kinds), roster = { // Eleven kinds live in each land: seven here, four from slimo-beasts.js, and its boss last. The first two guard the base.
     meadow: ['bandit', 'archer', 'sprout', 'bee', 'ladybug', 'shroom', 'puff', 'brigand'], hollow: ['sludge', 'rat', 'frog', 'crab', 'snail', 'jelly', 'bubbler', 'abomination'], lake: ['skeleton', 'cultist', 'yeti', 'ghost', 'wisp', 'mummy', 'pumpkin', 'necromancer'],

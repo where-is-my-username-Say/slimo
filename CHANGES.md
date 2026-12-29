@@ -1,3 +1,7 @@
+# The Farlands live
+
+Snow Elves walk the streets, the army stands guard and jets fly over the land. You wear their coat and mask: walk calmly and you are one of them. Run, fight or go where nobody may go, and they know who you are.
+
 # New forests
 
 The Farlands have new forests: painted snow spruces, golden larches and frosted birches. From the jet they stay where they are and no longer jump.

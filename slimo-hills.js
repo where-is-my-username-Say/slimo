@@ -224,5 +224,5 @@ globalThis.SlimoHills = (() => {
   }
   // The floors of the garages at the piers lie as high as the highest ground under them.
   for (const d of W.trade?.docks || []) { const g = d.garage; if (!g) continue; let top = -9; for (let a = -g.half - .7; a <= g.half + .8; a += 1) for (let b = -g.deep - .6; b <= g.deep + .2; b += 1) { const q = g.world(a, b); top = Math.max(top, bare(q.x, q.z)); } g.floor.y0 = g.floor.y1 = top + .05 - ISLES.SEA; }
-  ISLES.dry(0); return Object.assign(S, { tile, H, NX, NZ, CELL, WIDE, DEEP, SEA, HOME, deepMap, rise, noise, ridge, at, lift, deckRise, slope, frame, follow, camera, clip, solid, solidAll, stand, hold, settle, straighten, drape, sea, shade, off, ground, PARS, can, map, shadowAt(x, z) { frame[3] = at(x, z); } });
+  ISLES.dry(0); return Object.assign(S, { tile, H, NX, NZ, CELL, WIDE, DEEP, SEA, HOME, deepMap, rise, noise, ridge, at, lift, deckRise, slope, frame, lean, follow, camera, clip, solid, solidAll, stand, hold, settle, straighten, drape, sea, shade, off, ground, PARS, can, map, shadowAt(x, z) { frame[3] = at(x, z); } });
 })();
