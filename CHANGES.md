@@ -1,3 +1,7 @@
+# Wild mountains
+
+The mountains in the western sea are new: wild, thick and as high as the whole map. The way through is a long canyon with sharp bends and three lakes. Stay low between the walls. If the jet breaks, you begin again at the last bend.
+
 # Clouds on the map
 
 The fog in the west is drawn now.

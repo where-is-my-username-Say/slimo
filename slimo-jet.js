@@ -4,7 +4,7 @@
 // shows it to the others. Up there nothing bites you, and you bite nobody. Pure rules, the browser and the Worker both run this file.
 // Loads after slimo-seafoes.js, before slimo-realm.js. What it looks like and how it is steered: slimo-jet-ui.js.
 globalThis.SlimoJet = (() => {
-  const W = globalThis.SlimoWorld, S = Math.sin, C = Math.cos, KMH = 7.2, FAST = 1930 / KMH, CRUISE = 72, TOP = 14600, AIR = 8500 / KMH, EDGE = (globalThis.SlimoIsles?.EDGE || 2700) - 20, clamp = (v, a, b) => v < a ? a : v > b ? b : v, ROAD = { from: -2380, end: -8900, wide: 900 } /* the road to the Farlands, slimo-farroad.js: a strip of sea in the west that belongs to the map only for whoever flies */, wrap = a => Math.atan2(S(a), C(a)), mix = (a, b, f) => a + (b - a) * f, near = (r, dt) => 1 - Math.exp(-r * dt);
+  const W = globalThis.SlimoWorld, S = Math.sin, C = Math.cos, KMH = 7.2, FAST = 1930 / KMH, CRUISE = 72, TOP = 14600, AIR = 8500 / KMH, EDGE = (globalThis.SlimoIsles?.EDGE || 2700) - 20, clamp = (v, a, b) => v < a ? a : v > b ? b : v, ROAD = { from: -2380, end: -8900, wide: 2500 } /* the road to the Farlands, slimo-farroad.js: a strip of sea in the west that belongs to the map only for whoever flies */, wrap = a => Math.atan2(S(a), C(a)), mix = (a, b, f) => a + (b - a) * f, near = (r, dt) => 1 - Math.exp(-r * dt);
   const owns = h => !!(h?.jet || h?.bosses?.maestro > 0 || Array.isArray(h?.seen) && h.seen.includes('jetgift'));
   // The game's metre is a seventh of a real one, so 1930 km/h (Mach 1.6, the top speed of such an aircraft) is FAST, and TOP is 105 kilometres: space. The air gets thinner with height
   // (AIR), the wings hold less and the nose no longer says where it goes, but nothing brakes either, so up there it gets faster than Mach 1.6.
