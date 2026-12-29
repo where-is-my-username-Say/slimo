@@ -1,3 +1,7 @@
+# The capital is open
+
+Walk through the gate of Veliky Morozgrad: streets, a frozen canal, a market and the palace. The Farlands have a new map you can drag and zoom.
+
 # The commander speaks
 
 The man in black has a new voice.
