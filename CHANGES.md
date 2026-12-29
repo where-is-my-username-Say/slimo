@@ -1,3 +1,7 @@
+# The capital is alive
+
+Crowds in the market, at the palace, at the gates and on the ice of the canal. Run at them and they step aside. Flowers, flags, lamps, banners, benches and snowmen everywhere.
+
 # New ground in the Farlands
 
 Snow the wind has cut, wood floor with needles and moss, colourful tundra, cracked ice on the lakes, broken rock: all the ground of the Farlands is painted new.

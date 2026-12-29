@@ -118,6 +118,7 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-tires.js` - tires for the little boat: the workshop in the capital, its page, the wheels. What they cost and where they may drive: `TIRES`, `drive` in `slimo-farzone.js`.
 - `slimo-lid.js` - the strange clouds over the mountains on the way to the Farlands. The rule is `lid`, `press` and `back` in `slimo-farroad.js`.
 - `slimo-s400.js` - the air defence of the Farlands: radar lock, rockets, the free way for the jet, the batteries. Where they stand and what they guard: `SITES`, `guarded` in `slimo-farzone.js`.
+- `slimo-crowd.js` - the crowd of the capital and how it steps aside. `slimo-finery.js` - flowers, cords, banners, benches, figures of the capital (what is solid is told by `build` in `slimo-capital.js`).
 - `slimo-painted.js` - painted ground squares, made on the card at the start: snow, wood floor, tundra, rock, way, ice, cobbles.
 - `slimo-worldmap.js` - the picture of the map: `relief()` tells height and colour of any place, tiles, shaders, fog of war (`field`, `been`). `slimo-atlas.js` - its page: camera, names, marks, card.
 - `slimo-orbit.js` - space: the way round the globe, the lights over the places, coming down. `slimo-earth.js` the 48 empty places (rules, one recipe for all), `slimo-earth-view.js` how they look (ground, trees, far trees as pictures of themselves, animals).
