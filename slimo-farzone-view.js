@@ -21,7 +21,7 @@ vec4 lay3(sampler2D t,highp vec2 u,float k){highp vec2 v=vec2(u.x*.352+u.y*.206,
   // Snow that the wind has combed: long low ridges across the wind, blue in the hollows.
   highp vec2 w=vec2(dot(p,vec2(.93,.37)),dot(p,vec2(-.37,.93)));vec4 s3=lay3(uSnow3,w.yx/15.,B);float far3=smoothstep(60.,420.,dist);vec3 snow=s3.rgb*(.80+.34*C1*(1.-far3)+.17*far3+.10*(A-.5));snow=mix(snow,vec3(.47,.525,.61)*(.86+.28*B),far3*.55);float comb=s3.a,fine3=s3.a,bs=s3.a*1.7+C1*.8;
   // Bare stone where it is steep or the wind took the snow away.
-  vec3 an=abs(normalize(vN3));vec4 r3=an.y>.80?lay3(uRock3,p/13.,B):an.x>an.z?px3(uRock3,vec2(vP3.z,y*1.2)/13.):px3(uRock3,vec2(vP3.x,y*1.2)/13.);vec3 rock=r3.rgb*(.78+.40*B);float br=r3.a*2.4;
+  vec3 an=abs(normalize(vN3));highp vec2 ur=an.y>.80?p:an.x>an.z?vec2(vP3.z+vP3.x*.31,y*1.2):vec2(vP3.x+vP3.z*.31,y*1.2);ur+=vec2(A-.5,B-.5)*9.;vec4 r3=lay3(uRock3,ur/13.,C1);if(far3>.01){/* from afar the great cracks tell, not the small ones */vec4 rr9=lay3(uRock3,ur.yx/83.+.3,B);float g4=dot(r3.rgb,vec3(.33));r3=mix(r3,vec4(mix(rr9.rgb,vec3(g4),.25)*(.72+.5*C1),rr9.a),far3*.86);}vec3 rock=r3.rgb*(.74+.30*B+.22*A);float br=r3.a*2.4;
   float bare=1.-smoothstep(.66,.83,ny+(C1-.5)*.20+(D1-.5)*.13);bare=max(bare,smoothstep(.70,.80,A*.55+B*.45)*smoothstep(.50,.66,D1*.6+C1*.4)*.8*smoothstep(3.,9.,y));
   vec3 c=mix(snow,rock,bare);bump3=mix(bs,br,bare);
   // The marsh: olive ground and dead grass under thin snow.

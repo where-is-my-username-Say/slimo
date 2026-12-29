@@ -36,6 +36,6 @@ globalThis.SlimoPlanet = (() => {
       col+=L;return col;}`;
   // How far the picture is already the planet's, for a height.
   const high = y => step(LOW, FULL, y);
-  function set(go, y) { const h = go.jet ? high(y) : 0; U.uHigh.value = U.uPlan.value ? h : 0; if (y > 150 && go.jet) load(); U.uStar.value = 1; const f = go.still ? 0 : Math.max(0, Math.sin(performance.now() * .0031) * Math.sin(performance.now() * .0047) - .72) * 3.4; U.uFlashP.value = settings.reduced ? 0 : f; U.uOpen.value = globalThis.SlimoSave?.get?.().world?.jk?.road >= 9 ? 1 : 0; return U.uHigh.value; }
+  function set(go, y) { const h = go.jet ? high(y) : 0; U.uHigh.value = U.uPlan.value ? h : 0; if (go.jet) load(); U.uStar.value = 1; const f = go.still ? 0 : Math.max(0, Math.sin(performance.now() * .0031) * Math.sin(performance.now() * .0047) - .72) * 3.4; U.uFlashP.value = settings.reduced ? 0 : f; U.uOpen.value = globalThis.SlimoSave?.get?.().world?.jk?.road >= 9 ? 1 : 0; return U.uHigh.value; }
   return { U, CODE, R, H, KMH, density, high, set, load, FARLANDS, get on() { return U.uHigh.value > 0; } };
 })();
