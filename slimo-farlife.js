@@ -37,6 +37,7 @@ globalThis.SlimoFarlife = (() => {
     for (const q of K.RAYS) if (q.gate) for (const e of [-1, 1]) { const [x, z] = K.at(q.a, 209); put(x + C(q.a) * e * (q.w + .6), z - S(q.a) * e * (q.w + .6), q.a); }
     for (const m of K.MALLS) for (const e of [-1, 1]) { const [x, z] = m.place(m.e * 60, e * 5.6); put(x, z, m.yaw + m.e * PI / 2); }
     for (const e of [-1, 1]) for (const v of [58, 84, 124]) put(K.X + e * 12, K.Z + v, -e * PI / 2 * (v > 60 ? 1 : 0)); put(K.X, K.Z + 60, 0, 'frost-officer');
+    for (const t of Z.things) if (t.kind === 's400') for (const e of [-1, 1]) put(t.x + S(t.yaw) * 9 + C(t.yaw) * e * 2.4, t.z + C(t.yaw) * 9 - S(t.yaw) * e * 2.4, t.yaw);
     for (const [id, l] of [['B01', [[9, 4, 2.6], [-8, 6, -2.4]]], ['U02', [[8, -5, 1.2], [-9, 5, -1.8]]], ['U01', [[8, 7, .8]]], ['M02', [[8, 10, 2.2], [-9, 9, -2.2]]]]) for (const [u, v, a] of l) put(Z.PLACE[id][1] + u, Z.PLACE[id][2] + v, a); return posts = out;
   }
 
