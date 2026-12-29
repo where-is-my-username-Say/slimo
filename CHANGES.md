@@ -1,3 +1,7 @@
+# Things to do in the capital
+
+Throw snowballs at the range in the palace court, carry parcels to five doors, roll a snowman, or set off fireworks. The first three rounds a day bring the most coins. The map now shows the whole capital: what every shop sells, the boat workshop, the palace and the games.
+
 # Twenty special shops
 
 Furs, clocks, rugs, jewels, instruments, sabres, a samovar for your head: 61 new things to wear and 31 to eat and drink, each only in its own shop in the capital. And the crowd looks right from afar.

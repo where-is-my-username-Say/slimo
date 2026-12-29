@@ -3584,7 +3584,7 @@ function aimCamera(dt, realDt) {
       view.slideX *= left; view.slideZ *= left;
       cameraSpot.x += view.slideX; cameraSpot.z += view.slideZ; cameraTarget.x += view.slideX; cameraTarget.z += view.slideZ;
     }
-    globalThis.SlimoFleetUI?.lens(cameraSpot, cameraTarget, realDt); globalThis.SlimoFishingUI?.lens(cameraSpot, cameraTarget, realDt); globalThis.SlimoGamesUI?.lens(cameraSpot, cameraTarget, realDt);
+    globalThis.SlimoFleetUI?.lens(cameraSpot, cameraTarget, realDt); globalThis.SlimoFishingUI?.lens(cameraSpot, cameraTarget, realDt); globalThis.SlimoGamesUI?.lens(cameraSpot, cameraTarget, realDt); globalThis.SlimoFairUI?.lens(cameraSpot, cameraTarget, realDt);
     fov += racing * 4.4 + view.fov;
     if (state.phase === 'countdown' && !settings.reduced) fov += smooth(1, 2.8, state.wait) * 4;
 
@@ -3713,7 +3713,7 @@ function trigger(action) {
     if (!publicRoom.id || state.p[0].hp <= 0) return;
     if (globalThis.SlimoBossUI?.on) { if (action === 'slap') SlimoBossUI.slap(); return; }
     if (globalThis.SlimoFishingUI?.armed) { if (action === 'slap') return; if (action !== 'jump' && action !== 'dash') SlimoFishingUI.arm(false); }
-    if (globalThis.SlimoLand?.busy || globalThis.SlimoGamesUI?.act(action)) return;
+    if (globalThis.SlimoLand?.busy || globalThis.SlimoFairUI?.act(action) || globalThis.SlimoGamesUI?.act(action)) return;
     if (!roomCanFight() && action === 'nova' && (globalThis.SlimoLand?.safe() ?? true)) { // Only the streets are peaceful. Out in the lands Nova always works.
       if (clock - lastSafeHint > 1.35) {
         lastSafeHint = clock;
