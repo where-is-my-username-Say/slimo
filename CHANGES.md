@@ -1,3 +1,7 @@
+# Look through your weapon
+
+Every weapon has a real sight now: hold the right mouse button, or tap Aim on a phone. The Tank Breaker shows where the rocket will burst, the Hand Cannon has a red dot, and the Rail Gun zooms 4, 8 or 12 times and has a heat view (wheel to zoom, T for heat).
+
 # Your own yard
 
 Just outside the east gate, on the right, is your yard now. Twelve chickens fled into the world: find them, free them, and they live here and lay eggs, also while you are away. With eggs you build a windmill, a well, a garden and more. Every boss you beat puts a cup on your board.

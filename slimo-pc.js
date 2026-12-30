@@ -1,5 +1,5 @@
 'use strict';
-// Playing with a mouse. One click in the world catches the mouse: moving it looks around, left slaps, right spits, the
+// Playing with a mouse. One click in the world catches the mouse: moving it looks around, left slaps, right spits (with a weapon in your hand it looks through its sight), the
 // wheel zooms (slimo-zoom.js), Ctrl locks on. Esc or any open window gives the mouse back. Where a browser does not allow that, dragging
 // still works as before. Loads after slimo-layout.js.
 globalThis.SlimoPC = (() => {
@@ -27,13 +27,13 @@ globalThis.SlimoPC = (() => {
     if (big > 180 && big > P.speed * 7 + 90) { P.speed += 40; return; } P.speed = P.speed * .8 + big * .2; dx = clamp(dx, -900, 900); dy = clamp(dy, -900, 900); if (big) P.looked = now; if (globalThis.SlimoJetUI?.mouse(dx, dy)) return;
     if (view.lock) { P.pull = now - P.pullAt > 260 ? dx : P.pull + dx; P.pullAt = now; if (Math.abs(P.pull) > 260) { P.pull = 0; lockOn(false); } return; } // A hard pull lets go of the enemy.
     // The mouse is the look, at once and all of it: nothing is smoothed, so nothing drags behind or swims.
-    const turn = dx * .0024 * settings.sens, tilt = dy * .0017 * settings.sensY * (settings.inv ? -1 : 1), pitch = view.targetPitch; view.targetYaw = (view.targetYaw - turn) % TAU; view.targetPitch = clamp(pitch + tilt, LOOK.up, LOOK.down); if (!view.finish) { view.yaw = (view.yaw - turn) % TAU; view.pitch = clamp(view.pitch + view.targetPitch - pitch, LOOK.up, LOOK.down); }
+    const zoomed = globalThis.SlimoScope?.sens ?? 1, turn = dx * .0024 * settings.sens * zoomed, tilt = dy * .0017 * settings.sensY * zoomed * (settings.inv ? -1 : 1), pitch = view.targetPitch; view.targetYaw = (view.targetYaw - turn) % TAU; view.targetPitch = clamp(pitch + tilt, LOOK.up, LOOK.down); if (!view.finish) { view.yaw = (view.yaw - turn) % TAU; view.pitch = clamp(view.pitch + view.targetPitch - pitch, LOOK.up, LOOK.down); }
   });
   document.addEventListener('mousedown', event => {
     if (!caught() || windowOpen()) return; event.preventDefault();
-    if (event.button === 0) { setSlapHeld(true); held.add('slap'); trigger('slap'); } else if (event.button === 2) beginSpitHold(); else if (event.button === 1) lockOn(mode === 'public' ? !publicRoom.locked : !view.lock);
+    if (event.button === 0) { setSlapHeld(true); held.add('slap'); trigger('slap'); } else if (event.button === 2) { if (globalThis.SlimoScope?.armed()) SlimoScope.aim(true); else beginSpitHold(); } else if (event.button === 1) lockOn(mode === 'public' ? !publicRoom.locked : !view.lock);
   });
-  document.addEventListener('mouseup', event => { if (event.button === 0 && held.has('slap') && !coarse) { held.delete('slap'); setSlapHeld(false); } else if (event.button === 2 && caught()) releaseSpitHold(); });
+  document.addEventListener('mouseup', event => { if (event.button === 0 && held.has('slap') && !coarse) { held.delete('slap'); setSlapHeld(false); } else if (event.button === 2 && globalThis.SlimoScope?.on) SlimoScope.aim(false); else if (event.button === 2 && caught()) releaseSpitHold(); });
   // Ctrl catches the mouse. With the mouse caught it locks on the enemy in front of you, and lets go again.
   addEventListener('keydown', event => {
     if (coarse || event.key !== 'Control' || event.repeat || event.altKey || windowOpen() || event.target.matches?.('input, textarea, select, [contenteditable]')) return; event.preventDefault(); P.ctrl = performance.now();

@@ -9,7 +9,7 @@ test('the renderer loads after the scenery it upgrades and the game can run with
 });
 test('low quality and old browsers skip the image passes, and slow devices can step down twice', () => {
   const g = read('slimo-graphics.js');
-  assert.match(g, /if \(!gl2 \|\| settings\.quality === 0\) \{ mirrorOn\.value = 0; if \(options\.meadow\) weather\(false, false\); if \(options\.sky\?\.vol\) options\.sky\.vol\.value = 0; sunLighting\.render/);
+  assert.match(g, /if \(!gl2 \|\| settings\.quality === 0\) \{ mirrorOn\.value = 0; if \(options\.meadow\) weather\(false, false\); if \(options\.sky\?\.vol\) options\.sky\.vol\.value = 0; globalThis\.SlimoScope\?\.render\(renderer, scene, camera, options\); sunLighting\.render/);
   assert.match(g, /if \(cutback < 3\) \{ cutback\+\+; return true; \}/);
   assert.match(read('slimo-game.js'), /SlimoGraphics\.ease\(what\)/);
 });

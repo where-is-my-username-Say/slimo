@@ -3644,6 +3644,7 @@ function aimCamera(dt, realDt) {
     camera.fov = lerp(camera.fov, fov, damp(12, dt));
   }
   view.wasYaw = view.yaw; view.wasPitch = view.pitch;
+  if (mode === 'public') globalThis.SlimoScope?.lens(camera.position, cameraTarget, realDt); // Looking through the sight of a weapon.
   camera.lookAt(cameraTarget);
   if (mode !== 'lobby' && !settings.reduced) camera.rotateZ(view.roll + (globalThis.SlimoCinema?.on ? 0 : globalThis.SlimoJetUI?.roll || 0) + (globalThis.SlimoStorm?.roll() || 0) + mix * .026 * (view.finish?.side ?? 0));
   camera.updateProjectionMatrix();
@@ -3843,8 +3844,8 @@ canvas.addEventListener('pointermove', event => {
   if (globalThis.SlimoJetUI?.mouse(dx * 1.9, dy * 1.9)) return;
   const sensitivity = 680 / Math.max(innerHeight, 360);
   const acceleration = 1 + settings.dyn * smooth(.35, 2.5, speed) * 1.55;
-  view.targetYaw = (view.targetYaw - dx * .0041 * settings.sens * sensitivity * acceleration) % TAU;
-  view.targetPitch = clamp(view.targetPitch + dy * .0032 * settings.sensY * sensitivity * (settings.inv ? -1 : 1), LOOK.up, LOOK.down);
+  view.targetYaw = (view.targetYaw - dx * .0041 * settings.sens * sensitivity * acceleration * (globalThis.SlimoScope?.sens ?? 1)) % TAU;
+  view.targetPitch = clamp(view.targetPitch + dy * .0032 * settings.sensY * sensitivity * (globalThis.SlimoScope?.sens ?? 1) * (settings.inv ? -1 : 1), LOOK.up, LOOK.down);
 });
 function releaseDrag(event) {
   if (drag?.id !== event.pointerId) return;

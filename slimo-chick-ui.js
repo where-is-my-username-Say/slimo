@@ -46,7 +46,7 @@ globalThis.SlimoChickUI = (() => {
     dt = Math.min(.05, dt); if (mode !== 'public' || !publicRoom.id) { U.minds.clear(); U.lost = U.find = null; U.kills = -1; return; } if (F?.on) return; if (!own()) lost(dt); const c = own();
     const list = c ? [[publicRoom.id, B.mark(c)]] : []; for (const [id, p] of publicRoom.roster) if (id !== publicRoom.id && p.chick) list.push([id, p.chick]); const now = new Set();
     for (const [id, n] of list) {
-      const m = modelOf(id), mine = id === publicRoom.id; if (!m || !m.root?.visible || !mine && hyp(m.x - state.p[0].x, m.z - state.p[0].z) > 45) continue; if (mine && globalThis.SlimoJetUI?.U.mine) continue; now.add(id); let q = U.minds.get(id); if (!q) { U.minds.set(id, q = new B.Mind(m.x - S(m.yaw) * 1.5, m.z - C(m.yaw) * 1.5)); q.yaw = m.yaw; }
+      const m = modelOf(id), mine = id === publicRoom.id; if (!m || !m.root?.visible || !mine && hyp(m.x - state.p[0].x, m.z - state.p[0].z) > 45) continue; if (mine && (globalThis.SlimoJetUI?.U.mine || globalThis.SlimoScope?.k > .3 && U.minds.get(id)?.up)) { now.add(id); continue; } now.add(id); let q = U.minds.get(id); if (!q) { U.minds.set(id, q = new B.Mind(m.x - S(m.yaw) * 1.5, m.z - C(m.yaw) * 1.5)); q.yaw = m.yaw; }
       const w = look(id, m, q.o ||= {}, dt), cry = q.cry; if (mine) { if ((U.at -= dt) < 0) { U.at = 1; second(q); } dig(dt, q, w); w.find = U.find; } q.step(dt, w); if (q.cry > cry + .3) voice(q); else if (mine && q.state === 'idle' && rollFx() < dt * .10) { q.cry = .4; voice(q); }
       if (mine && w.speed > 1 && w.speed < 30 && !w.afloat) { c.walk += w.speed * dt; if (c.walk >= B.WALK) { c.walk -= B.WALK; earn(B.XP.walk, q); } } draw(id, q, n, dt, w);
     } for (const id of U.minds.keys()) if (!now.has(id)) U.minds.delete(id);
