@@ -17,7 +17,7 @@ globalThis.SlimoLegendUI = (() => {
   }
   const count = (k, n = 1) => { const c = hero().counts ||= {}; c[k] = (c[k] || 0) + n; };
   function receive(q) {
-    if (globalThis.SlimoStoryUI?.receive(q) || globalThis.SlimoPlaysUI?.receive(q) || globalThis.SlimoHappenUI?.mail(q) || globalThis.SlimoFindsUI?.mail(q) || globalThis.SlimoEggballUI?.mail(q) || globalThis.SlimoSecretsUI?.receive(q)) return true;
+    if (globalThis.SlimoStoryUI?.receive(q) || globalThis.SlimoPlaysUI?.receive(q) || globalThis.SlimoHappenUI?.mail(q) || globalThis.SlimoFindsUI?.mail(q) || globalThis.SlimoEggballUI?.mail(q) || globalThis.SlimoDeedsUI?.mail(q) || globalThis.SlimoSecretsUI?.receive(q)) return true;
     if (q.t === 'gain') { bounty('hunt', q.kind); errandKill(); later(); return false; }
     if (q.t === 'chest') { count('chests'); later(); return false; } if (q.t === 'combo') { count('finishers'); bounty('combo'); later(); return false; }
     if (q.t === 'streak') { if (q.lost >= 25) toast('Streak over: ' + q.lost + ' hits.'); return true; }

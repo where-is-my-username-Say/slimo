@@ -1,3 +1,7 @@
+# Everything you did counts
+
+The Adventure log has a page for your deeds now, with eggs and titles that friends can see. Every boss you beat stands on the shelf in your yard, small, and you can ask it for another fight: as it was, angry, or furious.
+
 # Your slime has feelings
 
 It looks at what is interesting, gets angry at thieves, cheers when a boss falls, shivers in the snow, shakes off the rain, waves at friends, and falls asleep when you leave it alone. Also repaired: the secrets of the last version are kept in your save now.

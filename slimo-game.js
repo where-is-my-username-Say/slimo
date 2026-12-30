@@ -6038,7 +6038,7 @@ async function openPublicConnection() {
         players.set(p.id, {
           id: p.id, name: p.name.slice(0, 16), ranks, color: Number.isInteger(p.color) ? clamp(p.color, 0, 3) : 0,
           maxHp: Number.isFinite(p.maxHp) ? clamp(p.maxHp, 1, 1e6) : 100 + skillValue({ ranks }, 'colossus', 'hp'), level: Number.isInteger(p.level) ? clamp(p.level, 1, SlimoRealm.LEVELS) : 1, look: p.look && typeof p.look === 'object' ? p.look : null, gear: globalThis.SlimoGear?.cleanSet(p.gear) || {}, size: 1 + skillValue({ ranks }, 'colossus', 'size'),
-          wins: Number.isInteger(p.wins) ? Math.max(0, p.wins) : 0, hat:p.hat, accent:p.accent, owner:p.owner===true, royal:p.royal===true, pet:globalThis.SlimoLegend?.pets[p.pet]?p.pet:'', chick:Number.isInteger(p.chick)&&p.chick%10<5?clamp(p.chick,0,99):0, yard:typeof p.yard==='string'?p.yard.slice(0,40):'', duel:Number.isInteger(p.duel)?Math.max(0,p.duel):0
+          wins: Number.isInteger(p.wins) ? Math.max(0, p.wins) : 0, hat:p.hat, accent:p.accent, owner:p.owner===true, royal:p.royal===true, pet:globalThis.SlimoLegend?.pets[p.pet]?p.pet:'', chick:Number.isInteger(p.chick)&&p.chick%10<5?clamp(p.chick,0,99):0, title:Number.isInteger(p.title)?clamp(p.title,0,60):0, yard:typeof p.yard==='string'?p.yard.slice(0,40):'', duel:Number.isInteger(p.duel)?Math.max(0,p.duel):0
         });
       }
       for (const id of room.roster.keys()) {
@@ -6338,7 +6338,7 @@ function animatePublic(dt, time) {
         room.models.set(id, model);
         const label = document.createElement('span');
         label.className = 'rival-tag';
-        label.textContent = meta.name + (meta.level > 1 ? ' · Lv ' + meta.level : '');
+        label.textContent = meta.name + (globalThis.SlimoDeeds?.titleOf(meta.title) ? ' ' + SlimoDeeds.titleOf(meta.title) : '') + (meta.level > 1 ? ' · Lv ' + meta.level : '');
         $('playerLabels').append(label);
         room.labels.set(id, label);
       }
