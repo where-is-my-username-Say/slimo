@@ -123,6 +123,9 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-wares.js` - how the goods look that only the shops of the capital sell (which shop, name and price: `ONLY` in `slimo-solo.js`, food: `shop` in `slimo-bakery.js`; keepers: `SELL` in `slimo-farzone-ui.js`).
 - `slimo-fair.js` - snowball range, parcels, snowman, fireworks: rules and places; `slimo-fair-ui.js` - how they look and are played.
 - `slimo-farhand.js` holds the Arsenal, the skill page behind all the trees: weapons in your hand, strange arrows and what comes from above (`farhand.test.mjs`). `slimo-farhand-ui.js` draws the page, the weapons and every effect of it. (`slimo-arsenal.js` is something else: models of older swords.)
+- `slimo-farboss.js`: the bosses of the Farlands, rules only: where they stand, their health, their attacks, the shells of Domna. `farboss.test.mjs` tests it.
+- `slimo-farboss-moves.js`: how they move. Bodies: `sculpt/make-domna.mjs`.
+- `slimo-farboss-ui.js`: what their attacks look like, the breaking shell, the smoke, the song, and the casting yard around Domna.
 - `slimo-painted.js` - painted ground squares, made on the card at the start: snow, wood floor, tundra, rock, way, ice, cobbles.
 - `slimo-worldmap.js` - the picture of the map: `relief()` tells height and colour of any place, tiles, shaders, fog of war (`field`, `been`). `slimo-atlas.js` - its page: camera, names, marks, card.
 - `slimo-orbit.js` - space: the way round the globe, the lights over the places, coming down. `slimo-earth.js` the 48 empty places (rules, one recipe for all), `slimo-earth-view.js` how they look (ground, trees, far trees as pictures of themselves, animals).

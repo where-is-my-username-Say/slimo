@@ -1,0 +1,24 @@
+'use strict';
+// How the bosses of the Farlands move. Same rules as slimo-wilds-moves.js: a tells what somebody does right now, K moves the bones. What only she can do (which shell is out,
+// how open the door is, how far the press is up) is put into a by slimo-farboss-ui.js. Body: sculpt/make-domna.mjs. Loads after slimo-moves.js.
+(() => {
+  const { S, C, PI, clamp, mix, ease, blow } = globalThis.SlimoMoveKit, Q = [1, .76, .55], NONE = .012, part = (v, a, b) => ease(clamp((v - a) / (b - a), 0, 1));
+  const domna = (K, a) => {
+    const { t, g, p } = a, L = a.layer || 0, q = Q[L], w = ease(a.w), k = blow(a.hit), i = a.id, shed = a.shed || 0, spin = a.spin || 0, door = ease(clamp(a.door || 0, 0, 1)), pour = a.pour || 0, press = a.press || 0, br = S(t * 1.5 + i), tired = a.tired, quick = 1 + L * .5;
+    // Which of the three is there. While a shell breaks the old one is still there in two pieces, and the new one looks out.
+    for (let n = 0; n < 3; n++) { const old = n === L - 1 && shed > 0, on = n === L; if (!on && !old) { for (const b of ['lower', 'upper', 'eyes']) K.size(b + n, NONE); continue; } if (old) { const f = part(shed, .30, 1), up = clamp((shed - .30) / .70, 0, 1), shake = shed < .34 ? S(t * 70) * .03 * (shed / .34) : 0, gone = 1 - part(shed, .80, 1); K.move('upper' + n, shake, shed < .30 ? shed * .3 : .09 + 2.6 * up - 3.4 * up * up, -2.1 * f).rot('upper' + n, -2.5 * f, 0, .5 * f).size('upper' + n, Math.max(NONE, gone)); K.move('lower' + n, -shake, -.10 * f, 0).size('lower' + n, Math.max(NONE, (1 + .25 * f) * gone), Math.max(NONE, (1 - .75 * f) * gone), Math.max(NONE, (1 + .25 * f) * gone)); if (gone < .1) K.size('eyes' + n, NONE); } }
+    if (shed > 0) { const up = part(shed, .30, .72); K.size('lower' + L, mix(.90, 1, up)).size('upper' + L, mix(.90, 1, up)); }
+    // She rocks from one side to the other. With every knock on the ground the whole of her rings.
+    const rock = S(p) * g, thump = Math.abs(C(p)) * g, tilt = rock * .13 + S(t * .9 + i) * .012, lean = g * .07 + tired * .20 - w * .10 + k * .16 - a.hurt * .10 + door * -.05 + (spin ? .10 : 0), slam = press > 1 ? Math.exp(-(press - 1) * 5) : 0, lift = press > 0 && press <= 1 ? ease(press) : 0;
+    K.move('body', rock * .05 + (shed > 0 && shed < .34 ? S(t * 63) * .02 : 0), thump * .045 * q + lift * .05 - slam * .04, slam * .06).rot('body', lean + slam * .14 - lift * .10, spin ? spin : S(p * .5) * .06 * g, tilt + a.dizzy * S(t * 4) * .10).size('body', 1 + slam * .05 + br * .004, 1 - slam * .08 - thump * .01 + br * .006 + lift * .03, 1 + slam * .05 + br * .004);
+    // The upper half turns after you a little earlier than the lower one, and gapes when she is angry.
+    const gape = a.mad * .008 + w * .03 + (a.chimney || 0) * .05 * (1 + S(t * 26) * .4) + slam * .05; K.move('upper' + L, 0, gape + Math.max(0, S(t * 1.5 + i)) * .006, 0).rot('upper' + L, tired * .10 - w * .05 + a.hurt * S(t * 45) * .03, S(t * .55 + i) * .10 * (1 - g) * (1 - w) + (spin ? S(t * 3) * .1 : 0), 0);
+    { const b = (t * .23 + i * .37) % 1, shut = b < .03 ? .1 : tired > .5 ? .45 : 1; K.size('eyes' + L, 1 + w * .15 + a.mad * .1, shut * (1 + w * .4 + a.mad * .2), 1); }
+    if (!L || shed > 0 && L === 1) { K.rot('door', door * 1.75, 0, 0); const f = 1 + door * .6 + w * .25 + S(t * 11 + i) * .06 + S(t * 17) * .05; K.size('fire', 1 + (f - 1) * .4, f, 1 + (f - 1) * .5).move('fire', S(t * 9) * .008, 0, door * .05); for (let n = 0; n < 3; n++) { const c = (a.chimney || 0) * Math.max(0, S(t * 16 + n * 2.1)); K.size('pipe' + n, 1 + c * .14, 1 - c * .10 + br * .004, 1 + c * .14).rot('pipe' + n, S(t * 1.7 + n) * .012 + rock * .02, 0, -rock * .05); } }
+    // The arms. Smaller shells, the same arms, held closer.
+    const sw = C(p) * g * .22, near = 1 - q; for (const [s, e] of [['R', 1], ['L', -1]]) { K.move('arm' + s, -e * .86 * near, -1.40 * near, 0).size('arm' + s, mix(.70, 1, (q - .55) / .45)); if (spin) { K.rot('arm' + s, -.15, 0, e * .85).rot('fore' + s, .25, 0, e * .55); continue; } const R = e > 0;
+      const raise = R ? Math.max(w, lift) * -2.25 + (k + slam) * .15 + lift * -.1 : pour ? -S(clamp(pour, 0, 1) * PI) * 2.0 + part(pour, 0, .25) * .5 * (1 - part(pour, .25, .5)) : w * -.5, out = R ? Math.max(w, lift) * .15 : pour ? .25 : w * .3;
+      K.rot('arm' + s, raise + (R ? sw : -sw) + br * .02 + tired * .15 - (R ? (k * .75 + slam * .8) * 1.0 : 0), 0, e * (out + .02 + br * .012) - tilt * .6).rot('fore' + s, R ? Math.max(w, lift) * -.45 + (k + slam) * .25 : pour ? -.35 * S(clamp(pour, 0, 1) * PI) : 0, 0, 0); if (!R) K.rot('handL', -(raise + (R ? sw : -sw)) * .8 + (pour > .3 ? part(pour, .3, .55) * (1 - part(pour, .75, 1)) * 1.7 : 0), 0, S(t * 2 + i) * .04 + tilt * .5); }
+    { const e = pour > .45 && pour < .9 ? .45 : 1; K.size('melt', 1, e * (1 + S(t * 6) * .12), 1); } void quick; };
+  Object.assign(globalThis.SlimoMoves ||= {}, { domna });
+})();

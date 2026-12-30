@@ -1,3 +1,7 @@
+# The first boss of the Farlands
+
+Domna, Mother Furnace, waits beside the Uralis Ironworks. She is a walking furnace with another one inside, and another one inside that. Level 160, 60 million health. Look for the red skull on the map.
+
 # The Arsenal: guns, strange arrows and things from above
 
 Own the last skill of every tree and a new page opens in your skills. Hold a gun that grows into a rifle and a minigun, or a rocket launcher that breaks the tanks of the palace. Shoot arrows with plungers and balloons, drop a piano, burn the ground from orbit, or pull a piece out of the moon.
