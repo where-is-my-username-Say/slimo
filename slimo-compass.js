@@ -17,7 +17,7 @@ globalThis.SlimoCompass = (() => {
     const show = me.hp > 0 && mode === 'public' && !globalThis.SlimoCinema?.on; if (box.hidden === show) box.hidden = !show; if (!show || !size()) return; const now = performance.now(), v = view.yaw;
     if (now - questAt > 900) { questAt = now; quest = null; try { const q = globalThis.SlimoLand?.goalSpot?.(); if (q && Number.isFinite(q.x) && Number.isFinite(q.z)) quest = { x: q.x, z: q.z }; } catch {} }
     const list = []; if (quest && !(way && Math.hypot(way.x - quest.x, way.z - quest.z) < 30)) list.push(['quest', yawTo(me, quest), '#d9dfe1']); for (const f of globalThis.SlimoParty?.pins() || []) list.push(['friend', yawTo(me, f), f.calls ? '#ffd36a' : '#8fd8ff']);
-    const news = globalThis.SlimoHappenUI?.pin(); if (news) list.push(['way', yawTo(me, news), '#b7e07a']);
+    const news = globalThis.SlimoEggballUI?.pin() || globalThis.SlimoHappenUI?.pin(); if (news) list.push(['way', yawTo(me, news), '#b7e07a']);
     const boss = globalThis.SlimoLandView?.all().find(m => m.hp > 0 && m.flags & 8 && globalThis.SlimoRealm.kinds[m.kind]?.rank === 'boss' && Math.hypot(m.x - me.x, m.z - me.z) < 110); if (boss) list.push(['boss', yawTo(me, boss), '#ff6a55']); if (way) list.push(['way', yawTo(me, way), '#f5cf86']);
     const text = way ? way.name + ' · ' + far(way.d) : ''; if (label.textContent !== text) label.textContent = text; const key = v.toFixed(3) + list.map(q => q[0] + q[1].toFixed(2) + q[2]).join(); if (key === last) return; last = key;
     c.setTransform(ratio, 0, 0, ratio, 0, 0); c.clearRect(0, 0, w, h); const X = o => w / 2 + o / HALF * w / 2, edge = o => Math.max(0, Math.min(1, (1 - Math.abs(o) / HALF) * 4)), fz = Math.round(h * .52);

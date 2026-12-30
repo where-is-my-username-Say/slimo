@@ -1,3 +1,7 @@
+# Egg Ball
+
+There is a field outside the east gate now, with two goals and one giant egg. Slap it into the other goal: 1 on 1, 2 on 2 or 3 on 3, against townspeople or with friends. First to five wins eggs for your yard, and your first win gives Pip a cap.
+
 # Somebody was here before you
 
 There are secrets in the lands now, and none of them is on the map: hills that are hollow, camps that somebody left, six old things from far away, and a captain who hid his chest. Look around, read what you find, and bring a friend or run fast.

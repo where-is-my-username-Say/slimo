@@ -75,7 +75,7 @@ globalThis.SlimoHappen = (() => {
     };
   }
   // ------------------------------------------------------------ what Pip can wear. Bought from the merchant with eggs; two are hidden somewhere and never sold.
-  const HATS = { straw: { name: 'Straw hat', eggs: 4 }, bow: { name: 'Red bow', eggs: 4 }, wreath: { name: 'Flower wreath', eggs: 5 }, goggles: { name: 'Flying goggles', eggs: 9 }, top: { name: 'Top hat', eggs: 10 }, wizard: { name: 'Star hat', eggs: 15 }, crown: { name: 'Small crown', eggs: 30 }, acorn: { name: 'Acorn cap', found: true }, pirate: { name: 'Captain hat', found: true } }, hatIds = Object.keys(HATS), sold = hatIds.filter(k => HATS[k].eggs);
+  const HATS = { straw: { name: 'Straw hat', eggs: 4 }, bow: { name: 'Red bow', eggs: 4 }, wreath: { name: 'Flower wreath', eggs: 5 }, goggles: { name: 'Flying goggles', eggs: 9 }, top: { name: 'Top hat', eggs: 10 }, wizard: { name: 'Star hat', eggs: 15 }, crown: { name: 'Small crown', eggs: 30 }, acorn: { name: 'Acorn cap', found: true }, pirate: { name: 'Captain hat', found: true }, cap: { name: 'Egg Ball cap', found: true } }, hatIds = Object.keys(HATS), sold = hatIds.filter(k => HATS[k].eggs);
   // Three of them each time he comes, the same for everybody who stands there.
   const offer = id => { const l = [...sold], out = []; let s = (id * 48271 + 11) % 2147483647; while (out.length < 3) { s = s * 48271 % 2147483647; out.push(l.splice(s % l.length, 1)[0]); } return out; };
   const cleanHats = raw => ({ hats: hatIds.filter(k => Array.isArray(raw?.hats) && raw.hats.includes(k)), hat: Array.isArray(raw?.hats) && raw.hats.includes(raw.hat) && HATS[raw.hat] ? raw.hat : '' });

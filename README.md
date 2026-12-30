@@ -97,6 +97,7 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-chick.js`, `slimo-chick-ui.js`, `slimo-chick-moves.js` - Pip, the lost chick who walks with you: what is saved and how she thinks, pictures and finds, movement. Bodies: `sculpt/make-chick.mjs`.
 - `slimo-party.js`, `slimo-party.css` - friends: who is online, join, invite, who is with you in the world, call.
 - `slimo-compass.js` - the compass at the top. `slimo-see.js` - how see-through skills are.
+- `slimo-eggball.js`, `slimo-eggball-ui.js` - Egg Ball: the match with its physics and bots, the field, the score. Bodies: `sculpt/make-eggball.mjs`.
 - `slimo-finds.js`, `slimo-finds-ui.js`, `slimo-finds-moves.js` - secrets: hollow hills, left camps, old things, the captain's chest. Bodies: `sculpt/make-barrow.mjs`.
 - `slimo-happen.js`, `slimo-happen-ui.js`, `slimo-happen-moves.js` - things that happen in the world by themselves, the travelling merchant and hats for Pip. Bodies: `sculpt/make-happen.mjs`.
 - `slimo-coop.js`, `slimo-coop-ui.js`, `slimo-coop-moves.js` - your yard with coop, garden and trophies, and the twelve lost chickens. Bodies: `sculpt/make-coop.mjs`.

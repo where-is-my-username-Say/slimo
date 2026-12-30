@@ -37,7 +37,7 @@ globalThis.SlimoPlaysUI = (() => {
 
   // ------------------------------------------------------------ things that happen in the world
   function event(q, id) {
-    if (globalThis.SlimoHappenUI?.fx(q) || globalThis.SlimoFindsUI?.fx(q)) return true;
+    if (globalThis.SlimoHappenUI?.fx(q) || globalThis.SlimoFindsUI?.fx(q) || globalThis.SlimoEggballUI?.fx(q)) return true;
     const close = r => Math.hypot(q.x - me().x, q.z - me().z) < r, own = q.i === id, sound = k => { if (close(40)) playSound(k, q.x, q.z); };
     switch (q.type) {
       case 'campdone': particles(q.x, 1, q.z, 50, 0xffc45c, 5, 8, 1, 'drop'); shockRing(q.x, .1, q.z, .5, 6, 0xffc45c, .6, 1); sound('chestopen'); return true;

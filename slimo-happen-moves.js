@@ -4,7 +4,8 @@
 {
   const S = Math.sin, C = Math.cos, M = globalThis.SlimoMoves ||= {}, cl = v => Math.max(0, Math.min(1, v));
   // Rolls over the ground in the direction it moves (a.yaw), a.roll in radians, like a ball.
-  M['hap-egg'] = (K, a) => { const r = a.roll || 0, c = C(r), s = S(r), y = (a.yaw || 0) - (a.face || 0), cy = C(y), sy = S(y), X = cy, Z = -sy, k = 1 - c; K.o[K.id('ball')] = [c + X * X * k, -Z * s, X * Z * k, Z * s, c, -X * s, Z * X * k, X * s, c + Z * Z * k]; K.move('ball', 0, Math.sqrt((1.42 * c) ** 2 + (1.24 * s) ** 2) - 1.42, 0); };
+  M['ball-field'] = M['ball-ring'] = () => {};
+  M['hap-egg'] = (K, a) => { if (a.m) { K.o[K.id('ball')] = [...a.m]; K.move('ball', 0, Math.sqrt((1.42 * a.m[4]) ** 2 + 1.24 ** 2 * (1 - a.m[4] ** 2)) - 1.42, 0); return; } const r = a.roll || 0, c = C(r), s = S(r), y = (a.yaw || 0) - (a.face || 0), cy = C(y), sy = S(y), X = cy, Z = -sy, k = 1 - c; K.o[K.id('ball')] = [c + X * X * k, -Z * s, X * Z * k, Z * s, c, -X * s, Z * X * k, X * s, c + Z * Z * k]; K.move('ball', 0, Math.sqrt((1.42 * c) ** 2 + (1.24 * s) ** 2) - 1.42, 0); };
   M['hap-nest'] = () => {}; M['hap-peg'] = (K, a) => { K.rot('root', S(a.id * 7) * .10, 0, C(a.id * 5) * .12).rot('rag', 0, S(a.t * 3 + a.id) * .35, S(a.t * 4.4 + a.id * 2) * .12); }; M['hap-crate'] = (K, a) => { if (a.carry) K.rot('root', S(a.t * 9) * .05, 0, S(a.t * 7) * .05); };
   M['hap-cart'] = (K, a) => { const g = a.g || 0; K.rot('wheels', a.roll || 0, 0, 0).rot('front', (a.roll || 0) * 1.55, 0, 0).move('root', 0, Math.abs(S((a.roll || 0) * 2.3)) * .05 * g, 0).rot('root', S((a.roll || 0) * 1.7) * .02 * g, 0, S((a.roll || 0) * 1.3) * .035 * g).rot('load', S(a.t * 23) * .02 * g, 0, S(a.t * 19) * .02 * g).move('load', 0, Math.abs(S(a.t * 17)) * .03 * g, 0); };
   M['hap-wagon'] = (K, a) => { K.rot('cloth', S(a.t * 1.3) * .018, 0, 0); for (const [n, e] of [['lampR', 0], ['lampL', 1.4]]) K.rot(n, S(a.t * 1.1 + e) * .06, 0, S(a.t * 1.5 + e) * .07); };
