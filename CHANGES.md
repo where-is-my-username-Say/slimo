@@ -1,3 +1,7 @@
+# Your slime has feelings
+
+It looks at what is interesting, gets angry at thieves, cheers when a boss falls, shivers in the snow, shakes off the rain, waves at friends, and falls asleep when you leave it alone. Also repaired: the secrets of the last version are kept in your save now.
+
 # Egg Ball
 
 There is a field outside the east gate now, with two goals and one giant egg. Slap it into the other goal: 1 on 1, 2 on 2 or 3 on 3, against townspeople or with friends. First to five wins eggs for your yard, and your first win gives Pip a cap.

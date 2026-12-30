@@ -36,8 +36,8 @@ globalThis.SlimoActing = (() => {
 
   // ------------------------------------------------------------ standing about
   // Every few seconds something small. Which one depends only on the time and the slime, so it looks the same everywhere.
-  const ACTS = { look: 2.6, wiggle: 1.3, hop: 1.0, yawn: 2.4, stretch: 1.9, giggle: 1.1, spin: .95 }, IDLE = ['look', 'wiggle', 'look', 'yawn', 'hop', 'look', 'stretch'], EVERY = 5.5;
-  const rest = () => ({ y: 0, stretch: 1, pitch: 0, roll: 0, yaw: 0, arms: 0, look: 0, lids: 0, mouth: 0, spread: 0 });
+  const ACTS = { look: 2.6, wiggle: 1.3, hop: 1.0, yawn: 2.4, stretch: 1.9, giggle: 1.1, spin: .95, confused: 2.2, cheer: 1.9, angry: 1.7, shiver: 1.8, shake: 1.1, hot: 2.4, gasp: 1.1, hello: 1.8, proud: 2.0, sneeze: 1.5 }, IDLE = ['look', 'wiggle', 'look', 'yawn', 'hop', 'look', 'stretch'], EVERY = 5.5;
+  const rest = () => ({ y: 0, stretch: 1, pitch: 0, roll: 0, yaw: 0, arms: 0, look: 0, lids: 0, mouth: 0, spread: 0, wave: 0, brow: 0, wide: 0 }); // brow: 1 angry, -1 worried. wide: how far the eyes are open more than usual.
   // A body that was pushed swings back and comes to rest: size, seconds since the push, swings a second, how fast it calms.
   const ring = (size, age, hz = 2.6, calm = 6.5) => age < 0 || age > 2 ? 0 : size * Math.exp(-age * calm) * Math.cos(age * hz * TAU);
   function act(name, t) {
@@ -49,6 +49,17 @@ globalThis.SlimoActing = (() => {
     else if (name === 'stretch') { const lean = Math.sin(u * TAU) * soft; p.roll = lean * .2; p.stretch = 1 + .12 * bell(u, .05, .95); p.arms = .65 * soft; p.lids = .5 * soft; }
     else if (name === 'giggle') { const shake = Math.sin(t * 26) * soft; p.y = Math.abs(shake) * .1; p.stretch = 1 + shake * .09; p.roll = Math.sin(t * 13) * .08 * soft; p.lids = soft; p.mouth = .55 * soft; p.arms = .35 * soft; }
     else if (name === 'spin') { p.yaw = TAU * ease(u, .12, .84); p.y = Math.sin(part(u, .12, .84) * Math.PI) * .6; p.stretch = 1 - .2 * bell(u, 0, .2) + .1 * bell(u, .15, .7) - .2 * bell(u, .82, 1); p.arms = bell(u, .1, .9); p.spread = .3 * bell(u, 0, .2) - .22 * bell(u, .15, .8) + .34 * bell(u, .82, 1); }
+    // What it feels: slimo-soul.js says when.
+    else if (name === 'confused') { const side = ease(u, .05, .2) * (1 - ease(u, .42, .55)) - ease(u, .42, .55) * (1 - ease(u, .84, .97)); p.roll = side * .24; p.look = -side * .7; p.brow = -.55 * soft; p.wide = .3 * soft; p.stretch = 1 + .05 * soft; p.lids = bell(u, .44, .54) * .9; }
+    else if (name === 'cheer') { const j = u * 3 % 1, up = u < .97 ? Math.sin(j * Math.PI) : 0; p.y = up * .62 * soft; p.stretch = 1 + (.20 * up - .16 * (1 - up)) * soft; p.arms = (.7 + .5 * up) * soft; p.wave = Math.sin(t * 22) * .25 * soft; p.mouth = .85 * soft; p.lids = .35 * up * soft; p.spread = (.24 * (1 - up) - .14 * up) * soft; p.roll = Math.sin(u * 9.4) * .07 * soft; }
+    else if (name === 'angry') { const stamp = Math.max(0, Math.sin(t * 13)); p.brow = soft; p.pitch = .13 * soft; p.y = stamp * .10 * soft; p.stretch = 1 - (.10 - .07 * stamp) * soft; p.spread = (.20 - .12 * stamp) * soft; p.arms = -.2 * soft; p.lids = .22 * soft; p.roll = Math.sin(t * 6.5) * .06 * soft; }
+    else if (name === 'shiver') { const s = Math.sin(t * 58) * soft; p.roll = s * .035; p.yaw = Math.sin(t * 47) * .03 * soft; p.stretch = 1 - .12 * soft; p.arms = -.28 * soft; p.spread = -.10 * soft; p.brow = -.7 * soft; p.lids = .3 * soft; p.mouth = (.18 + .10 * Math.sin(t * 40)) * soft; }
+    else if (name === 'shake') { const s = Math.sin(t * 34) * soft; p.yaw = s * .55; p.roll = Math.sin(t * 34 + .8) * .12 * soft; p.lids = soft; p.stretch = 1 - .06 * soft; p.arms = .5 * soft; p.spread = .16 * soft; }
+    else if (name === 'hot') { const pant = Math.sin(t * 15) * soft; p.mouth = (.62 + .22 * pant) * soft; p.stretch = 1 - (.13 + .025 * pant) * soft; p.spread = .24 * soft; p.lids = .45 * soft; p.brow = -.6 * soft; p.wave = Math.sin(t * 11) * .35 * soft; p.arms = .25 * soft; }
+    else if (name === 'gasp') { const k = ease(u, 0, .12) * (1 - ease(u, .7, 1)); p.stretch = 1 + .22 * k - .10 * bell(u, 0, .16); p.wide = k; p.brow = -.8 * k; p.mouth = .8 * k; p.arms = .45 * k; p.y = .22 * bell(u, .04, .34); p.pitch = -.12 * k; }
+    else if (name === 'hello') { p.wave = (.75 + Math.sin(t * 17) * .3) * soft; p.arms = .15 * soft; p.roll = -.12 * soft; p.y = Math.abs(Math.sin(t * 8.5)) * .10 * soft; p.mouth = .4 * bell(u, .05, .7); p.stretch = 1 + .05 * soft; }
+    else if (name === 'proud') { p.stretch = 1 + .13 * soft; p.pitch = -.16 * soft; p.lids = .75 * soft; p.arms = -.12 * soft; p.spread = .06 * soft; p.roll = Math.sin(t * 3.4) * .05 * soft; }
+    else if (name === 'sneeze') { const draw = ease(u, 0, .58) * (1 - ease(u, .58, .64)), out = bell(u, .58, .92); p.stretch = 1 + .16 * draw - .24 * out; p.pitch = -.20 * draw + .34 * out; p.lids = Math.max(draw, out); p.mouth = .35 * draw + out; p.spread = .3 * out; p.arms = .4 * draw; }
     return p;
   }
   // still: seconds since it last did anything.
@@ -69,7 +80,7 @@ globalThis.SlimoActing = (() => {
   // ------------------------------------------------------------ all of it together, for one slime
   // m keeps the memory between frames, p is where it is and what it does. calm: reduced motion.
   function body(m, p, dt, time, seed, calm, posed) {
-    const a = m.acting ||= { phase: 0, bob: 0, still: 0, flip: false, was: 0, name: '', at: 0, spin: 0, land: -9, hard: 0, took: -9, dashed: false, ball: 0 }, flat = Math.hypot(p.vx || 0, p.vz || 0), dash = p.dashTime > 0, busy = !!p.attack || p.stun > .03 || dash || p.air > .02 || !!p.emote, speed = clamp(flat / 7.5, 0, 1.25), out = { ...rest(), wave: 0, rollAngle: 0, ball: 0, swing: 0 }, classic = globalThis.SlimoOldWalk === true;
+    const a = m.acting ||= { phase: 0, bob: 0, still: 0, flip: false, was: 0, name: '', at: 0, spin: 0, land: -9, hard: 0, took: -9, dashed: false, ball: 0 }, flat = Math.hypot(p.vx || 0, p.vz || 0), dash = p.dashTime > 0, busy = !!p.attack || p.stun > .03 || dash || p.air > .02 || !!p.emote, speed = clamp(flat / 7.5, 0, 1.25), out = { ...rest(), rollAngle: 0, ball: 0, swing: 0 }, classic = globalThis.SlimoOldWalk === true;
     if (posed) { Object.assign(out, hold(posed, time)); if (calm) out.y = Math.min(out.y, .4); return out; }
     // In a boat it sits. However you steer, it keeps its seat: it breathes, looks into the bend, leans against it and holds on when it goes fast.
     if (m.perch?.seat) { const near = 1 - Math.exp(-dt * 6), s = m.perch, bend = clamp((s.spin || 0) / 2.4, -1, 1); a.sway = (a.sway || 0) + (bend - (a.sway || 0)) * near; a.fast = (a.fast || 0) + ((s.go || 0) - (a.fast || 0)) * near; a.bob = a.go = a.still = 0; a.flip = false; a.spin = 0; a.ball = 0; a.was = 0; const swell = Math.sin(time * 1.7 + seed); return Object.assign(out, { stretch: .95 + (calm ? 0 : swell * .016) - .03 * a.fast, spread: .03 + .05 * a.fast, roll: (calm ? .5 : 1) * a.sway * .13, pitch: .07 * a.fast, look: a.sway * .9, arms: .22 + .16 * a.fast, lids: calm ? 0 : bell((time * .23 + seed) % 1, .93, 1) }); }
@@ -85,7 +96,7 @@ globalThis.SlimoActing = (() => {
     }
     // Jumps.
     if (p.air > .02 && a.was <= .02) a.flip = speed > .55 && (p.vy || 0) > JUMP * .6 && !dash; if (!(p.air > .02) || p.airMove || p.suplexTime > 0 || p.attack || p.stun > 0) a.flip = false;
-    if (p.air > .02 && a.was <= .02) a.took = time; if (!(p.air > .02) && a.was > .02) { a.land = time; a.hard = clamp(-(a.fall || 0) / JUMP, .35, 1.1); } if (p.air > .02) a.fall = p.vy || 0; a.was = p.air || 0;
+    if (p.air > .02 && a.was <= .02) a.took = time; if (!(p.air > .02) && a.was > .02) { a.land = time; a.hard = clamp(-(a.fall || 0) / JUMP, .35, 1.75); } /* from high up it splashes flat */ if (p.air > .02) a.fall = p.vy || 0; a.was = p.air || 0;
     if (a.dashed && !dash) { a.land = time; a.hard = .55; } a.dashed = dash;
     if (!calm) { out.spread += ring(.46 * a.hard, time - a.land) - .24 * Math.exp(-Math.max(0, time - a.took) * 4.5) * (p.air > .02 ? 1 : 0); out.stretch *= 1 + .16 * Math.exp(-Math.max(0, time - a.took) * 6) * (p.air > .02 ? 1 : 0); }
     if (p.air > .02 && !p.airMove && !(p.suplexTime > 0) && !calm) { const f = air(p.vy); out.stretch *= f.stretch; out.arms += f.arms * (a.flip ? .3 : 1); if (a.flip) a.spin = somersault(p.vy); else out.pitch += f.pitch; }
@@ -97,8 +108,12 @@ globalThis.SlimoActing = (() => {
     if (dash && !calm) { const s = Math.sin(m.yaw || 0), c = Math.cos(m.yaw || 0), forward = p.vx * s + p.vz * c, side = p.vx * c - p.vz * s, r = roll(p.dashTime); out.stretch *= r.stretch; out.y += r.lift; out.rollAngle = 0; if (Math.abs(forward) >= Math.abs(side)) out.rollAngle = r.angle * (forward < 0 ? -1 : 1); else out.sideAngle = r.angle * (side > 0 ? -1 : 1); out.arms -= .3; }
     // Standing about, or something it was asked to do.
     if (a.name && (busy || speed > .06 || time - a.at > ACTS[a.name] || time < a.at)) a.name = '';
-    const q = calm ? null : a.name ? act(a.name, time - a.at) : idle(time, seed, a.still);
-    if (q) { out.y += q.y; out.stretch *= q.stretch; for (const key of ['pitch', 'roll', 'yaw', 'arms', 'look', 'lids', 'mouth', 'spread']) out[key] += q[key]; }
+    // Long after nobody touched it, it falls asleep, and wakes with a start. What it looks at, and its mood: slimo-soul.js.
+    const s = m.soul, tired = !calm && s && a.still > (s.awake || 45) ? clamp((a.still - (s.awake || 45)) / 2.5, 0, 1) : 0; if ((a.nap || 0) > .8 && !a.still && !calm && !busy && speed < .3) { a.name = 'gasp'; a.at = time; } a.nap = tired; if (tired) { out.stretch *= 1 - tired * (.17 - .035 * Math.sin(time * 1.6)); out.spread += tired * .20; out.lids = Math.max(out.lids, tired); out.roll += tired * .07; out.arms -= tired * .2; out.mouth += tired * Math.max(0, Math.sin(time * 1.6)) * .22; }
+    if (!calm && time - a.land < .5 && a.hard > 1.2) { const k = (a.hard - 1.2) / .55 * (1 - (time - a.land) / .5); out.lids = Math.max(out.lids, k * .9); out.mouth = Math.max(out.mouth, k * .7); out.stretch *= 1 - .22 * k * Math.exp(-(time - a.land) * 5); }
+    if (s && !tired) { const k = 1 - Math.exp(-dt * 7); a.gaze = (a.gaze || 0) + ((busy ? 0 : s.gaze || 0) - (a.gaze || 0)) * k; a.brow = (a.brow || 0) + ((s.brow || 0) - (a.brow || 0)) * k; out.look += a.gaze * (1 - Math.abs(out.look)); out.brow += a.brow; if (speed < .06 && !calm) out.yaw += a.gaze * .16; }
+    const q = calm || tired ? null : a.name ? act(a.name, time - a.at) : idle(time, seed, a.still);
+    if (q) { out.y += q.y; out.stretch *= q.stretch; for (const key of ['pitch', 'roll', 'yaw', 'arms', 'look', 'lids', 'mouth', 'spread', 'wave', 'brow', 'wide']) out[key] += q[key]; }
     return out;
   }
   function play(m, name, time) { if (!ACTS[name]) return false; const a = m.acting; if (!a) return false; a.name = name; a.at = time; return true; }

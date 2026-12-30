@@ -4,7 +4,7 @@
 globalThis.SlimoFindsUI = (() => {
   const A = globalThis.SlimoFinds, W = globalThis.SlimoWorld, MODEL = globalThis.SlimoModels, H = globalThis.SlimoHills, SAVE = globalThis.SlimoSave, COOP = globalThis.SlimoCoop; if (!A || !MODEL || !W.barrows?.length) return null;
   const S = Math.sin, C = Math.cos, PI = Math.PI, hyp = Math.hypot, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, me = () => state.p[0], hero = () => SAVE.get().world, calm = () => settings.reduced, few = () => settings.quality === 0, R2 = k => (rollFx() - .5) * k, scene = () => fighters[0].root.parent;
-  const mine = () => hero().finds ||= A.fresh(), keep = () => { SAVE.store(); globalThis.SlimoLand?.tellHero?.(); }, say = m => { if (publicRoom.ws?.readyState === 1) publicRoom.ws.send(JSON.stringify(m)); };
+  const mine = () => hero().hidden ||= A.fresh(), keep = () => { SAVE.store(); globalThis.SlimoLand?.tellHero?.(); }, say = m => { if (publicRoom.ws?.readyState === 1) publicRoom.ws.send(JSON.stringify(m)); };
   const draw = (kind, x, z, yaw, s, a = {}, y = 0) => { MODEL.want(kind); MODEL.draw(kind, { x, y: H.lift(x, z) + y, z, yaw, s, tall: 1, wide: 1 }, MODEL.calm({ t: worldTime, ...a }), { house: scene(), camera }); };
   const puff = (x, z, n, color, y = .3, wide = 1, up = 3) => { for (let i = 0; i < (few() || calm() ? n >> 1 : n); i++) particles(x + R2(wide), y + rollFx() * .4, z + R2(wide), 1, color, 2.4, up, .8, 'drop'); };
   const V = W.barrows.map(() => ({ open: 0, now: 0, a: 0, b: 0, eye: 0, laugh: 0, down: [0, 0], lit: [0, 0, 0] })), U = { V, falls: [], took: -1, hits: 0, shake: 0, snore: 0, seen: 0 }, KIND = ['bar-a', 'bar-b', 'bar-c'], relicAt = id => A.RELICS.findIndex(q => q.at === id);

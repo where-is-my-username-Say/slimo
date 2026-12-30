@@ -1978,12 +1978,12 @@ function animateFighter(m, p, i, dt, time) {
     const grimace = hurt || !!knock;
     for (const e of m.eyes) {
       const wince = knock ? (knock.rest ? .14 : .91) : hurt ? (e.side === side ? .28 : .79) : 1;
-      e.eye.scale.set(1 + (knock && !knock.rest ? .11 : puff * .05), wince * (blink < .115 && !grimace ? .14 + .86 * Math.abs(blink - .057) / .057 : 1 + flex * .14) * (knock ? 1 : 1 - act.lids * .88), 1);
+      e.eye.scale.set(1 + (knock && !knock.rest ? .11 : puff * .05), wince * (blink < .115 && !grimace ? .14 + .86 * Math.abs(blink - .057) / .057 : 1 + flex * .14) * (knock ? 1 : (1 - Math.min(1, act.lids) * .88) * (1 + (act.wide || 0) * .30)), 1);
       e.pupil.position.x = .018 + glance * .35 + (knock && !knock.rest ? Math.sin(time * 21 + e.side) * .056 : 0);
       e.pupil.position.y = knock && !knock.rest ? .043 : -.016 + pose * .045;
       e.pupil.scale.setScalar(knock && !knock.rest ? .63 : 1 - puff * .15);
-      e.brow.rotation.z = e.side * (grimace ? -.34 : isSlap || isNova ? .44 * (1 - settle) : puff * -.30);
-      e.brow.position.y = 1.43 + (knock && !knock.rest ? .075 : 0) + puff * .056;
+      e.brow.rotation.z = e.side * (grimace ? -.34 : isSlap || isNova ? .44 * (1 - settle) : puff * -.30 + clamp(act.brow || 0, -1, 1) * .42);
+      e.brow.position.y = 1.43 + (knock && !knock.rest ? .075 : 0) + puff * .056 + (knock ? 0 : (act.wide || 0) * .09 - Math.max(0, act.brow || 0) * .05 + Math.max(0, -(act.brow || 0)) * .035);
     }
     const agape = !knock && !p.attack && act.mouth > .12;
     m.smile.visible = !isSpit && !grimace && !isNova && !celebrating && !agape;
