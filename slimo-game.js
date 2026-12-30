@@ -1953,6 +1953,7 @@ function animateFighter(m, p, i, dt, time) {
     m.jelly.scale.set((1 + puff * .25) / Math.sqrt(stretch), stretch, (1 + puff * .17) / Math.sqrt(stretch));
     m.jelly.scale.multiplyScalar(physicalSize);
     m.jelly.rotation.set((knock ? 0 : act.pitch) - puff * .20 + recoil * (age < at + .09 ? .20 : -.16) + (isSlap ? pose * (heavy ? .30 : .17) : 0), pose * side * -.80 + (knock ? 0 : act.yaw), pose * side * -.23 + (knock ? 0 : act.roll));
+    const wound = i === 0 && !knock && globalThis.SlimoBigslapUI?.k || 0; if (wound) { const w = wound * (2 - wound), shake = wound >= 1 && !settings.reduced ? Math.sin(time * 41) * .018 : 0; m.jelly.rotation.y += w * .72 + shake; m.jelly.rotation.x -= w * .15; m.jelly.rotation.z += w * .13; m.jelly.position.z -= w * .16; m.jelly.scale.y *= 1 - w * .11; m.jelly.scale.x *= 1 + w * .06; m.jelly.scale.z *= 1 + w * .06; } // Winding up for a big slap.
     m.fill.userData.shape.value.set(knock ? 0 : clamp(act.spread + breath * 1.6 + puff * .34 - recoil * .22 + (isSlap ? anticipation * (1 - snap) * .14 + snap * (1 - settle) * (heavy ? .22 : .10) : 0) + flex * .2, -.4, .7), knock ? .55 : act.ball, knock ? 0 : pose * side * .20, knock ? 0 : -pose * .15 - recoil * -.12);
     if (!knock && (act.rollAngle || act.sideAngle)) { // Rolls turn round the middle of the body, not round the feet.
       const [up, along] = SlimoActing.pivot(act.rollAngle || act.sideAngle, .8 * stretch * physicalSize); m.jelly.position.y += up;
@@ -3763,6 +3764,7 @@ function repeatInput() {
   for (const name of ['slap']) {
     const key = name === 'slap' ? keys.has('j') : keys.has('e');
     if (p.airMove || p.air>.1 || (!key && !held.has(name)) || clock - lastRepeat[name] < .24 || p.attackTime > .095 || p.stun > .05 || p.dashTime > .08) continue;
+    if (globalThis.SlimoBigslapUI?.wait()) continue; // Nobody near: it winds up.
     trigger(name);
   }
 }

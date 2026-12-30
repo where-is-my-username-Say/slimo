@@ -15,7 +15,8 @@ globalThis.SlimoHints = (() => {
     { id: 'bag', wait: 1.5, at: () => '#landBag', side: 'down', text: () => touch() ? 'You found something to wear' : 'You found something to wear: I', when: c => c.first && c.calm && c.found, done: c => c.bag },
     { id: 'skill', wait: 1.5, at: () => '#landSkills', side: 'down', text: () => touch() ? 'You can learn a skill' : 'You can learn a skill: K', when: c => c.first && c.calm && c.points > 0, done: c => c.spent > 0 },
     { id: 'goal', wait: 9, at: () => '#landGoal', side: 'right', text: () => (touch() ? 'Tap' : 'Click') + ' your goal to see the way', when: c => c.first && c.calm && !c.trail && c.spot, done: c => c.asked },
-    { id: 'map', wait: 5, at: () => '#landMap', side: 'down', text: () => 'The map takes you to places you know', when: c => c.goals > 3 && c.calm && !c.town, done: c => c.map || c.shown > 7 }
+    { id: 'map', wait: 5, at: () => '#landMap', side: 'down', text: () => 'The map takes you to places you know', when: c => c.goals > 3 && c.calm && !c.town, done: c => c.map || c.shown > 7 },
+    { id: 'big', wait: 3, hold: 8, at: () => touch() ? '#aSlap' : '', side: 'up', text: () => touch() ? 'Hold Slap, then walk up to one' : 'Hold the slap, then walk up to one', when: c => c.kills > 8 && c.foe > 7 && c.foe < 30 && !c.town && !globalThis.SlimoFarhandUI?.armed, done: c => c.wound || c.shown > 7 }
   ];
   const S = { on: null, t: 0, up: 0, rest: 1, x: null, gone: 0, dashed: false, map: false, bag: false, asked: false, hurt: 99, hp: 1, look: 0, led: false, counts: {}, spot: false }, bits = () => save().totals.hints || 0, had = i => !!(bits() >> i & 1), learn = i => { if (had(i)) return; save().totals.hints = bits() | 1 << i; globalThis.SlimoSave.store(); };
   let box, ring; const seen = sel => { const e = sel ? document.querySelector(sel) : null; return e && e.offsetParent !== null ? e : null; };
@@ -28,7 +29,7 @@ globalThis.SlimoHints = (() => {
   }
   function look() {
     const h = hero(), p = state.p[0], view = globalThis.SlimoLandView, town = globalThis.SlimoWorld.inTown(p.x, p.z); let foe = 99; for (const m of view?.all?.() || []) if (m.hp > 0 && !(m.flags & 16)) foe = Math.min(foe, Math.hypot(m.tx - p.x, m.tz - p.z));
-    const goals = h.done || 0, max = globalThis.SlimoRealmNet?.room?.players?.get(1)?.maxHp || 100; return { town, foe, kills: h.kills || 0, goals, first: goals > 0, gone: S.gone, dashed: S.dashed, map: S.map, asked: S.asked, hurt: S.hurt, hp: p.hp / max, calm: foe > 16, points: R().points(h), spent: R().spent(h), found: h.bag.some(i => i.n), bag: S.bag, trail: !!globalThis.SlimoGuide.target, spot: S.spot, shown: 0 };
+    const goals = h.done || 0, max = globalThis.SlimoRealmNet?.room?.players?.get(1)?.maxHp || 100; return { town, foe, kills: h.kills || 0, goals, first: goals > 0, gone: S.gone, dashed: S.dashed, map: S.map, asked: S.asked, hurt: S.hurt, hp: p.hp / max, calm: foe > 16, points: R().points(h), spent: R().spent(h), found: h.bag.some(i => i.n), bag: S.bag, trail: !!globalThis.SlimoGuide.target, spot: S.spot, wound: globalThis.SlimoBigslapUI?.k > .9, shown: 0 };
   }
   function frame(dt) { if (globalThis.SlimoChase?.on) return;
     if (typeof mode === 'undefined' || mode !== 'public' || typeof settings === 'object' && settings.hints === false || bits() === (1 << TIPS.length) - 1) { hide(); return; } const h = hero(), p = state.p[0];

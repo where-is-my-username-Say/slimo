@@ -152,6 +152,7 @@ html body.in-land:has(.jet-hud:not([hidden])) #toast#toast{bottom:calc(env(safe-
   html .in-land #calloutText{font-size:16px!important;line-height:1.15!important}
   html .in-land #calloutDetail{font-size:11.5px!important;line-height:1.2!important;opacity:.86;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
   html .in-land #landZone{top:calc(max(8px,env(safe-area-inset-top)) + 44px)!important} html .in-land #zoneName{font-size:18px!important}
+  html body.in-land.touch:has(#landTarget:not([hidden])) #callout#callout,html body.in-land:has(#landTarget:not([hidden])) #callout#callout,html body.in-land:has(#landTarget:not([hidden])) #landZone#landZone{top:calc(max(8px,env(safe-area-inset-top)) + 82px)!important}
   html .jet-hud{font-size:12px!important;padding:4px 11px}
   html body.in-land:has(.jet-hud:not([hidden])) #toast#toast{bottom:calc(env(safe-area-inset-bottom) + 82px)!important}
   html .touch .jet-btn{left:calc(max(12px,env(safe-area-inset-left)) + 196px)!important} html .touch .hangar-btn{left:calc(max(12px,env(safe-area-inset-left)) + 292px)!important}

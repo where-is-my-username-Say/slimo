@@ -98,7 +98,7 @@ globalThis.SlimoChase = (() => {
   return Object.freeze({
     yard, begin, end, goal, want, extra, paint, sounds: env.sound, crumbs: env.burst, get on() { return !!Q && !Q.over; }, get state() { return Q; },
     tap(action) { if (F.F.free && G && !G.over) { if (action === 'slap') tapped = 1; return true; } return false; },
-    slap(action) { if (!Q && !extras.size || action !== 'slap' && action !== 'dash') return; const q = Q; setTimeout(() => { if (Q !== q) return; const p = pose(), aim = p.r ?? view.yaw; let n = 0; for (const f of q ? [q.field, ...extras] : extras) n += f.slap(p.x, p.z, aim, { reach: 2.9, hard: 11.5 }); if (n) { if (q) q.slaps += n; kickCamera(Math.min(.22, .08 + n * .02), .008); } }, 80); },
+    slap(action) { if (!Q && !extras.size || action !== 'slap' && action !== 'dash') return; const q = Q; setTimeout(() => { if (Q !== q) return; const p = pose(), aim = p.r ?? view.yaw; let n = 0; for (const f of q ? [q.field, ...extras] : extras) n += f.slap(p.x, p.z, aim, { reach: 2.9, hard: 11.5 * (1 + .8 * (globalThis.SlimoBigslapUI?.last || 0)) }); if (n) { if (q) q.slaps += n; kickCamera(Math.min(.22, .08 + n * .02), .008); } }, 80); },
     frame(dt) { if (!Q) return; if (F.on) return; run(Math.min(.05, dt)); }
   });
 })();

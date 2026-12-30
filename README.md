@@ -97,6 +97,7 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-chick.js`, `slimo-chick-ui.js`, `slimo-chick-moves.js` - Pip, the lost chick who walks with you: what is saved and how she thinks, pictures and finds, movement. Bodies: `sculpt/make-chick.mjs`.
 - `slimo-party.js`, `slimo-party.css` - friends: who is online, join, invite, who is with you in the world, call.
 - `slimo-compass.js` - the compass at the top. `slimo-see.js` - how see-through skills are.
+- `slimo-bigslap.js`, `slimo-bigslap-ui.js` - winding up for a big slap, the slap together, and what enemies are made of (sound of a hit).
 - `slimo-count.js` - counts how far people get, without names; `numbers.html` shows the sums to the owner.
 - `slimo-moments.js` - great moments as clips or pictures; `slimo-quiet.js` - the screen that rests, the clean screen and friends' health.
 - `slimo-deeds.js`, `slimo-deeds-ui.js` - the journal with deeds and titles, small bosses in the yard, and meeting a boss again.

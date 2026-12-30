@@ -1,3 +1,7 @@
+# The big slap
+
+Hold Slap while nobody is near: your slime winds up. Let go, or walk up to an enemy, and it lands much harder. Two friends who land a heavy slap on the same big enemy within a second hit once more together. Armour, stone and shells sound like what they are.
+
 # Counting without names
 
 The game counts how far people get in their first minutes, as sums only. No name, no account. You can switch it off in Options, under Game.
