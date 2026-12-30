@@ -126,6 +126,9 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-farboss.js`: the bosses of the Farlands, rules only: where they stand, their health, their attacks, the shells of Domna. `farboss.test.mjs` tests it.
 - `slimo-farboss-moves.js`: how they move. Bodies: `sculpt/make-domna.mjs`, `sculpt/make-vodyan.mjs`, `sculpt/make-leshak.mjs`.
 - `slimo-farboss-ui.js`: what their attacks look like, the breaking shell, the smoke, the song, and the casting yard around Domna and the frozen pond of Vodyan, the clearing of Leshak.
+- `slimo-zimovey.js`: the last boss, rules only: when he does what, where it hits, the three phases, flying. `zimovey.test.mjs` tests him.
+- `slimo-wyrm.js`: how the dragon moves: the key poses of all he does, weight, feet, tail, neck, wings. No picture, no page. Body: `sculpt/make-zimovey.mjs`.
+- `slimo-wyrm-ui.js`: what comes out of him (breath, ice, snow), his flight on the screen, his death, the field in front of the Frozen Crown and its spires.
 - `slimo-painted.js` - painted ground squares, made on the card at the start: snow, wood floor, tundra, rock, way, ice, cobbles.
 - `slimo-worldmap.js` - the picture of the map: `relief()` tells height and colour of any place, tiles, shaders, fog of war (`field`, `been`). `slimo-atlas.js` - its page: camera, names, marks, card.
 - `slimo-orbit.js` - space: the way round the globe, the lights over the places, coming down. `slimo-earth.js` the 48 empty places (rules, one recipe for all), `slimo-earth-view.js` how they look (ground, trees, far trees as pictures of themselves, animals).

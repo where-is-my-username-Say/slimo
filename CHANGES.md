@@ -1,3 +1,7 @@
+# The last boss: a dragon
+
+Zimovey, the Endless Winter, sleeps in front of the Frozen Crown. Fifty metres long, level 250, 300 million health, three phases. From level 200 the map takes you there. Do not stand under the shadow.
+
 # The third boss of the Farlands
 
 Leshak, Keeper of the Taiga, sleeps in an old clearing in the woods between Frostglen and the Ironworks. Level 150, 48 million health. He lets pines fall on you, and runs you down with his antlers. After that he is out of breath: hit him then.

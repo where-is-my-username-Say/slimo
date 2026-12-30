@@ -3584,7 +3584,7 @@ function aimCamera(dt, realDt) {
       view.slideX *= left; view.slideZ *= left;
       cameraSpot.x += view.slideX; cameraSpot.z += view.slideZ; cameraTarget.x += view.slideX; cameraTarget.z += view.slideZ;
     }
-    globalThis.SlimoFleetUI?.lens(cameraSpot, cameraTarget, realDt); globalThis.SlimoFishingUI?.lens(cameraSpot, cameraTarget, realDt); globalThis.SlimoGamesUI?.lens(cameraSpot, cameraTarget, realDt); globalThis.SlimoFairUI?.lens(cameraSpot, cameraTarget, realDt);
+    globalThis.SlimoFleetUI?.lens(cameraSpot, cameraTarget, realDt); globalThis.SlimoFishingUI?.lens(cameraSpot, cameraTarget, realDt); globalThis.SlimoGamesUI?.lens(cameraSpot, cameraTarget, realDt); globalThis.SlimoFairUI?.lens(cameraSpot, cameraTarget, realDt); globalThis.SlimoWyrmUI?.lens(cameraSpot, cameraTarget, realDt);
     fov += racing * 4.4 + view.fov;
     if (state.phase === 'countdown' && !settings.reduced) fov += smooth(1, 2.8, state.wait) * 4;
 

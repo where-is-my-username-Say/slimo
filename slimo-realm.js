@@ -187,7 +187,7 @@ globalThis.SlimoRealm = (() => {
       if (o.freeze) { if (m.rank === 'boss') m.slow = Math.max(m.slow, o.freeze); else { m.frozen = Math.max(m.frozen, o.freeze * hold); m.wind = 0; } }
       if (o.slow) m.slow = Math.max(m.slow, o.slow);
       if (!o.pal) p.lastHit = this.time; p.en = clamp(p.en + (o.basic ? 11 : 3), 0, 100);
-      this.say('mhit', m.x, m.z, { i: p.id, m: m.id, n, crit, heavy: !!o.heavy, ...(o.heavy && o.basic ? { chop: 1 } : {}), el: o.el || '', y: +(m.air + m.size * 1.5).toFixed(2) });
+      this.say('mhit', m.x, m.z, { i: p.id, m: m.id, n, crit, heavy: !!o.heavy, ...(o.heavy && o.basic ? { chop: 1 } : {}), el: o.el || '', y: +(m.air + Math.min(4.2, m.size) * 1.5).toFixed(2) });
       const wire = tree.static.levels[this.has(p, 'static') - 1]; if (wire && o.basic && m.hp > 0 && this.random() < wire.odds) this.after(.08, () => { if (this.alive(p) && m.hp > 0) { this.say('sky', m.x, m.z, { i: p.id }); this.blast(p, m.x, m.z, 2.4, wire.power, { push: 2, stun: .2, el: 'Storm' }); } });
       if (m.hp <= 0) this.slay(m, p); return n;
     }
@@ -448,7 +448,7 @@ globalThis.SlimoRealm = (() => {
       if ((this.suited || 0) <= this.time) { this.suited = this.time + 2; for (const m of this.monsters) if (m.hp > 0 && m.state === 'idle' && !m.summoned) this.suit(m); }
       for (const m of [...this.monsters]) {
         if (m.hp <= 0) { if (!m.summoned && this.time - m.deadAt > ranks[m.rank].back && !people.some(p => far(p, m.node) < 7)) { this.born(m); this.say('mborn', m.x, m.z, { m: m.id }); } continue; }
-        let close = Infinity; for (const p of people) close = Math.min(close, far(p, m)); if (close > 62 && !m.raid) { if (m.summoned) this.monsters = this.monsters.filter(o => o !== m); else if (m.state !== 'idle' || m.hp < m.maxHp) { const keep = m.deadAt; this.born(m); m.deadAt = keep; } continue; } // Nobody near: asleep and healed.
+        let close = Infinity; for (const p of people) close = Math.min(close, far(p, m)); if (close > (kinds[m.kind].vast || 62) && !m.raid) { if (m.summoned) this.monsters = this.monsters.filter(o => o !== m); else if (m.state !== 'idle' || m.hp < m.maxHp) { const keep = m.deadAt; this.born(m); m.deadAt = keep; } continue; } // Nobody near: asleep and healed.
         for (const k of ['stun', 'frozen', 'slow', 'flash']) if (m[k] > 0) m[k] = Math.max(0, m[k] - dt);
         m.x += m.kx * dt; m.z += m.kz * dt; const drag = Math.exp(-dt * 7); m.kx *= drag; m.kz *= drag; if (m.air > 0 || m.vy > 0) { m.vy -= 18 * dt; m.air = Math.max(0, m.air + m.vy * dt); if (!m.air) m.vy = 0; }
         if (m.frozen <= 0 && m.stun <= 0) this.act(m, dt, people); this.settle(m);
@@ -544,7 +544,7 @@ globalThis.SlimoRealm = (() => {
     view(p) {
       const near = o => Math.abs(o.x - p.x) < 64 && Math.abs(o.z - p.z) < 64, f = n => Math.round(n * 100) / 100;
       return { t: 'realm', time: f(this.time), b: this.chests.filter(c => c.back <= this.time && near(c)).map(c => c.id),
-        m: this.monsters.filter(m => m.hp > 0 && near(m)).map(m => [m.id, kindIds.indexOf(m.kind), m.tier, rankIds.indexOf(m.rank), f(m.x), f(m.z), f(m.r), shown(m), (m.wind > 0 ? 1 : 0) | (m.frozen > 0 ? 2 : 0) | (m.slow > 0 ? 4 : 0) | (m.state === 'chase' ? 8 : 0) | (m.state === 'return' ? 16 : 0) | (m.stun > 0 ? 32 : 0) | this.flags(m), f(m.air), m.maxHp]),
+        m: this.monsters.filter(m => m.hp > 0 && (near(m) || kinds[m.kind].vast > far(m, p))).map(m => [m.id, kindIds.indexOf(m.kind), m.tier, rankIds.indexOf(m.rank), f(m.x), f(m.z), f(m.r), shown(m), (m.wind > 0 ? 1 : 0) | (m.frozen > 0 ? 2 : 0) | (m.slow > 0 ? 4 : 0) | (m.state === 'chase' ? 8 : 0) | (m.state === 'return' ? 16 : 0) | (m.stun > 0 ? 32 : 0) | this.flags(m), f(m.air), m.maxHp]),
         s: this.shots.filter(near).map(q => [q.id, f(q.x), f(q.z), f(q.vx), f(q.vz), q.foe ? 1 : 0, q.look]), f: this.fields.filter(near).map(q => [q.id, q.kind, f(q.x), f(q.z), q.r, f(q.time - q.age)]),
         d: this.drops.filter(d => d.to === p.id && near(d)).map(d => [d.id, f(d.x), f(d.z), d.coins, ...(d.gear ? [d.gear.r, GEAR.baseIds.indexOf(d.gear.b)] : [])]), c: this.clones.filter(near).map(c => [c.id, f(c.x), f(c.z), f(c.r), c.owner, c.decoy ? 1 : c.bone ? 2 : c.twin ? 3 : 0]),
 u: [...this.players.values()].filter(q => q.joined && (q.beam || q.ward > 0 || q.mega > this.time || q.blades || q.storm > this.time) && near(q)).map(q => [q.id, q.beam ? 2 : 0, q.ward > 0 ? 1 : 0, f(q.aim || 0), q.mega > this.time ? 1 : 0, q.blades?.n || 0, q.storm > this.time ? 1 : 0]) };
@@ -560,7 +560,7 @@ u: [...this.players.values()].filter(q => q.joined && (q.beam || q.ward > 0 || q
     takeMail() { return this.mail.splice(0); }
   }
   const Whole = SEAS.extend(globalThis.SlimoBoss.extend(ASC.extend(STORY.extend(FIGHTS.extend(PLAYS.extend(SECRETS.extend(LEGEND.extend(BEASTS.extend(Realm, { kinds, ranks, tiers }), { tiers, ranks, kinds, roster, KINDS, GEAR, COMBO_WINDOW }), { tiers, roster, kinds }), { tiers, roster, kinds, KINDS }), { kinds }), { tiers }), { tree }), { kinds, ranks }), { kinds, ranks });
-  const Bossed = globalThis.SlimoFarboss ? globalThis.SlimoFarboss.extend(Whole) : Whole, Armed = FAR ? FAR.extend(Bossed, { tree }) : Bossed, Traded = globalThis.SlimoTrade ? globalThis.SlimoTrade.extend(Armed) : Armed, Sailed = globalThis.SlimoFleet && globalThis.SlimoTrade ? globalThis.SlimoFleet.extend(Traded) : Traded, Full = globalThis.SlimoSeafoes && Sailed !== Traded ? globalThis.SlimoSeafoes.extend(Sailed) : Sailed, Flown = globalThis.SlimoJet ? globalThis.SlimoJet.extend(Full) : Full; // Orders, the cart, and ships.
+  const Bossed = globalThis.SlimoFarboss ? (globalThis.SlimoZimovey?.extend || (b => b))(globalThis.SlimoFarboss.extend(Whole)) : Whole, Armed = FAR ? FAR.extend(Bossed, { tree }) : Bossed, Traded = globalThis.SlimoTrade ? globalThis.SlimoTrade.extend(Armed) : Armed, Sailed = globalThis.SlimoFleet && globalThis.SlimoTrade ? globalThis.SlimoFleet.extend(Traded) : Traded, Full = globalThis.SlimoSeafoes && Sailed !== Traded ? globalThis.SlimoSeafoes.extend(Sailed) : Sailed, Flown = globalThis.SlimoJet ? globalThis.SlimoJet.extend(Full) : Full; // Orders, the cart, and ships.
   const Gone0 = globalThis.SlimoFarzone ? globalThis.SlimoFarzone.extend(Flown) : Flown, Gone = globalThis.SlimoCitadel ? globalThis.SlimoCitadel.extend(Gone0) : Gone0;
   return Object.freeze({ EASY, young, SWARM, Realm: Gone, GROW, tree, treeIds, branches, ROW_NEEDS, MAX_RANK, skills, skillIds, combos, COMBO_WINDOW, kinds, kindIds, rankIds, ranks, tiers, roster, moves, KINDS, treats, TREAT_TIME, treatCost, relics, RELIC_MAX, relicCost, LEVELS, xpFor, cleanHero, gift, spent, points, blocked, comboWith, finalDamage });
 })();
