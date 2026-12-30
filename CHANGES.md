@@ -1,3 +1,7 @@
+# Weapon skills
+
+The Arsenal is three weapons now: Hand Cannon, Tank Breaker and the new Rail Gun. Each brings four skills of its own, and they lie on your buttons while you hold it. All of them hit far harder and look new. Points from skills that are gone are back. The weapon button moved to the top right.
+
 # The last boss: a dragon
 
 Zimovey, the Endless Winter, sleeps in front of the Frozen Crown. Fifty metres long, level 250, 300 million health, three phases. From level 200 the map takes you there. Do not stand under the shadow.

@@ -106,7 +106,7 @@ globalThis.SlimoRealm = (() => {
   };
   const BAKERY = globalThis.SlimoBakery, treats = BAKERY.food, taste = BAKERY.taste, TREAT_TIME = BAKERY.TIME, treatCost = level => BAKERY.cost('bun', level); // Food and drink: slimo-bakery.js.
   const RELIC_MAX = 5, relicCost = (id, owned) => Math.round(relics[id].cost * (owned + 1) ** 1.55 / 10) * 10, xpFor = level => Math.round(level <= 36 ? 52 * level ** 1.42 : 52 * 36 ** 1.42 + (level - 36) * 160 + Math.max(0, level - 120) * 440);
-  const age = { titan: 1, gale: 1, shadow: 1, winter: 1, wild: 1, tide: 1, legend: 2, guns: 3, bow: 3, orbit: 3 }, order = [...treeIds].sort((a, b) => (age[tree[a].branch] || 0) - (age[tree[b].branch] || 0) || tree[a].row - tree[b].row); // A tree comes after the two that open it.
+  const age = { titan: 1, gale: 1, shadow: 1, winter: 1, wild: 1, tide: 1, legend: 2, guns: 3, heavy: 3, rail: 3 }, order = [...treeIds].sort((a, b) => (age[tree[a].branch] || 0) - (age[tree[b].branch] || 0) || tree[a].row - tree[b].row); // A tree comes after the two that open it.
   const extra = hero => Math.floor(Math.min(30, hero.angler || 0) / 3) + Math.min(15, hero.friends || 0);
   function cleanHero(raw) {
     const level = Math.round(clamp(raw?.level, 1, LEVELS)), hero = { level, skills: {}, relics: {}, look: {}, gear: GEAR.cleanSet(raw?.gear, level) }; if (globalThis.SlimoJet?.owns(raw)) { hero.jet = true; hero.jk = globalThis.SlimoJet.cleanKit(raw.jk); if (raw.fl && globalThis.SlimoFarzone?.may(hero)) hero.fl = globalThis.SlimoFarzone.clean(raw.fl); } if (globalThis.SlimoTale) { const n = typeof raw?.tale === 'number' ? Math.floor(clamp(raw.tale, 0, 5)) : globalThis.SlimoTale.step(raw?.tale); if (n) hero.tale = n; } /* also when you have only just come in */ if (raw?.angler) hero.angler = Math.floor(clamp(raw.angler, 0, 30)); if (raw?.friends) hero.friends = Math.floor(clamp(raw.friends, 0, 15)); let left = level + extra(hero); const autos = AUTO?.clean(raw?.auto, level); if (autos) for (const [i, v] of autos.entries()) if (v !== null) { if (left < AUTO.COST) autos[i] = null; else left -= AUTO.COST; } // Fishing gives points too, and so does every island that is your friend: slimo-fishing.js, slimo-games.js.
@@ -319,11 +319,11 @@ globalThis.SlimoRealm = (() => {
     tickAuto(p) {
       if (this.time < (p.autoAt || 0)) return; p.autoAt = this.time + .1; if (!this.alive(p) || !this.active(p) || p.boat || p.waiting || p.leap || p.beam || p.dashTime > 0 || W.inTown(p.x, p.z)) { p.autoFrom = 0; return; }
       const foes = this.near(p.x, p.z, 16).filter(m => m.hp > 0 && m.state !== 'return' && (m.state === 'chase' || m.hitBy?.has(p.id))).sort((a, b) => far(a, p) - far(b, p)), m = foes[0]; if (!m) { p.autoFrom = 0; return; } const d = far(m, p);
-      const key = AUTO.next(p.hero.auto, id => (p.cool[id] || 0) <= this.time && d <= Math.max(skills[id].range || 0, 5.5) + (m.size || 1) * .5); if (!key) { p.autoFrom = 0; return; } p.autoFrom ||= this.time; if (p.attack && this.time - p.autoFrom < .7) return;
+      const key = AUTO.next(p.hero.auto, id => !FAR?.refuse(p, id, tree) && (p.cool[id] || 0) <= this.time && d <= Math.max(skills[id].range || 0, 5.5) + (m.size || 1) * .5); if (!key) { p.autoFrom = 0; return; } p.autoFrom ||= this.time; if (p.attack && this.time - p.autoFrom < .7) return;
       const r = this.castSkill(p, key, { x: m.x, z: m.z }); if (r.ok) { p.autoFrom = 0; p.autoAt = this.time + .55; } else p.autoAt = this.time + .25;
     }
     castSkill(p, key, to) {
-      const it = skills[key], rank = p.hero.skills[key]; if (!it || !rank) return { ok: false, why: 'You have not learned that yet.' };
+      const it = skills[key], rank = p.hero.skills[key]; if (!it || !rank) return { ok: false, why: 'You have not learned that yet.' }; { const no = FAR?.refuse(p, key, tree); if (no) return { ok: false, why: no }; }
       if (!this.active(p) || p.stun > .05 || p.leap || p.beam || p.suplex) return { ok: false, why: '' };
       if ((p.cool[key] || 0) > this.time) return { ok: false, why: '' };
       const L = it.levels[rank - 1], aim = p.aim || 0, reach = it.range || 0; let tx = Number.isFinite(to?.x) ? to.x : p.x + Math.sin(aim) * reach * .7, tz = Number.isFinite(to?.z) ? to.z : p.z + Math.cos(aim) * reach * .7, d = Math.hypot(tx - p.x, tz - p.z);
