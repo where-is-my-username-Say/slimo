@@ -42,7 +42,7 @@ globalThis.SlimoWorld = (() => {
   // Which land a point belongs to. Only for looks: ground, grass, trees.
   const landAt = (px, pz) => ISLES.isleAt(px, pz, 30) || zones.reduce((a, b) => Math.hypot(b.x - px, b.z - pz) < Math.hypot(a.x - px, a.z - pz) ? b : a);
   const landmarks = [{ id: 'ring', name: 'Duel Ring', x: 0, z: 0, color: 0xffd28a }, ...zones.map(({ id, name, x, z, color }) => ({ id, name, x, z, color }))];
-  const ROAD_HALF = 2.4, cover = [], structures = [], rocks = [], trees = [], ponds = [], props = [], walls = [];
+  const solids = []; /* what players built in their yard */ const ROAD_HALF = 2.4, cover = [], structures = [], rocks = [], trees = [], ponds = [], props = [], walls = [];
   // Roads: corner points, rounded twice, then one point every 1.5 m.
   function trail(corners) { let p = corners; for (let k = 0; k < 2; k++) p = p.flatMap((a, i) => i === p.length - 1 ? [a] : i === 0 ? [a, mix(a, p[1], .75)] : [mix(a, p[i + 1], .25), ...(i === p.length - 2 ? [] : [mix(a, p[i + 1], .75)])]); const out = []; let left = 0; for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (; left < l; left += 1.5) out.push({ x: a[0] + (b[0] - a[0]) * left / l, z: a[1] + (b[1] - a[1]) * left / l }); left -= l; } return out; }
   const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -284,7 +284,7 @@ globalThis.SlimoWorld = (() => {
   for (const c of cover) for (let a = Math.floor((c.x - c.r) / 8); a <= Math.floor((c.x + c.r) / 8); a++) for (let b = Math.floor((c.z - c.r) / 8); b <= Math.floor((c.z + c.r) / 8); b++) { const k = key(a, b); if (!coverCells.has(k)) coverCells.set(k, []); coverCells.get(k).push(c); }
   // Solid things within reach of a point, without walking the whole list.
   const FZ = globalThis.SlimoFarzone, FARX = -9000; /* west of that line: slimo-farzone.js */
-  function coverNear(px, pz, reach = 8) { if (px < FARX) return FZ?.cover(px, pz, reach) || []; const found = new Set(); for (let a = Math.floor((px - reach) / 8); a <= Math.floor((px + reach) / 8); a++) for (let b = Math.floor((pz - reach) / 8); b <= Math.floor((pz + reach) / 8); b++) for (const c of coverCells.get(key(a, b)) || []) found.add(c); return [...found]; }
+  function coverNear(px, pz, reach = 8) { if (px < FARX) return FZ?.cover(px, pz, reach) || []; const found = new Set(); for (let a = Math.floor((px - reach) / 8); a <= Math.floor((px + reach) / 8); a++) for (let b = Math.floor((pz - reach) / 8); b <= Math.floor((pz + reach) / 8); b++) for (const c of coverCells.get(key(a, b)) || []) found.add(c); if (Math.abs(px - 91) < 24 && Math.abs(pz - 47) < 24) for (const c of solids) found.add(c); return [...found]; }
   // The dark castle stands on the last island, far out in the north-west: four round yards in a row with a gate before each. s runs
   // along the row, away from the shore where you land; t to its right. Walls are walls from both sides.
   let sea = null; const castle = (() => {
@@ -305,6 +305,7 @@ globalThis.SlimoWorld = (() => {
   })();
   // Nothing solid closer than that. Asked thousands of times while the world is made, so it makes no lists.
   function open(px, pz, clearance) {
+    if (solids.length && Math.abs(px - 91) < 13 && Math.abs(pz - 47) < 11) for (const c of solids) if (Math.hypot(c.x - px, c.z - pz) < c.r + clearance) return false;
     const reach = clearance + 1; for (let a = Math.floor((px - reach) / 8); a <= Math.floor((px + reach) / 8); a++) for (let b = Math.floor((pz - reach) / 8); b <= Math.floor((pz + reach) / 8); b++) { const l = coverCells.get(key(a, b)); if (l) for (const c of l) { const dx = c.x - px, dz = c.z - pz, r = c.r + clearance; if (dx * dx + dz * dz < r * r) return false; } }
     return true;
   }
@@ -568,9 +569,16 @@ globalThis.SlimoWorld = (() => {
     // Last: the solid parts of things a robot could walk into (slimo-firm.js). Whoever stands in one of them moves aside.
     const firm = globalThis.SlimoFirm || []; if (GIANT) { for (const [px, pz, r, height] of firm) add({ kind: 'firm', x: px, z: pz, r, height }); for (const l of [nodes, chests]) for (const n of l) { const c = l === nodes ? .9 : .5; if (coverNear(n.x, n.z, 5).some(o => o.kind === 'firm' && Math.hypot(o.x - n.x, o.z - n.z) < o.r + c)) Object.assign(n, nearestWalkable(n.x, n.z, 1.1)); } }
   }
+  // Your own yard, just outside the east wall: slimo-coop.js says what stands in it. The fence and the big things always stand there; what you put there
+  // yourself comes and goes, and fills solids. a goes right, b away from the gate.
+  const yard = { x: 91, z: 47, w: 11, d: 8.6, gate: 1.9, solids, at: (a, b) => ({ x: 91 + a, z: 47 + b }), near: (px, pz, pad = 0) => Math.abs(px - 91) < 11 + pad && Math.abs(pz - 47) < 8.6 + pad }; {
+    clearing(yard.x, yard.z, 14.5); const add = (a, b, r, height = 1.1) => { const o = { kind: 'yard', x: yard.x + a, z: yard.z + b, r, height }; cover.push(o); for (let i = Math.floor((o.x - o.r) / 8); i <= Math.floor((o.x + o.r) / 8); i++) for (let j = Math.floor((o.z - o.r) / 8); j <= Math.floor((o.z + o.r) / 8); j++) { const k = key(i, j); if (!coverCells.has(k)) coverCells.set(k, []); coverCells.get(k).push(o); } };
+    for (let a = -yard.w; a <= yard.w + .01; a += .55) { add(a, yard.d, .3); if (Math.abs(a) > yard.gate) add(a, -yard.d, .3); } for (let b = -yard.d; b <= yard.d + .01; b += .573) { add(-yard.w, b, .3); add(yard.w, b, .3); }
+    add(-6.9, 4.6, 1.75, 3.4); add(-5.6, 4.6, 1.75, 3.4); add(6.4, 4.4, 2.15, .5); for (const a of [-8.6, -5.4]) for (const d of [-.8, 0, .8]) add(a + d, -4.6, .62, .5); for (const a of [-1.5, -.5, .5, 1.5]) add(a, 7.5, .55, 1.6);
+  }
   // A few small ones live just outside the east gate, so the first fight is not a long walk away.
   { const q = zones.find(z => z.id === 'meadow'); for (const [kind, gx, gz] of [[2, 84, -19], [4, 90, -23], [5, 97, -27], [7, 100, -35], [2, 114, -7], [4, 117, 3]]) { const at = nearestWalkable(gx, gz, 1.5); if (!nodes.some(o => Math.hypot(o.x - at.x, o.z - at.z) < 5)) nodes.push({ id: nodes.length + 1, zone: q.id, tier: q.tier, rank: 'normal', kind, ...at, gate: true }); } }
-  return Object.freeze({ x, z, wide: 2 * x + 342, deep: 2 * z + 342, isles, stacks, shore, ways, wayAt, onWay, stops, posts, trade, boathouse, land: id => zones.find(q => q.id === id) || isles.find(q => q.id === id), sea: (sea ||= ISLES.join({ x, z, castle })), castle, ring, rocks, trees, cover, structures, landmarks, town, zones, zoneAt, wildAt, landAt, roads, spurs, roadDistance, shops, buildings, buildingAt, stands, houses, towers, gates, blocks, bridges, stream, lava, boards, fissures, ice, banks, npcs, props, lamps, ponds, walls, nodes, chests, totems, shrines, secrets, dens, checkpoints, plaza, home, inTown, coverNear, isPositionWalkable, nearestWalkable, grid: { width: GW, height: GH, at, kinds: { FREE, SOLID, WATER, ROAD, PLAZA, KEEP } }, spells, passives, stat, buildKeys, cleanBuild, insideRing, wallSegments,
+  return Object.freeze({ yard, x, z, wide: 2 * x + 342, deep: 2 * z + 342, isles, stacks, shore, ways, wayAt, onWay, stops, posts, trade, boathouse, land: id => zones.find(q => q.id === id) || isles.find(q => q.id === id), sea: (sea ||= ISLES.join({ x, z, castle })), castle, ring, rocks, trees, cover, structures, landmarks, town, zones, zoneAt, wildAt, landAt, roads, spurs, roadDistance, shops, buildings, buildingAt, stands, houses, towers, gates, blocks, bridges, stream, lava, boards, fissures, ice, banks, npcs, props, lamps, ponds, walls, nodes, chests, totems, shrines, secrets, dens, checkpoints, plaza, home, inTown, coverNear, isPositionWalkable, nearestWalkable, grid: { width: GW, height: GH, at, kinds: { FREE, SOLID, WATER, ROAD, PLAZA, KEEP } }, spells, passives, stat, buildKeys, cleanBuild, insideRing, wallSegments,
     starterBuild: Object.freeze({power:2,swift:2,colossus:1,guard:1,fire:1,frost:1}),
     spawn: Object.freeze({x: 0, z: 18.5}), protocol: 46, duelProtocol: 8, playerBytes: 40, buildPoints: 18 });
 })();

@@ -45,3 +45,9 @@ body:is(.shopping,.in-board,.in-talk,.in-film,.in-bag,.in-tree,.in-atlas,.jettin
 /* Big words of combos stand small under the compass, words at a hit stay small: the middle is for the fight. */
 html .in-land #comboBanner{top:calc(max(4px,env(safe-area-inset-top)) + 92px)!important;font-size:19px!important;text-shadow:0 1px 3px #000c,0 0 10px var(--c)!important}
 html .in-land .impact-word{font-size:19px!important}
+/* The page of the yard: slimo-coop-ui.js */
+.hen-dot{width:14px;height:17px;border-radius:50% 50% 46% 46%/58% 58% 42% 42%;border:2px solid #8f979b;flex:none;margin-right:4px}
+.shop-row select{min-height:44px;max-width:46%;border-radius:10px;padding:0 8px;background:#1f2528;color:#f5f4e6;border:1px solid #ffffff2e;font-size:14px}
+.shop-row.wide{flex-wrap:wrap}.shop-row.wide>div{flex:1 1 100%}.shop-row.wide button{flex:1;min-height:44px}
+
+html .in-land #callout,html .in-land #landZone{top:calc(max(4px,env(safe-area-inset-top)) + 86px)!important}

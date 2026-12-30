@@ -1,3 +1,7 @@
+# Your own yard
+
+Just outside the east gate, on the right, is your yard now. Twelve chickens fled into the world: find them, free them, and they live here and lay eggs, also while you are away. With eggs you build a windmill, a well, a garden and more. Every boss you beat puts a cup on your board.
+
 # Friends
 
 See which friends are online and where, and join or invite them with one tap. In the world a small list shows everybody's health, distance and direction. Tap a name for a trail, or call everybody to you. Friends are on the map too. The middle of the screen is free now: a compass at the top shows your trail, quest, friends and the boss. In Settings you can make your skills almost see-through. With all four auto skills open, every skill you know is used by itself, and you switch off the ones you do not want.

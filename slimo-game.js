@@ -3725,7 +3725,7 @@ function trigger(action) {
   }
   if (mode === 'public' && globalThis.SlimoFleetUI?.deckAct?.(action)) return; // On the deck of your ship you jump and dodge there.
   inputCounts[action]++;
-  if (mode === 'public') globalThis.SlimoChase?.slap(action);
+  if (mode === 'public') { globalThis.SlimoChase?.slap(action); globalThis.SlimoCoopUI?.slap(action); }
   if (mode === 'public' && action !== 'dash') globalThis.SlimoLand?.swing();
   if (action === 'slap' || action === 'spit') lastRepeat[action] = clock;
   if (mode === 'guest') {
@@ -6036,7 +6036,7 @@ async function openPublicConnection() {
         players.set(p.id, {
           id: p.id, name: p.name.slice(0, 16), ranks, color: Number.isInteger(p.color) ? clamp(p.color, 0, 3) : 0,
           maxHp: Number.isFinite(p.maxHp) ? clamp(p.maxHp, 1, 1e6) : 100 + skillValue({ ranks }, 'colossus', 'hp'), level: Number.isInteger(p.level) ? clamp(p.level, 1, SlimoRealm.LEVELS) : 1, look: p.look && typeof p.look === 'object' ? p.look : null, gear: globalThis.SlimoGear?.cleanSet(p.gear) || {}, size: 1 + skillValue({ ranks }, 'colossus', 'size'),
-          wins: Number.isInteger(p.wins) ? Math.max(0, p.wins) : 0, hat:p.hat, accent:p.accent, owner:p.owner===true, royal:p.royal===true, pet:globalThis.SlimoLegend?.pets[p.pet]?p.pet:'', chick:Number.isInteger(p.chick)?clamp(p.chick,0,4):0, duel:Number.isInteger(p.duel)?Math.max(0,p.duel):0
+          wins: Number.isInteger(p.wins) ? Math.max(0, p.wins) : 0, hat:p.hat, accent:p.accent, owner:p.owner===true, royal:p.royal===true, pet:globalThis.SlimoLegend?.pets[p.pet]?p.pet:'', chick:Number.isInteger(p.chick)?clamp(p.chick,0,4):0, yard:typeof p.yard==='string'?p.yard.slice(0,40):'', duel:Number.isInteger(p.duel)?Math.max(0,p.duel):0
         });
       }
       for (const id of room.roster.keys()) {
