@@ -21,7 +21,7 @@
 .film-play #film{pointer-events:none} .film-play #film button{pointer-events:auto}
 .film-play #film::before,.film-play #film::after{height:0;transition:height .35s}
 .film-play #film p{bottom:auto;top:max(8%,28px)}
-.film-play:not(.film-slapped).slap-now #aSlap{animation:slapNow .7s ease-in-out infinite alternate}
+.film-play:not(.film-slapped).slap-now #aSlap,.last-slap #aSlap{animation:slapNow .7s ease-in-out infinite alternate}
 @keyframes slapNow{to{scale:1.13;filter:brightness(1.25)}}
 #chaseNote{position:absolute;left:max(14px,env(safe-area-inset-left));top:86px;display:flex;align-items:center;gap:10px;padding:8px 12px;background:#19211fd9;border-left:3px solid var(--gold,#e8bd5c);border-radius:4px;font-size:15px;pointer-events:auto}
 #chaseNote[hidden]{display:none} #chaseNote span{color:#ffd98a;font-weight:700;font-variant-numeric:tabular-nums} #chaseNote button{min-height:36px;padding:0 10px;font-size:13px} #chaseNote button[hidden]{display:none}

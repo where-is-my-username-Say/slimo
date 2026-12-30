@@ -55,6 +55,7 @@ globalThis.SlimoLand = (() => {
     if (q.t === 'sooner') { for (const c of Object.values(G.cool)) c.until -= q.s * 1000; return true; }
     if (q.t === 'cool') { G.cool[q.key] = { until: performance.now() + q.wait * 1000, wait: q.wait * 1000 }; return true; }
     if (q.t === 'chest') { goalStep('chest'); globalThis.SlimoTreasure?.chance('chest'); return true; } if (q.t === 'swarm') { goalStep('swarm'); return true; }
+    if (q.t === 'cheese') { toast('You found something good in the scrap. The machine is back in a minute and a half.'); playSound('victory'); return true; }
     if (q.t === 'farboss') { toast('Two rare pieces of gear are yours. ' + (globalThis.SlimoFarboss?.NAMES[q.k] || 'The boss') + ' comes back in a minute and a half.'); playSound('victory'); return true; }
     if (q.t === 'moved') { if (!q.ship) view.yaw = view.targetYaw = q.aim; G.place = ''; G.moved = performance.now(); closeShop(true); return true; }
     if (q.t === 'combo') { goalStep('combo'); save().totals.combos = (save().totals.combos || 0) + 1; return true; } if (q.t === 'nope') { toast(q.why); return true; } return false;

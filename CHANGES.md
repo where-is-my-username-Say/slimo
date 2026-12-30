@@ -1,3 +1,7 @@
+# The Cheese Machine
+
+A new boss outside the west gate, for about level 5. The thief stole half the market and built a rolling machine out of it, with a wheel of cheese as high as you. Slap it and it falls apart: first the parasol, then the pot, then a wheel. At the end it needs one last slap. The baker tells you about it when you reach level 4.
+
 # You play the beginning
 
 The first film lets you play now: walk through the yard and slap breakfast open for your chicken. Then a thief in a black cloak runs off with her, right through the city. Run after him! Stalls fall down, barrels roll at you, pots fly, and everything in your way can be slapped.
