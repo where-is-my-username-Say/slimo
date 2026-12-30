@@ -3732,7 +3732,7 @@ function trigger(action) {
     else predictAttack(action);
     tickNet(performance.now(), true);
   } else if (mode === 'public') {
-    predictPublicAttack(action);
+    if (action !== 'slap' || !globalThis.SlimoFarhandUI?.armed) predictPublicAttack(action);
     sendRoomInput(true);
   }
 }
@@ -5843,7 +5843,7 @@ function disconnectRoom() {
   $('fieldChat').hidden = $('fieldQuickChat').hidden = $('fieldMic').hidden = $('fieldEmotes').hidden = $('publicHint').hidden = true;
   closeQuickChat();
   $('aSpit').disabled = $('aNova').disabled = false;
-  setText($('slapActionLabel'), globalThis.SlimoFishingUI?.armed ? 'Cast' : globalThis.SlimoFleetUI?.fires ? 'Fire' : 'Slap');
+  setText($('slapActionLabel'), globalThis.SlimoFishingUI?.armed ? 'Cast' : globalThis.SlimoFleetUI?.fires ? 'Fire' : globalThis.SlimoFarhandUI?.armed ? 'Shoot' : 'Slap');
   $('publicHud').hidden = true;
   $('playerLabels').replaceChildren();
 }
@@ -6397,7 +6397,7 @@ function updateSocialControls() {
   $('aNova').disabled = disabled;
   $('aNova').title = disabled ? 'Nova works outside town' : '';
   $('aSpit').title = disabled ? 'Playful spit · no damage in town' : 'Spit';
-  setText($('slapActionLabel'), globalThis.SlimoFishingUI?.armed ? 'Cast' : globalThis.SlimoFleetUI?.fires ? 'Fire' : 'Slap');
+  setText($('slapActionLabel'), globalThis.SlimoFishingUI?.armed ? 'Cast' : globalThis.SlimoFleetUI?.fires ? 'Fire' : globalThis.SlimoFarhandUI?.armed ? 'Shoot' : 'Slap');
   $('aSlap').setAttribute('aria-label', disabled ? 'Playful slap' : 'Slap');
   $('publicHint').hidden = !joined;
   if (joined) {

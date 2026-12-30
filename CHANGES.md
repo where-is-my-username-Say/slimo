@@ -1,3 +1,7 @@
+# The Arsenal: guns, strange arrows and things from above
+
+Own the last skill of every tree and a new page opens in your skills. Hold a gun that grows into a rifle and a minigun, or a rocket launcher that breaks the tanks of the palace. Shoot arrows with plungers and balloons, drop a piano, burn the ground from orbit, or pull a piece out of the moon.
+
 # Space at a real pace, and travel to the Farlands
 
 Flying into space no longer throws you forward: you keep your pace and it grows slowly as you climb. On the map you can now travel to every place in the Farlands where you have been. The medals of the carnival were lost for some players after the games of the capital came; they are back.

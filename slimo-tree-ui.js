@@ -4,7 +4,7 @@
 // pinch it, and see the light run along the lines when you buy something. What may be learned and what it does: slimo-realm.js.
 // What the card at the side says: drawTree() in slimo-land.js, which calls draw() here. Loads before slimo-land.js.
 globalThis.SlimoTreeUI = (() => {
-  const R = globalThis.SlimoRealm, ASC = globalThis.SlimoAscend, TAU = Math.PI * 2, S = Math.sin, C = Math.cos, rad = a => a * Math.PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, f) => a + (b - a) * f, ease = v => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); }, hex = n => '#' + n.toString(16).padStart(6, '0'), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const R = { ...globalThis.SlimoRealm, treeIds: globalThis.SlimoRealm.treeIds.filter(id => !globalThis.SlimoFarhand?.branches[globalThis.SlimoRealm.tree[id].branch]) /* the page behind this one is drawn by slimo-farhand-ui.js */ }, ASC = globalThis.SlimoAscend, TAU = Math.PI * 2, S = Math.sin, C = Math.cos, rad = a => a * Math.PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, f) => a + (b - a) * f, ease = v => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); }, hex = n => '#' + n.toString(16).padStart(6, '0'), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   // ------------------------------------------------------------ where everything lies. 0, 0 is you, up is up.
   // Each tree grows away from you in its own direction. Two of them meet at a gate, and behind the gate grows the tree they make together.
   // The last one hangs over your head: a big ring leads to it from both sides.
@@ -135,5 +135,5 @@ globalThis.SlimoTreeUI = (() => {
   function close() { on = false; fingers.clear(); cancelAnimationFrame(tick); sheet.width = sheet.height = 1; W = H = 0; frame.bg = null; /* gives the memory back */ }
   // Arrow keys jump to the next tile in that direction.
   function key(k) { const v = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[k]; if (!v || !D) return false; const s = spots[D.at] || spots.you; let best = null; for (const o of all) { if (o === s || o.kind === 'gate' || o.kind === 'you') continue; const dx = o.x - s.x, dy = o.y - s.y, f = dx * v[0] + dy * v[1], g = Math.abs(dx * v[1]) + Math.abs(dy * v[0]); if (f < 20) continue; const c = f + g * 1.9; if (!best || c < best.c) best = { o, c }; } if (best) { D.select(best.o.id); look(best.o); board.focus({ preventScroll: true }); } return true; }
-  return { draw, open, close, key, spots, links, look: id => look(spots[id]), get cam() { return cam; }, get on() { return on; } };
+  return { draw, open, close, key, spots, links, look: id => look(spots[id]), show: id => { if (spots[id]) { look(spots[id]); wakeUp(); } }, get cam() { return cam; }, get on() { return on; } };
 })();
