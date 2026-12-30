@@ -1,3 +1,7 @@
+# You play the beginning
+
+The first film lets you play now: walk through the yard and slap breakfast open for your chicken. Then a thief in a black cloak runs off with her, right through the city. Run after him! Stalls fall down, barrels roll at you, pots fly, and everything in your way can be slapped.
+
 # The front door
 
 The main menu tells you what the game is about, and your chicken walks beside you on the beach. Play with friends has its own button: send a link, your friend taps it and stands next to you. A shared link has a picture now.

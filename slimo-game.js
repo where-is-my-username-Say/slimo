@@ -3708,6 +3708,7 @@ function resetInputs() {
   stick.classList.remove('on');
 }
 function trigger(action) {
+  if (globalThis.SlimoChase?.tap(action)) return;
   if (!actions.includes(action) || mode === 'lobby' || state.phase !== 'fight' || !gameReady()) return;
   if (mode === 'public') {
     if (!publicRoom.id || state.p[0].hp <= 0) return;
@@ -3724,6 +3725,7 @@ function trigger(action) {
   }
   if (mode === 'public' && globalThis.SlimoFleetUI?.deckAct?.(action)) return; // On the deck of your ship you jump and dodge there.
   inputCounts[action]++;
+  if (mode === 'public') globalThis.SlimoChase?.slap(action);
   if (mode === 'public' && action !== 'dash') globalThis.SlimoLand?.swing();
   if (action === 'slap' || action === 'spit') lastRepeat[action] = clock;
   if (mode === 'guest') {

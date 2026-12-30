@@ -34,7 +34,8 @@
   }
   CIN.films.chicken = {
     long: 26 + DAWN, at: meadow, music: 'music-town', light: s0 => { const s = s0 - DAWN; return s < 0 ? { night: .22 * (1 - part(s0, 0, DAWN)), warm: .62 - .4 * part(s0, 2, DAWN) } : ({ night: part(s, 7, 9.4) * (1 - part(s, 16.8, 20) * .75) * .72, warm: s < 7 ? .22 : 0 }); },
-    play(t, s) { if (s < DAWN) return dawn(t, s); F.t -= DAWN; try { this.main(t, s - DAWN); } finally { F.t += DAWN; } },
+    start() { F.played = !globalThis.SlimoChase; globalThis.SlimoChase?.yard.begin(); }, stop() { globalThis.SlimoChase?.yard.end(); },
+    play(t, s, d) { if (s < DAWN) return dawn(t, s); if (!F.played) { trim(meadow.x, meadow.z, 8.5); yard(t, Y); if (!globalThis.SlimoChase.yard.play(t, Y, d, K)) { F.t = DAWN + .001; return; } F.played = true; s = F.t = DAWN + 3.81; } /* Here you play. */ if (s < DAWN + 21.2) globalThis.SlimoChase?.yard.after(Y, d); F.t -= DAWN; try { this.main(t, s - DAWN); } finally { F.t += DAWN; } },
     main(t, s) {
       trim(meadow.x, meadow.z, 8.5); const lord = (up, away = 0, o = {}) => { const x = 1 + away * 20, z = -18 - away * 24, y = -9 + up * 10.5 + away * 9; K.shadow(t, Y.x(x, z), y, Y.z(x, z), 0, 4.8, { raise: .25, rim: .9, sky: true, ...o }); for (let i = 0; i < 46; i++) { const a = i * 2.4 + s * .22; SH.puff(Y.x(x + Math.sin(a) * (7 + i % 5 * 2.6), z), Math.max(1, y + 2 + i % 7 * 2.5), Y.z(x, z - 1 + Math.cos(a) * 4), 4.2 + i % 4, .72 * up * (1 - away * .8), a, i, .32); } }, head = o => 1.70 * (o.stretch ?? 1) - .06;
       if (s < 3.8) { // A morning. One pecks, the other tries it too.

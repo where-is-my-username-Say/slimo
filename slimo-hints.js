@@ -30,7 +30,7 @@ globalThis.SlimoHints = (() => {
     const h = hero(), p = state.p[0], view = globalThis.SlimoLandView, town = globalThis.SlimoWorld.inTown(p.x, p.z); let foe = 99; for (const m of view?.all?.() || []) if (m.hp > 0 && !(m.flags & 16)) foe = Math.min(foe, Math.hypot(m.tx - p.x, m.tz - p.z));
     const goals = h.done || 0, max = globalThis.SlimoRealmNet?.room?.players?.get(1)?.maxHp || 100; return { town, foe, kills: h.kills || 0, goals, first: goals > 0, gone: S.gone, dashed: S.dashed, map: S.map, asked: S.asked, hurt: S.hurt, hp: p.hp / max, calm: foe > 16, points: R().points(h), spent: R().spent(h), found: h.bag.some(i => i.n), bag: S.bag, trail: !!globalThis.SlimoGuide.target, spot: S.spot, shown: 0 };
   }
-  function frame(dt) {
+  function frame(dt) { if (globalThis.SlimoChase?.on) return;
     if (typeof mode === 'undefined' || mode !== 'public' || typeof settings === 'object' && settings.hints === false || bits() === (1 << TIPS.length) - 1) { hide(); return; } const h = hero(), p = state.p[0];
     if (!bits() && (h.level > 3 || (h.done || 0) > 3)) { for (let i = 0; i < TIPS.length; i++) learn(i); return; } // Somebody who has played for a while knows all this.
     if (globalThis.SlimoBag?.open) S.bag = true; if (LAND().busy || activeOverlay || globalThis.SlimoCinema?.on || p.hp <= 0 || document.body.classList.contains('menu-open') || $('meadowMapPanel') && !$('meadowMapPanel').hidden) { if ($('meadowMapPanel') && !$('meadowMapPanel').hidden) S.map = true; if (S.on) { box.hidden = ring.hidden = true; } S.x = null; S.rest = Math.max(S.rest, .8); return; }
