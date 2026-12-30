@@ -2,7 +2,7 @@
 // How the bosses of the Farlands move. Same rules as slimo-wilds-moves.js: a tells what somebody does right now, K moves the bones. What only she can do (which shell is out,
 // how open the door is, how far the press is up) is put into a by slimo-farboss-ui.js. Body: sculpt/make-domna.mjs. Loads after slimo-moves.js.
 (() => {
-  const { S, C, PI, clamp, mix, ease, blow, three, hand, hopSquash } = globalThis.SlimoMoveKit, Q = [1, .76, .55], NONE = .012, part = (v, a, b) => ease(clamp((v - a) / (b - a), 0, 1));
+  const { S, C, PI, clamp, mix, ease, blow, three, hand, hopSquash, legs, body } = globalThis.SlimoMoveKit, Q = [1, .76, .55], NONE = .012, part = (v, a, b) => ease(clamp((v - a) / (b - a), 0, 1));
   const domna = (K, a) => {
     const { t, g, p } = a, L = a.layer || 0, q = Q[L], w = ease(a.w), k = blow(a.hit), i = a.id, shed = a.shed || 0, spin = a.spin || 0, door = ease(clamp(a.door || 0, 0, 1)), pour = a.pour || 0, press = a.press || 0, br = S(t * 1.5 + i), tired = a.tired, quick = 1 + L * .5;
     // Which of the three is there. While a shell breaks the old one is still there in two pieces, and the new one looks out.
@@ -31,5 +31,13 @@
     K.size('anchor', cast > .56 && cast < .97 ? .01 : 1);
     K.rot('beard', up * -.5 + late * .05 + g * h.land * .3 + k * .3 - gape * .5, 0, S(t * 1.2 + i) * .05).rot('beard1', up * -.4 + S(t * 1.4 + i - 2) * .08 - gape * .2, 0, S(t * 1.2 + i - 1) * .08); for (const [s, e] of [['R', 1], ['L', -1]]) for (let j = 0; j < 3; j++) K.rot('w' + s + j, S(t * 1.7 + i - j * .8) * .10 - up * .35 + h.land * .2, 0, e * (S(t * 1.3 + i - j * .7 + e) * .09 + up * .15));
     K.rot('boat', up * .07 - h.land * .05 + late * .008, 0, S(t * .9 + i) * .01).rot('mast', up * -.12 + h.land * .16 + S(t * 1.6 + i - .6) * .025 + w * -.08 + k * .14, 0, S(t * 1.1 + i) * .03).rot('lamp', -up * .4 + h.land * .35 + S(t * 2.3 + i) * .14, 0, S(t * 1.9 + i) * .16).size('lamp', 1 + (a.lamp || 0) * .35 * (1 + S(t * 22) * .2)); };
-  Object.assign(globalThis.SlimoMoves ||= {}, { domna, vodyan });
+  // Leshak walks like something that was a tree this morning: slowly, from the hips, and everything on top of him comes after.
+  const leshak = (K, a) => {
+    const { t, g, p } = a, w = ease(a.w), k = blow(a.hit), i = a.id, fell = a.fell || 0, lift = part(fell, 0, .55) * (1 - part(fell, .80, .98)), slam = part(fell, .80, .98) * (1 - part(fell, 1.35, 1.7)), plant = ease(a.plant || 0), shake = a.shake || 0, run = a.run || 0, back = run ? 1 - part(run, .35, .5) : 0, go = run ? part(run, .40, .55) * (1 - part(run, .9, 1)) : 0, low = plant * .22 + slam * .16 + go * .10 + w * .06, jit = shake * S(t * 31);
+    legs(K, { ...a, g: Math.max(g, go * .9), p: go ? t * 17 : p }, { step: .40, lift: .20, low, out: .5, stand: { R: [.05, 0, slam * -.05 + back * -.15 * (run ? 1 : 0), 0], L: [-.05, 0, .10 + slam * .15, 0] } });
+    body(K, a, { lean: .10 + plant * .85 - lift * .34 + slam * .72 - w * .20 + k * .50 + go * .62 - (run ? back * .18 : 0), run: .12, swing: .10, twist: jit * .16 + three(a, 0, -.35, .35), nod: plant * -.25 + go * .75 + (run ? back * .30 : 0) - shake * .25 });
+    if (jit) K.rot('chest', 0, jit * .10, jit * .06).rot('head', 0, jit * -.22, jit * .10);
+    const sw = S(p) * g * .26; for (const [s, e] of [['R', 1], ['L', -1]]) { const R = e > 0, rest = [e * (1.18 + S(t * 1.2 + i) * .012), .56 - low * .4, .30 + e * sw], to = plant > .01 ? [mix(rest[0], e * .62, plant), mix(rest[1], .20, plant), mix(rest[2], 1.10, plant)] : lift + slam > .01 ? [e * mix(1.0, .22, Math.max(lift, slam)), mix(mix(rest[1], 2.75, lift), .62, slam), mix(mix(rest[2], .10, lift), 1.55, slam)] : run ? [e * 1.05, mix(.62, .9, go), mix(rest[2], -.55, go)] : R ? three(a, rest, [1.35, 2.35, -.1], [.40, .45, 1.45]) : [rest[0], rest[1] + w * .15 + shake * .5, rest[2] + w * .1]; hand(K, s, to, [e, .1, -.5]); K.rot('hand' + s, plant * .4 - lift * .5, 0, 0); }
+    K.rot('jaw', .05 + Math.max(0, S(t * .9 + i)) * .05 + w * .35 + k * .3 + shake * .45 + lift * .4 + a.hurt * .4 + a.tired * .25, 0, 0); for (const [s, e] of [['R', 1], ['L', -1]]) K.rot('antler' + s, S(t * 1.1 + i - .6) * .012 + jit * .05, 0, jit * .05 * e); { const f = 1 + S(t * 2.1 + i) * .10 + S(t * 9 + i) * .04 + w * .5 + lift * .5 + plant * .6 + a.mad * .3 - a.tired * .35; K.size('heart', Math.min(1.35, f), f, Math.min(1.3, f)); } };
+  Object.assign(globalThis.SlimoMoves ||= {}, { domna, vodyan, leshak });
 })();

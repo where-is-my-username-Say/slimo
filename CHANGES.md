@@ -1,3 +1,7 @@
+# The third boss of the Farlands
+
+Leshak, Keeper of the Taiga, sleeps in an old clearing in the woods between Frostglen and the Ironworks. Level 150, 48 million health. He lets pines fall on you, and runs you down with his antlers. After that he is out of breath: hit him then.
+
 # A second boss in the Farlands
 
 Vodyan, Lord of the Marsh, sits on a frozen pond near Frostglen. Level 140, 38 million health. He throws his anchor, dives under the ice and comes up under your feet. Watch the crack.
