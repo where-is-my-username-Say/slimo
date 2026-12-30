@@ -4,7 +4,7 @@
 globalThis.SlimoFairUI = (() => {
   const X = globalThis.SlimoFair, K = globalThis.SlimoCapital, Z = globalThis.SlimoFarzone, V = globalThis.SlimoFarzoneView, Q = V?.kit; if (!X || !Q) return null;
   const { M, COL, lin, onion } = Q, T = THREE, S = Math.sin, C = Math.cos, PI = Math.PI, TAU = PI * 2, hyp = Math.hypot, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, num = n => Math.round(n).toLocaleString('en'), WHITE = lin(0xf6f5f0), SNOW = lin(0xeef2f5), DEEP = lin(0x27496e), WINE = lin(0x8c3038), WOOD = lin(0x8a6748);
-  const U = { st: '', g: null, men: [], parcel: null, show: 0, next: 0, ring: 0, card: 0 }, me = () => state.p[0], hero = () => globalThis.SlimoSave.get().world, here = () => { const p = me(); return [p.x - Z.OX, p.z - Z.OZ]; }, J = () => globalThis.SlimoJetUI, book = () => hero().fair = X.clean(hero().fair);
+  const U = { st: '', g: null, men: [], parcel: null, show: 0, next: 0, ring: 0, card: 0 }, me = () => state.p[0], hero = () => globalThis.SlimoSave.get().world, here = () => { const p = me(); return [p.x - Z.OX, p.z - Z.OZ]; }, J = () => globalThis.SlimoJetUI, book = () => hero().town = X.clean(hero().town);
 
   // ------------------------------------------------------------ what stands there
   const roof = (P, w, y0, y1, z0, z1, c) => { const n = Math.round(w / .9); for (let i = 0; i < n; i++) { const u = -w / 2 + i * w / n, v = u + w / n, q = i % 2 ? COL.trim : c; P.quad([u, y0, z1], [v, y0, z1], [v, y1, z0], [u, y1, z0], q, M.paint, .6); P.quad([v, y0 - .06, z1], [u, y0 - .06, z1], [u, y1 - .06, z0], [v, y1 - .06, z0], q, M.paint, 0); P.tri([u, y0, z1 + .02], [(u + v) / 2, y0 - .42, z1 + .02], [v, y0, z1 + .02], q, M.paint, 0); } };

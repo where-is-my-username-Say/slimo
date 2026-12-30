@@ -4,7 +4,7 @@
 // rest paints the globe, sets the lights and draws the dark card on the way down. Loads after slimo-earth-view.js.
 globalThis.SlimoOrbit = (() => {
   const E = globalThis.SlimoEarth, J = globalThis.SlimoJet; if (!E || !J) return null; const S = Math.sin, C = Math.cos, PI = Math.PI, hyp = Math.hypot, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = a => { const l = hyp(...a) || 1; return a.map(v => v / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], wrap = a => Math.atan2(S(a), C(a));
-  const R = 208333, UP = 9000, DOWN = 8700, RUSH = 26, HOME = [0, 1, 0], FAR = unit([-.1195, .99, -.0072]), REACH = .26;
+  const R = 208333, UP = 9000, DOWN = 8700, RUSH = 14, HOME = [0, 1, 0], FAR = unit([-.1195, .99, -.0072]), REACH = .26;
   // Where you are over the globe. U: straight up, E: the way of +x, N: the way of +z. on: you are out there. gone: how far the ground has moved under you.
   const G = { on: false, U: [0, 1, 0], E: [1, 0, 0], N: [0, 0, 1], gone: [0, 0], tip: 0, base: [0, 0], go: null, dark: 0 };
   const frameAt = dir => { const U = unit(dir), N = unit(Math.abs(U[2]) < .98 ? [-U[0] * U[2], -U[1] * U[2], 1 - U[2] * U[2]] : cross(U, [1, 0, 0])); return { U, N, E: cross(N, U).map(v => v) }; };
@@ -22,7 +22,7 @@ globalThis.SlimoOrbit = (() => {
   const near = (r, dt) => 1 - Math.exp(-r * dt);
   // One step of the flight, whoever asks for it (slimo-jet-ui.js). Down here it is that of slimo-jet.js, only told in the numbers of the place.
   function step(j, stick, dt, ground) {
-    if (G.go) return ''; if (G.on) { const x0 = j.x, z0 = j.z; j.x = j.z = 0; const say = J.step(j, { ...stick, shut: true, wide: true, west: false, top: undefined, low: undefined }, dt, () => -5000); let dx = j.x, dz = j.z; j.x = x0; j.z = z0; j.ga = j.a; j.gp = j.p; const h = cl((j.y - DOWN) / (J.TOP - DOWN)), k = RUSH * (.55 + h * .9); turn(G, dx * k, dz * k); G.gone[0] += dx * k; G.gone[1] += dz * k; if (j.y < DOWN) { const q = nearest(); if (q.n > -2 && q.a < REACH) { G.go = { n: q.n }; } else { j.y = DOWN; j.p = Math.max(j.p, .05); G.no = q.n === -2 ? 'storm' : 'sea'; } } return say; }
+    if (G.go) return ''; if (G.on) { const x0 = j.x, z0 = j.z; j.x = j.z = 0; const say = J.step(j, { ...stick, shut: true, wide: true, west: false, top: undefined, low: undefined }, dt, () => -5000); let dx = j.x, dz = j.z; j.x = x0; j.z = z0; j.ga = j.a; j.gp = j.p; const h = cl((j.y - DOWN) / (J.TOP - DOWN)), k = .3 + RUSH * h ** .9; /* starts with the pace you had below, so nothing jumps, and grows with the height: the ground never slides past faster than a tenth of its distance in a second */ turn(G, dx * k, dz * k); G.gone[0] += dx * k; G.gone[1] += dz * k; if (j.y < DOWN) { const q = nearest(); if (q.n > -2 && q.a < REACH) { G.go = { n: q.n }; } else { j.y = DOWN; j.p = Math.max(j.p, .05); G.no = q.n === -2 ? 'storm' : 'sea'; } } return say; }
     if (j.x < E.LINE) { const q = E.at(j.x, j.z) || E.PLACES[0]; j.x -= q.x; j.z -= q.z; const say = J.step(j, { ...stick, shut: true, west: false }, dt, (x, z) => ground(x + q.x, z + q.z)); j.x += q.x; j.z += q.z; if (j.y > UP && j.phase === 'fly') leave(j); return say; }
     const say = J.step(j, stick, dt, ground); if (j.y > UP && j.phase === 'fly' && j.x > -9000) leave(j); return say; }
 

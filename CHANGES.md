@@ -1,3 +1,7 @@
+# Space at a real pace, and travel to the Farlands
+
+Flying into space no longer throws you forward: you keep your pace and it grows slowly as you climb. On the map you can now travel to every place in the Farlands where you have been. The medals of the carnival were lost for some players after the games of the capital came; they are back.
+
 # A new way of walking
 
 Feet that stay where they stand, hips and shoulders that swing against each other, coats and hair that follow later. They lean when they start, stop and turn, and step aside before you run into them.
