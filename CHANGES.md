@@ -2,6 +2,10 @@
 
 When very many effects were on the screen at once, a picture could stutter. That is fixed.
 
+# Smoother big fights
+
+When very many effects were on the screen at once, a picture could stutter. That is fixed.
+
 # Weapon skills
 
 The Arsenal is three weapons now: Hand Cannon, Tank Breaker and the new Rail Gun. Each brings four skills of its own, and they lie on your buttons while you hold it. All of them hit far harder and look new. Points from skills that are gone are back. The weapon button moved to the top right.
