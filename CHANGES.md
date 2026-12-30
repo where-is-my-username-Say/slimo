@@ -1,3 +1,7 @@
+# 20 more skills made again
+
+New looks for Titan Fist, World Splitter, Living Wall, Golden Army, Hands From Below, Shadow Twin, Shadow Step, Ice Cage, Ice Slide, Hungry Flower, Biting Plants, Angry Bees, World Tree, Water Jet, Whirlpool, Shark Bite, Life Drain, Goo Shield, Rose Garden and Heart Nova. Ten of them hit harder too.
+
 # Skills made again
 
 The skills with the lowest ratings have new looks and hit harder: Meteor, Thunder God, Mountain Drop, Big Slap of Air, Wrecking Roll, Mega Slime, Eye of the Storm, Kraken Arms and more. Your slime's whole body now moves with every skill. Bombs from Call the Jets fall right on the enemies. New rifle and minigun shots.

@@ -124,6 +124,7 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-fair.js` - snowball range, parcels, snowman, fireworks: rules and places; `slimo-fair-ui.js` - how they look and are played.
 - `slimo-farhand.js` holds the Arsenal, the skill page behind all the trees: three weapons you hold, each with four skills that lie on your buttons while it is out (`farhand.test.mjs`). `slimo-farhand-ui.js` draws the weapons, the weapon button and the page. `slimo-farhand-fx.js` draws every weapon skill. `slimo-gunlight.js` is the light they are made of: beams, lightning, fire, rings and sparks in one draw call, and things made of golden light. (`slimo-arsenal.js` is something else: models of older swords.)
 - `slimo-skillshow.js` draws the looks of the older skills: meteors, lightning, tornadoes, the falling mountain, ice, tentacles, clocks and stars (`skillshow.test.mjs`).
+- `slimo-skillwild.js` draws the second half of them: the stone fist, golden knights, shadow hands, roses, the flower with jaws, the shark and the great tree.
 - `slimo-farboss.js`: the bosses of the Farlands, rules only: where they stand, their health, their attacks, the shells of Domna. `farboss.test.mjs` tests it.
 - `slimo-farboss-moves.js`: how they move. Bodies: `sculpt/make-domna.mjs`, `sculpt/make-vodyan.mjs`, `sculpt/make-leshak.mjs`.
 - `slimo-farboss-ui.js`: what their attacks look like, the breaking shell, the smoke, the song, and the casting yard around Domna and the frozen pond of Vodyan, the clearing of Leshak.
