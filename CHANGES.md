@@ -1,3 +1,7 @@
+# Goo Shield and Cutter
+
+Goo Shield is a shell of plates that fly in, lock round you and shoot out when it ends. Cutter is a thick beam that leaves walls of light and bursts in three rows.
+
 # 20 more skills made again
 
 New looks for Titan Fist, World Splitter, Living Wall, Golden Army, Hands From Below, Shadow Twin, Shadow Step, Ice Cage, Ice Slide, Hungry Flower, Biting Plants, Angry Bees, World Tree, Water Jet, Whirlpool, Shark Bite, Life Drain, Goo Shield, Rose Garden and Heart Nova. Ten of them hit harder too.
