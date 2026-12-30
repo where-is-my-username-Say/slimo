@@ -126,7 +126,8 @@ globalThis.SlimoSkillShow = (() => {
   const bump = (t, a, b) => t < a || t > b ? 0 : S((t - a) / (b - a) * PI), glide = (t, a, b) => ease((t - a) / (b - a));
   Object.assign(FX.MOVES, { mountain: [1.9, t => [1 - bump(t, 0, .16) * .3 + bump(t, .12, 1.2) * .3, 0, -bump(t, 0, .4) * .3, glide(t, .15, 1.15) * TAU * 2, 0, 1]], tempest: [1.1, t => [1 + bump(t, 0, .9) * .3, 0, -bump(t, 0, 1) * .5, 0, S(t * 50) * .05 * bump(t, 0, 1), 1]], gust: [.7, t => [1 - bump(t, .04, .45) * .2, 0, -bump(t, 0, .14) * .35 + bump(t, .1, .5) * .5, bump(t, 0, .13) * 1.2 - bump(t, .1, .6) * 1.7, 0, 1 + bump(t, .1, .4) * .2]] });
   // The heavy things are built while nobody needs them.
-  setTimeout(() => { try { cracks(); for (const f of [rock, peak]) { const m = f(); if (m) m.visible = false; } } catch {} }, 9000);
+  setTimeout(() => { try { cracks(); for (const f of [rock, peak]) { const m = globalThis.SlimoSee ? globalThis.SlimoSee.run(f) : f(); if (m) m.visible = false; } } catch {} }, 9000);
   const KIT = { K, L, FX, borrow, pool, mold, stone, bumpy, at, M4, crystal, twist, later, ice: q => Z.ice.push(q), modelOf, glow, heard, shake, snd, tintOf };
-  return { Z, KIT, event, hold, pose, draw, light, reset, strike, link, get busy() { return globalThis.SlimoSkillWild?.busy || Z.on.size + Z.gales.size > 0 || ['rocks', 'peaks', 'palms', 'ice', 'ropes', 'clocks', 'krakens', 'stars', 'timers', 'light'].some(k => Z[k].length > 0); } };
+  const W9 = f => globalThis.SlimoSee?.wrap(f) || f;
+  return { Z, KIT, event: W9(event), hold: W9(hold), pose, draw: W9(draw), light, reset, strike, link, get busy() { return globalThis.SlimoSkillWild?.busy || Z.on.size + Z.gales.size > 0 || ['rocks', 'peaks', 'palms', 'ice', 'ropes', 'clocks', 'krakens', 'stars', 'timers', 'light'].some(k => Z[k].length > 0); } };
 })();

@@ -95,6 +95,8 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-gfx.js` - every graphics setting and what Auto means.
 - `slimo-cheese.js`, `slimo-cheese-ui.js`, `slimo-cheese-moves.js` - the Cheese Machine, first big boss: rules, pictures, movement. Body: `sculpt/make-cheese.mjs`.
 - `slimo-chick.js`, `slimo-chick-ui.js`, `slimo-chick-moves.js` - Pip, the lost chick who walks with you: what is saved and how she thinks, pictures and finds, movement. Bodies: `sculpt/make-chick.mjs`.
+- `slimo-party.js`, `slimo-party.css` - friends: who is online, join, invite, who is with you in the world, call.
+- `slimo-compass.js` - the compass at the top. `slimo-see.js` - how see-through skills are.
 - `slimo-chase.js` - the beginning you play: the yard inside the first film, the thief and his chase through the city, the drawing of loose things. `slimo-smash.js` - how loose things fall, roll and break (rules, no browser needed). Bodies: `sculpt/make-chase.mjs`.
 - `slimo-front.js`, `slimo-front.css` - the main menu, your chicken on the beach behind it, invitations by link (`#w=CODE`). `share.jpg` is the picture of the link.
 - `slimo-day.js` - the hours of a day: colours of sky, light and clouds, where sun and moon stand.

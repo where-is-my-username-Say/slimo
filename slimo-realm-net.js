@@ -28,7 +28,7 @@ globalThis.SlimoRealmNet = (() => {
       const p = { id, post, joined: false, name: 'Slime', color: 0, ranks: {}, wins: 0, x: 0, z: 0, r: 0, vx: 0, vz: 0, kx: 0, kz: 0, vy: 0, air: 0, hp: 100, en: 0, seq: 0, hasInput: false, inputAt: 0, ready: false, actions: {}, attack: '', attackTime: 0, duration: 0, contactTime: 0, dashTime: 0, dash: 0, stun: 0, emote: 0, emoteAge: 0, emoteUntil: 0, chatAt: 0, aim: 0 };
       this.realm.prepare(p); this.players.set(id, p); return { id, take: raw => this.take(p, raw), leave: () => this.leave(p) };
     }
-    leave(p) { if (this.players.get(p.id) !== p) return; this.players.delete(p.id); if (p.joined) this.tellRoster(); }
+    leave(p) { if (this.players.get(p.id) !== p) return; if (p.joined && p.mark && p.hp > 0) { (this.places ||= new Map()).set(p.mark, { x: p.x, z: p.z, at: Date.now() }); if (this.places.size > 24) this.places.delete(this.places.keys().next().value); } this.players.delete(p.id); if (p.joined) this.tellRoster(); }
     take(p, raw) {
       if (this.players.get(p.id) !== p) return;
       if (typeof raw !== 'string') {
@@ -43,11 +43,12 @@ globalThis.SlimoRealmNet = (() => {
         if (p.joined) return; if (m.protocol !== MEADOW_PROTOCOL) { p.post(JSON.stringify({ t: 'error', message: 'You and your friend have different versions of Slimo. Reload both.' })); return this.leave(p); }
         if (this.size >= CAP) { p.post(JSON.stringify({ t: 'error', message: 'This world is full.' })); return this.leave(p); }
         p.joined = true; p.name = clean(m.name, 16) || 'Slime'; p.color = Math.min(3, Math.max(0, m.color | 0)); p.hero = cleanHero(m.hero); this.realm.prepare(p);
-        Object.assign(p, WORLD.nearestWalkable(WORLD.spawn.x + (p.id - 1) % 4 * 2.2 - (p.id > 1 ? 3 : 0), WORLD.spawn.z, 1)); this.realm.setHero(p, m.hero); p.post(JSON.stringify({ t: 'joined', id: p.id, players: this.size, roster: this.roster() })); this.realm.comeIn?.(p); return this.tellRoster();
+        Object.assign(p, WORLD.nearestWalkable(WORLD.spawn.x + (p.id - 1) % 4 * 2.2 - (p.id > 1 ? 3 : 0), WORLD.spawn.z, 1)); { p.mark = clean(m.browserKey, 80); const was = p.id > 1 && this.places?.get(p.mark); if (was && Date.now() - was.at < 180000 && was.x > -9000) Object.assign(p, WORLD.nearestWalkable(was.x, was.z, 1)); } /* The line was gone for a moment: you go on where you were. */ this.realm.setHero(p, m.hero); p.post(JSON.stringify({ t: 'joined', id: p.id, players: this.size, roster: this.roster() })); this.realm.comeIn?.(p); return this.tellRoster();
       }
       if (!p.joined || this.realm.receive(p, m)) return;
       if (m.t === 'ping') p.post(JSON.stringify({ t: 'pong', stamp: m.stamp }));
       else if (m.t === 'chat') { const now = Date.now(), text = clean(m.text, 320); if (!text) return; if (now - p.chatAt < 750) return p.post('{"t":"chatWait"}'); p.chatAt = now; this.all({ t: 'chat', id: ++this.chatId, who: p.id, name: p.name, color: p.color, text }); }
+      else if (m.t === 'call') { const now = Date.now(); if (now - (p.callAt || 0) < 5000) return; p.callAt = now; this.all({ t: 'called', from: p.id, x: Math.round(p.x), z: Math.round(p.z) }); }
       else if (m.t === 'voiceSignal') { const q = this.players.get(m.to); if (q?.joined && q !== p && JSON.stringify(m.data || 0).length < 12000) q.post(JSON.stringify({ t: 'voiceSignal', from: p.id, data: m.data })); }
       else if (m.t === 'emote') { if (m.key === 'playSlap') { this.realm.startMove(p, 'slap'); return; } const n = m.key === 'random' ? 1 + Math.floor(Math.random() * 5) : EMOTES.indexOf(m.key); if (n < 0 || n > 5) return; p.emote = p.emote === n ? 0 : n; p.emoteAge = 0; p.emoteUntil = EMOTE_MS[p.emote] ? Date.now() + EMOTE_MS[p.emote] : 0; }
     }
@@ -56,7 +57,7 @@ globalThis.SlimoRealmNet = (() => {
       let steps = 0; while (this.debt >= .05 && steps++ < 20) { this.debt -= .05; this.realm.tick(.05, Date.now()); } if (steps) this.share(steps);
     }
     share(steps = 1) { // The beat counts steps of 50 ms, so receivers can tell when this really happened.
-      const R = this.realm, players = [...this.players.values()].filter(p => p.joined); if (!players.length) return; this.beat = this.beat + steps >>> 0; this.turn++;
+      const R = this.realm, players = [...this.players.values()].filter(p => p.joined); if (!players.length) return; this.beat = this.beat + steps >>> 0; this.turn++; if (players.length > 1 && this.turn % 16 === 0) { const crew = JSON.stringify({ t: 'crew', p: players.map(p => [p.id, Math.round(p.x), Math.round(p.z), +Math.max(0, p.hp / (p.maxHp || 1)).toFixed(2), p.hero.level]) }); for (const p of players) p.post(crew); } // Where everybody is, also those too far away to see.
       const poses = players.map(p => ({ ...p, countering: p.counterUntil > R.time, attackPlayful: R.safe(p) })), bullets = R.bullets.slice(0, 120), data = encodeRoomState(this.beat, 0, poses, bullets), moves = R.events.splice(0), fx = R.takeFx(), mail = R.takeMail();
       for (const p of players) {
         p.post(NET.interestSnapshot(data, players, bullets, p, PLAYER_BYTES, GLOB_BYTES)); if (this.turn % 2 === 0) p.post(JSON.stringify(R.view(p)));

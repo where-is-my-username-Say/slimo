@@ -155,5 +155,6 @@ globalThis.SlimoAscendUI = (() => {
     legion: [.8, t => [1 + bump(t, 0, .3) * .35, bump(t, 0, .3) * .8, -bump(t, 0, .3) * .5 + bump(t, .26, .7) * .6, 0, 0]],
     dawn: [2.2, t => [1 + bump(t, 0, 2) * .2 + Math.sin(t * 7) * .03 * bump(t, .3, 2.1), ease(t / .5) * 1.5 * (1 - ease((t - 1.7) / .5)), -bump(t, .1, 2) * .45, 0, Math.sin(t * 3) * .06 * bump(t, .3, 2)]]
   });
-  return { S, draw, event, view: view1, reset, hero, funnel, pillar };
+  const W9 = f => globalThis.SlimoSee?.wrap(f) || f;
+  return { S, draw: W9(draw), event: W9(event), view: view1, reset, hero, funnel, pillar };
 })();

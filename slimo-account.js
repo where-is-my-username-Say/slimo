@@ -119,9 +119,10 @@ async function slimoRefreshSocial() {
     $('friends').textContent=data.notifications.length ? 'Friends (' + data.notifications.length + ')' : 'Friends';
     $('duelFriends').textContent=$('friends').textContent;
     globalThis.SlimoGiftsUI?.waiting(data.gifts);
+    globalThis.SlimoParty?.social(data);
     const notice = data.notifications.find(item=>!slimoNoticeIds.has(item.id));
     slimoNoticeIds = new Set(data.notifications.map(item=>item.id));
-    if(notice) toast(notice.kind==='duel' ? notice.username + ' invited you to duel. Open Friends.' : 'You beat the Owner! Owner animations unlocked for good.');
+    if(notice && !['world','friend'].includes(notice.kind)) toast(notice.kind==='duel' ? notice.username + ' invited you to duel. Open Friends.' : 'You beat the Owner! Owner animations unlocked for good.');
     if(activeOverlay==='friendsOverlay') slimoRenderSocial(data);
   } catch { /* The next poll retries. */ }
   finally { slimoSocialBusy=false; }
@@ -134,7 +135,7 @@ function slimoRenderSocial({friends,notifications}) {
     const line=document.createElement('div');
     line.className='friend';
     const label=document.createElement('span');
-    label.textContent=note.kind==='duel' ? note.username+' invited you' : 'Beat the Owner · Atomic unlocked';
+    label.textContent=globalThis.SlimoParty?.words(note) || (note.kind==='duel' ? note.username+' invited you' : 'Beat the Owner · Atomic unlocked');
     line.append(label);
     if(note.kind==='duel') line.append(slimoAction('Join',async ()=>{
       if(pending)return;
@@ -145,10 +146,12 @@ function slimoRenderSocial({friends,notifications}) {
       await requestEnter('guest',note.room);
 
     }));
+    globalThis.SlimoParty?.note(note,line,slimoAction);
     line.append(slimoAction('Dismiss',async()=>{await slimoApi('notify/read',{id:note.id});line.remove();await slimoRefreshSocial();}));
     list.append(line);
   }
-  for(const friend of friends) {
+  if(globalThis.SlimoParty && !(mode==='host' && roomId && !welcomed)) SlimoParty.render(list,friends);
+  else for(const friend of friends) {
     const line=document.createElement('div');
     line.className='friend';
     const label=document.createElement('span');

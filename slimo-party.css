@@ -1,0 +1,47 @@
+/* Friends: who is online, who is with you. See slimo-party.js. */
+.friend .dot{width:9px;height:9px;border-radius:50%;background:#6f757a;flex:none}
+.friend.on .dot{background:#6fd08a}
+.friend span b{display:block;font-weight:700}
+.friend span small{display:block;margin-top:1px;color:#b9c0c4;font-size:12px}
+.friend button{min-height:44px!important;min-width:44px;padding:0 14px!important;font-size:14px!important;border-radius:11px}
+.friend button.quiet{background:#0000;border-color:#0000;color:#aeb5b9;padding:0 8px!important}
+#friendNow{grid-column:1/-1;display:none;gap:2px;padding:4px 12px;border-radius:12px;background:#22282bd9}
+#homeView.friends #friendNow:not([hidden]){display:grid}
+#friendNow .friend:first-child{border-top:0}
+.party-card{position:fixed;z-index:40;top:max(62px,calc(env(safe-area-inset-top) + 56px));right:max(12px,env(safe-area-inset-right));width:min(230px,60vw);display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-radius:14px;background:#262a2df5;color:#f5f4e6}
+.party-card p{grid-column:1/-1;margin:0;font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.party-card button{min-height:44px;border-radius:11px}
+#partyList{position:fixed;z-index:3;top:max(110px,calc(env(safe-area-inset-top) + 104px));right:max(12px,var(--pad-right,0px));width:148px;display:grid;gap:4px;pointer-events:none}
+#partyList[hidden]{display:none}
+#partyList button{pointer-events:auto;min-height:0;margin:0;border:0;box-shadow:none}
+html #partyList .party-row,html #partyList .party-call{background:#1f2528d9!important}
+html #partyList .party-row.led{background:#2c4a5ae8!important}
+body:has(.party-card) #partyList{visibility:hidden}
+#inviteFriends:empty{display:none}
+#inviteFriends{margin-bottom:8px;max-height:30vh;overflow:auto}
+#landInvite #inviteFriends button{width:auto;margin:0}
+.party-row{display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:1px 6px;padding:5px 8px 6px;border-radius:9px;background:#22282bb8;color:#f5f4e6;text-align:left}
+.party-row b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;font-weight:700}
+.party-row small{font-size:11px;color:#c9d0d3;font-variant-numeric:tabular-nums}
+.party-arrow{width:0;height:0;border:5px solid #0000;border-bottom:10px solid #9adfff;border-top:0;justify-self:center}
+.party-bar{grid-column:2/-1;height:4px;border-radius:2px;background:#0007;overflow:hidden}
+.party-bar u{display:block;height:100%;width:100%;border-radius:2px;background:#7fd08c;transition:width .2s}
+.party-row.low .party-bar u{background:#e8705c}
+.party-row.down b{color:#aab0b3;text-decoration:line-through}
+.party-row.led{background:#2c4450d9}
+.party-row.calls{outline:2px solid #ffd36a}
+.party-row.calls .party-arrow{border-bottom-color:#ffd36a}
+#partyList .party-call{justify-self:end;min-width:64px;padding:7px 12px;border-radius:9px;background:#22282bb8;color:#dfe5e7;font-size:12px;font-weight:700}
+body:is(.shopping,.in-board,.in-talk,.in-film,.in-bag,.in-tree,.in-atlas,.jetting,.in-mind) #partyList{display:none}
+.touch #partyList{width:132px}
+/* The compass, see slimo-compass.js. What stood at the top in the middle moves down under it. */
+html .in-land #ringCompass{top:max(4px,env(safe-area-inset-top))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%);width:min(29vw,440px);padding:0!important;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;z-index:3;text-align:center;line-height:1}
+#ringCompass canvas{display:block;width:100%;height:28px;-webkit-mask-image:linear-gradient(90deg,#0006,#000 14%,#000 86%,#0006);background:linear-gradient(90deg,#1c222500,#1c2225a6 18%,#1c2225a6 82%,#1c222500)}
+#ringCompass span{display:block;margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11.5px;font-weight:700;color:#f8dda2;text-shadow:0 1px 2px #101315,0 0 4px #101315}
+#ringCompass span:empty{display:none}
+html .in-land #landTarget,html .in-land #landTarget[data-rank="boss"]{top:calc(max(4px,env(safe-area-inset-top)) + 48px)!important}
+body:is(.shopping,.in-board,.in-talk,.in-film,.in-bag,.in-tree,.in-atlas,.jetting,.in-mind,.in-chase) #ringCompass{display:none}
+@media(orientation:portrait){html .in-land #ringCompass{top:calc(max(10px,env(safe-area-inset-top)) + 58px)!important;left:auto!important;right:12px!important;transform:none;width:44vw} html .in-land #landTarget,html .in-land #landTarget[data-rank="boss"]{top:calc(max(10px,env(safe-area-inset-top)) + 106px)!important}}
+/* Big words of combos stand small under the compass, words at a hit stay small: the middle is for the fight. */
+html .in-land #comboBanner{top:calc(max(4px,env(safe-area-inset-top)) + 92px)!important;font-size:19px!important;text-shadow:0 1px 3px #000c,0 0 10px var(--c)!important}
+html .in-land .impact-word{font-size:19px!important}

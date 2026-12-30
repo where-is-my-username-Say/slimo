@@ -13,7 +13,6 @@ function prepareMeadowMapControls() {
   // Pick a place on the map, then travel there at once or follow the arrow. Travel works for places you have visited.
   $('mapRing').onclick=()=>{const q=globalThis.SlimoCityMap?.open&&SlimoCityMap.M.pick;if(q)return guideTo(q.go.x,q.go.z,q.name);const p=mapTarget();guideTo(p.x,p.z||(p.id?0:WORLD.spawn.z),p.name);};
   $('mapGo').onclick=()=>{const p=mapTarget(),L=globalThis.SlimoLand;if(!L?.canTravel(p.id||'town'))return;meadowMapOpen=false;mapPick=null;L.travel(p.id||'town');};
-  $('ringCompass').onclick=()=>{SlimoGuide.set(null);};
   $('meadowMapCanvas').onclick=event=>{
     const canvas=$('meadowMapCanvas'),box=canvas.getBoundingClientRect(),to=mapPlace(canvas),x=(event.clientX-box.left)/box.width*canvas.width,z=(event.clientY-box.top)/box.height*canvas.height;
     if(globalThis.SlimoCityMap?.open)return SlimoCityMap.tap(canvas,x,z);if(globalThis.SlimoSeaUI?.chart)return SlimoSeaUI.tapChart(canvas,x,z);
@@ -98,11 +97,7 @@ function drawMeadowMapHud() {
   const room=publicRoom,self=state.p[0],now=performance.now();
   $('fieldMap').hidden=false;
   const way=self.hp>0&&!globalThis.SlimoLand?.busy?SlimoGuide.update(self,now):null;
-  $('ringCompass').hidden=!way;
-  if(way){
-    const turn=angleDiff(view.yaw,way.yaw),arrow=Math.abs(turn)<.4?'↑':Math.abs(turn)>2.5?'↓':turn>0?'←':'→';
-    setText($('ringCompass'),arrow+' '+way.name+' · '+Math.round(way.d)+' m');
-  }
+  globalThis.SlimoCompass?.draw(self,way);
   return;
   const canvas=$('meadowMapCanvas'),c=canvas.getContext('2d');if(!c)return;const to=mapPlace(canvas);
   c.clearRect(0,0,canvas.width,canvas.height);if(globalThis.SlimoSeaUI?.chart)return SlimoSeaUI.drawChart(canvas);if(globalThis.SlimoCityMap?.open){SlimoCityMap.draw(canvas,c,now);$('mapGo').disabled=!globalThis.SlimoLand?.canTravel('town')||WORLD.home(self.x,self.z);setText($('mapGo'),'Travel to Slimo City');return;}c.drawImage(meadowMapBase||=paintMap(canvas),0,0);

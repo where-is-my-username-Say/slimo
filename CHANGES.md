@@ -1,3 +1,7 @@
+# Friends
+
+See which friends are online and where, and join or invite them with one tap. In the world a small list shows everybody's health, distance and direction. Tap a name for a trail, or call everybody to you. Friends are on the map too. The middle of the screen is free now: a compass at the top shows your trail, quest, friends and the boss. In Settings you can make your skills almost see-through. With all four auto skills open, every skill you know is used by itself, and you switch off the ones you do not want.
+
 # Pip, the lost chick
 
 Near the east gate somebody very small is calling. Pip walks with you, sits on your head when it rains or gets dangerous, finds coins in the ground, and grows up in four steps by what you do together. Your friends see her too.

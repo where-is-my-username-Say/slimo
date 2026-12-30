@@ -143,5 +143,6 @@ globalThis.SlimoFarhandUI = (() => {
   }
   function reset() { for (const id of [...U.arms.keys()]) drop(id); for (const k of ['jets', 'bombs', 'shells']) U[k].length = 0; SHOW.reset(); U.rockets.clear(); U.beams.clear(); U.own = null; }
   setInterval(button, 120);
-  return Object.freeze({ crack, TOOLS: { SHOW, smoke, noise, loud, note, near, few, mob, who, high, kit, mats, FX }, U, ICONS, SHOW, get bar() { return HANDS(); }, view, event, draw, sky, reset, page, take, next, shot, page9, build: BUILD, get armed() { return armed(); } });
+  const W9 = f => globalThis.SlimoSee?.wrap(f) || f;
+  return Object.freeze({ crack, TOOLS: { SHOW, smoke, noise, loud, note, near, few, mob, who, high, kit, mats, FX }, U, ICONS, SHOW, get bar() { return HANDS(); }, view, event: W9(event), draw: W9(draw), sky, reset, page, take, next, shot, page9, build: BUILD, get armed() { return armed(); } });
 })();

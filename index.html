@@ -924,6 +924,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
 <link rel="stylesheet" href="./slimo-tree.css">
 <link rel="stylesheet" href="./slimo-glass.css">
 <link rel="stylesheet" href="./slimo-front.css">
+<link rel="stylesheet" href="./slimo-party.css">
 </head>
 <body>
 <div id="stage" aria-label="Three-dimensional Roman arena"></div>
@@ -952,7 +953,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
       <p id="homeHook"><b>They stole your chicken.</b><span>Slap everyone until you get it back.</span></p>
       <button id="goWorld" class="mode-card world" type="button"><strong>Play</strong><span></span><em id="worldStatus"></em></button>
       <button id="goFriends" class="mode-card road friends-card" type="button" aria-expanded="false"><strong>Play with friends</strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-      <form id="joinWorldForm" class="join-world"><button id="friendInvite" type="button">Invite a friend</button><input id="worldCode" type="text" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Friend’s world code" placeholder="Or type a friend’s code"><button type="submit">Join</button></form>
+      <div id="friendNow" hidden></div><form id="joinWorldForm" class="join-world"><button id="friendInvite" type="button">Invite a friend</button><input id="worldCode" type="text" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Friend’s world code" placeholder="Or type a friend’s code"><button type="submit">Join</button></form>
       <button id="goRoad" class="mode-card road" type="button"><span class="card-text"><strong>Champion Road</strong><span id="roadNext"></span><em id="roadStars"></em></span><span id="roadFace" class="card-face"></span></button>
       <button id="goGauntlet" class="mode-card gauntlet" type="button"><strong>Endless Gauntlet</strong><span id="gauntletBest"></span></button>
       <div class="home-tools"><button id="goOnline" type="button">Duels</button><button id="practiceSetup" type="button">Practice</button><button id="goWardrobe" type="button">Wardrobe</button><button id="goQuests" type="button">Quests<i id="questDot" hidden></i></button><button id="goMore" type="button" aria-expanded="false">More</button></div>
@@ -1052,7 +1053,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
   <div id="landTop"><button id="landBag" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l1 11H4zM8.500 9V7a3.500 3.500 0 0 1 7 0v2M4.500 14h15M12 13v3"/></svg><span>Bag</span><b id="bagNew" hidden></b></button><button id="landSkills" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20v-5M12 15l-6-4V8M12 15l6-4V8M12 15V7"/><circle cx="6" cy="6" r="2.200"/><circle cx="12" cy="5" r="2.200"/><circle cx="18" cy="6" r="2.200"/></svg><span>Skills</span><b id="landPoints" hidden></b></button><button id="landMap" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/></svg><span>Map</span></button><button id="landMenu" type="button" aria-expanded="false" aria-controls="duelMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg><span>Menu</span></button></div>
   <div id="landNet" role="status" aria-live="polite" hidden></div><div id="landQuests" hidden><button id="questFold" type="button" aria-expanded="true" aria-label="Hide quests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div id="questRows"><button id="landGoal" type="button"><span><b id="goalText"></b><i id="goalCount"></i></span><span class="bar"><i id="goalBar"></i></span></button><button id="landSide" type="button" hidden><span><b id="sideText"></b><i id="sideCount"></i></span></button><button id="questSwap" type="button" title="Get another quest" aria-label="Get another quest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9a7.500 7.500 0 0 1 13-2l2 2M20 4v5h-5M19 15a7.500 7.500 0 0 1-13 2l-2-2M4 20v-5h5"/></svg></button></div></div>
   <button id="lootCard" type="button" hidden aria-live="polite"></button>
-  <div id="landInvite" hidden><p id="inviteText"></p><b id="inviteCode"></b><button id="inviteMake" class="primary" type="button">Open to friends</button><button id="inviteCopy" class="primary" type="button" hidden>Send the link</button><button id="inviteClose" type="button">Close</button></div>
+  <div id="landInvite" hidden><div id="inviteFriends"></div><p id="inviteText"></p><b id="inviteCode"></b><button id="inviteMake" class="primary" type="button">Open to friends</button><button id="inviteCopy" class="primary" type="button" hidden>Send the link</button><button id="inviteClose" type="button">Close</button></div>
   <div id="landTarget" hidden><div><b id="targetName"></b><span id="targetHp"></span></div><span class="bar"><i id="targetBar"></i></span></div>
   <div id="landZone" hidden aria-live="polite"><strong id="zoneName"></strong><span id="zoneNote"></span></div>
   <div id="landPlay" hidden><b id="playText" role="status"></b><span class="bar"><i id="playBar"></i></span><button id="playStop" type="button">Stop</button></div>
@@ -1417,6 +1418,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
 <script src="./slimo-bubbles.js"></script>
 <script src="./slimo-run.js"></script>
 <script src="./slimo-run-view.js"></script>
+<script src="./slimo-see.js"></script>
 <script src="./slimo-skillfx.js"></script>
 <script src="./slimo-gait.js"></script>
 <script src="./slimo-models.js"></script>
@@ -1513,6 +1515,8 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
 <script src="./slimo-diary.js"></script>
 <script src="./slimo-story-ui.js"></script>
 <script src="./slimo-front.js"></script>
+<script src="./slimo-party.js"></script>
+<script src="./slimo-compass.js"></script>
 <script src="./slimo-smash.js"></script>
 <script src="./slimo-chase.js"></script>
 <script src="./slimo-cheese-ui.js"></script>

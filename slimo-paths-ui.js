@@ -165,5 +165,6 @@ globalThis.SlimoPathsUI = (() => {
     'Deep Freeze': ['freeze', q => { S.falls.push({ x: q.x, z: q.z - q.r * .6, a: 0, w: q.r * .7, len: q.r * 1.3, time: .9, t: 0 }); round(q, 12, q.r * .75, (x, z) => globalThis.SlimoRun.view.spike({ x, z })); throwGlobs(q.x, 1.4, q.z, 40, [0xffffff, 0xbfeaff, SEA[0]], { out: 14, up: 13, size: .3, ring: 2, rock: 1 }); }]
   };
   Object.assign(V.FINALE, FINALE);
-  return { S, draw, event, reset, get dark() { return S.dusks.size ? night() : 0; } };
+  const W9 = f => globalThis.SlimoSee?.wrap(f) || f;
+  return { S, draw: W9(draw), event: W9(event), reset, get dark() { return S.dusks.size ? night() : 0; } };
 })();

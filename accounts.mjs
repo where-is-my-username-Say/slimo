@@ -61,6 +61,7 @@ export class SlimoAccounts extends DurableObject {
     this.run('CREATE TABLE IF NOT EXISTS duels(id TEXT PRIMARY KEY, room TEXT, host TEXT, guest TEXT, expires INTEGER)');
     this.run('CREATE TABLE IF NOT EXISTS saves(player TEXT PRIMARY KEY, value TEXT NOT NULL, rev INTEGER NOT NULL, at INTEGER NOT NULL, old TEXT)');
     this.run('CREATE TABLE IF NOT EXISTS gifts(id TEXT PRIMARY KEY, player TEXT NOT NULL, value TEXT NOT NULL, at INTEGER NOT NULL, taken INTEGER NOT NULL DEFAULT 0)');
+    this.run('CREATE TABLE IF NOT EXISTS here(player TEXT PRIMARY KEY, code TEXT, place TEXT, level INTEGER, at INTEGER NOT NULL)');
     if(!this.run('SELECT name FROM pragma_table_info(?)','players').toArray().some(c=>c.name==='seen')) this.run('ALTER TABLE players ADD COLUMN seen INTEGER NOT NULL DEFAULT 0');
     this.run('CREATE INDEX IF NOT EXISTS gifts_player ON gifts(player,taken)');
     this.run('CREATE TABLE IF NOT EXISTS scores(board TEXT, player TEXT, value REAL NOT NULL, sure INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(board,player))');
@@ -229,8 +230,13 @@ export class SlimoAccounts extends DurableObject {
     }
     if(get && path === '/api/slimo/social') {
       if(Date.now()-p.seen>20000) this.run('UPDATE players SET seen=? WHERE id=?',Date.now(),p.id);
-      const friends = this.run('SELECT p.username,p.owner FROM players p JOIN friends f ON f.friend=p.id WHERE f.player=? ORDER BY p.username LIMIT 100',p.id).toArray();
-      const notifications = this.run('SELECT n.id,n.kind,n.room,p.username FROM notifications n JOIN players p ON p.id=n.sender WHERE n.recipient=? AND n.created>? ORDER BY n.created DESC LIMIT 30',p.id,Date.now()-86400000).toArray();
+      // Only who has added you too shows you that they are online, and where.
+      const now = Date.now(), friends = this.run('SELECT p.username,p.owner,p.seen,b.player AS both,h.code,h.place,h.level,h.at FROM players p JOIN friends f ON f.friend=p.id LEFT JOIN friends b ON b.player=p.id AND b.friend=f.player LEFT JOIN here h ON h.player=p.id WHERE f.player=? ORDER BY p.username LIMIT 100',p.id).toArray().map(r=>{
+        if(!r.both) return {username:r.username,owner:r.owner,both:false};
+        const on = now-r.seen<40000, fresh = on && now-(r.at||0)<150000;
+        return {username:r.username,owner:r.owner,both:true,on,...(fresh?{code:r.code||'',place:r.place||'',level:r.level||0}:{})};
+      });
+      const notifications = this.run('SELECT n.id,n.kind,n.room,p.username FROM notifications n JOIN players p ON p.id=n.sender WHERE n.recipient=? AND n.created>? AND (n.kind<>? OR n.created>?) ORDER BY n.created DESC LIMIT 30',p.id,now-86400000,'world',now-300000).toArray();
       return json({profile:this.summary(p),friends,notifications,gifts:this.one('SELECT COUNT(*) AS n FROM gifts WHERE player=? AND taken=0',p.id).n});
     }
     if(post && path === '/api/slimo/friend') {
@@ -239,7 +245,29 @@ export class SlimoAccounts extends DurableObject {
       if(!this.one('SELECT 1 FROM friends WHERE player=? AND friend=?',p.id,target.id)) {
         if(this.one('SELECT COUNT(*) AS total FROM friends WHERE player=?',p.id).total>=100) fail('Your friends list is full.',409);
         this.run('INSERT INTO friends VALUES(?,?)',p.id,target.id);
+        this.run('DELETE FROM notifications WHERE recipient=? AND sender=? AND kind=?',p.id,target.id,'friend');
+        if(!this.one('SELECT 1 FROM friends WHERE player=? AND friend=?',target.id,p.id) && !this.get('befriend:'+p.id+':'+target.id)) { this.put('befriend:'+p.id+':'+target.id,true,86400); this.notify(target.id,p.id,'friend'); }
       }
+      return json({ok:true});
+    }
+    if(post && path === '/api/slimo/friend/remove') {
+      const target = this.one('SELECT id FROM players WHERE username=?',String(data.username||'').toLowerCase());
+      if(target) this.run('DELETE FROM friends WHERE player=? AND friend=?',p.id,target.id);
+      return json({ok:true});
+    }
+    // Where you are, for your friends: the code of the world you are in (empty when it is closed), the place and your level.
+    if(post && path === '/api/slimo/here') {
+      const code = /^[A-Z0-9]{4,9}$/.test(String(data.code||'')) ? data.code : '', place = String(data.place||'').replace(/[^\p{L}\p{N} '’-]/gu,'').slice(0,32), level = Number.isInteger(data.level) ? Math.max(1,Math.min(250,data.level)) : 1;
+      this.run('INSERT INTO here VALUES(?,?,?,?,?) ON CONFLICT(player) DO UPDATE SET code=excluded.code,place=excluded.place,level=excluded.level,at=excluded.at',p.id,code,place,level,Date.now());
+      return json({ok:true});
+    }
+    // Asks a friend into the world you are in. Both must have added each other, and one friend is asked once in fifteen seconds.
+    if(post && path === '/api/slimo/ask') {
+      const friend = this.one('SELECT p.id FROM players p JOIN friends f ON f.friend=p.id AND f.player=? JOIN friends b ON b.player=p.id AND b.friend=? WHERE p.username=?',p.id,p.id,String(data.username||'').toLowerCase()), at = this.one('SELECT code,at FROM here WHERE player=?',p.id);
+      if(!friend) fail('You must both add each other first.',404);
+      if(!at?.code || Date.now()-at.at>150000) fail('Open your world to friends first.',409);
+      const key = 'ask:'+p.id+':'+friend.id; if(this.get(key)) fail('An invite was just sent.',429); this.put(key,true,15);
+      this.run('DELETE FROM notifications WHERE recipient=? AND sender=? AND kind=?',friend.id,p.id,'world'); this.notify(friend.id,p.id,'world',at.code);
       return json({ok:true});
     }
     // Gifts. Only the owner may give: this is asked of the account behind the session, never of what the page says.

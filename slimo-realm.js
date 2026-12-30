@@ -113,7 +113,7 @@ globalThis.SlimoRealm = (() => {
     // Points are spent row by row, so a made-up build keeps only what the tree allows.
     for (const id of order) { const want = Math.floor(clamp(raw?.skills?.[id], 0, MAX_RANK)); for (let i = 0; i < want && left > 0 && !blocked(hero, id); i++) { hero.skills[id] = (hero.skills[id] || 0) + 1; left--; } }
     if (FAR) { const arm = FAR.clean(raw?.arm, hero); if (arm) hero.arm = arm; }
-    if (autos) { const list = AUTO.clean(autos, level, id => !!skills[id] && hero.skills[id] > 0); if (list) hero.auto = list; }
+    if (autos) { const list = AUTO.clean(autos, level, id => !!skills[id] && hero.skills[id] > 0); if (list) hero.auto = list; if (AUTO.all(hero.auto)) { const off = AUTO.cleanOff(raw?.noauto, id => !!skills[id]); if (off.length) hero.noauto = off; } }
     for (const id of Object.keys(relics)) { const r = Math.floor(clamp(raw?.relics?.[id], 0, RELIC_MAX)); if (r) hero.relics[id] = r; }
     if (BAKERY.is('meal', raw?.meal)) hero.meal = raw.meal; if (BAKERY.is('drink', raw?.drink)) hero.drink = raw.drink; { const n = Math.floor(clamp(raw?.cakes, 0, BAKERY.CAKES)); if (n) hero.cakes = n; } hero.muts = LEGEND.cleanMuts(raw?.muts, level); if (Object.hasOwn(LEGEND.souls, String(raw?.soul))) hero.soul = String(raw.soul); if (Object.hasOwn(LEGEND.pets, String(raw?.pet))) hero.pet = String(raw.pet); if (raw?.chick) { const n = Math.floor(clamp(Number(raw.chick) || 0, 0, 4)); if (n) hero.chick = n; } /* how old your Pip is: slimo-chick.js */
     for (const [slot, id] of Object.entries(raw?.look || {}).slice(0, 10)) if (/^[a-z]{2,8}$/.test(slot) && (/^[a-z0-9]{1,16}$/.test(id) || Number.isInteger(id) && id >= 0 && id < 12)) hero.look[slot] = id;
@@ -319,7 +319,7 @@ globalThis.SlimoRealm = (() => {
     tickAuto(p) {
       if (this.time < (p.autoAt || 0)) return; p.autoAt = this.time + .1; if (!this.alive(p) || !this.active(p) || p.boat || p.waiting || p.leap || p.beam || p.dashTime > 0 || W.inTown(p.x, p.z)) { p.autoFrom = 0; return; }
       const foes = this.near(p.x, p.z, 16).filter(m => m.hp > 0 && m.state !== 'return' && (m.state === 'chase' || m.hitBy?.has(p.id))).sort((a, b) => far(a, p) - far(b, p)), m = foes[0]; if (!m) { p.autoFrom = 0; return; } const d = far(m, p);
-      const key = AUTO.next(p.hero.auto, id => !FAR?.refuse(p, id, tree) && (p.cool[id] || 0) <= this.time && d <= Math.max(skills[id].range || 0, 5.5) + (m.size || 1) * .5); if (!key) { p.autoFrom = 0; return; } p.autoFrom ||= this.time; if (p.attack && this.time - p.autoFrom < .7) return;
+      if (p.autoOf !== p.hero) { p.autoOf = p.hero; p.autoList = AUTO.list(p.hero, skills); } const key = AUTO.next(p.autoList, id => !FAR?.refuse(p, id, tree) && (p.cool[id] || 0) <= this.time && d <= Math.max(skills[id].range || 0, 5.5) + (m.size || 1) * .5); if (!key) { p.autoFrom = 0; return; } p.autoFrom ||= this.time; if (p.attack && this.time - p.autoFrom < .7) return;
       const r = this.castSkill(p, key, { x: m.x, z: m.z }); if (r.ok) { p.autoFrom = 0; p.autoAt = this.time + .55; } else p.autoAt = this.time + .25;
     }
     castSkill(p, key, to) {
