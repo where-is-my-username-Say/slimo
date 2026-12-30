@@ -1,3 +1,7 @@
+# Skills made again
+
+The skills with the lowest ratings have new looks and hit harder: Meteor, Thunder God, Mountain Drop, Big Slap of Air, Wrecking Roll, Mega Slime, Eye of the Storm, Kraken Arms and more. Your slime's whole body now moves with every skill. Bombs from Call the Jets fall right on the enemies. New rifle and minigun shots.
+
 # Smoother big fights
 
 When very many effects were on the screen at once, a picture could stutter. That is fixed.

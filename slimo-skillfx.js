@@ -145,7 +145,7 @@ globalThis.SlimoSkillFx = (() => {
   }
   // Long skills, from the list of who is doing what. m is the model, so it all follows the slime.
   function hold(id, m, { roll, shield, big, storm, swords }, time) {
-    const at = { x: m.x, z: m.z };
+    const at = { x: m.x, z: m.z }, NEW = globalThis.SlimoSkillShow; if (NEW) { NEW.hold(id, m, { roll, big, storm, swords }); roll = storm = big = false; }
     if (shield) keep('shield' + id, 'dome', 2, { on: at, x: 0, z: 0, y: .85, from: 1.55 * (big ? 1.6 : 1), a: 0x5fe03a, b: 0xe8ffc0, loop: 2 });
     if (big) { keep('big' + id, 'wall', 2, { on: at, x: 0, z: 0, y: .02, from: 2.5, high: 1.5, a: 0xff9a1c, b: 0xffe86a, hold: .2, flow: 5, dim: .5 }); keep('bigf' + id, 'flat', 10, { on: at, x: 0, z: 0, y: .07, from: 3, a: GOLD[0], b: GOLD[1], hold: .5, spin: 1.2 }); }
     if (storm) { keep('storm' + id, 'wall', 3, { on: at, x: 0, z: 0, y: .02, from: 3.3, high: 6, a: 0x4a7ae0, b: 0xe4f4ff, hold: .5, dim: .6, spin: -7 }); keep('stormf' + id, 'flat', 2, { on: at, x: 0, z: 0, y: .07, from: 4, a: STORM[0], b: STORM[1], hold: .6, spin: 1 }); }
@@ -166,6 +166,7 @@ globalThis.SlimoSkillFx = (() => {
     mega: [.9, t => [1 + Math.abs(Math.sin(t * 10.5)) * .28 * (1 - t / .9), 0, 0, 0, 0, 1 + Math.abs(Math.sin(t * 10.5)) * .16 * (1 - t / .9)]]
   };
   function pose(m, id) {
+    globalThis.SlimoSkillShow?.pose(m, id);
     const c = casts.get(id); if (!c) return; const move = MOVES[c.key], t = (performance.now() - c.at) / 1000; if (!move || t > move[0] || m.rag || settings.reduced) { casts.delete(id); return; }
     const [tall, up, lean, turn, side, wide = 1] = move[1](t), j = m.jelly, thin = wide / Math.sqrt(tall); j.scale.set(j.scale.x * thin, j.scale.y * tall, j.scale.z * thin); j.position.y += up; j.rotation.x += lean; j.rotation.y += turn; j.rotation.z += side;
   }

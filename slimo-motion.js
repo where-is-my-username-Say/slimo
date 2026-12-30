@@ -68,11 +68,13 @@ globalThis.SlimoMotion = (() => {
 
   // ------------------------------------------------------------ applying jiggle
   const shear = new T.Matrix4();
-  function lean(node, x, z) { node.matrixAutoUpdate = false; node.updateMatrix(); shear.set(1, x, 0, 0, 0, 1, 0, 0, 0, z, 1, 0, 0, 0, 0, 1); node.matrix.premultiply(shear); node.matrixWorldNeedsUpdate = true; }
+  function lean(node, x, z) { node.leant = [x, z]; node.matrixAutoUpdate = false; node.updateMatrix(); shear.set(1, x, 0, 0, 0, 1, 0, 0, 0, z, 1, 0, 0, 0, 0, 1); node.matrix.premultiply(shear); node.matrixWorldNeedsUpdate = true; }
   function parts(m) {
     const g = m.hatGroup; if (!g || g.userData.rest) return;
     g.userData.rest = g.children.map(c => ({ c, p: c.position.clone(), x: c.rotation.x, z: c.rotation.z, f: lim(c.position.y, 0, 1.3) }));
   }
+  // Whoever changes the body after this file has frozen it says so here. Otherwise nobody sees the change.
+  function again(m) { const n = m.jelly; if (!n.matrixAutoUpdate && n.leant) lean(n, ...n.leant); }
   function release(m) { if (!m.jelly.matrixAutoUpdate) m.jelly.matrixAutoUpdate = true; }
   // Runs last for each main fighter, on top of the normal pose.
   function fighter(m, p, i, dt, time) {
@@ -205,6 +207,6 @@ globalThis.SlimoMotion = (() => {
     push(nx, nz, [1.5, 3, 5.4, 8][level]);
     if (level && clock - lastFrames > .9) { lastFrames = clock; slimoImpactFrame(level); } // Fast builds must not strobe the screen.
   }
-  const api = { ...pure, gust: 0, fighter, room, release, kick, isRoyal, royalAttacker, emote, impact, push, spray, frame, shove, mine, get sparkCount() { return sparkMesh.count; } };
+  const api = { ...pure, gust: 0, fighter, room, release, again, kick, isRoyal, royalAttacker, emote, impact, push, spray, frame, shove, mine, get sparkCount() { return sparkMesh.count; } };
   return api;
 })();

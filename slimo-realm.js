@@ -37,18 +37,18 @@ globalThis.SlimoRealm = (() => {
     chain: A('storm', 0, 0, [], 'Chain Lightning', 'bolt', 5, 12, [{ power: 28, jumps: 3, text: 'Lightning jumps between 3 enemies.' }, { power: 32, jumps: 5, text: '5 enemies.' }, { power: 37, jumps: 8, text: '8 enemies.' }]),
     focus: node('storm', 1, -1, ['chain'], 'Deep Focus', 'burst', [{ text: 'Skills hit 10% harder.' }, { text: '20% harder.' }, { text: '30% harder.' }]),
     quick: node('storm', 1, 1, ['chain'], 'Quick Mind', 'clock', [{ text: 'Skills recharge 6% faster.' }, { text: '12% faster.' }, { text: '18% faster.' }]),
-    frost: A('storm', 2, -1, ['focus'], 'Frost Spikes', 'ice', 9, 0, [{ power: 48, n: 6, freeze: 1.2, text: 'A line of ice bursts out of the ground and freezes enemies.' }, { power: 60, n: 8, freeze: 1.5, text: 'Longer line, longer freeze.' }, { power: 76, n: 10, freeze: 1.9, text: 'Winter is here.' }]),
-    meteor: A('storm', 2, 1, ['quick'], 'Meteor', 'meteor', 10, 14, [{ power: 74, r: 4, n: 1, text: 'Drop a burning rock on your enemies.' }, { power: 66, r: 4.2, n: 2, text: '2 rocks.' }, { power: 60, r: 4.5, n: 4, text: '4 rocks.' }]),
+    frost: A('storm', 2, -1, ['focus'], 'Frost Spikes', 'ice', 9, 0, [{ power: 86, n: 6, freeze: 1.2, text: 'A line of ice bursts out of the ground and freezes enemies.' }, { power: 108, n: 8, freeze: 1.5, text: 'Longer line, longer freeze.' }, { power: 137, n: 10, freeze: 1.9, text: 'Winter is here.' }]),
+    meteor: A('storm', 2, 1, ['quick'], 'Meteor', 'meteor', 10, 14, [{ power: 133, r: 4, n: 1, text: 'Drop a burning rock on your enemies.' }, { power: 119, r: 4.2, n: 2, text: '2 rocks.' }, { power: 108, r: 4.5, n: 4, text: '4 rocks.' }]),
     static: node('storm', 3, 0, ['frost', 'meteor'], 'Live Wire', 'zap', [{ power: 14, odds: .15, text: 'Your hits have a 15% chance to call lightning.' }, { power: 18, odds: .22, text: '22% chance.' }, { power: 24, odds: .3, text: '30% chance.' }]),
-    tempest: A('storm', 4, 0, ['static'], 'Thunder God', 'tempest', 32, 0, [{ power: 34, time: 6, every: .4, text: 'For 6 s lightning strikes everyone around you.' }, { power: 42, time: 7, every: .35, text: '7 s, stronger and faster.' }, { power: 52, time: 8, every: .3, text: '8 s. Run, monsters.' }]),
+    tempest: A('storm', 4, 0, ['static'], 'Thunder God', 'tempest', 32, 0, [{ power: 65, time: 6, every: .4, text: 'For 6 s lightning strikes everyone around you.' }, { power: 80, time: 7, every: .35, text: '7 s, stronger and faster.' }, { power: 99, time: 8, every: .3, text: '8 s. Run, monsters.' }]),
 
-    lasso: A('slime', 0, 0, [], 'Goo Lasso', 'lasso', 5, 11, [{ power: 28, n: 1, text: 'Grab an enemy and yank it to you.' }, { power: 34, n: 3, text: 'Grabs 3 enemies.' }, { power: 44, n: 5, text: 'Grabs 5 enemies.' }]),
+    lasso: A('slime', 0, 0, [], 'Goo Lasso', 'lasso', 5, 11, [{ power: 56, n: 1, text: 'Grab an enemy and yank it to you.' }, { power: 68, n: 3, text: 'Grabs 3 enemies.' }, { power: 88, n: 5, text: 'Grabs 5 enemies.' }]),
     sticky: node('slime', 1, -1, ['lasso'], 'Sticky Hands', 'hand', [{ text: 'Your hits slow enemies, and slowed enemies take 8% more damage.' }, { text: '16% more.' }, { text: '24% more.' }]),
     spirit: node('slime', 1, 1, ['lasso'], 'Team Spirit', 'flag', [{ text: 'Your little slimes hit 25% harder.' }, { text: '50% harder.' }, { text: '75% harder.' }]),
-    wreck: A('slime', 2, -1, ['sticky'], 'Wrecking Roll', 'roll', 9, 0, [{ power: 28, time: 1.4, text: 'Curl into a ball and roll through everyone. You steer.' }, { power: 35, time: 1.7, text: 'Rolls longer.' }, { power: 44, time: 2, text: 'Strike!' }]),
-    minime: A('slime', 2, 1, ['spirit'], 'Mini Me', 'minis', 14, 0, [{ power: 11, n: 2, time: 12, text: 'Call 2 little slimes that bite for 12 s.' }, { power: 13, n: 3, time: 13, text: '3 little slimes.' }, { power: 16, n: 5, time: 14, text: '5 little slimes.' }]),
+    wreck: A('slime', 2, -1, ['sticky'], 'Wrecking Roll', 'roll', 9, 0, [{ power: 56, time: 1.4, text: 'Curl into a ball and roll through everyone. You steer.' }, { power: 70, time: 1.7, text: 'Rolls longer.' }, { power: 88, time: 2, text: 'Strike!' }]),
+    minime: A('slime', 2, 1, ['spirit'], 'Mini Me', 'minis', 14, 0, [{ power: 24, n: 2, time: 12, text: 'Call 2 little slimes that bite for 12 s.' }, { power: 29, n: 3, time: 13, text: '3 little slimes.' }, { power: 35, n: 5, time: 14, text: '5 little slimes.' }]),
     helping: node('slime', 3, 0, ['wreck', 'minime'], 'Second Helping', 'drop', [{ text: 'Each enemy you beat heals you by 4%.' }, { text: '8%.' }, { text: '12%.' }]),
-    mega: A('slime', 4, 0, ['helping'], 'Mega Slime', 'mega', 36, 0, [{ power: 22, time: 7, mult: 1.5, text: 'Grow huge for 7 s. Every step shakes the ground and your hits do 50% more damage.' }, { power: 28, time: 8.5, mult: 1.7, text: '8.5 s, 70% more damage.' }, { power: 36, time: 10, mult: 2, text: '10 s, double damage.' }]), ...ASC.nodes(node, A), ...globalThis.SlimoFarhand?.nodes(node, A)
+    mega: A('slime', 4, 0, ['helping'], 'Mega Slime', 'mega', 36, 0, [{ power: 53, time: 7, mult: 1.5, text: 'Grow huge for 7 s. Every step shakes the ground and your hits do 50% more damage.' }, { power: 67, time: 8.5, mult: 1.7, text: '8.5 s, 70% more damage.' }, { power: 86, time: 10, mult: 2, text: '10 s, double damage.' }]), ...ASC.nodes(node, A), ...globalThis.SlimoFarhand?.nodes(node, A)
   };
   for (const [id, levels] of Object.entries(ASC.more)) tree[id].levels.push(...levels);
   const treeIds = Object.keys(tree), skills = Object.fromEntries(Object.entries(tree).filter(([, n]) => n.active)), skillIds = Object.keys(skills);
@@ -260,7 +260,7 @@ globalThis.SlimoRealm = (() => {
     }
     resolve(p) {
       const type = p.attack, due = type && !p.struck && p.duration - p.attackTime + 1e-6 >= p.contactTime; super.resolve(p); if (!due || type === 'spit' || W.inTown(p.x, p.z)) return;
-      const third = p.combo === 2, r = (type === 'nova' ? 6.6 : [3.26, 3.45, 3.83][p.combo] + p.gear.reach) + (p.mega > this.time ? 1.4 : 0); let landed = 0;
+      const third = p.combo === 2, r = (type === 'nova' ? 6.6 : [3.26, 3.45, 3.83][p.combo] + p.gear.reach) + (p.mega > this.time ? 2.4 : 0); let landed = 0;
       for (const m of this.near(p.x, p.z, r)) {
         if (m.air > 1.9 || type === 'slap' && Math.abs(wrap(Math.atan2(m.x - p.x, m.z - p.z) - p.attackAim)) > (third ? 1.15 : 1.02)) continue;
         if (!landed) this.link(p);
@@ -374,7 +374,7 @@ globalThis.SlimoRealm = (() => {
       if (path.length < 2) path.push([+to.x.toFixed(2), +to.z.toFixed(2)]); this.say('bolt', p.x, p.z, { i: p.id, path }); void at;
     }
     frost(p, L, to) { const s = Math.sin(to.aim), c = Math.cos(to.aim), hit = new Set(); let first = true; for (let i = 0; i < L.n; i++) { const x = p.x + s * (1.8 + i * 1.5), z = p.z + c * (1.8 + i * 1.5); this.after(.05 * i, () => { if (!this.alive(p)) return; this.say('ice', x, z, { i: p.id, a: +to.aim.toFixed(2), n: i }); for (const m of this.near(x, z, 1.9)) { if (hit.has(m.id)) continue; hit.add(m.id); this.strike(p, m, L.power, { lift: 3, freeze: L.freeze, heavy: true, el: 'Ice' }); if (first) { first = false; this.impact(p, 'frost', m.x, m.z); } } }); } }
-    meteor(p, L, to) { for (let i = 0; i < L.n; i++) { const a = i * 2.4, d = i ? 3.2 : 0, x = to.x + Math.sin(a) * d, z = to.z + Math.cos(a) * d, wait = .75 + i * .28; this.say('warn', x, z, { r: L.r, t: wait, ally: 1 }); this.after(wait, () => { if (!this.alive(p)) return; this.blast(p, x, z, L.r, L.power, { push: 10, lift: 5, stun: .5, heavy: true, el: 'Fire' }); this.say('boom', x, z, { i: p.id, key: 'meteor', r: L.r }); if (!i) this.impact(p, 'meteor', x, z); }); } }
+    meteor(p, L, to) { const list = this.near(to.x, to.z, 11).sort((a, b) => far(a, to) - far(b, to)); for (let i = 0; i < L.n; i++) { const m = list[i % Math.max(1, list.length)], again = m ? Math.floor(i / list.length) : i, a = i * 2.4, d = again ? 2.6 : 0, x = (m || to).x + Math.sin(a) * d, z = (m || to).z + Math.cos(a) * d, start = .02 + i * .2; this.after(start, () => { if (!this.alive(p)) return; this.say('rock9', x, z, { i: p.id, a: +(to.aim || 0).toFixed(2), r: L.r, t: .8, n: i }); this.after(.8, () => { if (!this.alive(p)) return; this.blast(p, x, z, L.r, L.power, { push: 10, lift: 6, stun: .7, heavy: true, el: 'Fire' }); this.say('boom', x, z, { i: p.id, key: 'meteor', r: L.r }); if (!i) this.impact(p, 'meteor', x, z); }); }); } }
     tempest(p, L) { p.storm = this.time + L.time; p.stormL = L; p.stormNext = this.time; this.impact(p, 'tempest', p.x, p.z); }
     after(t, run) { if (this.later.length < 120) this.later.push({ at: this.time + t, run }); }
     field(f) { this.fields.push({ id: ++this.uid, age: 0, beat: 0, ...f }); if (this.fields.length > 40) this.fields.shift(); }
@@ -396,14 +396,14 @@ globalThis.SlimoRealm = (() => {
       if (L) { L.t += dt; const t = Math.min(1, L.t / L.time); p.x = L.x0 + (L.x1 - L.x0) * t; p.z = L.z0 + (L.z1 - L.z0) * t; p.air = L.high ? Math.sin(t * Math.PI) * L.high : 0; p.vy = p.vx = p.vz = p.kx = p.kz = 0; L.pass?.(); if (t >= 1) { p.leap = null; p.air = 0; L.done?.(); } }
       const b = p.beam;
       if (b) { // Rolling. Walls turn you along them.
-        b.t += dt; p.stun = 0; p.vx = p.vz = p.kx = p.kz = 0; p.r = p.aim; for (const turn of [0, .5, -.5, 1, -1]) { const x = p.x + Math.sin(p.aim + turn) * 13 * dt, z = p.z + Math.cos(p.aim + turn) * 13 * dt; if (W.isPositionWalkable(x, z, .85)) { p.x = x; p.z = z; break; } }
-        for (const m of this.near(p.x, p.z, 1.9)) if ((b.seen.get(m.id) ?? -9) < this.time - .55) { b.seen.set(m.id, this.time); this.strike(p, m, b.power, { push: 15, lift: 4, stun: .5, heavy: true, el: 'Force' }); if (b.first) { b.first = false; this.impact(p, 'wreck', m.x, m.z); } }
+        b.t += dt; p.stun = 0; p.vx = p.vz = p.kx = p.kz = 0; p.r = p.aim; for (const turn of [0, .5, -.5, 1, -1]) { const x = p.x + Math.sin(p.aim + turn) * 15 * dt, z = p.z + Math.cos(p.aim + turn) * 15 * dt; if (W.isPositionWalkable(x, z, .85)) { p.x = x; p.z = z; break; } }
+        for (const m of this.near(p.x, p.z, 2.7)) if ((b.seen.get(m.id) ?? -9) < this.time - .55) { b.seen.set(m.id, this.time); this.strike(p, m, b.power, { push: 15, lift: 7, stun: .6, heavy: true, el: 'Force' }); this.say('rollhit', m.x, m.z, { i: p.id }); if (b.first) { b.first = false; this.impact(p, 'wreck', m.x, m.z); } }
       }
-      if (b && b.t >= b.time) p.beam = null;
+      if (b && b.t >= b.time) { p.beam = null; this.blast(p, p.x, p.z, 5, b.power * 1.6, { push: 14, lift: 8, stun: .7, heavy: true, el: 'Force' }); this.say('boom', p.x, p.z, { i: p.id, key: 'wreck', r: 5 }); }
       if (p.ward > 0 && p.wardUntil <= this.time) this.popWard(p);
       const q = p.blades; if (q) { if (q.until <= this.time) p.blades = null; else for (const m of this.near(p.x, p.z, 3.1)) if ((q.seen.get(m.id) ?? -9) < this.time - Math.max(.22, 1.3 / q.n)) { q.seen.set(m.id, this.time); this.strike(p, m, q.power, { push: 2, el: 'Blade' }); } }
       if (p.storm > this.time && this.time >= p.stormNext) { p.stormNext = this.time + p.stormL.every; const near = this.near(p.x, p.z, 11), m = near[Math.floor(this.random() * near.length)], a = this.random() * 6.28, x = m ? m.x : p.x + Math.sin(a) * 5, z = m ? m.z : p.z + Math.cos(a) * 5; this.say('sky', x, z, { i: p.id, big: 1 }); if (m) this.blast(p, x, z, 2.8, p.stormL.power, { push: 3, stun: .35, heavy: true, el: 'Storm' }); }
-      if (p.mega > this.time && this.time >= p.stomp) { p.stomp = this.time + .55; const moved = Math.hypot(p.x - (p.lastStep?.x ?? p.x), p.z - (p.lastStep?.z ?? p.z)); p.lastStep = { x: p.x, z: p.z }; if (moved > .8) { this.blast(p, p.x, p.z, 3.4, p.megaLevel.power, { push: 4, stun: .2, el: 'Force' }); this.say('quake', p.x, p.z, { r: 3.4, ally: 1 }); } }
+      if (p.mega > this.time && this.time >= p.stomp) { p.stomp = this.time + .55; const moved = Math.hypot(p.x - (p.lastStep?.x ?? p.x), p.z - (p.lastStep?.z ?? p.z)); p.lastStep = { x: p.x, z: p.z }; if (moved > .8) { this.blast(p, p.x, p.z, 5.4, p.megaLevel.power, { push: 4, stun: .2, el: 'Force' }); this.say('quake', p.x, p.z, { r: 5.4, ally: 1 }); } }
     }
     tickFields(dt) {
       for (const f of this.fields) {
@@ -430,7 +430,7 @@ globalThis.SlimoRealm = (() => {
         const p = this.players.get(c.owner); if (!p?.joined) { c.until = 0; continue; } if (far(p, c) > 26) { const at = W.nearestWalkable(p.x, p.z, .5); c.x = at.x; c.z = at.z; }
         const m = this.near(p.x, p.z, 13).sort((a, b) => far(a, c) - far(b, c))[0], a = this.time * .6 + c.i / c.n * 6.28, tx = m ? m.x : p.x + Math.sin(a) * 2.3, tz = m ? m.z : p.z + Math.cos(a) * 2.3, d = Math.hypot(tx - c.x, tz - c.z), stop = m ? m.size + .7 : .3;
         if (d > stop) { const v = Math.min(8.5 * dt, d - stop), x = c.x + (tx - c.x) / d * v, z = c.z + (tz - c.z) / d * v; if (W.isPositionWalkable(x, z, .3)) { c.x = x; c.z = z; } c.r = Math.atan2(tx - c.x, tz - c.z); }
-        if (m && d < stop + .5 && this.time >= c.next) { c.next = this.time + .7; this.strike(p, m, c.power, { x: c.x, z: c.z, push: 2, pal: true, el: 'Buddy' }); this.say('nibble', c.x, c.z, { c: c.id }); }
+        if (m && d < stop + .5 && this.time >= c.next) { c.next = this.time + .7; if (c.sort) this.strike(p, m, c.power, { x: c.x, z: c.z, push: 2, pal: true, el: 'Buddy' }); else for (const o of this.near(m.x, m.z, 1.7)) this.strike(p, o, c.power, { x: c.x, z: c.z, push: 3, lift: 2, stun: .15, pal: true, el: 'Buddy' }); this.say('nibble', c.x, c.z, { c: c.id }); }
       }
       for (const a of this.clones) for (const b of this.clones) if (a !== b) { const d = far(a, b); if (d < 1 && d > .01) { a.x += (a.x - b.x) / d * (1 - d) * .3; a.z += (a.z - b.z) / d * (1 - d) * .3; } }
       this.clones = this.clones.filter(c => { if (c.until > this.time) return true; this.say('poof', c.x, c.z, { c: c.id }); return false; });
