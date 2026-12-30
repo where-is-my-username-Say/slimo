@@ -2,4 +2,10 @@ Read `Slimo-Farlands-Mandatory-Rules.md` before planning or coding. Apply its ob
 
 `PLAN.md` holds what is done and what comes next, `README.md` which file does what.
 
-Use Graphify (repository `where-is-my-username-Say/slimo`) to find where something is, who calls it and which tests belong to it, before changing shared code. Its graph shows the last pushed commit: check newer local changes with grep.
+Always use Graphify (repository `where-is-my-username-Say/slimo`) first, to read the code and to update the game, so that few tokens are spent:
+
+1. Find with `graphify_find` or `query_graph`, not by opening files. Read one function with `graphify_node`, not its whole file.
+2. Before changing shared code: `graphify_callers` or `graphify_impact`, and `graphify_tests_for` to know which tests to run.
+3. Open a file only at the lines you will edit. Never read a whole big file, and never the generated ones.
+4. Each push to `main` should refresh the graph. `graph_stats` gives its commit: for anything changed after that commit, use grep. If it stays behind after a push, tell the owner to press Sync on Graphify's Repositories page.
+5. `.graphifyignore` lists what is left out of the graph: libraries, copies and leftovers.
