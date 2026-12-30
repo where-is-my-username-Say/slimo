@@ -15,8 +15,9 @@ globalThis.SlimoChickUI = (() => {
   }
   function foes() { const p = state.p[0]; let d = 99, boss = false; for (const m of VIEW.all()) { if (!(m.hp > 0)) continue; const g = hyp(m.x - p.x, m.z - p.z); if (m.flags & 8 && g < 45 && globalThis.SlimoRealm.kinds[m.kind]?.rank === 'boss') boss = true; if (g < d) d = g; } U.foes.danger = d; U.foes.boss = boss; }
   function draw(id, q, n, dt, o) {
+    const hat = globalThis.SlimoHappen?.hatIds[Math.floor(n / 10) - 1]; n %= 10; // The tens are her hat.
     const st = B.STAGES[Math.max(0, Math.min(3, n - 1))], lift = H.lift(q.x, q.z) + (q.up && o?.afloat && globalThis.SlimoSea?.state.boat ? H.swell(q.x, q.z) : 0); MODEL.want(st.kind); q.grown = Math.max(0, (q.grown || 0) - dt); const pop = q.grown ? 1 + S(q.grown * 14) * q.grown * .16 : 1;
-    MODEL.draw(st.kind, { x: q.x, y: q.y + lift, z: q.z, yaw: q.yaw, s: st.s * pop, tall: 1, wide: 1 }, MODEL.calm({ t: worldTime, id: +id || 0, g: q.g, p: q.p, nod: q.nod, sleep: q.sleep, fear: q.fear, joy: q.joy > 0 ? 1 : 0, cry: q.cry > 0, air: q.air, ride: q.up && !(q.hop > 0) ? 1 : 0, look: q.state === 'idle' ? q.look : 0 }), { house: scene(), camera });
+    const at = { x: q.x, y: q.y + lift, z: q.z, yaw: q.yaw, s: st.s * pop, tall: 1, wide: 1 }, out = q.out ||= {}; MODEL.draw(st.kind, at, MODEL.calm({ out, t: worldTime, id: +id || 0, g: q.g, p: q.p, nod: q.nod, sleep: q.sleep, fear: q.fear, joy: q.joy > 0 ? 1 : 0, cry: q.cry > 0, air: q.air, ride: q.up && !(q.hop > 0) ? 1 : 0, look: q.state === 'idle' ? q.look : 0 }), { house: scene(), camera }); if (hat) globalThis.SlimoHappenUI?.hat(hat, at, out.head, Math.max(0, Math.min(3, n - 1)));
   }
   // ------------------------------------------------------------ before you know her: she sits where the thief got away, and calls
   function lost(dt) {

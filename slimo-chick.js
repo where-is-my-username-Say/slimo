@@ -8,8 +8,8 @@ globalThis.SlimoChick = (() => {
   // What makes her older: things you do together, never waiting.
   const XP = { find: 6, land: 10, boss: 4, newboss: 14, walk: 1 }, WALK = 120, SPOT = { x: 64.6, z: 2.6, yaw: -1.9 }, FIND = { first: 45, least: 200, most: 360, near: 9, far: 17 };
   const stage = xp => { let n = 0; for (let i = 0; i < STAGES.length; i++) if (xp >= STAGES[i].at) n = i; return n; };
-  const clean = raw => raw && typeof raw === 'object' && whole(raw.on, 1) ? { on: 1, xp: whole(raw.xp, TOP), finds: whole(raw.finds, TOP), walk: whole(raw.walk, 1e9), seen: Array.isArray(raw.seen) ? [...new Set(raw.seen.filter(q => typeof q === 'string' && /^[a-z][a-z0-9-]{1,23}$/.test(q)))].slice(0, 160) : [] } : null;
-  const mark = raw => raw?.on ? stage(raw.xp || 0) + 1 : 0; // 0 none, 1 to 4: what others get to know.
+  const clean = raw => raw && typeof raw === 'object' && whole(raw.on, 1) ? { on: 1, xp: whole(raw.xp, TOP), finds: whole(raw.finds, TOP), walk: whole(raw.walk, 1e9), seen: Array.isArray(raw.seen) ? [...new Set(raw.seen.filter(q => typeof q === 'string' && /^[a-z][a-z0-9-]{1,23}$/.test(q)))].slice(0, 160) : [], ...(globalThis.SlimoHappen?.cleanHats(raw) || {}) } : null;
+  const mark = raw => raw?.on ? stage(raw.xp || 0) + 1 + 10 * ((globalThis.SlimoHappen?.hatIds.indexOf(raw.hat) ?? -1) + 1) : 0; // 0 none, 1 to 4 how old, the tens are her hat: what others get to know.
   const pay = level => 20 + Math.min(250, level) * 3;
 
   // ------------------------------------------------------------ how she thinks. w: what is around her, see look() in slimo-chick-ui.js.

@@ -1,3 +1,7 @@
+# The world is up to something
+
+Every few minutes something happens near you: chickens escape in the market, thieves come, a cart gets loose, treasure is buried, supplies blow away, and there is a giant egg to roll home. Helping gives eggs for your yard. And a travelling merchant sells hats for Pip.
+
 # Look through your weapon
 
 Every weapon has a real sight now: hold the right mouse button, or tap Aim on a phone. The Tank Breaker shows where the rocket will burst, the Hand Cannon has a red dot, and the Rail Gun zooms 4, 8 or 12 times and has a heat view (wheel to zoom, T for heat).

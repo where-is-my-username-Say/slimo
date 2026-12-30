@@ -97,6 +97,7 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-chick.js`, `slimo-chick-ui.js`, `slimo-chick-moves.js` - Pip, the lost chick who walks with you: what is saved and how she thinks, pictures and finds, movement. Bodies: `sculpt/make-chick.mjs`.
 - `slimo-party.js`, `slimo-party.css` - friends: who is online, join, invite, who is with you in the world, call.
 - `slimo-compass.js` - the compass at the top. `slimo-see.js` - how see-through skills are.
+- `slimo-happen.js`, `slimo-happen-ui.js`, `slimo-happen-moves.js` - things that happen in the world by themselves, the travelling merchant and hats for Pip. Bodies: `sculpt/make-happen.mjs`.
 - `slimo-coop.js`, `slimo-coop-ui.js`, `slimo-coop-moves.js` - your yard with coop, garden and trophies, and the twelve lost chickens. Bodies: `sculpt/make-coop.mjs`.
 - `slimo-chase.js` - the beginning you play: the yard inside the first film, the thief and his chase through the city, the drawing of loose things. `slimo-smash.js` - how loose things fall, roll and break (rules, no browser needed). Bodies: `sculpt/make-chase.mjs`.
 - `slimo-front.js`, `slimo-front.css` - the main menu, your chicken on the beach behind it, invitations by link (`#w=CODE`). `share.jpg` is the picture of the link.
