@@ -125,7 +125,9 @@ function overlayInert(open) {
 }
 
 let upright = true; // Every mode can be played upright too, so nobody ever has to turn the phone first.
-let wideView = innerWidth >= innerHeight; for (const e of ['resize', 'orientationchange']) addEventListener(e, () => { wideView = innerWidth >= innerHeight; }, { passive: true }); // read many times a frame
+// The size of the page, kept: reading innerWidth in the middle of a frame makes the browser lay out everything again.
+const PANE = globalThis.SlimoPane = { w: innerWidth, h: innerHeight };
+let wideView = PANE.w >= PANE.h; for (const e of ['resize', 'orientationchange']) addEventListener(e, () => { PANE.w = innerWidth; PANE.h = innerHeight; wideView = PANE.w >= PANE.h; }, { passive: true }); // read many times a frame
 function isLandscape() { return wideView || upright; }
 function setStatus(message) { $('status').textContent = message; }
 function toast(message) {
@@ -3253,7 +3255,7 @@ const projection = new T.Vector3();
 function project(x, y, z) {
   projection.set(x, y + SlimoHills.lift(x, z), z).project(camera);
   if (projection.z < -1 || projection.z > 1 || Math.abs(projection.x) > 1.07 || Math.abs(projection.y) > 1.07) return null;
-  return { x: (projection.x * .5 + .5) * innerWidth, y: (.5 - projection.y * .5) * innerHeight };
+  return { x: (projection.x * .5 + .5) * PANE.w, y: (.5 - projection.y * .5) * PANE.h };
 }
 function animateWords(dt) {
   for (let i = marks.length - 1; i >= 0; i--) {
@@ -3266,7 +3268,7 @@ function animateWords(dt) {
       continue;
     }
     const spot = project(mark.x, mark.y + t * (mark.damage ? .64 : .43), mark.z);
-    if (!spot || document.body.classList.contains('in-land') && spot.x < Math.min(330, innerWidth * .4) && spot.y < 190) { // Never across your own health and goal.
+    if (!spot || document.body.classList.contains('in-land') && spot.x < Math.min(330, PANE.w * .4) && spot.y < 190) { // Never across your own health and goal.
       mark.el.hidden = true;
       continue;
     }
@@ -3537,7 +3539,7 @@ function aimCamera(dt, realDt) {
   let fov = settings.fov;
   let mix = 0;
   if (mode === 'lobby') {
-    const portrait = innerHeight > innerWidth;
+    const portrait = PANE.h > PANE.w;
     globalThis.SlimoFront?.scene(dt); const slide = Math.sin(clock * .36) * (settings.reduced ? 0 : .58);
     const wide = camera.aspect;
     // Keep your slime clear of the menu: left of it when wide, above it when tall.

@@ -7,7 +7,9 @@ globalThis.SlimoCompass = (() => {
   // Bearing: 0 north, a quarter east. The world looks north along minus z.
   const NAMES = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], wrap = a => { a = (a + PI) % (PI * 2); return (a < 0 ? a + PI * 2 : a) - PI; }, bearing = yaw => wrap(PI - yaw), offset = (view, at) => wrap(bearing(at) - bearing(view));
   const far = d => d < 995 ? Math.round(d) + ' m' : (d / 1000).toFixed(d < 9950 ? 1 : 0) + ' km', yawTo = (p, q) => Math.atan2(q.x - p.x, q.z - p.z); let last = '', quest = null, questAt = 0, w = 0, h = 0, ratio = 1;
-  function size() { const r = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight; if (W === w && H === h && r === ratio) return W > 0; w = W; h = H; ratio = r; cv.width = Math.round(W * r); cv.height = Math.round(H * r); last = ''; return W > 0; }
+  // The size comes from an observer: asking the page for it every frame made it lay everything out again, half a millisecond on a computer.
+  let W = 0, H = 0, fresh = true; if (typeof ResizeObserver === 'function') new ResizeObserver(l => { const b = l[l.length - 1].contentRect; W = Math.round(b.width); H = Math.round(b.height); fresh = false; }).observe(cv);
+  function size() { if (fresh) { W = cv.clientWidth; H = cv.clientHeight; if (typeof ResizeObserver === 'function' && W) fresh = false; } const r = Math.min(2, devicePixelRatio || 1); if (W === w && H === h && r === ratio) return W > 0; w = W; h = H; ratio = r; cv.width = Math.round(W * r); cv.height = Math.round(H * r); last = ''; return W > 0; }
   function mark(x, kind, color, edge) {
     const y = h * .5, s = h * .27; c.fillStyle = color; c.strokeStyle = '#10181c'; c.lineWidth = 2.5; c.beginPath();
     if (edge) { c.moveTo(x + edge * s * .8, y); c.lineTo(x - edge * s * .5, y - s); c.lineTo(x - edge * s * .5, y + s); } else if (kind === 'friend') c.arc(x, y, s * .72, 0, PI * 2); else if (kind === 'boss') { c.arc(x, y - s * .15, s * .85, 0, PI * 2); c.rect(x - s * .42, y + s * .3, s * .84, s * .6); } else { c.moveTo(x, y - s * 1.15); c.lineTo(x + s * .85, y); c.lineTo(x, y + s * 1.15); c.lineTo(x - s * .85, y); }

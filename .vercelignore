@@ -1,5 +1,6 @@
 # What the website does not need. Every upload is kept for a while, and the free storage is 10 GB.
 PLAN.md
+ARCHITECTURE.md
 .wrangler
 *.patch
 *.test.mjs

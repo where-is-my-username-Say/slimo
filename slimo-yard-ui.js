@@ -36,7 +36,7 @@ globalThis.SlimoYardUI = (() => {
   }
   // Drawn instead of the world while the page is open (slimo-graphics.js asks for it).
   function paint() {
-    if (!on || !V.ship || !pane) return false; const now = performance.now(), dt = Math.min(.06, (now - V.last) / 1000); V.last = now; V.t += dt; const { back, sea, sc, cam, time, quad, flat, up, down } = V.set, size = renderer.getDrawingBufferSize(new T.Vector2()), gl2 = renderer.capabilities.isWebGL2, dpr = size.x / innerWidth; time.value = V.t; if (globalThis.SlimoSea) globalThis.SlimoSea.time.value += dt * .8;
+    if (!on || !V.ship || !pane) return false; const now = performance.now(), dt = Math.min(.06, (now - V.last) / 1000); V.last = now; V.t += dt; const { back, sea, sc, cam, time, quad, flat, up, down } = V.set, size = renderer.getDrawingBufferSize(new T.Vector2()), gl2 = renderer.capabilities.isWebGL2, dpr = size.x / SlimoPane.w; time.value = V.t; if (globalThis.SlimoSea) globalThis.SlimoSea.time.value += dt * .8;
     if (gl2 && (!V.set.target || V.set.w !== size.x || V.set.h !== size.y)) { V.set.target?.dispose(); const t = V.set.target = new T.WebGLMultisampleRenderTarget(size.x, size.y, { minFilter: T.LinearFilter, magFilter: T.LinearFilter }); t.samples = 4; t.texture.encoding = T.sRGBEncoding; V.set.w = size.x; V.set.h = size.y; }
     if (!V.held) { if (V.spin > 0) V.want += dt * .10 * (settings.reduced ? 0 : 1); else V.spin += dt * .25; } V.yaw += (V.want - V.yaw) * (1 - Math.exp(-dt * 9)); V.come += (1 - V.come) * (1 - Math.exp(-dt * 4.5));
     // She stands in the middle of the free part of the page, however large the rest is. Bigger ones look bigger, but every one fits.

@@ -1,3 +1,7 @@
+# The merchant's cart, and a faster game
+
+New on the roads: walk with a merchant and slap the thieves who take his boxes. And every picture costs a third less work for the processor, with nothing looking different.
+
 # The big slap
 
 Hold Slap while nobody is near: your slime winds up. Let go, or walk up to an enemy, and it lands much harder. Two friends who land a heavy slap on the same big enemy within a second hit once more together. Armour, stone and shells sound like what they are.
