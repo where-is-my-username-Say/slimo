@@ -1,3 +1,7 @@
+# A second boss in the Farlands
+
+Vodyan, Lord of the Marsh, sits on a frozen pond near Frostglen. Level 140, 38 million health. He throws his anchor, dives under the ice and comes up under your feet. Watch the crack.
+
 # The first boss of the Farlands
 
 Domna, Mother Furnace, waits beside the Uralis Ironworks. She is a walking furnace with another one inside, and another one inside that. Level 160, 60 million health. Look for the red skull on the map.

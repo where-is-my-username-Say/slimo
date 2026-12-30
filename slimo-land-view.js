@@ -108,12 +108,13 @@ globalThis.SlimoLandView = (() => {
   const MODEL = globalThis.SlimoModels, falls = [];
   const TALL = {}, crownAt = { brigand: 2.15, abomination: 2.25, necromancer: 2.35, commander: 2.15, warlord: 2.55 }; // The mage keeps his hat.
   function creature(m, t) {
-    if (m.flags & 524288 && m.kind !== 'ringmaster') return; if (m.flags & 256) return kit.more?.mound(m, t); // Digging: nothing but a mound.
+    if (m.flags & 524288 && m.kind !== 'ringmaster' && !globalThis.SlimoFarbossUI?.shows(m)) return; if (m.flags & 256) return kit.more?.mound(m, t); // Digging: nothing but a mound.
     const P = globalThis.SlimoBossUI?.pose(m, t); if (P === null) return; // Gone in smoke.
     const k = R.kinds[m.kind], boss = m.rank === 'boss', base = m.kind, G = GAIT.pose(base, m, t, settings.reduced), wind = m.flags & 1, grow = Math.min(1, (performance.now() - m.born) / 350);
     if (m.wound && !wind) m.lashAt = t; m.wound = wind; const own = !!MODEL?.has(base) && (MODEL.ready(base) || MODEL.want(base)), past = t - (m.lashAt ?? -9), lash = past >= 0 && past < .3 && !settings.reduced ? Math.sin(past / .3 * Math.PI) : 0; // Springs out of its wind-up.
     const jolt = m.flash * m.flash; B = { id: m.id, x: m.x + (m.jx || 0) * jolt, y: m.air + G.y, z: m.z + (m.jz || 0) * jolt, yaw: m.yaw, s: m.size * (.3 + .7 * grow) * (m.flags & 64 ? .36 : 1), tall: own ? (1 - Math.sin((m.squash || 0) * 9) * (m.squash || 0) * .2) * G.tall : (1 - Math.sin((m.squash || 0) * 9) * (m.squash || 0) * .42) * G.tall * (1 + lash * .2) - (wind ? .16 + Math.sin(t * 38) * .02 : 0) + Math.sin(t * 2.6 + m.id) * .02, wide: own ? (1 + Math.sin((m.squash || 0) * 9) * (m.squash || 0) * .12) * G.wide : (1 + Math.sin((m.squash || 0) * 9) * (m.squash || 0) * .24) * (1 + (wind ? .1 : 0)) * (1 - lash * .1) * G.wide, white: m.flash > .5, t, walk: m.pace ?? 0, go: m.go ?? 0, wind, angry: m.flags & 8, flags: m.flags, low: k.reborn }; if (m.flags & 2) B.t = m.id;
     B.yaw += G.yaw; if (P) { B.x += P.x; B.y += P.y; B.z += P.z; B.yaw += P.yaw; B.tall *= P.tall; B.wide *= P.wide; B.wind = B.wind || P.wind; }
+    if (globalThis.SlimoFarboss?.LIST[m.kind]) globalThis.SlimoFarbossUI?.place(m, B);
     if (Math.abs(G.pitch) + Math.abs(G.roll) > .002) { leanE.set(G.pitch, B.yaw, G.roll, 'YXZ'); leanQ.setFromEuler(leanE); leanE.set(0, -B.yaw, 0); B.lean = leanQ.multiply(leanY.setFromEuler(leanE)); }
     if (G.foot !== m.foot) { const first = m.foot === undefined; m.foot = G.foot; if (!first && B.go > .5 && !m.air) footfall(m, G, boss); }
     if (own) sculpted(m, t, G, boss); else if (bodies[base]) bodies[base](k.color); /* some are only there as a sculpted body, and it is still on its way */ if (boss && !own && crownAt[m.kind]) { const y = crownAt[m.kind]; for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; part(T0.spike, Math.sin(a) * .42, y + .1, Math.cos(a) * .42, .17, .42, .17, 0xffc93c); } part(T0.ball, 0, y - .06, 0, .5, .1, .5, 0xffc93c); }
