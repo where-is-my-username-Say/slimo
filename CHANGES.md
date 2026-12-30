@@ -1,3 +1,7 @@
+# Somebody was here before you
+
+There are secrets in the lands now, and none of them is on the map: hills that are hollow, camps that somebody left, six old things from far away, and a captain who hid his chest. Look around, read what you find, and bring a friend or run fast.
+
 # The world is up to something
 
 Every few minutes something happens near you: chickens escape in the market, thieves come, a cart gets loose, treasure is buried, supplies blow away, and there is a giant egg to roll home. Helping gives eggs for your yard. And a travelling merchant sells hats for Pip.

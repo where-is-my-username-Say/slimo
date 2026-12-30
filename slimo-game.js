@@ -3644,6 +3644,7 @@ function aimCamera(dt, realDt) {
     camera.fov = lerp(camera.fov, fov, damp(12, dt));
   }
   view.wasYaw = view.yaw; view.wasPitch = view.pitch;
+  if (mode === 'public') globalThis.SlimoFindsUI?.lens(camera.position); // In a hollow hill the camera stays in the room.
   if (mode === 'public') globalThis.SlimoScope?.lens(camera.position, cameraTarget, realDt); // Looking through the sight of a weapon.
   camera.lookAt(cameraTarget);
   if (mode !== 'lobby' && !settings.reduced) camera.rotateZ(view.roll + (globalThis.SlimoCinema?.on ? 0 : globalThis.SlimoJetUI?.roll || 0) + (globalThis.SlimoStorm?.roll() || 0) + mix * .026 * (view.finish?.side ?? 0));
@@ -3726,7 +3727,7 @@ function trigger(action) {
   }
   if (mode === 'public' && globalThis.SlimoFleetUI?.deckAct?.(action)) return; // On the deck of your ship you jump and dodge there.
   inputCounts[action]++;
-  if (mode === 'public') { globalThis.SlimoChase?.slap(action); globalThis.SlimoCoopUI?.slap(action); }
+  if (mode === 'public') { globalThis.SlimoChase?.slap(action); globalThis.SlimoCoopUI?.slap(action); globalThis.SlimoFindsUI?.slap(action); }
   if (mode === 'public' && action !== 'dash') globalThis.SlimoLand?.swing();
   if (action === 'slap' || action === 'spit') lastRepeat[action] = clock;
   if (mode === 'guest') {
