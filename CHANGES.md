@@ -1,3 +1,7 @@
+# The frozen lake
+
+East of the capital lies Lake Baikal-Svet: a town with a golden bath house, holes in the ice to fish in with four new fish, a ship frozen in the ice, the Ice Cathedral, a tower in the south and a race over the ice.
+
 # Goo Shield and Cutter
 
 Goo Shield is a shell of plates that fly in, lock round you and shoot out when it ends. Cutter is a thick beam that leaves walls of light and bursts in three rows.

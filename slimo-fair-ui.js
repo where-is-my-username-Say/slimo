@@ -19,7 +19,7 @@ globalThis.SlimoFairUI = (() => {
 
   // ------------------------------------------------------------ the little sign at the top: what you are doing, points, time, a way to stop
   let chip = null; function sign(a, b) { if (!chip) { const css = document.createElement('style'); css.textContent = '.fair{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 58px);transform:translateX(-50%);z-index:23;display:flex;align-items:center;gap:12px;padding:7px 8px 7px 14px;border-radius:9px;background:#141a22d9;color:#eef3f7;font:600 15px/1.2 inherit;font-family:inherit;font-variant-numeric:tabular-nums}.fair[hidden]{display:none}.fair i{font-style:normal;color:#e8c46a}.fair button{border:0;border-radius:6px;padding:6px 10px;min-height:0;background:#ffffff1f;color:#fff;font:600 13px/1 inherit;font-family:inherit}'; document.head.append(css); chip = document.createElement('div'); chip.className = 'fair'; chip.innerHTML = '<span></span><i></i><button type="button">Stop</button>'; chip.lastChild.onclick = e => { e.stopPropagation(); stop(); }; document.body.append(chip); } chip.hidden = !a; if (!a) return; if (chip.children[0].textContent !== a) chip.children[0].textContent = a; if (chip.children[1].textContent !== b) chip.children[1].textContent = b; }
-  function stop() { if (!U.st) return; U.st = ''; U.g = null; sign(''); globalThis.SlimoGuide?.set?.(null); }
+  let other = null; const watch = f => { other = f; }; function stop() { if (other) { const f = other; other = null; f(); } if (!U.st) return; U.st = ''; U.g = null; sign(''); globalThis.SlimoGuide?.set?.(null); }
   function win(id, stars, points, title, text) { const r = X.finish(book(), id, stars, points, hero().level, Date.now()), c = Math.round(r.coins * (globalThis.SlimoPace?.coins || 1)); if (c) globalThis.SlimoSave.get().coins += c; globalThis.SlimoSave.store(); globalThis.SlimoLand?.drawHero(); callout(title, text + (r.best && points ? '  ·  your best' : '') + (c ? '  ·  +' + num(c) + ' coins' : ''), 4.6); playSound(stars > 1 ? 'victory' : stars ? 'levelup' : 'back'); if (stars) { const p = me(); starburst(p.x, 1.6, p.z, 0xffd45c, true); particles(p.x, 1.2, p.z, 24, 0xffd45c, 4, 6, .9, 'drop'); } stop(); }
   const STAR = n => n ? '★'.repeat(n) + '☆'.repeat(3 - n) : 'No star';
 
@@ -54,5 +54,5 @@ globalThis.SlimoFairUI = (() => {
     for (const m of U.men) if (hyp(m.x - x, m.z - z) < 120) stack(m.x, m.z, m.r, 0, m.hat); }
   // At the range the lens stands a little higher, so that you look over your own hat.
   let high = 0; function lens(spot, target, dt) { high += ((U.st === 'range' ? 1 : 0) - high) * (1 - Math.exp(-dt * 5)); if (high < .004) return; spot.y += 1.9 * high; target.y += 1.55 * high; }
-  return Object.freeze({ U, lens, reach, act, goal, start, stop, draw });
+  return Object.freeze({ U, lens, reach, act, goal, start, stop, draw, sign, win, watch });
 })();

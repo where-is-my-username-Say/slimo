@@ -2,7 +2,7 @@
 // What there is to do in the capital: throw snowballs at wooden figures, carry parcels to the houses before the clock runs out, roll a snowman, set off fireworks. Rules only (fair.test.mjs):
 // where it is, how it is played, what it brings. Your own page plays it, nobody else has to wait. Pictures: slimo-fair-ui.js. Loads after slimo-farzone.js.
 globalThis.SlimoFair = (() => {
-  const K = globalThis.SlimoCapital, S = Math.sin, C = Math.cos, PI = Math.PI, TAU = PI * 2, hyp = Math.hypot, cl = (v, a, b) => v < a ? a : v > b ? b : v, GAMES = ['range', 'post', 'snow'], FULL = 3;
+  const K = globalThis.SlimoCapital, S = Math.sin, C = Math.cos, PI = Math.PI, TAU = PI * 2, hyp = Math.hypot, cl = (v, a, b) => v < a ? a : v > b ? b : v, GAMES = ['range', 'post', 'snow', 'ice'], FULL = 3;
   // ------------------------------------------------------------ places. The range: you stand at v 0 and throw towards plus v.
   const spot = (x, z, yaw, more) => ({ x, z, yaw, ...more, place: (u, v) => [x + C(yaw) * u + S(yaw) * v, z - S(yaw) * u + C(yaw) * v] });
   const RANGE = spot(K.X + 98, K.Z + 126, PI, { r: 3.4 }), SNOW = spot(K.X - 104, K.Z + 116, 0, { r: 15 }), FIRE = spot(K.X + 34, K.Z + 160, PI, { r: 3 }), POST = (() => { const a = K.MARKET + 12.4 / 343, [x, z] = K.at(a, 343); return spot(x, z, a, { r: 3.2 }); })();
