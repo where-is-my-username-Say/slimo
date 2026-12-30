@@ -8,7 +8,7 @@ globalThis.SlimoPhoto = (() => {
   const PAY = 150 * (globalThis.SlimoPace?.coins || 1), ALL = 2500 * (globalThis.SlimoPace?.coins || 1), POSES = [['smile', 'Smile'], ['wave', 'Wave'], ['cheer', 'Cheer'], ['leap', 'Leap'], ['sit', 'Sit'], ['cool', 'Cool'], ['sleepy', 'Sleepy'], ['silly', 'Silly']];
   // Each look is a flat colour laid over the picture, so what you see is what is saved, in every browser.
   const LOOKS = [['clear', 'Clear', []], ['warm', 'Warm', [['soft-light', '#ff9a3c', .5]]], ['cool', 'Cool', [['soft-light', '#3c7bff', .55]]], ['dream', 'Dream', [['screen', '#ff8fd0', .16], ['soft-light', '#b070ff', .4]]], ['old', 'Old', [['saturation', '#808080', 1], ['multiply', '#f0d3a2', .75]]]];
-  const KEEP = 'slimoAlbum1', P = { on: false, yaw: 0, pitch: .12, far: 6.4, pose: 'smile', look: 0, face: true, take: false, hp: 0, last: null, fingers: new Map(), gap: 0 };
+  const KEEP = 'slimoAlbum1', P = { mx: 0, my: 0, mz: 0, lens: 42, blur: 0, on: false, yaw: 0, pitch: .12, far: 6.4, pose: 'smile', look: 0, face: true, take: false, hp: 0, last: null, fingers: new Map(), gap: 0 };
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }, button = (text, run, cls = '') => { const b = el('button', cls, text); b.type = 'button'; b.onclick = run; return b; };
   const save = () => globalThis.SlimoSave.get(), owned = () => PLACES.filter(q => save().totals[q.key]).length;
   const placeAt = (x, z) => { const id = WORLD.castle.near(x, z, 8) ? 'castle' : globalThis.SlimoIsles.isleAt(x, z)?.id || (WORLD.sea.atSea(x, z) ? 'sea' : WORLD.home(x, z) ? 'town' : (WORLD.zoneAt(x, z) || WORLD.landAt(x, z))?.id); return PLACES.find(q => q.id === id) || PLACES[0]; };
@@ -21,9 +21,9 @@ globalThis.SlimoPhoto = (() => {
   for (const [id, name] of POSES) poses.append(Object.assign(button(name, () => { P.pose = id; draw(); playSound('ui'); }), { value: id }));
   for (const [i, [, name]] of LOOKS.entries()) looks.append(Object.assign(button(name, () => { P.look = i; draw(); playSound('ui'); }), { value: i }));
   const face = button('Looks at you', () => { P.face = !P.face; draw(); playSound('ui'); }), cards = button('', () => { showAlbum(); playSound('ui'); });
-  top.append(where, face, cards, button('Close', () => close(), 'photo-close')); bar.append(poses, looks, shut); root.append(pad, top, bar, flash, sheet); document.body.append(tint, root); // The colours lie outside, or they could not mix with the world.
+  const moments = button('Moments', () => { globalThis.SlimoMoments?.page(sheet, back); playSound('ui'); }); top.append(where, face, moments, cards, button('Close', () => close(), 'photo-close')); bar.append(poses, looks, shut); root.append(pad, top, bar, flash, sheet); document.body.append(tint, root); // The colours lie outside, or they could not mix with the world.
   function draw() {
-    for (const b of poses.children) b.setAttribute('aria-pressed', String(b.value === P.pose)); for (const b of looks.children) b.setAttribute('aria-pressed', String(Number(b.value) === P.look)); face.setAttribute('aria-pressed', String(P.face)); cards.textContent = 'Postcards ' + owned() + '/' + PLACES.length;
+    for (const b of poses.children) b.setAttribute('aria-pressed', String(b.value === P.pose)); for (const b of looks.children) b.setAttribute('aria-pressed', String(Number(b.value) === P.look)); face.setAttribute('aria-pressed', String(P.face)); moments.textContent = 'Moments ' + (globalThis.SlimoMoments?.count || 0); cards.textContent = 'Postcards ' + owned() + '/' + PLACES.length;
     tint.replaceChildren(...LOOKS[P.look][2].map(([blend, color, a]) => { const n = el('i'); n.style.cssText = `mix-blend-mode:${blend};background:${color};opacity:${a}`; return n; }));
     const p = state.p[0], q = placeAt(p.x, p.z); where.textContent = q.name + (save().totals[q.key] ? '' : ' · new postcard'); where.style.setProperty('--c', q.color);
   }
@@ -32,7 +32,7 @@ globalThis.SlimoPhoto = (() => {
   function open() {
     if (P.on || mode !== 'public' || !publicRoom.id || state.p[0].hp <= 0 || activeOverlay || globalThis.SlimoCinema?.on || globalThis.SlimoLand?.busy) return false;
     resetInputs(); if (document.pointerLockElement) document.exitPointerLock?.(); if (meadowMapOpen) toggleMeadowMap(); document.body.classList.remove('menu-open');
-    Object.assign(P, { on: true, yaw: fighters[0].yaw + .35, pitch: .2, far: camera.aspect < 1 ? 11.5 : 6.6, take: false, hp: state.p[0].hp }); P.fingers.clear(); root.hidden = tint.hidden = false; sheet.hidden = true; document.body.classList.add('photo-on'); globalThis.SlimoLand.pause(true); draw(); shut.focus({ preventScroll: true }); playSound('ui'); return true;
+    Object.assign(P, { mx: 0, my: 0, mz: 0, on: true, yaw: fighters[0].yaw + .35, pitch: .2, far: camera.aspect < 1 ? 11.5 : 6.6, take: false, hp: state.p[0].hp }); P.fingers.clear(); root.hidden = tint.hidden = false; sheet.hidden = true; document.body.classList.add('photo-on'); globalThis.SlimoLand.pause(true); draw(); shut.focus({ preventScroll: true }); playSound('ui'); return true;
   }
   function close(why) { if (!P.on) return; P.on = P.take = false; root.hidden = tint.hidden = true; document.body.classList.remove('photo-on'); globalThis.SlimoLand?.pause(false); view.fresh = true; resetInputs(); playSound('back'); if (typeof why === 'string') toast(why); }
 
@@ -40,18 +40,25 @@ globalThis.SlimoPhoto = (() => {
   const spot = new T.Vector3();
   function aim(cam) {
     if (!P.on) return; const m = fighters[0], p = state.p[0]; if (mode !== 'public' || p.hp <= 0 || p.hp < P.hp - 1) return close(mode === 'public' ? 'Something hit you!' : ''); P.hp = p.hp;
-    const flat = Math.cos(P.pitch) * P.far, middle = 1.0 * (p.size || 1); spot.set(m.x + Math.sin(P.yaw) * flat, middle + Math.sin(P.pitch) * P.far + .25, m.z + Math.cos(P.yaw) * flat);
-    let near = 1; for (const c of runCover()) { const f = segmentCircle(m.x, m.z, spot.x, spot.z, c.x, c.z, c.r + .3); if (f < near && lerp(middle, spot.y, f) < c.height + .3) near = f; } if (near < 1) spot.set(lerp(m.x, spot.x, Math.max(.3, near - .06)), lerp(middle, spot.y, Math.max(.3, near - .06)), lerp(m.z, spot.z, Math.max(.3, near - .06)));
-    spot.y = Math.max(spot.y, SlimoHills.lift(spot.x, spot.z) + .35); cam.position.copy(spot); cam.fov = 42; const low = camera.aspect < 1 ? -.35 : .05; cam.lookAt(m.x, middle + low + (P.pose === 'leap' ? .55 : 0), m.z); cam.updateProjectionMatrix();
+    const flat = Math.cos(P.pitch) * P.far, middle = 1.0 * (p.size || 1); spot.set(m.x + P.mx + Math.sin(P.yaw) * flat, middle + P.my + Math.sin(P.pitch) * P.far + .25, m.z + P.mz + Math.cos(P.yaw) * flat); keysMove();
+    let near = 1; for (const c of runCover()) { const f = segmentCircle(m.x + P.mx, m.z + P.mz, spot.x, spot.z, c.x, c.z, c.r + .3); if (f < near && lerp(middle, spot.y, f) < c.height + .3) near = f; } if (near < 1) spot.set(lerp(m.x, spot.x, Math.max(.3, near - .06)), lerp(middle, spot.y, Math.max(.3, near - .06)), lerp(m.z, spot.z, Math.max(.3, near - .06)));
+    spot.y = Math.max(spot.y, SlimoHills.lift(spot.x, spot.z) + .35); for (let k = 2; k < 8; k++) { const u = k / 8, x0 = m.x + P.mx, z0 = m.z + P.mz, y = SlimoHills.lift(lerp(x0, spot.x, u), lerp(z0, spot.z, u)) + .75; if (y > lerp(middle, spot.y, u)) spot.y = middle + (y - middle) / u; } /* on a slope it looks over the hill, not into it */ cam.position.copy(spot); cam.fov = P.lens; const low = camera.aspect < 1 ? -.35 : .05; cam.lookAt(m.x + P.mx, middle + P.my + low + (P.pose === 'leap' ? .55 : 0), m.z + P.mz); cam.updateProjectionMatrix();
     if (P.face) m.tilt.rotation.y = P.yaw;
   }
   pad.addEventListener('pointerdown', e => { P.fingers.set(e.pointerId, [e.clientX, e.clientY]); P.gap = 0; try { pad.setPointerCapture(e.pointerId); } catch {} });
   pad.addEventListener('pointermove', e => {
     const was = P.fingers.get(e.pointerId); if (!was) return; const dx = e.clientX - was[0], dy = e.clientY - was[1]; P.fingers.set(e.pointerId, [e.clientX, e.clientY]);
-    if (P.fingers.size > 1) { const [a, b] = [...P.fingers.values()], gap = Math.hypot(a[0] - b[0], a[1] - b[1]); if (P.gap) zoom(P.gap / Math.max(1, gap)); P.gap = gap; return; }
+    if (P.fingers.size > 1) { const [a, b] = [...P.fingers.values()], gap = Math.hypot(a[0] - b[0], a[1] - b[1]); move(-dx * .5, dy * .5); if (P.gap) zoom(P.gap / Math.max(1, gap)); P.gap = gap; return; }
+    if (e.buttons & 2 || e.shiftKey) { move(-dx, dy); return; }
     P.yaw = (P.yaw - dx * .008) % TAU; P.pitch = clamp(P.pitch + dy * .006, -.12, 1.25);
   });
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(type, e => { P.fingers.delete(e.pointerId); P.gap = 0; });
+  // The place you look at can be moved: two fingers, the right mouse button, or the keys you walk with. It stays near your slime.
+  function move(right, up) { const k = P.far * .0022, r = right * k; P.mx = clamp(P.mx + Math.cos(P.yaw) * r, -7, 7); P.mz = clamp(P.mz - Math.sin(P.yaw) * r, -7, 7); P.my = clamp(P.my + up * k, -.8, 5); }
+  const held = new Set(); function keysMove() { if (!held.size) return; const d = k => held.has(k) ? 1 : 0, x = d('KeyD') + d('ArrowRight') - d('KeyA') - d('ArrowLeft'), z = d('KeyS') + d('ArrowDown') - d('KeyW') - d('ArrowUp'), s = .06; P.mx = clamp(P.mx + (Math.cos(P.yaw) * x + Math.sin(P.yaw) * z) * s, -7, 7); P.mz = clamp(P.mz + (Math.cos(P.yaw) * z - Math.sin(P.yaw) * x) * s, -7, 7); P.my = clamp(P.my + (d('KeyE') - d('KeyQ')) * s, -.8, 5); }
+  addEventListener('keyup', e => held.delete(e.code), true); pad.addEventListener('contextmenu', e => e.preventDefault());
+  const slider = (name, min, max, step, key) => { const l = el('label', 'photo-slide'), i = el('input'); Object.assign(i, { type: 'range', min, max, step }); i.value = P[key]; i.oninput = () => { P[key] = Number(i.value); }; l.append(el('span', '', name), i); return l; };
+  { const row = el('div', 'photo-row'); row.append(slider('Lens', 18, 85, 1, 'lens'), slider('Blur behind', 0, 1, .05, 'blur')); poses.before(row); }
   const zoom = k => { P.far = clamp(P.far * k, 3.2, 17); }; pad.addEventListener('wheel', e => { zoom(1 + Math.sign(e.deltaY) * .09); e.preventDefault(); }, { passive: false });
 
   // ------------------------------------------------------------ the picture. Called right after a frame is drawn, the only moment it can be read.
@@ -85,7 +92,7 @@ globalThis.SlimoPhoto = (() => {
   $('photoOpen').onclick = () => { if (!open()) toast('Not right now.'); };
   addEventListener('keydown', e => {
     if (!P.on) { if (e.code === 'KeyP' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && mode === 'public' && $('quickChatBar').hidden && !e.target.matches?.('input, textarea, select')) { if (open()) e.preventDefault(); } return; }
-    if (e.key === 'Escape') { sheet.hidden ? close() : back(); e.preventDefault(); } if (e.key !== 'Tab') e.stopImmediatePropagation(); // The game does not hear keys now.
+    if (e.key === 'Escape') { sheet.hidden ? close() : back(); e.preventDefault(); } if (sheet.hidden && !e.target.matches?.('input')) held.add(e.code); if (e.key !== 'Tab') e.stopImmediatePropagation(); // The game does not hear keys now.
   }, true);
 
   // ------------------------------------------------------------ your slime on the first screen likes to be poked
@@ -94,5 +101,5 @@ globalThis.SlimoPhoto = (() => {
     if (mode !== 'lobby' || activeOverlay || e.button || $('lobby').dataset.view === 'road' || e.target.closest?.('button, input, a, select, .overlay, .solo-view > *, .lobby-content')) return; const m = fighters[0], a = project(m.x, 1.1, m.z), b = project(m.x, 2.2, m.z); if (!a || !b || Math.hypot(e.clientX - a.x, e.clientY - a.y) > Math.abs(a.y - b.y) * 1.5) return;
     unlockAudio(); SlimoActing.play(m, TRICKS[poke++ % TRICKS.length], worldTime); SlimoMotion.kick(m, (a.x - e.clientX) / 60, -.6, 1.1); playSound(poke % 4 ? 'boing' : 'splat'); vibrate('light');
   });
-  return { open, close, aim, develop, PLACES, placeAt, get on() { return P.on; }, get pose() { return P.on ? P.pose : ''; }, get state() { return P; } };
+  return { open, close, aim, develop, PLACES, placeAt, get on() { return P.on; }, get pose() { return P.on ? P.pose : ''; }, get lens() { return P.on && P.blur > 0 ? [Math.hypot(camera.position.x - fighters[0].x, camera.position.z - fighters[0].z), P.blur * 1.1] : null; }, get state() { return P; } };
 })();

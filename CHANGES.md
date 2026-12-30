@@ -1,3 +1,7 @@
+# Great moments and photos
+
+Your best moments are kept by themselves: big hits, bosses, secrets. Photo mode has a free camera, a lens and blur. The bars fade away when nothing happens. Friends' health is on the screen.
+
 # Everything you did counts
 
 The Adventure log has a page for your deeds now, with eggs and titles that friends can see. Every boss you beat stands on the shelf in your yard, small, and you can ask it for another fight: as it was, angry, or furious.

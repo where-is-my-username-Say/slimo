@@ -56,7 +56,7 @@ const config = [
   ]],
   ['Camera', [
     ['fov', 'Field of view', 45, 85, 1], ['dist', 'Camera distance', 3, 18, .25], ['shake', 'Screen shake', 0, 1.5, .1],
-    ['cinema', 'Cinematic knockouts'], ['frames', 'Impact frames (black-and-white flashes)'], ['jiggle', 'Jelly wobble'], ['oldwalk', 'Old walk (as before version 9)'], ['reduced', 'Reduce motion'], ['hints', 'Small tips for new players']
+    ['cinema', 'Cinematic knockouts'], ['frames', 'Impact frames (black-and-white flashes)'], ['jiggle', 'Jelly wobble'], ['oldwalk', 'Old walk (as before version 9)'], ['reduced', 'Reduce motion'], ['hints', 'Small tips for new players'], ['moments', 'Keep great moments (0 off, 1 pictures, 2 clips)', 0, 2, 1], ['calm', 'Quiet screen while nothing happens']
   ]],
   ['Sound', [['vol', 'Everything', 0, 1, .05, 'percent'], ['music', 'Music', 0, 1, .05, 'percent'], ['sfx', 'Fights and things', 0, 1, .05, 'percent'], ['jet', 'Jets', 0, 1, .05, 'percent'], ['rain', 'Rain and thunder', 0, 1, .05, 'percent'], ['sea', 'Sea and waves', 0, 1, .05, 'percent'], ['amb', 'Nature and town', 0, 1, .05, 'percent'], ['voice', 'Voices', 0, 1, .05, 'percent'], ['ui', 'Buttons', 0, 1, .05, 'percent'], ['alerts', 'Charge, Nova and low-health sound cues'], ['haptic', 'Mobile vibration']]],
   ['Graphics', SlimoGfx.rows],
@@ -66,7 +66,7 @@ const defaults = {
   sens: 1, sensY: 1, dyn: .35, smooth: .24, inv: false, floating: true, stickSize: 1, dead: .1, btn: 1, btnOp: 1,
   assist: .32, hold: true, autoLock: coarse, fov: 56, dist: 7.25, shake: prefersReduced ? .25 : .85,
   cinema: !prefersReduced, frames: !prefersReduced, reduced: false, jiggle: true, oldwalk: false, hints: true, vol: .85, music: .25, sfx: .90, amb: .7, jet: .8, rain: .7, sea: .7, voice: 1, ui: .8, ...SlimoGfx.defaults, alerts: true, haptic: true,
-  quality: coarse ? 1 : 2, parts: 1, crowd: true, adaptive: true, dmg: true, vig: true, cross: true, fps: false, bot: 1, weather: 0
+  quality: coarse ? 1 : 2, parts: 1, crowd: true, adaptive: true, moments: coarse ? 1 : 2, calm: true, dmg: true, vig: true, cross: true, fps: false, bot: 1, weather: 0
 };
 function readStore(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
@@ -7253,7 +7253,7 @@ function frame(now) {
   globalThis.SlimoSmooth?.frame();
   globalThis.SlimoRunView?.fit(camera, renderer.domElement.height); // parts out of view are skipped, tiny ones get simpler balls
   (typeof SlimoGraphics === 'object' ? SlimoGraphics : sunLighting).render({sky:groveSky.material.uniforms,meadow:inMeadow(),player:globalThis.SlimoCinema?.spot||state.p[localSlot],sunOffset:meadowSun,quality:settings.quality,reduced:settings.reduced});
-  globalThis.SlimoPhoto?.develop(); // The picture is only there until this frame ends.
+  globalThis.SlimoMoments?.develop(); globalThis.SlimoPhoto?.develop(); // The picture is only there until this frame ends.
   requestAnimationFrame(loop);
 }
 slimoInitAccount();

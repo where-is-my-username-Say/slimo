@@ -1,6 +1,6 @@
 /* Photo mode, and the last word on where messages and place names stand. Loads after slimo-pixel.css. */
 #photoMode { position: fixed; inset: 0; z-index: 40; color: #fff; user-select: none; -webkit-user-select: none; } #photoMode[hidden], .photo-sheet[hidden] { display: none !important; }
-body.photo-on #hud, body.photo-on #touchControls, body.photo-on #landBar, body.photo-on #worldText, body.photo-on #pcKeys, body.photo-on #mouseHint, body.photo-on #landZone, body.photo-on #landHud, body.photo-on #landGoal, body.photo-on #landTop, body.photo-on #reticle, body.photo-on #duelMenu { visibility: hidden !important; } body.photo-on #hud *, body.photo-on #touchControls * { visibility: hidden !important; }
+body.photo-on #hud, body.photo-on #armBtn, body.photo-on #toast, body.photo-on #aimBtn, body.photo-on #hapLine, body.photo-on #ballLine, body.photo-on #touchControls, body.photo-on #landBar, body.photo-on #worldText, body.photo-on #pcKeys, body.photo-on #mouseHint, body.photo-on #landZone, body.photo-on #landHud, body.photo-on #landGoal, body.photo-on #landTop, body.photo-on #reticle, body.photo-on #duelMenu { visibility: hidden !important; } body.photo-on #hud *, body.photo-on #touchControls * { visibility: hidden !important; }
 .photo-pad, .photo-flash { position: absolute; inset: 0; } .photo-tint { display: contents; } .photo-tint[hidden] { display: none; } .photo-tint i { position: fixed; inset: 0; z-index: 39; pointer-events: none; } .photo-pad { touch-action: none; cursor: grab; } .photo-pad:active { cursor: grabbing; } .photo-flash { pointer-events: none; }
 .photo-flash { background: #fff; opacity: 0; } .photo-flash.go { animation: photo-flash .45s ease-out; } @keyframes photo-flash { from { opacity: .9; } to { opacity: 0; } }
 .photo-top, .photo-bar { position: absolute; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; pointer-events: none; } .photo-top > *, .photo-bar button { pointer-events: auto; }
@@ -19,3 +19,6 @@ body.photo-on #hud, body.photo-on #touchControls, body.photo-on #landBar, body.p
 @media (orientation: portrait) { .in-land #landZone { top: 31%; } .in-land #toast { top: 38%; } body.in-land #callout { top: 31%; } }
 #lobby:not([data-view="home"]) #versionTag { display: none; } #lobby[data-view]:not([data-view="home"]) #versionTag { display: none; } #lobby:not([data-view]) #versionTag { display: block; }
 body:not(.in-land) #photoOpen { display: none !important; }
+.photo-slide { display: flex; align-items: center; gap: 8px; padding: 0 10px; min-height: 40px; border-radius: 10px; background: #12181cb0; color: #f0e8d8; font-size: 12px; } .photo-slide input { width: 110px; }
+
+#photoMode .photo-row button:not([aria-pressed="true"]), #photoMode .photo-top button:not([aria-pressed="true"]) { background: #12181cb0 !important; border-image: none; border-radius: 9px; color: #f0e8d8; }
