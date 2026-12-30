@@ -1,0 +1,7 @@
+# Not Slimo's own code: libraries, copies and leftovers of the local server.
+.wrangler/
+vendor/
+three-r128.min.js
+peerjs-*.min.js
+*.min.js
+*.generated.js
