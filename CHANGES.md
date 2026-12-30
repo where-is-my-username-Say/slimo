@@ -1,3 +1,7 @@
+# Counting without names
+
+The game counts how far people get in their first minutes, as sums only. No name, no account. You can switch it off in Options, under Game.
+
 # Great moments and photos
 
 Your best moments are kept by themselves: big hits, bosses, secrets. Photo mode has a free camera, a lens and blur. The bars fade away when nothing happens. Friends' health is on the screen.

@@ -6,7 +6,7 @@ import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.j
 // Whatever keeps something in the save must be here too: a part the server does not know is dropped from the online save (account-save.test.mjs).
 import './slimo-treasure.js';
 import './slimo-solo.js';
-import './slimo-gifts.js';
+import './slimo-gifts.js'; import './slimo-count.js';
 import { AuthError, hash, opaque, verifyGoogleIdToken } from './google-token.mjs';
 
 const WEEK = 604800;
@@ -23,6 +23,8 @@ function json(data, status = 200, cookies = []) {
   for(const value of cookies) headers.append('Set-Cookie', value);
   return new Response(JSON.stringify(data), {status,headers});
 }
+// The owner's key for numbers.html is not in here, only what it hashes to.
+const NUMBERS = '657761438cd199a9bca143955911699b38eb81eeac1758785f3f490f941fc371', sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 async function body(req, most = 14000) {
   if(!req.headers.get('Content-Type')?.startsWith('application/json')) fail('JSON required.',415);
   const reader = req.body?.getReader();
@@ -66,6 +68,7 @@ export class SlimoAccounts extends DurableObject {
     this.run('CREATE INDEX IF NOT EXISTS gifts_player ON gifts(player,taken)');
     this.run('CREATE TABLE IF NOT EXISTS scores(board TEXT, player TEXT, value REAL NOT NULL, sure INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(board,player))');
     this.run('CREATE INDEX IF NOT EXISTS scores_best ON scores(board,value)');
+    this.run('CREATE TABLE IF NOT EXISTS steps(day INTEGER, step TEXT, slot INTEGER, fresh INTEGER, phone INTEGER, n INTEGER NOT NULL, PRIMARY KEY(day,step,slot,fresh,phone))'); // Sums only: slimo-count.js.
     this.run('CREATE TABLE IF NOT EXISTS duel_votes(duel TEXT, match INTEGER, player TEXT, vote TEXT, PRIMARY KEY(duel,match,player))');
   }
   run(query,...args){ return this.sql.exec(query,...args); }
@@ -145,6 +148,19 @@ export class SlimoAccounts extends DurableObject {
     }
     if(post && req.headers.get('Origin') !== this.env.SLIMO_ORIGIN) fail('Open the Slimo website to sign in.',403);
     if (get && path === '/api/slimo/config') return json({clientId:this.env.GOOGLE_CLIENT_ID || '',workerOrigin:this.env.WORKER_ORIGIN,protocols:{meadow:globalThis.SlimoWorld.protocol,duel:globalThis.SlimoWorld.duelProtocol}});
+    if (post && path === '/api/slimo/count') {
+      // Sums per day. Who sent it is neither looked at nor kept. At most 300 visits a minute are counted, so nobody can fill the storage.
+      const q = globalThis.SlimoCount.clean(await body(req,2000)), minute = Math.floor(Date.now()/60000), day = Math.floor(minute/1440);
+      if(this.countMinute !== minute) { this.countMinute = minute; this.counted = 0; }
+      if(q.list.length && ++this.counted <= 300) for(const [step,slot] of q.list) this.run('INSERT INTO steps VALUES(?,?,?,?,?,1) ON CONFLICT(day,step,slot,fresh,phone) DO UPDATE SET n=n+1',day,step,slot,q.fresh,q.phone);
+      return json({ok:true});
+    }
+    if (get && path === '/api/slimo/numbers') {
+      const key = (req.headers.get('Authorization') || '').replace(/^Bearer /,'');
+      if(await sha(key) !== NUMBERS) fail('This page is for the owner.',403);
+      const days = Math.min(90,Math.max(1,Number(new URL(req.url).searchParams.get('days')) || 7)), from = Math.floor(Date.now()/86400000)-days+1;
+      return json({days,rows:this.run('SELECT step,slot,fresh,phone,SUM(n) AS n FROM steps WHERE day>=? GROUP BY step,slot,fresh,phone',from).toArray()});
+    }
     if (post && path === '/api/slimo/challenge') {
       if(!this.env.GOOGLE_CLIENT_ID) fail('Google sign-in has not been configured.',503);
       const nonce = opaque();

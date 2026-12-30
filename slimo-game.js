@@ -66,7 +66,7 @@ const defaults = {
   sens: 1, sensY: 1, dyn: .35, smooth: .24, inv: false, floating: true, stickSize: 1, dead: .1, btn: 1, btnOp: 1,
   assist: .32, hold: true, autoLock: coarse, fov: 56, dist: 7.25, shake: prefersReduced ? .25 : .85,
   cinema: !prefersReduced, frames: !prefersReduced, reduced: false, jiggle: true, oldwalk: false, hints: true, vol: .85, music: .25, sfx: .90, amb: .7, jet: .8, rain: .7, sea: .7, voice: 1, ui: .8, ...SlimoGfx.defaults, alerts: true, haptic: true,
-  quality: coarse ? 1 : 2, parts: 1, crowd: true, adaptive: true, moments: coarse ? 1 : 2, calm: true, dmg: true, vig: true, cross: true, fps: false, bot: 1, weather: 0
+  quality: coarse ? 1 : 2, parts: 1, crowd: true, adaptive: true, moments: coarse ? 1 : 2, calm: true, count: true, dmg: true, vig: true, cross: true, fps: false, bot: 1, weather: 0
 };
 function readStore(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
@@ -3727,6 +3727,7 @@ function trigger(action) {
   }
   if (mode === 'public' && globalThis.SlimoFleetUI?.deckAct?.(action)) return; // On the deck of your ship you jump and dodge there.
   inputCounts[action]++;
+  if (action === 'slap' && mode === 'public') globalThis.SlimoCount?.step('slap');
   if (mode === 'public') { globalThis.SlimoChase?.slap(action); globalThis.SlimoCoopUI?.slap(action); globalThis.SlimoFindsUI?.slap(action); }
   if (mode === 'public' && action !== 'dash') globalThis.SlimoLand?.swing();
   if (action === 'slap' || action === 'spit') lastRepeat[action] = clock;

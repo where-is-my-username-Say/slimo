@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Slimo numbers</title>
+<style>
+body{margin:0;background:#1b1f22;color:#f0e8d8;font:16px/1.5 system-ui,sans-serif}main{max-width:720px;margin:auto;padding:24px 16px 60px}h1{font-size:24px;margin:0 0 4px}p{color:#b9b3a6;margin:0 0 18px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}button{min-height:44px;padding:0 14px;border:1px solid #4a5358;border-radius:8px;background:none;color:inherit;font:inherit}button[aria-pressed=true]{background:#e2b35c;color:#1b1f22;border-color:#e2b35c}
+table{width:100%;border-collapse:collapse}td,th{padding:9px 6px;border-bottom:1px solid #30373b;text-align:right;font-variant-numeric:tabular-nums}td:first-child,th:first-child{text-align:left}th{color:#b9b3a6;font-weight:500;font-size:14px}i{display:block;height:4px;margin-top:4px;background:#e2b35c;border-radius:2px}
+</style></head><body><main><h1>How far people get</h1><p id="note">Loading.</p><nav id="nav"></nav><table id="table"></table></main>
+<script src="./slimo-count.js"></script>
+<script>
+const C = SlimoCount, NAMES = ['10 s', '30 s', '1 min', '3 min', '10 min', '30 min', '1 hour', 'later'], pick = { days: 7, who: 'new', on: 'all' }; let rows = [], key = location.hash.slice(1); try { key ? localStorage.setItem('numbers', key) : key = localStorage.getItem('numbers') || ''; } catch {} history.replaceState(null, '', location.pathname);
+const el = (tag, text) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; return e; }, note = document.getElementById('note'), nav = document.getElementById('nav'), table = document.getElementById('table');
+function group(name, list) { for (const [value, text] of list) { const b = el('button', text); b.setAttribute('aria-pressed', String(pick[name] === value)); b.onclick = () => { pick[name] = value; name === 'days' ? load() : draw(); }; nav.append(b); } }
+function draw() {
+  nav.replaceChildren(); group('days', [[1, 'Today'], [7, '7 days'], [28, '28 days']]); group('who', [['new', 'New players'], ['all', 'Everyone']]); group('on', [['all', 'All'], ['phone', 'Phone'], ['pc', 'Computer']]);
+  const use = rows.filter(r => (pick.who === 'all' || r.fresh) && (pick.on === 'all' || !!r.phone === (pick.on === 'phone'))), head = el('tr'); for (const t of ['Step', 'Visits', 'Of all', 'Half were there after']) head.append(el('th', t)); table.replaceChildren(head); let all = 0;
+  for (const [id, text] of C.STEPS) { const slots = NAMES.map((_, i) => use.filter(r => r.step === id && r.slot === i).reduce((a, r) => a + r.n, 0)), n = slots.reduce((a, b) => a + b, 0); if (id === 'open') all = n; const tr = el('tr'), first = el('td', text), bar = el('i'), share = all ? Math.min(1, n / all) : 0; bar.style.width = share * 100 + '%'; first.append(bar); tr.append(first, el('td', n), el('td', all ? Math.round(share * 100) + '%' : ''), el('td', n ? NAMES[C.middle(slots)] : '')); table.append(tr); }
+  note.textContent = all ? 'Sums of visits. Nobody is named and nobody can be recognised.' : 'Nothing counted yet for this choice.';
+}
+async function load() { try { const r = await fetch('/api/slimo/numbers?days=' + pick.days, { headers: { Authorization: 'Bearer ' + key }, cache: 'no-store' }), a = await r.json(); if (!r.ok) throw Error(a.error); rows = a.rows; draw(); } catch (e) { note.textContent = e.message; } }
+load();
+</script></body></html>
