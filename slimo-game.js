@@ -5265,7 +5265,7 @@ let lastVibration = -Infinity;
 const lobbyTrack = 'meadow-music';
 const fightTracks = ['fight-music-1', 'fight-music-2'];
 const musicLevel = .62;
-const generatedCues = new Set(['splash', 'gull', 'chirp', 'spout', 'coin', 'cannon', 'implode', 'blast', 'swoosh', 'smash', 'kapow', 'boing', 'squish', 'levelup', 'roar', 'chestopen', 'tweet', 'hoot', 'flap', 'rustle', 'cluck', 'clang', 'snore', 'giggle', 'creak', 'jump', 'chargeSpit', 'chargeNova', 'charged', 'ready', 'victory', 'defeat',
+const generatedCues = new Set(['splash', 'gull', 'chirp', 'spout', 'coin', 'cannon', 'implode', 'blast', 'swoosh', 'smash', 'kapow', 'boing', 'squish', 'levelup', 'roar', 'chestopen', 'tweet', 'cheep', 'hoot', 'flap', 'rustle', 'cluck', 'clang', 'snore', 'giggle', 'creak', 'jump', 'chargeSpit', 'chargeNova', 'charged', 'ready', 'victory', 'defeat',
   'draw', 'lowHealth', 'heal', 'ui', 'back', 'spawn', 'combo']);
 const centeredCues = new Set(['levelup', 'start', 'tick', 'charged', 'ready', 'victory', 'defeat', 'draw', 'lowHealth', 'ui', 'back']);
 let savedMasterVolume = settings.vol || .85;
@@ -6036,7 +6036,7 @@ async function openPublicConnection() {
         players.set(p.id, {
           id: p.id, name: p.name.slice(0, 16), ranks, color: Number.isInteger(p.color) ? clamp(p.color, 0, 3) : 0,
           maxHp: Number.isFinite(p.maxHp) ? clamp(p.maxHp, 1, 1e6) : 100 + skillValue({ ranks }, 'colossus', 'hp'), level: Number.isInteger(p.level) ? clamp(p.level, 1, SlimoRealm.LEVELS) : 1, look: p.look && typeof p.look === 'object' ? p.look : null, gear: globalThis.SlimoGear?.cleanSet(p.gear) || {}, size: 1 + skillValue({ ranks }, 'colossus', 'size'),
-          wins: Number.isInteger(p.wins) ? Math.max(0, p.wins) : 0, hat:p.hat, accent:p.accent, owner:p.owner===true, royal:p.royal===true, pet:globalThis.SlimoLegend?.pets[p.pet]?p.pet:'', duel:Number.isInteger(p.duel)?Math.max(0,p.duel):0
+          wins: Number.isInteger(p.wins) ? Math.max(0, p.wins) : 0, hat:p.hat, accent:p.accent, owner:p.owner===true, royal:p.royal===true, pet:globalThis.SlimoLegend?.pets[p.pet]?p.pet:'', chick:Number.isInteger(p.chick)?clamp(p.chick,0,4):0, duel:Number.isInteger(p.duel)?Math.max(0,p.duel):0
         });
       }
       for (const id of room.roster.keys()) {

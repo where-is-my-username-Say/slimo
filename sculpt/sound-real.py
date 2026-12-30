@@ -50,6 +50,7 @@ cue('pull',.42,1,lambda i:[L('whoosh-fast-soft',.8,.7,lp=3500),pad(N['C4'],.5,.0
 cue('membrane',.46,1,lambda i:[L(MUD+'11',.8,.9,lp=1500),pad(N['G4'],.55,.02,.6)])
 # town and beasts
 cue('cluck',.42,6,lambda i:[(L('chicken-1',1,(1,1.1)[i%2],s=.16,d=.14,out=.04),L('chicken-1',1,1.05,s=.36,d=.2,out=.05),L('chicken-2',.9,1.05,s=.18,d=.55,out=.08),L('chicken-1',1,.93,s=.16,d=.14,out=.04),L('chicken-2',.9,1.1,s=.66,d=.16,out=.04),L('chicken-1',1,1.15,s=.16,d=.13,out=.04))[i]]+([L('chicken-1',.8,1.2,.17,s=.16,d=.13,out=.04)] if i in(0,5) else []),room=.05)
+cue('cheep',.26,6,lambda i:[L('o:bird-chirping-sounds/birdchirping071414',g,p*(.70,.74,.67,.72,.76,.69)[i],at,s=2.074,d=.112,inn=.006,out=.03,hp=2400) for g,p,at in ((1,1,0),(.85,1.06,.21),(.95,.97,.40))[:(3,2,2,3,1,1)[i]]],room=.05)   # Pip, the chick
 cue('creak',.40,4,lambda i:[L(('e:5-191497-A','e:2-91912-B','e:5-191497-A','e:2-91912-B')[i],1,(.9,.85,.8,.95)[i],s=(.05,.40,3.0,2.05)[i],d=(.75,.45,.8,.75)[i],inn=.04,out=.3,lp=2600)])
 # films
 cue('film-charged',.50,1,lambda i:[pad(N['C4'],.7,0,2.2),pad(N['G4'],.6,.15,2.1),pad(N['E4'],.45,.35,2.0),L('riser-2s-soft',.35,.9,lp=2200)],big=.12)

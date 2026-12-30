@@ -38,7 +38,7 @@ export class GameRoom extends DurableObject {
     this.loop=null; this.combat=new Realm(this.players); this.combat.raids=true;
   }
   atomicState(p){return p.atomicAt ? {castId:p.atomicAt,ageMs:Math.min(16000,Math.max(0,Date.now()-p.atomicAt))} : null;}
-  roster(){return [...this.players.values()].filter(p=>p.joined).map(p=>({id:p.id,name:p.name,color:p.color,ranks:p.ranks,wins:p.wins||0,maxHp:p.maxHp,level:p.hero.level,look:p.hero.look,gear:p.hero.gear,pet:p.hero.pet||'',duel:p.duel||0,hat:p.profile.hat,accent:p.profile.accent,owner:p.profile.owner,royal:!!p.profile.atomic,atomic:this.atomicState(p)}));}
+  roster(){return [...this.players.values()].filter(p=>p.joined).map(p=>({id:p.id,name:p.name,color:p.color,ranks:p.ranks,wins:p.wins||0,maxHp:p.maxHp,level:p.hero.level,look:p.hero.look,gear:p.hero.gear,pet:p.hero.pet||'',chick:p.hero.chick||0,duel:p.duel||0,hat:p.profile.hat,accent:p.profile.accent,owner:p.profile.owner,royal:!!p.profile.atomic,atomic:this.atomicState(p)}));}
   broadcast(data){const raw=JSON.stringify(data);for(const p of this.players.values())if(p.joined)try{p.ws.send(raw);}catch{}}
   async fetch(req){
     if(req.headers.get('Upgrade')?.toLowerCase()!=='websocket')return response({ok:true,protocol:PROTOCOL,capacity:CAP,players:this.roster().length});

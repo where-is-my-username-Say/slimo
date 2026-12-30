@@ -1,3 +1,7 @@
+# Pip, the lost chick
+
+Near the east gate somebody very small is calling. Pip walks with you, sits on your head when it rains or gets dangerous, finds coins in the ground, and grows up in four steps by what you do together. Your friends see her too.
+
 # The Cheese Machine
 
 A new boss outside the west gate, for about level 5. The thief stole half the market and built a rolling machine out of it, with a wheel of cheese as high as you. Slap it and it falls apart: first the parasol, then the pot, then a wheel. At the end it needs one last slap. The baker tells you about it when you reach level 4.
