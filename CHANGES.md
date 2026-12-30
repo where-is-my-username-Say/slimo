@@ -1,3 +1,7 @@
+# The front door
+
+The main menu tells you what the game is about, and your chicken walks beside you on the beach. Play with friends has its own button: send a link, your friend taps it and stands next to you. A shared link has a picture now.
+
 # The frozen lake
 
 East of the capital lies Lake Baikal-Svet: a town with a golden bath house, holes in the ice to fish in with four new fish, a ship frozen in the ice, the Ice Cathedral, a tower in the south and a race over the ice.

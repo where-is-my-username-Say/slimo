@@ -93,6 +93,7 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-giant.js` - the giant island in the north: coast, lands, roads, the plan of Saffra, the three ways over the sea, what stands where. Loads before `slimo-isles.js`. `slimo-giant-things.js` - how all of it looks. `slimo-saffra-ui.js` - people, boats, keepers and the film of the city; bodies in `sculpt/make-saffra.mjs`.
 - `slimo-mixer.js` - a slider for every kind of sound; rain, sea and thunder (`sculpt/make-weather-sounds.py`).
 - `slimo-gfx.js` - every graphics setting and what Auto means.
+- `slimo-front.js`, `slimo-front.css` - the main menu, your chicken on the beach behind it, invitations by link (`#w=CODE`). `share.jpg` is the picture of the link.
 - `slimo-day.js` - the hours of a day: colours of sky, light and clouds, where sun and moon stand.
 - `slimo-planet.js` - from the ground into space: the round planet, its air and the stars. `planet-map.jpg` is the real map from above.
 - `slimo-jet-sound.js` - how a jet sounds from where you stand: delay, Doppler, sides, the boom. Layers: `sculpt/make-jet-sounds.py`.

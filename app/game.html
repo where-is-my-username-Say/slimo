@@ -11,7 +11,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Slimo">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Slimo · Circuit de Rome</title>
+<title>Slimo: Save your chicken!</title>
+<meta name="description" content="They stole your chicken. Slap everyone until you get it back. A free 3D adventure in your browser, alone or with friends.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Slimo">
+<meta property="og:title" content="Slimo: Save your chicken!">
+<meta property="og:description" content="They stole your chicken. Slap everyone until you get it back. Free in your browser, alone or with friends.">
+<meta property="og:url" content="https://slimo-ten.vercel.app/">
+<meta property="og:image" content="https://slimo-ten.vercel.app/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A green slime with its chicken on its head">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://slimo-ten.vercel.app/share.jpg">
 <style>
 /* Roboto, Copyright 2011 Google Inc.
 
@@ -911,6 +923,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
 <link rel="stylesheet" href="./slimo-sea.css">
 <link rel="stylesheet" href="./slimo-tree.css">
 <link rel="stylesheet" href="./slimo-glass.css">
+<link rel="stylesheet" href="./slimo-front.css">
 </head>
 <body>
 <div id="stage" aria-label="Three-dimensional Roman arena"></div>
@@ -936,11 +949,13 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
   <section id="homeView" class="solo-view" aria-label="Play" hidden>
     <div id="namePlate" class="name-plate"></div>
     <div class="home-cards">
-      <button id="goWorld" class="mode-card world" type="button"><strong>Enter the world</strong><span>Explore, fight monsters, level up, shop in town</span><em id="worldStatus"></em></button>
+      <p id="homeHook"><b>They stole your chicken.</b><span>Slap everyone until you get it back.</span></p>
+      <button id="goWorld" class="mode-card world" type="button"><strong>Play</strong><span></span><em id="worldStatus"></em></button>
+      <button id="goFriends" class="mode-card road friends-card" type="button" aria-expanded="false"><strong>Play with friends</strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <form id="joinWorldForm" class="join-world"><button id="friendInvite" type="button">Invite a friend</button><input id="worldCode" type="text" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Friend’s world code" placeholder="Or type a friend’s code"><button type="submit">Join</button></form>
       <button id="goRoad" class="mode-card road" type="button"><span class="card-text"><strong>Champion Road</strong><span id="roadNext"></span><em id="roadStars"></em></span><span id="roadFace" class="card-face"></span></button>
       <button id="goGauntlet" class="mode-card gauntlet" type="button"><strong>Endless Gauntlet</strong><span id="gauntletBest"></span></button>
-      <form id="joinWorldForm" class="join-world"><input id="worldCode" type="text" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Friend’s world code" placeholder="Friend’s world code"><button type="submit">Join friend</button></form>
-      <div class="home-tools"><button id="goOnline" type="button">Online</button><button id="practiceSetup" type="button">Practice</button><button id="goWardrobe" type="button">Wardrobe</button><button id="goQuests" type="button">Quests<i id="questDot" hidden></i></button></div>
+      <div class="home-tools"><button id="goOnline" type="button">Duels</button><button id="practiceSetup" type="button">Practice</button><button id="goWardrobe" type="button">Wardrobe</button><button id="goQuests" type="button">Quests<i id="questDot" hidden></i></button><button id="goMore" type="button" aria-expanded="false">More</button></div>
     </div>
   </section>
   <section id="roadView" class="solo-view" aria-label="Champion Road" hidden>
@@ -970,7 +985,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
   </section>
   <div class="lobby-content">
     <header class="lobby-brand">
-      <div class="brand"><span class="crest" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 25V14a10 10 0 0 1 20 0v11M12 25V14a4 4 0 0 1 8 0v11M3 25h26M4 8h24"/></svg></span> CIRCUIT DE ROME</div>
+      <div class="brand"><span class="crest" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 25V14a10 10 0 0 1 20 0v11M12 25V14a4 4 0 0 1 8 0v11M3 25h26M4 8h24"/></svg></span> SLIMO</div>
       <h1 id="title">SLIMO</h1>
     </header>
     <section class="lobby-deck" aria-labelledby="playTitle">
@@ -1037,7 +1052,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
   <div id="landTop"><button id="landBag" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l1 11H4zM8.500 9V7a3.500 3.500 0 0 1 7 0v2M4.500 14h15M12 13v3"/></svg><span>Bag</span><b id="bagNew" hidden></b></button><button id="landSkills" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20v-5M12 15l-6-4V8M12 15l6-4V8M12 15V7"/><circle cx="6" cy="6" r="2.200"/><circle cx="12" cy="5" r="2.200"/><circle cx="18" cy="6" r="2.200"/></svg><span>Skills</span><b id="landPoints" hidden></b></button><button id="landMap" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/></svg><span>Map</span></button><button id="landMenu" type="button" aria-expanded="false" aria-controls="duelMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg><span>Menu</span></button></div>
   <div id="landNet" role="status" aria-live="polite" hidden></div><div id="landQuests" hidden><button id="questFold" type="button" aria-expanded="true" aria-label="Hide quests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div id="questRows"><button id="landGoal" type="button"><span><b id="goalText"></b><i id="goalCount"></i></span><span class="bar"><i id="goalBar"></i></span></button><button id="landSide" type="button" hidden><span><b id="sideText"></b><i id="sideCount"></i></span></button><button id="questSwap" type="button" title="Get another quest" aria-label="Get another quest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9a7.500 7.500 0 0 1 13-2l2 2M20 4v5h-5M19 15a7.500 7.500 0 0 1-13 2l-2-2M4 20v-5h5"/></svg></button></div></div>
   <button id="lootCard" type="button" hidden aria-live="polite"></button>
-  <div id="landInvite" hidden><p id="inviteText"></p><b id="inviteCode"></b><button id="inviteMake" class="primary" type="button">Open to friends</button><button id="inviteCopy" class="primary" type="button" hidden>Copy code</button><button id="inviteClose" type="button">Close</button></div>
+  <div id="landInvite" hidden><p id="inviteText"></p><b id="inviteCode"></b><button id="inviteMake" class="primary" type="button">Open to friends</button><button id="inviteCopy" class="primary" type="button" hidden>Send the link</button><button id="inviteClose" type="button">Close</button></div>
   <div id="landTarget" hidden><div><b id="targetName"></b><span id="targetHp"></span></div><span class="bar"><i id="targetBar"></i></span></div>
   <div id="landZone" hidden aria-live="polite"><strong id="zoneName"></strong><span id="zoneNote"></span></div>
   <div id="landPlay" hidden><b id="playText" role="status"></b><span class="bar"><i id="playBar"></i></span><button id="playStop" type="button">Stop</button></div>
@@ -1256,7 +1271,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
 <div id="toast" role="status" hidden></div>
 <div id="slimoImpact" aria-hidden="true" hidden></div>
 <div id="accountGate" hidden><section class="account-card" aria-labelledby="accountTitle">
-<div class="brand"><span class="crest" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 25V14a10 10 0 0 1 20 0v11M12 25V14a4 4 0 0 1 8 0v11M3 25h26M4 8h24"/></svg></span> CIRCUIT DE ROME</div>
+<div class="brand"><span class="crest" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 25V14a10 10 0 0 1 20 0v11M12 25V14a4 4 0 0 1 8 0v11M3 25h26M4 8h24"/></svg></span> SLIMO</div>
 <h1 id="accountTitle">SLIMO</h1><p>Sign in to duel friends and keep your save online. You don’t need an account to explore the world, alone or with friends.</p>
 <div id="googleSlot"></div>
 <form id="usernameForm" hidden><div class="account-row"><label for="newUsername">Unique username</label><input id="newUsername" minLength="3" maxLength="16" pattern="[A-Za-z0-9_]{3,16}" autocomplete="username" autocapitalize="off" spellcheck="false" required><button class="primary">Create account</button></div></form>
@@ -1493,6 +1508,7 @@ body[data-impact-frame="negative"] #slimoImpact::before,body[data-impact-frame="
 <script src="./slimo-atlas.js"></script>
 <script src="./slimo-diary.js"></script>
 <script src="./slimo-story-ui.js"></script>
+<script src="./slimo-front.js"></script>
 <script src="./slimo-boss-ui.js"></script>
 <script src="./slimo-maestro-ui.js"></script>
 <script src="./slimo-jet-sound.js"></script>

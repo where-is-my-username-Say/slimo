@@ -576,7 +576,7 @@ renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.type = T.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = false;
 renderer.domElement.id = 'world';
-renderer.domElement.setAttribute('aria-label', 'Slime Circuit arena');
+renderer.domElement.setAttribute('aria-label', 'Slimo');
 $('stage').append(renderer.domElement);
 const scene = new T.Scene();
 scene.background = new T.Color(0x594052);
@@ -3537,7 +3537,7 @@ function aimCamera(dt, realDt) {
   let mix = 0;
   if (mode === 'lobby') {
     const portrait = innerHeight > innerWidth;
-    const slide = Math.sin(clock * .36) * (settings.reduced ? 0 : .58);
+    globalThis.SlimoFront?.scene(dt); const slide = Math.sin(clock * .36) * (settings.reduced ? 0 : .58);
     const wide = camera.aspect;
     // Keep your slime clear of the menu: left of it when wide, above it when tall.
     // At home it sits small on a cliff over the sea; for the wardrobe the camera comes close.
@@ -6718,7 +6718,7 @@ function attach(connection, hostSide, token) {
   connection.on('data', async packet => {
     if (token !== netAttempt || link !== connection || !packet || typeof packet !== 'object') return;
     if (packet.t === 'full') return failConnection('This arena already has two players.');
-    if (packet.t === 'version') return failConnection('Both players need the same Slime Circuit version.');
+    if (packet.t === 'version') return failConnection('Both players need the same version of Slimo.');
     if (packet.t === 'leave') {
       if (hostSide) dropRival();
       else failConnection('The host left. Ask them to open a new room.');
@@ -6729,9 +6729,9 @@ function attach(connection, hostSide, token) {
         if (hostSide) {
           send({ t: 'version' });
           setTimeout(() => {
-            if (link === connection) dropRival('Your rival needs the cinematic version of Slime Circuit.');
+            if (link === connection) dropRival('Your rival needs the newest version of Slimo.');
           }, 260);
-        } else failConnection('Both players need the Roguelike update of Slime Circuit.');
+        } else failConnection('Both players need the newest version of Slimo.');
         return;
       }
       if (welcomed || authorizing) return;
@@ -6905,7 +6905,7 @@ async function shareInvite() {
   if (!navigator.share) return copyInvite();
   try {
     const url = value.startsWith('http');
-    await navigator.share(url ? { title: 'Slime Circuit', url: value } : { title: 'Slime Circuit', text: value });
+    await navigator.share(url ? { title: 'Slimo', url: value } : { title: 'Slimo', text: value });
   } catch (error) {
     if (error.name !== 'AbortError') await copyInvite();
   }
