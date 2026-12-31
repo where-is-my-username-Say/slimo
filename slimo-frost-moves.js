@@ -3,7 +3,7 @@
 // stand on guard, turn their head after you, raise the rifle. a: t time, id, p the way walked (radians of a step), g how fast he goes (0 to 1), do, k, look.
 globalThis.SlimoFrostMoves = (() => {
   const M = globalThis.SlimoMoves; if (!M) return null; const S = Math.sin, C = Math.cos, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, k) => a + (b - a) * k, at3 = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)], ease = k => k * k * (3 - 2 * k);
-  const PEOPLE = ['frost-lady', 'frost-dame', 'frost-gent', 'frost-smith', 'frost-kid'], ARMY = ['frost-soldier', 'frost-officer'];
+  const PEOPLE = ['frost-lady', 'frost-dame', 'frost-gent', 'frost-smith', 'frost-kid'], ARMY = ['frost-soldier', 'frost-officer', 'frost-shield'];
   const hand = (K, s, to, pole = [s === 'R' ? .6 : -.6, -.8, -.5]) => K.reach('arm' + s, 'fore' + s, 'hand' + s, to, pole);
   // ------------------------------------------------------------ how somebody walks, told by the way he really goes over the ground
   // One full round of the legs (two steps) is so long at that speed, and for this part of it a foot stands. m: metres a second, for a body of size 1.
@@ -46,6 +46,9 @@ globalThis.SlimoFrostMoves = (() => {
     K.rot('chest', aim * .06 - kick * .10, -aim * .42, 0).rot('head', 0, aim * .40, 0); hand(K, 'R', at3(at3([.36, 1.02, .16], [.22, 1.12, .26], port), [.17, 1.50, .20 - kick * .10], aim), [.8, -.7, -.3]); K.rot('gun', mix(mix(-.12, .05, port), 1.50, aim), 0, mix(mix(.12, .75, port), 0, aim));
     if (aim > .02 || port > .02) hand(K, 'L', at3(at3([-.45, .94, .08 + S(p) * .30 * g], [-.12, 1.36, .30], port), [.02, 1.47, .58 - kick * .10], Math.max(aim, port > aim ? port : aim) === aim ? aim : port), [-.7, -.8, -.1]); else hand(K, 'L', [-.43 + Math.max(0, S(p)) * .16 * g, .94 + Math.max(0, S(p)) * .22 * g, .06 + S(p) * .34 * g]); };
   M['frost-officer'] = (K, a) => { const g = a.f ? a.f.g : cl(a.g || 0), p = a.f ? a.f.p : a.p || 0, point = ease(cl(a.aim ?? Math.max(a.w || 0, a.hit < 1 ? 1 - a.hit : 0))); legs(K, a, true); breath(K, a); gaze(K, a); hand(K, 'R', at3([.46, .95, .10 + S(p + Math.PI) * .10 * g], [.40, 1.56, .52], point)); K.rot('gun', mix(-.16, 1.2, point) + S(p) * .06 * g, 0, .05); hand(K, 'L', at3([-.44, .95, .06 + S(p) * .26 * g], [-.16, 1.05, -.22], 1 - g)); };
+  // The shield bearer: the shield before him while he walks, lifted off the ground; the hammer comes down from behind it.
+  M['frost-shield'] = (K, a) => { const g = a.f ? a.f.g : cl(a.g || 0), p = a.f ? a.f.p : a.p || 0, w = ease(cl(a.w || 0)), k = a.hit < 1 ? 1 - a.hit : 0, up = w * (1 - k); legs(K, a, true); breath(K, a); gaze(K, a); K.rot('chest', up * -.14 + k * .30, .22 - w * .5 + k * .7, 0).rot('hips', 0, -.10, 0);
+    hand(K, 'L', at3([-.30, 1.06 + Math.abs(S(p)) * .04 * g, .34], [-.50, 1.06, .13], w)); K.move('shield', mix(.20, -.02, w), mix(-.02, .02, w) + Math.abs(S(p)) * .04 * g, mix(.16, .04, w) + k * .1).rot('shield', -up * .10 + g * .06 - k * .2, -.12 + w * .55 - k * .4, S(p) * g * .03); hand(K, 'R', at3(at3([.52, .98 + S(p) * .04 * g, .10], [.42, 2.02, -.10], up), [.26, .92, .62], k)); K.rot('gun', mix(mix(.08, -.95, up), 1.75, k), 0, mix(.10, -.12, w)); };
   M['frost-coat'] = (K, a) => { const b = S((a.t || 0) * 2.2 + (a.id || 0)) * .02, g = cl(a.g || 0); if (a.bare) K.size('hat', .01, .01, .01); if (a.open) K.size('mask', .01, .01, .01); K.move('hat', 0, b * .6 + Math.abs(S(a.p || 0)) * .03 * g, 0).rot('hat', -.05 * g, 0, S((a.p || 0)) * .03 * g).rot('flapR', 0, 0, b * 2 + g * .10).rot('flapL', 0, 0, -b * 2 - g * .10); };
   return { PEOPLE, ARMY, DO, feel, stride, foot };
 })();

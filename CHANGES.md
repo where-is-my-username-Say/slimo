@@ -1,3 +1,7 @@
+# The winter front: levels 185 to 250
+
+Eight army camps in the far Farlands. Teleport to one from the map, beat everybody in it, and then the general comes on his war bear. New enemies: front wolves, shield bearers, war bears. Your aura no longer covers the sight when you aim.
+
 # Teleport, and the Farlands from the start
 
 Open the map or the menu and tap Teleport: every place you know, and your friends. The game remembers the Farlands now and you begin there. If you are signed in, the save of your account is used by itself.

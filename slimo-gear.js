@@ -6,6 +6,7 @@
   const slots = { weapon: 'Sword', shield: 'Shield', helm: 'Helmet', armor: 'Armour', charm: 'Charm', boots: 'Boots' }, slotIds = Object.keys(slots);
   const rarities = [{ name: 'Common', color: 0xb9c6bd, mult: 1 }, { name: 'Fine', color: 0x7ddc5a, mult: 1.2 }, { name: 'Rare', color: 0x4fb4ff, mult: 1.45 }, { name: 'Epic', color: 0xb777ff, mult: 1.75 }, { name: 'Legendary', color: 0xffb52c, mult: 2.15 }, { name: 'Mythic', color: 0xff3f7f, mult: 2.6 }], MYTHIC = 5;
   const SPAN = [0, 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 58, 61, 64, 67, 70, 73, 76, 80, 90, 100, 110, 120, 125], MAX_UP = 5, BAG = 96, MAX_LEVEL = 250;
+  const span = (tier, level) => { SPAN[tier] = level; }; // A country that was added later tells which level its things have.
   // tier is the first zone tier it drops in; least is its lowest rarity. k scales its main number.
   const B = (slot, name, tier, least, k, extra = {}) => ({ slot, name, tier, least, k, ...extra });
   const bases = {
@@ -345,5 +346,5 @@
   const foundOf = (set, found) => globalThis.SlimoIsleSets.sets[set].items.reduce((n, [b]) => n + ((found?.[bases[b].from] || 0) >> pieces[bases[b].from].indexOf(b) & 1), 0);
   // What the Index shows for a monster: its own things.
   const carries = kind => pieces[kind] || bossItems[kind] || (homeOf(kind) ? [...new Set(loot[homeOf(kind)][kind])] : []);
-  globalThis.SlimoGear = Object.freeze({ pieces, foundOf, piece, cleanFound, carries, sets, worn, slots, slotIds, rarities, bases, baseIds, affixes, MAX_UP, BAG, DROP, clean, cleanSet, minLevel, locked, stats, total, soak, score, value, price, upgradeCost, roll, chances, loot, lootOf, rollKind, cleanLuck, special, SPECIAL, SURE, specialChance, bossItems, MYTHIC, perks, perkIds, fuseCost, fuse, merge });
+  globalThis.SlimoGear = Object.freeze({  span,pieces, foundOf, piece, cleanFound, carries, sets, worn, slots, slotIds, rarities, bases, baseIds, affixes, MAX_UP, BAG, DROP, clean, cleanSet, minLevel, locked, stats, total, soak, score, value, price, upgradeCost, roll, chances, loot, lootOf, rollKind, cleanLuck, special, SPECIAL, SURE, specialChance, bossItems, MYTHIC, perks, perkIds, fuseCost, fuse, merge });
 })();

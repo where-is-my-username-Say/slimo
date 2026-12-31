@@ -7,14 +7,15 @@ globalThis.SlimoTeleportUI = (() => {
   const hero = () => globalThis.SlimoSave.get().world, can = s => L().canTravel(s.travel) || (hero().isles || []).includes(s.travel);
   // Which heading a place stands under.
   const land = s => FZ?.zone(s.go.x) ? 'The Farlands' : s.travel === 'town' || s.travel === 'castle' || W.zones.some(q => q.id === s.travel) ? 'Home' : 'Islands';
-  function places() { const seen = new Set(), out = { 'The Farlands': [], Home: [], Islands: [] }; for (const s of A.spots) if (s.travel && !seen.has(s.travel) && s.id !== 'goal') { seen.add(s.travel); out[land(s)].push(s); } if (FZ?.may(hero())) for (const id of FZ.IDS) if (!seen.has('fz' + id)) { const [name, X, Z] = FZ.PLACE[id]; out['The Farlands'].push({ travel: 'fz' + id, name, sub: '', go: FZ.world(X, Z) }); } return out; }
+  function places() { const seen = new Set(), out = { 'The Farlands': [], Home: [], Islands: [] }; for (const s of A.spots) if (s.travel && !seen.has(s.travel) && s.id !== 'goal') { seen.add(s.travel); out[land(s)].push(s); } if (FZ?.may(hero())) for (const id of FZ.IDS) if (!seen.has('fz' + id)) { const [name, X, Z] = FZ.PLACE[id]; const war = globalThis.SlimoWinter?.byId(id); out['The Farlands'].push({ travel: 'fz' + id, name, sub: war ? 'Level ' + war.level : '', go: FZ.world(X, Z) }); } return out; }
   function go(id) { shut(); A.close(); L().travel(id); }
   function row(name, sub, ok, run) { const b = button('tele-row', '', run), t = el('span', 'tele-name', name); b.append(t); if (sub) b.append(el('span', 'tele-sub', sub)); b.disabled = !ok; return b; }
+  const needs = s => { const q = globalThis.SlimoWinter?.byId(String(s.travel).slice(2)); return q ? 'From level ' + q.level : 'Go there once first'; };
   function fill(box) {
     box.replaceChildren(); const part = (title, rows) => { if (!rows.length) return; box.append(el('h3', '', title)); const g = el('div', 'tele-grid'); g.append(...rows); box.append(g); }, order = Object.entries(places());
     part('Friends', [...publicRoom.roster.entries()].filter(([id]) => id !== publicRoom.id).map(([id, q]) => row(q.name, 'Stand beside your friend', true, () => go('p' + id))));
     if (FZ?.zone(state.p[0].x) === false) order.sort((a, b) => (a[0] === 'The Farlands') - (b[0] === 'The Farlands'));
-    for (const [title, list] of order) part(title, list.sort((a, b) => can(b) - can(a)).map(s => row(s.full || s.name, can(s) ? s.sub || '' : 'Go there once first', can(s), () => go(s.travel))));
+    for (const [title, list] of order) part(title, list.sort((a, b) => can(b) - can(a)).map(s => row(s.full || s.name, can(s) ? s.sub || '' : needs(s), can(s), () => go(s.travel))));
   }
   // The save forgot the places of the Farlands until 11.22.0. The map did not: what is out of the fog there counts as known again.
   function remember() { const h = hero(); if (!FZ || !FZ.may(h) || h.fl?.seen) return; let seen = 0; FZ.IDS.forEach((id, i) => { const q = FZ.world(FZ.PLACE[id][1], FZ.PLACE[id][2]); if (globalThis.SlimoWorldMap.seen(q.x, q.z)) seen |= 1 << i; }); if (seen && !(h.level >= 200)) seen &= ~(1 << FZ.IDS.indexOf('A07')); if (seen) h.fl = FZ.clean({ ...h.fl, seen, cp: seen >> FZ.IDS.indexOf('MZ') & 1 ? 'MZ' : 'B01' }); }
