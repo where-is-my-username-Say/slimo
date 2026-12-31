@@ -80,6 +80,7 @@ async function slimoGoogle(config) {
   $('googleSlot').replaceChildren();
   window.google.accounts.id.renderButton($('googleSlot'),{theme:'filled_black',size:'large',text:'signin_with',shape:'pill'});
 }
+let slimoBooted = false; // The server has said who is signed in, or could not.
 async function slimoBoot() {
   try {
     const [config,{profile:p}] = await Promise.all([slimoApi('config'),slimoApi('session')]);
@@ -88,7 +89,7 @@ async function slimoBoot() {
     if(!p) await slimoGoogle(config);
     else if(p.username) { void slimoRefreshSocial(); }
     else slimoStatus('Choose a unique username.');
-  } catch(error) { slimoStatus(error.message); }
+  } catch(error) { slimoStatus(error.message); } finally { slimoBooted = true; }
 }
 async function slimoSaveAppearance() {
   if(!slimoAccount?.username || mode !== 'lobby') return;

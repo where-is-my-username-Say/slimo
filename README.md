@@ -98,6 +98,7 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-party.js`, `slimo-party.css` - friends: who is online, join, invite, who is with you in the world, call.
 - `slimo-compass.js` - the compass at the top. `slimo-see.js` - how see-through skills are.
 - `ARCHITECTURE.md` - how the parts fit together, on one page.
+- `slimo-teleport.js`, `slimo-teleport-ui.js`, `slimo-teleport.css` - teleport to places and friends, and beginning in the Farlands.
 - `slimo-bigslap.js`, `slimo-bigslap-ui.js` - winding up for a big slap, the slap together, and what enemies are made of (sound of a hit).
 - `slimo-count.js` - counts how far people get, without names; `numbers.html` shows the sums to the owner.
 - `slimo-moments.js` - great moments as clips or pictures; `slimo-quiet.js` - the screen that rests, the clean screen and friends' health.

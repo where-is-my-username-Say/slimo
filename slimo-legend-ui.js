@@ -226,16 +226,13 @@ globalThis.SlimoLegendUI = (() => {
   const same = (a, b) => { const plain = s => { const q = SOLO.readSave(JSON.parse(JSON.stringify(s))); delete q.daily; return JSON.stringify(q); }; return plain(a) === plain(b); };
   // Before 10.44 the server forgot these parts. An online save from then takes them from this device instead of losing them.
   const LOST = ['ship', 'fish', 'games', 'trade', 'treasure']; function found(q) { const raw = q.save, own = SAVE.get().world, gone = LOST.filter(k => raw.world && !(k in raw.world) && own[k]); if (gone.length) raw.world = { ...raw.world, ...Object.fromEntries(gone.map(k => [k, own[k]])) }; return { save: SOLO.readSave(raw), rev: q.rev, at: q.at || 0, gone: gone.length > 0 }; }
-  function takeOnline() { const f = C.found; if (!f) return; C.found = null; C.rev = f.rev; C.sent = f.gone ? '' : print(f.save); C.state = 'ok'; keep(); SAVE.replace(f.save); drawCloud(); ask(); toast('Your online save is loaded.'); }
-  function takeHere() { if (!C.found) return; C.rev = C.found.rev; C.found = null; C.sent = ''; C.state = ''; ask(); toast('This save is now your online save.'); void cloud(true); }
-  // Right after signing in, when the account has a save of its own that is not this one: which one goes on?
-  let sheet = null; const ago = at => { const m = Math.max(0, Date.now() - at) / 60000; return !at ? '' : m < 2 ? 'Saved just now' : m < 90 ? 'Saved ' + Math.round(m) + ' minutes ago' : m < 2880 ? 'Saved ' + Math.round(m / 60) + ' hours ago' : 'Saved ' + Math.round(m / 1440) + ' days ago'; };
-  function ask() {
-    const need = C.state === 'choose' && !!C.found && mode === 'lobby'; if (!need) { sheet?.remove(); sheet = null; return; } if (sheet) return; $('accountGate').hidden = true;
-    const card = (cls, name, s, line, text, run) => { const b = el('section', 'pick-save ' + cls), w = s.world, ships = (w.ship?.own || []).length, facts = el('ul'); for (const f of ['Level ' + w.level, num(s.coins) + ' coins', ...(ships ? [ships + (ships === 1 ? ' ship' : ' ships')] : [])]) facts.append(el('li', '', f)); b.append(el('h3', '', name), el('p', '', line), facts, button('primary', text, () => { playSound('upgrade'); run(); })); return b; };
-    sheet = el('div'); sheet.id = 'savePick'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', 'Choose a save'); const box = el('div', 'pick-box'), two = el('div', 'pick-two'); two.append(card('online', 'Your account', C.found.save, ago(C.found.at), 'Load this save', takeOnline), card('here', 'This device', SAVE.get(), 'What you played before signing in', 'Keep this one', takeHere)); box.append(el('h2', '', 'Which save do you want?'), two, el('p', 'pick-note', 'The one you do not choose is replaced.')); sheet.append(box); document.body.append(sheet); two.querySelector('button').focus({ preventScroll: true });
-  }
-  addEventListener('keydown', e => { if (!sheet) return; if (e.key !== 'Tab' && e.key !== 'Enter' && e.key !== ' ') e.preventDefault(); e.stopImmediatePropagation(); }, true);
+  // The save of the account goes on by itself. What was on this device is not thrown away: it is kept beside it and can be brought back in the menu, under Save.
+  const BACK = 'slimoSaveBefore'; let before = null; try { before = JSON.parse(localStorage.getItem(BACK) || 'null'); } catch {} const putAside = () => { before = { at: Date.now(), user: C.user, save: JSON.parse(JSON.stringify(SAVE.get())) }; try { localStorage.setItem(BACK, JSON.stringify(before)); } catch {} };
+  function bringBack() { if (!before || C.busy || mode !== 'lobby') return toast('Go back to the start page first.'); const s = SOLO.readSave(before.save); putAside(); SAVE.replace(s); C.sent = ''; toast('The save of this device is back.'); void cloud(true); }
+  function takeOnline() { const f = C.found; if (!f) return; putAside(); C.found = null; C.rev = f.rev; C.sent = f.gone ? '' : print(f.save); C.state = 'ok'; keep(); SAVE.replace(f.save); drawCloud(); ask(); toast('Your online save is loaded.'); }
+  function takeHere() { if (!C.found) return; C.rev = C.found.rev; C.found = null; C.sent = ''; C.state = ''; toast('This save is now your online save.'); void cloud(true); }
+  // It changes on the start page only, never under somebody who is playing.
+  function ask() { if (C.state === 'choose' && C.found && mode === 'lobby' && !C.busy) takeOnline(); }
   const tell = s => 'level ' + s.world.level + ', ' + num(s.coins) + ' coins';
   async function cloud(force) {
     const user = slimoAccount?.username; if (!user || C.busy || C.state === 'choose' && !force) return drawCloud(); C.busy = true;
@@ -245,15 +242,20 @@ globalThis.SlimoLegendUI = (() => {
         if (!q.save) C.rev = 0; else if (q.rev !== C.rev || C.fresh) { const f = found(q); if (same(f.save, SAVE.get())) C.rev = q.rev; else { C.found = f; C.state = 'choose'; } } C.fresh = false;
       }
       if (C.state !== 'choose') { const now = print(SAVE.get()); if (now !== C.sent) { const q = await slimoApi('save', { save: SAVE.get(), rev: C.rev }); C.rev = q.rev; C.sent = now; keep(); } C.state = 'ok'; C.at = Date.now(); }
-    } catch (e) { if (/Another device/.test(e.message)) { try { const q = await slimoApi('save'); C.found = found(q); C.state = 'choose'; if (mode !== 'lobby') toast('Another device saved too. You can choose one in the menu.'); } catch {} } else { C.state = 'off'; C.at = Date.now(); if (!C.rev || C.fresh) C.user = ''; } }
+    } catch (e) { if (/Another device/.test(e.message)) { try { const q = await slimoApi('save'); C.found = found(q); C.state = 'choose'; if (mode !== 'lobby') toast('Another device saved to your account. That save is loaded on the start page.'); } catch {} } else { C.state = 'off'; C.at = Date.now(); if (!C.rev || C.fresh) C.user = ''; } }
     C.busy = false; drawCloud(); ask();
   }
   function drawCloud() {
     const box = $('cloudBox'); if (!box) return; const user = slimoAccount?.username; box.replaceChildren(); if (!user) return box.append(el('p', 'save-text', 'Sign in from the start page and your save is kept online too.'));
     if (C.state === 'choose' && C.found) { box.append(el('p', 'save-text', 'Online: ' + tell(C.found.save) + '. Here: ' + tell(SAVE.get()) + '. Which one do you want to keep?')); const d = el('div', 'save-do'); d.append(button('', 'Use the online save', takeOnline), button('', 'Keep this one', takeHere)); box.append(d); return; }
-    const p = el('p', 'save-text', C.state === 'ok' ? 'Saved online for ' + user + '.' : C.state === 'off' ? 'The online save cannot be reached. Your progress is safe on this device.' : 'Checking your online save…'), d = el('div', 'save-do'); d.append(button('', 'Save online now', () => cloud(true))); box.append(p, d);
+    const p = el('p', 'save-text', C.state === 'ok' ? 'Saved online for ' + user + '.' : C.state === 'off' ? 'The online save cannot be reached. Your progress is safe on this device.' : 'Checking your online save…'), d = el('div', 'save-do'); d.append(button('', 'Save online now', () => cloud(true))); box.append(p, d); if (before?.save && before.user === user) { const b = el('div', 'save-do'); b.append(button('', 'Bring back the save of this device', bringBack)); box.append(el('p', 'save-text', 'Your account goes first. This device had ' + tell(SOLO.readSave(before.save)) + '.'), b); }
   }
-  setInterval(() => { const user = slimoAccount?.username || ''; if (user !== U.cloudUser) { U.cloudUser = user; C.user = ''; C.state = ''; C.found = null; if (user) { void cloud(); if (own('gauntlet')) post('gauntlet', own('gauntlet')); } else drawCloud(); } else if (user && Date.now() - (C.at || 0) > (C.state === 'off' ? 20000 : 180000)) void cloud(); if (C.state === 'choose' && !sheet || sheet && mode !== 'lobby') ask(); }, 4000);
+  setInterval(() => { const user = slimoAccount?.username || ''; if (user !== U.cloudUser) { U.cloudUser = user; C.user = ''; C.state = ''; C.found = null; if (user) { void cloud(); if (own('gauntlet')) post('gauntlet', own('gauntlet')); } else drawCloud(); } else if (user && Date.now() - (C.at || 0) > (C.state === 'off' ? 20000 : 180000)) void cloud(); if (C.state === 'choose') ask(); }, 4000);
+  // Asked before the world opens: is it clear which save goes on? Null when it is. Whoever never signed in here never waits, nobody waits longer than 3.5 s.
+  function settled() {
+    const done = () => slimoBooted && (!slimoAccount?.username || C.user === slimoAccount.username && !C.busy && (C.state === 'ok' || C.state === 'off')); let known = ''; try { known = JSON.parse(localStorage.getItem(KEY) || '{}')?.user || ''; } catch {} if (done() || !known && !slimoAccount?.username) return null;
+    return new Promise(go => { const from = performance.now(), look = () => { if (done() || performance.now() - from > 3500) return go(); if (slimoBooted && slimoAccount?.username && !C.busy) { if (U.cloudUser !== slimoAccount.username) { U.cloudUser = slimoAccount.username; C.user = ''; C.state = ''; C.found = null; } if (C.state === 'choose') ask(); else if (C.user !== U.cloudUser) void cloud(); } setTimeout(look, 90); }; look(); });
+  }
   const signedIn = () => { C.fresh = true; C.user = ''; C.state = ''; C.found = null; U.cloudUser = slimoAccount?.username || ''; void cloud(); };
   document.addEventListener('visibilitychange', () => { if (document.hidden && slimoAccount?.username) void cloud(); });
 
@@ -264,5 +266,5 @@ globalThis.SlimoLegendUI = (() => {
   for (const id of ['boardPanel', 'mutPanel']) $(id).addEventListener('pointerdown', e => { if (e.target === $(id)) id === 'boardPanel' ? closeBoard() : $('mutLater').click(); });
   addEventListener('keydown', e => { if ($('boardPanel').hidden && $('mutPanel').hidden) return; if (['Tab', 'Enter', ' '].includes(e.key)) { e.stopImmediatePropagation(); return; } if (e.key === 'Escape') { $('boardPanel').hidden ? $('mutLater').click() : closeBoard(); e.preventDefault(); } e.stopImmediatePropagation(); }, true);
   function joined() { Object.assign(U, { joinedAt: performance.now(), later: false, streak: 0, tier: 0, pace: 1, totems: [], beams: [], curse: null }); U.affix.clear(); U.pets.clear(); news(); contracts(); }
-  return { U, view, receive, event, draw, frame, joined, treeTabs, fuseStall, reach, thing, map, title, post, cloud, signedIn, drawCloud, openMut, closeMut, contracts, folk, openBoard, closeBoard, C, get open() { return !$('boardPanel').hidden || !$('mutPanel').hidden; }, get owed() { return L.owed(hero().muts, hero().level).length; } };
+  return { U, view, receive, event, draw, frame, joined, treeTabs, fuseStall, reach, thing, map, title, post, cloud, settled, signedIn, drawCloud, openMut, closeMut, contracts, folk, openBoard, closeBoard, C, get open() { return !$('boardPanel').hidden || !$('mutPanel').hidden; }, get owed() { return L.owed(hero().muts, hero().level).length; } };
 })();

@@ -1,3 +1,7 @@
+# Teleport, and the Farlands from the start
+
+Open the map or the menu and tap Teleport: every place you know, and your friends. The game remembers the Farlands now and you begin there. If you are signed in, the save of your account is used by itself.
+
 # The merchant's cart, and a faster game
 
 New on the roads: walk with a merchant and slap the thieves who take his boxes. And every picture costs a third less work for the processor, with nothing looking different.
