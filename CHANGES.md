@@ -1,3 +1,7 @@
+# The great dragon
+
+Zimovey is three times as large. Fight him from far away: close to him the cold kills, and one blow takes 30,000. Hide behind the spires.
+
 # The winter front: levels 185 to 250
 
 Eight army camps in the far Farlands. Teleport to one from the map, beat everybody in it, and then the general comes on his war bear. New enemies: front wolves, shield bearers, war bears. Your aura no longer covers the sight when you aim.

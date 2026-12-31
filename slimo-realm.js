@@ -293,7 +293,7 @@ globalThis.SlimoRealm = (() => {
       super.tickBullets(dt);
       for (const [q, from] of before) {
         const p = this.players.get(q.owner); if (!this.alive(p) || q.spent) continue; q.seen ||= new Set();
-        for (const m of this.monsters) { if (m.hp <= 0 || q.seen.has(m.id) || Math.abs(m.air + m.size * .6 - (q.y ?? .83)) > 1.6 || segmentCircle(from.x, from.z, q.x, q.z, m.x, m.z, m.size * .9 + .35) === Infinity) continue; q.seen.add(m.id); this.link(p); this.strike(p, m, (q.damage || 11) * (q.charged ? 1.9 : 1), { push: 4, stun: .12, basic: true, heavy: q.charged, spit: true }); this.emit('splat', m.x, m.z, { i: p.id, color: q.color }); if (!q.charged) { q.life = 0; q.spent = true; break; } }
+        for (const m of this.monsters) { if (m.hp <= 0 || q.seen.has(m.id) || Math.abs(m.air + m.size * .6 - (q.y ?? .83)) > (m.size > 6 ? m.size * .7 : 1.6) || segmentCircle(from.x, from.z, q.x, q.z, m.x, m.z, m.size * .9 + .35) === Infinity) continue; q.seen.add(m.id); this.link(p); this.strike(p, m, (q.damage || 11) * (q.charged ? 1.9 : 1), { push: 4, stun: .12, basic: true, heavy: q.charged, spit: true }); this.emit('splat', m.x, m.z, { i: p.id, color: q.color }); if (!q.charged) { q.life = 0; q.spent = true; break; } }
       }
       this.bullets = this.bullets.filter(q => q.life > 0);
     }
@@ -460,7 +460,7 @@ globalThis.SlimoRealm = (() => {
     // Bodies are solid. Small monsters give way to you, big ones push you out.
     bump(people) {
       for (const p of people) { if (!this.alive(p) || p.leap || p.air > 1.2) continue;
-        for (const m of this.monsters) { if (m.hp <= 0 || m.under || m.state === 'return' || m.air > 1) continue; const dx = m.x - p.x, dz = m.z - p.z, min = m.size * .95 + .8; if (Math.abs(dx) > min || Math.abs(dz) > min) continue; const d = Math.hypot(dx, dz); if (d >= min) continue; const nx = d > .01 ? dx / d : Math.sin(p.r || 0), nz = d > .01 ? dz / d : Math.cos(p.r || 0), gap = min - d, mine = { normal: .15, elite: .6, boss: 1 }[m.rank]; m.x += nx * gap * (1 - mine); m.z += nz * gap * (1 - mine); if (W.isPositionWalkable(p.x - nx * gap * mine, p.z - nz * gap * mine, .7)) { p.x -= nx * gap * mine; p.z -= nz * gap * mine; } } }
+        for (const m of this.monsters) { if (m.hp <= 0 || m.under || m.state === 'return' || m.air > 1 || m.lost > this.time /* not here: in the air, under the ice */) continue; const dx = m.x - p.x, dz = m.z - p.z, min = m.size * (m.size > 20 ? .45 : .95) + .8; if (Math.abs(dx) > min || Math.abs(dz) > min) continue; const d = Math.hypot(dx, dz); if (d >= min) continue; const nx = d > .01 ? dx / d : Math.sin(p.r || 0), nz = d > .01 ? dz / d : Math.cos(p.r || 0), gap = min - d, mine = { normal: .15, elite: .6, boss: 1 }[m.rank]; m.x += nx * gap * (1 - mine); m.z += nz * gap * (1 - mine); if (W.isPositionWalkable(p.x - nx * gap * mine, p.z - nz * gap * mine, .7)) { p.x -= nx * gap * mine; p.z -= nz * gap * mine; } } }
     }
     settle(m) { // Never inside a wall, in the water, or in town.
       if (!W.castle.hold(m, Math.min(2, m.size || 1))) W.sea.keep(m, 2); m.blocked = false;

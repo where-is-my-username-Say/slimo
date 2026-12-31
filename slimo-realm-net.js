@@ -61,7 +61,7 @@ globalThis.SlimoRealmNet = (() => {
       const poses = players.map(p => ({ ...p, countering: p.counterUntil > R.time, attackPlayful: R.safe(p) })), bullets = R.bullets.slice(0, 120), data = encodeRoomState(this.beat, 0, poses, bullets), moves = R.events.splice(0), fx = R.takeFx(), mail = R.takeMail();
       for (const p of players) {
         p.post(NET.interestSnapshot(data, players, bullets, p, PLAYER_BYTES, GLOB_BYTES)); if (this.turn % 2 === 0) p.post(JSON.stringify(R.view(p)));
-        const near = q => q.all || q.i === p.id || q.j === p.id || Math.hypot(q.x - p.x, q.z - p.z) < 60, a = moves.filter(near), b = fx.filter(near); if (a.length) p.post(JSON.stringify({ t: 'fx', events: a.slice(-90) })); if (b.length) p.post(JSON.stringify({ t: 'realmFx', events: b.slice(-120) }));
+        const near = q => q.all || q.i === p.id || q.j === p.id || Math.hypot(q.x - p.x, q.z - p.z) < (q.w9 ? 420 : 60) /* w9: seen from far away, the dragon */, a = moves.filter(near), b = fx.filter(near); if (a.length) p.post(JSON.stringify({ t: 'fx', events: a.slice(-90) })); if (b.length) p.post(JSON.stringify({ t: 'realmFx', events: b.slice(-120) }));
         for (const { to, msg } of mail) if (to === p.id) p.post(JSON.stringify(msg));
       }
       if (R.rosterDirty) { R.rosterDirty = false; this.tellRoster(); }
