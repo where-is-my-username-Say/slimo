@@ -1,3 +1,7 @@
+# Eight camps, eight commanders
+
+Every camp of the winter front is built anew, much bigger and no two alike, and each has its own commander who is hard to beat: a drummer, a fencer, the mother of wolves, a bell ringer, a hunter, a walking ruin, a war machine and the General on his bear. Cars stay level on bridges, and the Camera page in Settings is complete again.
+
 # A button for bugs
 
 Found something broken? Tap BUG? beside your coins. It takes a picture, you write a few words, and it goes straight to the maker.

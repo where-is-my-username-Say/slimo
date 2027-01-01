@@ -5,7 +5,7 @@ globalThis.SlimoBigslapUI = (() => {
   const R = globalThis.SlimoBigslap, U = { held: 0, was: 0, k: 0, full: false, power: 0, at: -9 }, calm = () => settings.reduced, S = Math.sin, C = Math.cos;
   // What the enemies are made of, where it is not soft. Everything else keeps the soft slap.
   const MADE = Object.freeze({
-    armour: 'frost-shield frost-bear armor soldier guard paladin champion tombguard seaknight commander warlord smith magnetron pistonpal tesla clocktitan repairspider cogling windup cuckoo kettler tinduck furnace drone target pikeman'.split(' '),
+    armour: 'molot voevoda barabash frost-shield frost-bear armor soldier guard paladin champion tombguard seaknight commander warlord smith magnetron pistonpal tesla clocktitan repairspider cogling windup cuckoo kettler tinduck furnace drone target pikeman'.split(' '),
     bonk: 'crab fusecrab ladybug scarab snail skeleton necromancer mimic nutling shroom pumpkin crawler prickle anchorite jackbox teacup skull jarling cupcaptain donutter'.split(' '),
     thump: 'golem geode prism imp cinder brute glassknight glassman stareye mammoth gummygiant strider'.split(' ')
   }), made = kind => Object.keys(MADE).find(k => MADE[k].includes(kind)) || '';

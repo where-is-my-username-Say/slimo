@@ -98,6 +98,7 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-party.js`, `slimo-party.css` - friends: who is online, join, invite, who is with you in the world, call.
 - `slimo-compass.js` - the compass at the top. `slimo-see.js` - how see-through skills are.
 - `ARCHITECTURE.md` - how the parts fit together, on one page.
+- `slimo-warlords.js`, `slimo-warlords-moves.js`, `slimo-warlords-ui.js` - the eight commanders of these camps: rules, movement, looks and sounds. Bodies: `sculpt/make-warlords.mjs`.
 - `slimo-winterfront.js`, `slimo-winterfront-ui.js` - the eight army camps for levels 185 to 250: place, garrison, pay and pictures. Bodies: `sculpt/make-tundra.mjs`, `sculpt/make-frost.mjs`.
 - `slimo-teleport.js`, `slimo-teleport-ui.js`, `slimo-teleport.css` - teleport to places and friends, and beginning in the Farlands.
 - `slimo-bigslap.js`, `slimo-bigslap-ui.js` - winding up for a big slap, the slap together, and what enemies are made of (sound of a hit).

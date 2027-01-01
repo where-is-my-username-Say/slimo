@@ -50,5 +50,5 @@ globalThis.SlimoFrostMoves = (() => {
   M['frost-shield'] = (K, a) => { const g = a.f ? a.f.g : cl(a.g || 0), p = a.f ? a.f.p : a.p || 0, w = ease(cl(a.w || 0)), k = a.hit < 1 ? 1 - a.hit : 0, up = w * (1 - k); legs(K, a, true); breath(K, a); gaze(K, a); K.rot('chest', up * -.14 + k * .30, .22 - w * .5 + k * .7, 0).rot('hips', 0, -.10, 0);
     hand(K, 'L', at3([-.30, 1.06 + Math.abs(S(p)) * .04 * g, .34], [-.50, 1.06, .13], w)); K.move('shield', mix(.20, -.02, w), mix(-.02, .02, w) + Math.abs(S(p)) * .04 * g, mix(.16, .04, w) + k * .1).rot('shield', -up * .10 + g * .06 - k * .2, -.12 + w * .55 - k * .4, S(p) * g * .03); hand(K, 'R', at3(at3([.52, .98 + S(p) * .04 * g, .10], [.42, 2.02, -.10], up), [.26, .92, .62], k)); K.rot('gun', mix(mix(.08, -.95, up), 1.75, k), 0, mix(.10, -.12, w)); };
   M['frost-coat'] = (K, a) => { const b = S((a.t || 0) * 2.2 + (a.id || 0)) * .02, g = cl(a.g || 0); if (a.bare) K.size('hat', .01, .01, .01); if (a.open) K.size('mask', .01, .01, .01); K.move('hat', 0, b * .6 + Math.abs(S(a.p || 0)) * .03 * g, 0).rot('hat', -.05 * g, 0, S((a.p || 0)) * .03 * g).rot('flapR', 0, 0, b * 2 + g * .10).rot('flapL', 0, 0, -b * 2 - g * .10); };
-  return { PEOPLE, ARMY, DO, feel, stride, foot };
+  return { PEOPLE, ARMY, DO, feel, stride, foot, legs, breath, gaze, hand };
 })();
