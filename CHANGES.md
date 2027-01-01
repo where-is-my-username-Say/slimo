@@ -1,3 +1,7 @@
+# Nobody flies any more
+
+People in the city stay on the ground when you take stairs, and your coat no longer covers the sight of your weapon.
+
 # Smoother menus and ten new colours
 
 Buttons, tabs and panels now move on soft springs, like in Tracky. Pick one of ten new colours for all menus under Settings, Picture, Menu colours.
