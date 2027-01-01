@@ -134,6 +134,7 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-lake.js` - the frozen lake of the Farlands: town, holes to fish in, ship, ice cathedral, tower, lanterns, the race. Rules only, laid into the land by `slimo-farzone.js` (`lake.test.mjs`). `slimo-lake-view.js` draws it. Its fish are the place `baikal` in `slimo-fishing.js`.
 - `slimo-mall-view.js` - the two shopping halls of the capital: front, glass roof, dome, forty shops and every kind of goods (`GOODS`). Where they stand and what is solid: `MALL`, `MALLS`, `mall()` in `slimo-capital.js`. What the keepers sell: `SELL` in `slimo-farzone-ui.js`.
 - `slimo-train.js` - the train of the Farlands: timetable from the clock, cars on the rails, seats, who waits for it, picture, smoke, sound. Getting on and off is in `slimo-farzone.js` (`trainOn`). `clock.shift` moves it to another moment for pictures.
+- `slimo-car.js` - how the boat drives on tires: grip, steering, brakes, ground. Rules only, page and world call the same `step`.
 - `slimo-tires.js` - tires for the little boat: the workshop in the capital, its page, the wheels. What they cost and where they may drive: `TIRES`, `drive` in `slimo-farzone.js`.
 - `slimo-lid.js` - the strange clouds over the mountains on the way to the Farlands. The rule is `lid`, `press` and `back` in `slimo-farroad.js`.
 - `slimo-s400.js` - the air defence of the Farlands: radar lock, rockets, the free way for the jet, the batteries. Where they stand and what they guard: `SITES`, `guarded` in `slimo-farzone.js`.

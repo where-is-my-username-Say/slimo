@@ -2489,19 +2489,25 @@ function drivePlayer(p, input, dt, air = p.air > 0 || p.vy > 0) {
   const baseSpeed = p.stun > 0 ? 1.15 : p.airLand > 0 ? 3.4 : p.air>0 ? 7.35 : p.attack ? (p.attack === 'nova' ? .5 : 3.9) : p.dashTime > 0 ? .54 : 7.35;
   const speed = baseSpeed * (p.chill > 0 ? 1 - p.chillAmount : 1) * (p.rush > 0 ? 1.32 : 1) * (p.pace || 1);
   const traction = state.run && stageIndex() === 2 ? .61 : globalThis.SlimoHooks?.traction?.() || p.grip || 1;
-  if(p.boat&&mode==='public')input=SlimoIsles.steer(p,input.x,input.z);
+  const stick=input;if(p.boat&&mode==='public')input=SlimoIsles.steer(p,input.x,input.z);
   const len = Math.max(1, Math.hypot(input.x, input.z));
   const control = 1;
-  const turn = damp((p.dashTime > 0 ? 28 : 19) * traction, dt);
-  p.vx = lerp(p.vx, input.x / len * speed * control, turn);
-  p.vz = lerp(p.vz, input.z / len * speed * control, turn);
+  const turn = damp((p.dashTime > 0 ? 28 : 19) * traction, dt), car = mode === 'public' && globalThis.SlimoCar?.drives(p), wheels = car && !WORLD.sea.atSea(p.x, p.z); if (!car) p.car = false;
+  if (wheels) SlimoCar.step(p, p.stun > 0 ? 0 : stick.x, p.stun > 0 ? 0 : stick.z, dt);
+  else {
+    p.vx = lerp(p.vx, input.x / len * speed * control, turn);
+    p.vz = lerp(p.vz, input.z / len * speed * control, turn);
+    if (car) SlimoCar.swim(p, dt);
+  }
   const x0 = p.x, z0 = p.z;
   p.x += (p.vx + p.kx) * dt;
   p.z += (p.vz + p.kz) * dt;
+  const x1 = p.x, z1 = p.z;
   const drag = Math.exp(-dt * (p.dashTime > 0 ? 2.4 : air ? 4.1 : 12.5) * (p.grip < 1 ? 1 : traction));
   p.kx *= drag;
   p.kz *= drag;
   if (mode === 'public') SlimoIsles.settle(p, x0, z0, dt, contain); else contain(p);
+  if (wheels) p.hit9 = Math.max(p.hit9 || 0, SlimoCar.knock(p, x1, z1, dt));
 }
 
 function advancePlayer(i, dt) {
@@ -3558,17 +3564,17 @@ function aimCamera(dt, realDt) {
     // Zoom glides to where you turned the wheel or pinched. Further out the camera also climbs, closer in it comes down to eye height.
     view.dist = lerp(view.dist || settings.dist, settings.dist, damp(9, dt));
     const zoomOut = Math.max(0, view.dist - 7.25), zoomIn = Math.max(0, 7.25 - view.dist);
-    const back = view.dist + (camera.aspect < 1 ? 2.6 : 0) + racing * .62 - close * .52 + (own.size - 1) * 3.1 + ((globalThis.SlimoHooks?.zoom?.() || 0) + (globalThis.SlimoLand?.zoom || 0));
+    const wheel9 = globalThis.SlimoTires?.lens || 0, back = view.dist + wheel9 * 2.6 + (camera.aspect < 1 ? 2.6 : 0) + racing * .62 - close * .52 + (own.size - 1) * 3.1 + ((globalThis.SlimoHooks?.zoom?.() || 0) + (globalThis.SlimoLand?.zoom || 0));
     const fx = Math.sin(view.yaw), fz = Math.cos(view.yaw);
     const rx = -fz, rz = fx;
     view.wasX = view.anchorX; view.wasZ = view.anchorZ;
     view.anchorX = lerp(view.anchorX, selfModel.x, damp(15, dt));
     view.anchorZ = lerp(view.anchorZ, selfModel.z, damp(15, dt));
-    const shoulder = view.lock ? 1.48 + close * 2.85 : .98 - zoomIn * .1;
+    const shoulder = view.lock ? 1.48 + close * 2.85 : (.98 - zoomIn * .1) * (1 - wheel9);
     // Where the lens would be for the look of the last frame: what you turned and tilted since then is carried out at once, see below.
-    const tall = 2.68 + zoomOut * .46 - zoomIn * .15 + close * .58 + own.air * .40 + (own.size - 1) * 1.8 + ((globalThis.SlimoHooks?.zoom?.() || 0) + (globalThis.SlimoLand?.zoom || 0)) * .38 + (globalThis.SlimoFleetUI?.zoom || 0) * .20, orbit = (yaw, pitch, out) => { const s = Math.sin(yaw), c = Math.cos(yaw); out.set(view.anchorX - s * back - c * shoulder, tall + clamp(pitch, -.15, .49) * 3.8, view.anchorZ - c * back + s * shoulder); orbitTarget.set(view.anchorX + s * 17, 1.05 - Math.tan(clamp(pitch, -.15, .49) - .14) * 12, view.anchorZ + c * 17); lookFar(pitch, out, orbitTarget, view.anchorX, 1.2 + own.air * .4, view.anchorZ); return out; };
+    const tall = 2.68 + wheel9 * .9 + zoomOut * .46 - zoomIn * .15 + close * .58 + own.air * .40 + (own.size - 1) * 1.8 + ((globalThis.SlimoHooks?.zoom?.() || 0) + (globalThis.SlimoLand?.zoom || 0)) * .38 + (globalThis.SlimoFleetUI?.zoom || 0) * .20, orbit = (yaw, pitch, out) => { const s = Math.sin(yaw), c = Math.cos(yaw); out.set(view.anchorX - s * back - c * shoulder, tall + clamp(pitch, -.15, .49) * 3.8, view.anchorZ - c * back + s * shoulder); orbitTarget.set(view.anchorX + s * 17, 1.05 - Math.tan(clamp(pitch, -.15, .49) - .14) * 12, view.anchorZ + c * 17); lookFar(pitch, out, orbitTarget, view.anchorX, 1.2 + own.air * .4, view.anchorZ); return out; };
     orbit(view.wasYaw ?? view.yaw, view.wasPitch ?? view.pitch, orbitWas); orbit(view.yaw, view.pitch, orbitNow); view.free = orbitNow.distanceTo(orbitTarget.set(view.anchorX, 1.2, view.anchorZ));
-    normalSpot.set(view.anchorX - fx * back + rx * shoulder, 2.68 + zoomOut * .46 - zoomIn * .15 + close * .58 + clamp(view.pitch, -.15, .49) * 3.8 + own.air * .40 + (own.size - 1) * 1.8 + ((globalThis.SlimoHooks?.zoom?.() || 0) + (globalThis.SlimoLand?.zoom || 0)) * .38 + (globalThis.SlimoFleetUI?.zoom || 0) * .20,
+    normalSpot.set(view.anchorX - fx * back + rx * shoulder, 2.68 + wheel9 * .9 + zoomOut * .46 - zoomIn * .15 + close * .58 + clamp(view.pitch, -.15, .49) * 3.8 + own.air * .40 + (own.size - 1) * 1.8 + ((globalThis.SlimoHooks?.zoom?.() || 0) + (globalThis.SlimoLand?.zoom || 0)) * .38 + (globalThis.SlimoFleetUI?.zoom || 0) * .20,
       view.anchorZ - fz * back + rz * shoulder);
     if (view.lock && rival.active) {
       const lead = clamp(range * .67 + .16, 1.48, 8);
@@ -3588,7 +3594,7 @@ function aimCamera(dt, realDt) {
       cameraSpot.x += view.slideX; cameraSpot.z += view.slideZ; cameraTarget.x += view.slideX; cameraTarget.z += view.slideZ;
     }
     globalThis.SlimoFleetUI?.lens(cameraSpot, cameraTarget, realDt); globalThis.SlimoFishingUI?.lens(cameraSpot, cameraTarget, realDt); globalThis.SlimoGamesUI?.lens(cameraSpot, cameraTarget, realDt); globalThis.SlimoFairUI?.lens(cameraSpot, cameraTarget, realDt); globalThis.SlimoWyrmUI?.lens(cameraSpot, cameraTarget, realDt);
-    fov += racing * 4.4 + view.fov;
+    fov += racing * 4.4 + view.fov + (globalThis.SlimoTires?.rush || 0) * 11;
     if (state.phase === 'countdown' && !settings.reduced) fov += smooth(1, 2.8, state.wait) * 4;
 
     const finish = view.finish;
@@ -3748,7 +3754,8 @@ function readInput() {
   const right = Number(keys.has('d') || keys.has('arrowright')) - Number(keys.has('a') || keys.has('arrowleft')) + joystick.x;
   const forward = Number(keys.has('w') || keys.has('arrowup')) - Number(keys.has('s') || keys.has('arrowdown')) - joystick.z;
   const magnitude = Math.max(1, Math.hypot(right, forward));
-  const f = Math.sin(view.yaw), g = Math.cos(view.yaw);
+  const driven = globalThis.SlimoTires?.driving?.(), base = driven ? driven.ch : view.yaw; // In a car the stick is pedals and steering wheel.
+  const f = Math.sin(base), g = Math.cos(base);
   const self = renderedPose(localSlot), other = renderedPose(1 - localSlot);
   const desired = view.lock && other.active ? Math.atan2(other.x - self.x, other.z - self.z) : view.yaw;
   const ready = gameReady(), free = ready && !globalThis.SlimoLand?.busy;
@@ -6112,7 +6119,7 @@ function receiveRoomState(packet) {
   state.bullets = packet.bullets;
   const authoritative = roomPose(meta, current);
   const previous = room.prediction;
-  while (room.history[0]?.sequence <= packet.ack) room.history.shift();
+  let seen9 = null; while (room.history[0]?.sequence <= packet.ack) seen9 = room.history.shift();
   // How far you may be ahead of the world. A ship is fast, so on a slow line it is honestly many metres ahead: without this it was pulled back
   // to where it had been, again and again.
   let reach = 2.2;
@@ -6120,6 +6127,7 @@ function receiveRoomState(packet) {
   const near = previous && Math.hypot(previous.x - current.x, previous.z - current.z) < reach &&
     current.hp > 0 && !current.stun && previous.hp > 0;
   const simulated = { ...authoritative, ...moveKind, predictedDash: 0, dashInput: previous?.dashInput ?? inputCounts.dash };
+  if (moveKind.tires && previous) { const c = seen9?.car; SlimoCar.copy(simulated, c || previous); if (c && simulated.ch != null && Math.hypot(current.vx, current.vz) > 2 && Math.hypot(c.vx, c.vz) > 2) simulated.ch += .25 * angleDiff(Math.atan2(c.vx, c.vz), Math.atan2(current.vx, current.vz)); } // What the world does not send: where the car points. Should the two drift apart, its way shows it.
   if (previous) { simulated.keel = previous.keel; simulated.head = previous.head; } // The ship you steer: how long it is, where it points.
   if (near) {
     if (previous.predictedDash > now && current.dashTime <= 0) {
@@ -6210,7 +6218,7 @@ function pickRoomTarget() {
   room.target = target;
 }
 function roomInput() {
-  const input = readInput();
+  const input = readInput(), driven = globalThis.SlimoTires?.driving?.(); if (driven) return { ...input, aim: driven.ch, assist: 0 };
   if (!publicRoom.locked || !state.p[1].active) return { ...input, aim: globalThis.SlimoLand?.helpAim(view.yaw) ?? view.yaw, assist: settings.assist };
   return input;
 }
@@ -6319,7 +6327,7 @@ function animatePublic(dt, time) {
     drivePlayer(p, input, step);
     if (p.boat) globalThis.SlimoFleetUI?.bow(p, step); if (globalThis.SlimoTrain?.place?.(p) || globalThis.SlimoJetUI?.place(p, step) || globalThis.SlimoFleetUI?.place(p, step)) room.history.length = 0; // On deck you stand where your place on the ship is.
     if (!p.attack && p.stun <= 0 && input.ready) p.r = input.aim;
-    if(!SlimoNetwork.stationary(input,p))room.history.push({ sequence: room.sequence + 1, input, dt: step });
+    if(!SlimoNetwork.stationary(input,p))room.history.push({ sequence: room.sequence + 1, input, dt: step, car: p.car ? { ...SlimoCar.copy({}, p), vx: p.vx, vz: p.vz } : null });
     else room.history.length=0;
     if (room.history.length > 150) room.history.shift(); // Enough for a slow line on a fast screen: with too few you were pulled back while walking.
   }

@@ -334,10 +334,11 @@ class MeadowCombat {
       const active=this.active(p),way=p.boat&&active?globalThis.SlimoIsles.steer(p,p.ix||0,p.iz||0):null,ix=way?way.x:active?p.ix||0:0,iz=way?way.z:active?p.iz||0:0,len=Math.max(1,Math.hypot(ix,iz));
       const air=p.air>0||p.vy>0,base=p.stun>0?1.15:p.airLand>0?3.4:p.air>0?7.35:p.attack?(p.attack==='nova'?.5:3.9):p.dashTime>0?.54:7.35;
       const speed=base*(p.chill>0?1-p.chillAmount:1)*(p.pace||1),factor=1-Math.exp(-(p.dashTime>0?28:19)*(p.grip??1)*dt);
-      p.vx+=(ix/len*speed-p.vx)*factor;p.vz+=(iz/len*speed-p.vz)*factor;
-      const x0=p.x,z0=p.z;p.x+=(p.vx+p.kx)*dt;p.z+=(p.vz+p.kz)*dt;
+      const car=globalThis.SlimoCar?.drives(p),wheels=car&&!W.sea.atSea(p.x,p.z); if(!car)p.car=false;
+      if(wheels)globalThis.SlimoCar.step(p,active&&!p.stun?p.ix||0:0,active&&!p.stun?p.iz||0:0,dt);else{p.vx+=(ix/len*speed-p.vx)*factor;p.vz+=(iz/len*speed-p.vz)*factor;if(car)globalThis.SlimoCar.swim(p,dt);}
+      const x0=p.x,z0=p.z;p.x+=(p.vx+p.kx)*dt;p.z+=(p.vz+p.kz)*dt;const x1=p.x,z1=p.z;
       const drag=Math.exp(-dt*(p.dashTime>0?2.4:air?4.1:12.5));p.kx*=drag;p.kz*=drag;
-      globalThis.SlimoIsles.settle(p,x0,z0,dt,q=>this.contain(q));
+      globalThis.SlimoIsles.settle(p,x0,z0,dt,q=>this.contain(q));if(wheels)globalThis.SlimoCar.knock(p,x1,z1,dt);
       if(p.ready&&!p.attack)p.r=p.aim||0;
       if(p.emote){p.emoteAge+=dt;if((p.emoteUntil&&now>=p.emoteUntil)||Math.hypot(ix,iz)>.1){p.emote=0;p.emoteAge=0;}}
     }
