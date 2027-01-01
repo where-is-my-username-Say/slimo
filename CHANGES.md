@@ -1,3 +1,7 @@
+# Smoother menus and ten new colours
+
+Buttons, tabs and panels now move on soft springs, like in Tracky. Pick one of ten new colours for all menus under Settings, Picture, Menu colours.
+
 # Smooth trees
 
 Trees in the Farlands no longer jump between low and high quality or break into dots. They change slowly while you walk, and a tree right in front of you pulls its branches in so you can see.

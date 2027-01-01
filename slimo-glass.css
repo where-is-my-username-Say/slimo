@@ -38,7 +38,7 @@ select option{background:#19252a;color:#fff} label{color:var(--muted)!important}
 /* ---- the first screen: your slime over the sea in the last light, and a quiet menu */
 #lobby,body.meadow #lobby{background:linear-gradient(90deg,#11191d00 38%,#11191d94 78%,#11191dc0),linear-gradient(0deg,#11191d80,#11191d00 34%)!important}
 #lobby:not([data-view=home]){background:linear-gradient(90deg,#11191d00 30%,#11191da8 70%)!important}
-.wordmark{font-family:var(--display)!important;font-size:clamp(20px,3.2vw,34px)!important;font-weight:500!important;letter-spacing:.16em!important;color:#fff} #versionTag{font-size:11px;letter-spacing:.04em;opacity:.55}
+.wordmark{font-family:var(--display)!important;font-size:clamp(20px,3.2vw,34px)!important;font-weight:500!important;letter-spacing:.16em!important;color:#fff} #versionTag{font-size:12px;letter-spacing:.02em;opacity:.7}
 .home-bar svg,.chip svg{stroke-width:1.7} .home-bar .chip,.home-bar button{font-weight:500} .chip .bar{height:4px!important}
 .name-plate{border-image:none!important;font-family:var(--display);font-weight:400;font-size:13px;letter-spacing:.04em;color:#fff;opacity:.9;text-shadow:0 1px 12px #11191d}
 .home-cards{gap:10px;max-width:480px}
@@ -158,3 +158,6 @@ html body.in-land:has(.jet-hud:not([hidden])) #toast#toast{bottom:calc(env(safe-
   html .touch .jet-btn{left:calc(max(12px,env(safe-area-inset-left)) + 196px)!important} html .touch .hangar-btn{left:calc(max(12px,env(safe-area-inset-left)) + 292px)!important}
   html .touch .jet-btn,html .touch .hangar-btn{transform:translateX(-50%) scale(.86)!important}
 }
+/* ---- colours to choose from (slimo-look.js), and choices big enough for a thumb */
+.setting.k-look{display:block!important} .looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px} .looks button{display:flex;align-items:center;gap:9px;min-height:46px;padding:6px 10px;font-size:13px;text-align:left;justify-content:flex-start} .looks i{flex:none;width:44px;height:22px;border-radius:5px;box-shadow:0 0 0 1px #ffffff38}
+.wardrobe-head .mode-select button{min-height:41px!important} .wardrobe-head .mode-select{gap:3px!important} .chip.coins svg,.chip.coins b{color:#ffd058}

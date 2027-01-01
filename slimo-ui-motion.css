@@ -1,6 +1,8 @@
 /* Button feedback and menu transitions. Uses the separate scale property, so
    buttons that are positioned with transform stay where they are. */
-button { transition: scale .24s cubic-bezier(.2, 2.1, .4, 1), translate .2s cubic-bezier(.2, 1.4, .4, 1), background-color .14s, border-color .14s, box-shadow .16s, filter .14s; -webkit-tap-highlight-color: transparent; }
+:root { --spring: cubic-bezier(.16, 1, .3, 1); }
+@supports (animation-timing-function: linear(0, 1)) { :root { --spring: linear(0,0.0286,0.0987,0.1917,0.2945,0.3981,0.4967,0.5868,0.6667,0.7358,0.7942,0.8427,0.8822,0.9138,0.9388,0.958,0.9726,0.9835,0.9913,0.9968,1.0005,1.0029,1.0042,1.0049,1.005,1.0049,1.0045,1.004,1); } }
+button { transition: scale .24s cubic-bezier(.16, 1, .3, 1), translate .2s cubic-bezier(.2, 1.4, .4, 1), background-color .14s, border-color .14s, box-shadow .16s, filter .14s; -webkit-tap-highlight-color: transparent; }
 @media (hover: hover) {
   button:not(:disabled):hover { translate: 0 -2px; box-shadow: 0 5px 16px #0007, 0 0 0 1px #d5f58a3d; }
   button.mode-card:not(:disabled):hover { box-shadow: 0 6px 0 var(--edge), 0 12px 26px #0006; }
@@ -12,24 +14,25 @@ button:not(:disabled):active { scale: .93; translate: 0 1px; transition-duration
 button.mode-card:not(:disabled):active { scale: .97; }
 #touchControls button:not(:disabled):active { scale: .88; filter: brightness(1.25); }
 .card-face, .slime-face { transition: scale .28s cubic-bezier(.2, 2, .4, 1), rotate .28s cubic-bezier(.2, 2, .4, 1), translate .22s; }
-button.popped { animation: button-release .34s cubic-bezier(.2, .9, .3, 1); }
-@keyframes button-release { 0% { scale: .93; } 38% { scale: 1.055; } 68% { scale: .985; } 100% { scale: 1; } }
 #tapLayer { position: fixed; inset: 0; z-index: 80; pointer-events: none; overflow: hidden; contain: strict; }
-.tap-ring, .tap-dot { position: absolute; display: block; }
-.tap-ring { border: 2px solid currentColor; box-shadow: 0 0 16px currentColor; opacity: 0; }
-.tap-dot { border-radius: 50%; }
+.tap-ring { position: absolute; display: block; }
+.tap-ring { border: 1.5px solid #f8f3e7; opacity: 0; }
+/* The plate that slides along a row of choices. */
+.slide-plate { pointer-events: none; z-index: 2; will-change: transform; } .slide-under { opacity: 0 !important; transition: none !important; }
+:is(#setTabs, .picks, .looks, .mode-select):has(> .slide-plate) { position: relative; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .34s; }
 
 /* Panels pop open, then shrink away. The backdrop blurs in. */
 .overlay, #accountGate { backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); background: #1b1e20bd; }
 .overlay.opening, #accountGate.opening { animation: veil-in .24s ease-out; }
-.overlay.opening > *, #accountGate.opening > * { animation: panel-in .36s cubic-bezier(.2, 1.35, .4, 1); }
+.overlay.opening > *, #accountGate.opening > * { animation: panel-in 0.49s var(--spring); }
 .overlay.closing[hidden], #accountGate.closing[hidden] { display: grid !important; pointer-events: none; animation: veil-out .19s ease-in forwards; }
 .overlay.closing > *, #accountGate.closing > * { animation: panel-out .19s ease-in forwards; }
 #soloResult.closing[hidden] { display: grid !important; pointer-events: none; animation: veil-out .19s ease-in forwards; }
 #soloResult.closing .result-card { animation: result-out .19s ease-in forwards; }
 @keyframes veil-in { from { opacity: 0; } }
 @keyframes veil-out { to { opacity: 0; } }
-@keyframes panel-in { from { opacity: 0; transform: translateY(26px) scale(.9); } }
+@keyframes panel-in { from { opacity: 0; transform: translateY(46px) scale(.97); } }
 @keyframes panel-out { to { opacity: 0; transform: translateY(14px) scale(.95); } }
 @keyframes result-out { to { opacity: 0; transform: translateX(50px); } }
 
@@ -40,8 +43,8 @@ button.popped { animation: button-release .34s cubic-bezier(.2, .9, .3, 1); }
 #homeView.opening .home-cards > * { animation: rise .42s cubic-bezier(.2, 1.3, .4, 1) backwards; }
 #homeView.opening .home-cards > :nth-child(2) { animation-delay: .05s; } #homeView.opening .home-cards > :nth-child(3) { animation-delay: .09s; } #homeView.opening .home-cards > :nth-child(4) { animation-delay: .14s; }
 #homeView.opening .name-plate { animation: rise .4s .12s cubic-bezier(.2, 1.3, .4, 1) backwards; }
-#roadView.opening .road-list { animation: from-left .34s cubic-bezier(.2, .9, .3, 1); }
-#roadView.opening .road-detail, .solo-view.opening .side-panel, .lobby-content.opening { animation: from-right .36s cubic-bezier(.2, 1.1, .35, 1); }
+#roadView.opening .road-list { animation: from-left 0.49s var(--spring); }
+#roadView.opening .road-detail, .solo-view.opening .side-panel, .lobby-content.opening { animation: from-right 0.49s var(--spring); }
 #roadView.opening .road-world { animation: rise .36s cubic-bezier(.2, 1.2, .4, 1) backwards; }
 #roadView.opening .road-world:nth-child(2) { animation-delay: .06s; } #roadView.opening .road-world:nth-child(n + 3) { animation-delay: .12s; }
 .draft-card { animation: rise .4s cubic-bezier(.2, 1.4, .4, 1) backwards; } .draft-card:nth-child(2) { animation-delay: .07s; } .draft-card:nth-child(3) { animation-delay: .14s; }
@@ -61,7 +64,7 @@ body.gpu-impact #slimoImpact, body.gpu-impact[data-impact-frame="negative"] #sli
 
 body.reduced button, body.reduced .card-face, body.reduced .slime-face { transition: none; }
 body.reduced button:not(:disabled):active { scale: 1; translate: none; }
-body.reduced .draft-card, body.reduced button.popped { animation: none; }
+body.reduced .draft-card { animation: none; }
 
 /* Skill bubbles. The choice happens in the world, so the old sheet keeps only its small controls. */
 #draftPanel { background: radial-gradient(ellipse at 50% 46%, transparent 42%, #1417198c 112%); overflow: hidden; touch-action: none; animation: none; }

@@ -60,13 +60,13 @@ const config = [
   ]],
   ['Sound', [['vol', 'Everything', 0, 1, .05, 'percent'], ['music', 'Music', 0, 1, .05, 'percent'], ['sfx', 'Fights and things', 0, 1, .05, 'percent'], ['jet', 'Jets', 0, 1, .05, 'percent'], ['rain', 'Rain and thunder', 0, 1, .05, 'percent'], ['sea', 'Sea and waves', 0, 1, .05, 'percent'], ['amb', 'Nature and town', 0, 1, .05, 'percent'], ['voice', 'Voices', 0, 1, .05, 'percent'], ['ui', 'Buttons', 0, 1, .05, 'percent'], ['alerts', 'Charge, Nova and low-health sound cues'], ['haptic', 'Mobile vibration']]],
   ['Graphics', SlimoGfx.rows],
-  ['Practice', [['bot', 'Difficulty (0 easy, 1 normal, 2 hard)', 0, 2, 1]]]
+  ['Practice', [['bot', 'Difficulty (0 easy, 1 normal, 2 hard)', 0, 2, 1], ['look', 'Menu colours', 0, 10, 1]]]
 ];
 const defaults = {
   sens: 1, sensY: 1, dyn: .35, smooth: .24, inv: false, floating: true, stickSize: 1, dead: .1, btn: 1, btnOp: 1,
   assist: .32, hold: true, autoLock: coarse, fov: 56, dist: 7.25, shake: prefersReduced ? .25 : .85,
   cinema: !prefersReduced, frames: !prefersReduced, reduced: false, jiggle: true, oldwalk: false, hints: true, vol: .85, music: .25, sfx: .90, amb: .7, jet: .8, rain: .7, sea: .7, voice: 1, ui: .8, ...SlimoGfx.defaults, alerts: true, haptic: true,
-  quality: coarse ? 1 : 2, parts: 1, crowd: true, adaptive: true, moments: coarse ? 1 : 2, calm: true, count: true, farstart: true, dmg: true, vig: true, cross: true, fps: false, bot: 1, weather: 0
+  quality: coarse ? 1 : 2, parts: 1, crowd: true, adaptive: true, moments: coarse ? 1 : 2, calm: true, count: true, farstart: true, look: 0, dmg: true, vig: true, cross: true, fps: false, bot: 1, weather: 0
 };
 function readStore(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
@@ -85,7 +85,7 @@ for (const [, group] of config) {
     if (typeof value === 'boolean' && min === undefined) settings[key] = value;
     if (Number.isFinite(value) && min !== undefined) {
       settings[key] = clamp(value, min, max);
-      if (['quality', 'bot', 'gcap', 'gshadow', 'gcloud', 'weather'].includes(key)) settings[key] = Math.round(settings[key]);
+      if (['quality', 'bot', 'gcap', 'gshadow', 'gcloud', 'weather', 'look'].includes(key)) settings[key] = Math.round(settings[key]);
     }
   }
 }

@@ -184,6 +184,7 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-sealife-ui.js` - draws them and their crews, the dolphins, the whale, turtles, gulls, flying fish and the crates that drift by.
 - `slimo-roadlife.js` - who travels on the six safe roads, where they rest, and what happens when two of them meet. Rules only.
 - `slimo-roadlife-ui.js` - draws them, their carts, the lanterns and the rest stops. `cart()` and `haul()` are also for the cart you pull yourself.
+- `slimo-look.js` - the colour themes of the menus, from Tracky: swaps plates, words and brass in every style.
 - `slimo-glass.css` - the look of the whole interface: fonts, colours, frames, the first screen. Loaded last.
 - `slimo-home.js` - where your slime sits behind the main menu, and in what light.
 - `slimo-rivers.js`: the river in the woods and the lava of the Forge Wastes, their beds, banks, stones and foam.
