@@ -1,3 +1,7 @@
+# Faster, and a speed test
+
+Smoke and far buildings cost much less and look the same. New in Options, Game: a speed test that says what is slow on your device.
+
 # Islands with real coasts
 
 The islands are no longer round. Capes, bays, lagoons and small islets, and you can sail into the bays.

@@ -300,6 +300,18 @@ const SlimoGraphics = (() => {
     glimpse.t?.dispose(); glimpse.t?.depthTexture.dispose(); glimpse.t = null;
     targets = { scene: s, ao: target(size.x / 2, size.y / 2), ao2: target(size.x / 2, size.y / 2), out: target(size.x, size.y), mips };
   }
+  // Smoke at half the size: big soft clouds one behind the other cost a phone more than all the rest. It is drawn by itself, a quarter of the
+  // points, asks the distances of the picture what stands in front of it, and is laid over the picture in one go.
+  const fog = { t: null, m: null, lay: null };
+  function smokeOver(mesh) {
+    const d = targets.scene.depthTexture, w = Math.ceil(size.x / 2), h = Math.ceil(size.y / 2); if (!fog.t || fog.t.width !== w || fog.t.height !== h) { fog.t?.dispose(); fog.t = target(w, h); }
+    if (!fog.m) { const o = mesh.material; fog.m = new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.OneFactor, blendDstAlpha: T.OneMinusSrcAlphaFactor, uniforms: { ...o.uniforms, uTall: { value: 1 }, far9: { value: null }, px9: { value: new T.Vector2() } }, vertexShader: o.vertexShader, fragmentShader: 'uniform highp sampler2D far9;uniform vec2 px9;' + o.fragmentShader.replace('void main(){', 'void main(){if(texture2D(far9,gl_FragCoord.xy*px9).r<gl_FragCoord.z)discard;') }); fog.m.userData.level = true; }
+    if (!fog.lay) { fog.lay = pass({ src: { value: null } }, 'uniform sampler2D src;void main(){gl_FragColor=texture2D(src,vUv);}'); Object.assign(fog.lay, { transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor }); }
+    fog.m.uniforms.uTall.value = h / 2; fog.m.uniforms.far9.value = d; fog.m.uniforms.px9.value.set(1 / w, 1 / h); const was = mesh.material, tint = renderer.getClearColor(new T.Color()), a = renderer.getClearAlpha(), up = mesh.parent, sh = renderer.shadowMap.needsUpdate;
+    mesh.material = fog.m; mesh.visible = true; renderer.setClearColor(0x000000, 0); renderer.shadowMap.needsUpdate = false; fogScene.children[0] = mesh; renderer.setRenderTarget(fog.t); renderer.render(fogScene, camera); fogScene.children.length = 0; mesh.parent = up; mesh.material = was; renderer.setClearColor(tint, a); renderer.shadowMap.needsUpdate = sh;
+    renderer.autoClear = false; fog.lay.uniforms.src.value = fog.t.texture; run(fog.lay, targets.scene); renderer.autoClear = true;
+  }
+  const fogScene = new T.Scene(); fogScene.autoUpdate = false;
   // What is drawn so far, colours and distances, for the water that comes next: one copy on the graphics chip, no second drawing of the world.
   const glimpse = { t: null, lens: new T.Vector4() };
   function grab() {
@@ -348,7 +360,7 @@ const SlimoGraphics = (() => {
     const clear = renderer.autoClear; renderer.autoClear = true;
     if (!options.meadow && ['frost', 'midnight', 'candy'].includes(name) && cutback < 2) drawMirror(high); else { mirrorOn.value = 0; weather(options.meadow && !stage, high); }
     if (options.sky?.vol) options.sky.vol.value = options.meadow && !stage && floatOk && globalThis.SlimoClouds?.will?.(settings.quality, cutback) ? 1 : 0;
-    globalThis.SlimoScope?.render(renderer, scene, camera, options); renderer.setRenderTarget(targets.scene); renderer.render(scene, camera);
+    globalThis.SlimoScope?.render(renderer, scene, camera, options); const puffs = globalThis.SlimoJetUI?.fog, smoky = puffs?.visible && options.meadow; if (smoky) puffs.visible = false; renderer.setRenderTarget(targets.scene); renderer.render(scene, camera); if (smoky) smokeOver(puffs);
     const depth = targets.scene.depthTexture, u = finish.uniforms, useAo = cutback < 2 && settings.gao, shafts = !stage && settings.grays && !settings.reduced && cutback < 2 && !!sun.shadow.map;
     if (useAo) {
       shade.uniforms.depth.value = depth; shade.uniforms.inverse.value.copy(camera.projectionMatrixInverse); shade.uniforms.px.value.set(1 / targets.ao.width, 1 / targets.ao.height); shade.uniforms.reach.value = .62 * camera.projectionMatrix.elements[0]; shade.uniforms.taps.value = high ? 11 : 7; if (SKY1) { shade.uniforms.uCloudOn.value = options.meadow && !stage && SKY1.on ? 1 : 0; shade.uniforms.uToSun.value.copy(options.sunOffset).normalize(); shade.uniforms.uFrom.value = SlimoHills.frame[0] ? SlimoHills.frame[2] : 0; } shade.uniforms.world.value.copy(camera.matrixWorld); { const night = globalThis.SlimoSunlight.now.night; shade.uniforms.drift.value.set(-.62 * glsl.time.value * .012, -.5 * glsl.time.value * .012, options.meadow && !stage ? .8 * (1 - night) * (1 - (globalThis.SlimoWeather?.now.cloud || 0)) : 0); }

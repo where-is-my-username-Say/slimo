@@ -1,0 +1,2 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import './slimo-speedtest.js';
+test('the speed test names the slow part', () => { const v = globalThis.SlimoSpeedTest.verdict; assert.equal(v(16.6, 9, 16.6).why, 'fine'); assert.equal(v(33, 28, 32).why, 'processor'); assert.equal(v(33, 9, 20).why, 'graphics'); assert.equal(v(33, 9, 32).why, 'both'); assert.equal(v(25, 9, 20).fps, 40); });
