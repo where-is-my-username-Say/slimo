@@ -1,3 +1,7 @@
+# A button for bugs
+
+Found something broken? Tap BUG? beside your coins. It takes a picture, you write a few words, and it goes straight to the maker.
+
 # Veliky Morozgrad is a real town now
 
 No more perfect circles of the same house. Small cottages, log houses, tall narrow ones, manors, big blocks with courtyards and corner towers, on streets that bend, with little squares between them. Twice as many as before.

@@ -9,6 +9,7 @@
     "SLIMO_ORIGIN": "https://slimo-ten.vercel.app",
     "WORKER_ORIGIN": "https://slimo-meadow.balochnajool.workers.dev"
   },
+  "kv_namespaces": [{ "binding": "BUGS", "id": "2dec0ceb6164481ca08b5e2d82f341a5" }],
   "durable_objects": {
     "bindings": [
       { "name": "GAME_ROOM", "class_name": "GameRoom" },

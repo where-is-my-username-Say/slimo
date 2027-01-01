@@ -101,6 +101,7 @@ One open world replaces the old Meadow. Tap **Enter the world** to play alone wi
 - `slimo-winterfront.js`, `slimo-winterfront-ui.js` - the eight army camps for levels 185 to 250: place, garrison, pay and pictures. Bodies: `sculpt/make-tundra.mjs`, `sculpt/make-frost.mjs`.
 - `slimo-teleport.js`, `slimo-teleport-ui.js`, `slimo-teleport.css` - teleport to places and friends, and beginning in the Farlands.
 - `slimo-bigslap.js`, `slimo-bigslap-ui.js` - winding up for a big slap, the slap together, and what enemies are made of (sound of a hit).
+- `slimo-bug.js` - the BUG? button: a picture with the buttons on it, a text, sent to `/api/slimo/bug`. The reports lie in the storage `slimo-bugs` of the Cloudflare account (keys `bug:time:id`), 90 days.
 - `slimo-count.js` - counts how far people get, without names; `numbers.html` shows the sums to the owner.
 - `slimo-moments.js` - great moments as clips or pictures; `slimo-quiet.js` - the screen that rests, the clean screen and friends' health.
 - `slimo-deeds.js`, `slimo-deeds-ui.js` - the journal with deeds and titles, small bosses in the yard, and meeting a boss again.

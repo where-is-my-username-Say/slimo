@@ -7266,7 +7266,7 @@ function frame(now) {
   globalThis.SlimoSmooth?.frame();
   globalThis.SlimoRunView?.fit(camera, renderer.domElement.height); // parts out of view are skipped, tiny ones get simpler balls
   (typeof SlimoGraphics === 'object' ? SlimoGraphics : sunLighting).render({sky:groveSky.material.uniforms,meadow:inMeadow(),player:globalThis.SlimoCinema?.spot||state.p[localSlot],sunOffset:meadowSun,quality:settings.quality,reduced:settings.reduced});
-  globalThis.SlimoMoments?.develop(); globalThis.SlimoPhoto?.develop(); // The picture is only there until this frame ends.
+  globalThis.SlimoMoments?.develop(); globalThis.SlimoPhoto?.develop(); globalThis.SlimoBug?.develop(); // The picture is only there until this frame ends.
   requestAnimationFrame(loop);
 }
 slimoInitAccount();

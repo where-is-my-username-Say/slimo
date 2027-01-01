@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import './slimo-bakery.js'; import './slimo-giant.js'; import './slimo-tall.js'; import './slimo-farlands.js'; import './slimo-capital.js'; import './slimo-fair.js'; import './slimo-lake.js'; import './slimo-winterfront.js'; import './slimo-farzone.js'; import './slimo-isles.js'; import './slimo-firm.js'; import './slimo-world.js';
+import './slimo-bug.js'; import './slimo-bakery.js'; import './slimo-giant.js'; import './slimo-tall.js'; import './slimo-farlands.js'; import './slimo-capital.js'; import './slimo-fair.js'; import './slimo-lake.js'; import './slimo-winterfront.js'; import './slimo-farzone.js'; import './slimo-isles.js'; import './slimo-firm.js'; import './slimo-world.js';
 import './slimo-wilds-sets.js'; import './slimo-isle-sets.js'; import './slimo-recipes.js'; import './slimo-gear.js';
 import './slimo-jet.js'; import './slimo-auto.js'; import './slimo-legend.js';
 import './slimo-secrets.js'; import './slimo-plays.js'; import './slimo-fights.js'; import './slimo-story.js';import './slimo-coral.js'; import './slimo-candy.js'; import './slimo-carnival.js'; import './slimo-clock.js'; import './slimo-sky.js'; import './slimo-dark.js'; import './slimo-wilds.js'; import './slimo-spice-wreck.js'; import './slimo-salt-honey.js'; import './slimo-canyon-bamboo.js'; import './slimo-thunder-temple.js'; import './slimo-tall-lands.js'; import './slimo-tale.js'; import './slimo-maestro.js'; import './slimo-seas.js'; import './slimo-market.js'; import './slimo-games.js'; import './slimo-fishing.js'; import './slimo-trade.js'; import './slimo-guns.js'; import './slimo-sealife.js'; import './slimo-fleet.js'; import './slimo-farboss.js'; import './slimo-cheese.js'; import './slimo-chick.js'; import './slimo-coop.js'; import './slimo-happen.js'; import './slimo-finds.js'; import './slimo-eggball.js'; import './slimo-deeds.js'; import './slimo-zimovey.js'; import './slimo-boss.js';import './slimo-paths.js'; import './slimo-farhand.js'; import './slimo-ascend.js';
@@ -153,6 +153,15 @@ export class SlimoAccounts extends DurableObject {
       const q = globalThis.SlimoCount.clean(await body(req,2000)), minute = Math.floor(Date.now()/60000), day = Math.floor(minute/1440);
       if(this.countMinute !== minute) { this.countMinute = minute; this.counted = 0; }
       if(q.list.length && ++this.counted <= 300) for(const [step,slot] of q.list) this.run('INSERT INTO steps VALUES(?,?,?,?,?,1) ON CONFLICT(day,step,slot,fresh,phone) DO UPDATE SET n=n+1',day,step,slot,q.fresh,q.phone);
+      return json({ok:true});
+    }
+    if (post && path === '/api/slimo/bug') {
+      // What the BUG? button sends. Who sent it is neither looked at nor kept. The maker reads it in the storage of the account; nobody can ask for it from here.
+      if(!this.env.BUGS) fail('Reports cannot be taken right now.',503);
+      const q = globalThis.SlimoBug.clean(await body(req,560000)), now = Date.now(), minute = Math.floor(now/60000), day = Math.floor(minute/1440); if(!q.text) fail('Write a few words first.');
+      if(this.bugMinute !== minute) { this.bugMinute = minute; this.bugs = 0; } if(this.bugDay !== day) { this.bugDay = day; this.bugsToday = 0; }
+      if(++this.bugs > 6 || ++this.bugsToday > 250) fail('Too many reports at once. Try again in a minute.',429);
+      await this.env.BUGS.put(`bug:${now}:${crypto.randomUUID().slice(0,6)}`,JSON.stringify({at:now,...q}),{expirationTtl:90*86400,metadata:{text:q.text.slice(0,300)}});
       return json({ok:true});
     }
     if (get && path === '/api/slimo/numbers') {
