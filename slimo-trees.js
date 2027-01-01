@@ -204,7 +204,24 @@ const SlimoTrees = (() => {
     petals.visible = settings.quality > 0 && !settings.reduced && !globalThis.SlimoRuins?.on;
   }
   // The same trees for another land with a height of its own (slimo-taiga.js): they stand where their group stands, and from `edge` on somebody else draws them.
-  function foreign(k, edge) { const m = paint(k), V = VERTEX.replace('vec4 at=instanceMatrix*vec4(position,1.);', 'vec4 at=modelMatrix*(instanceMatrix*vec4(position,1.));'); for (const q of [m.seen, m.shadow]) { q.vertexShader = V; q.uniforms.uEdge = edge; q.userData.level = true; } m.seen.fragmentShader = PAINT.replace('uniform float uTime,uBirch', 'uniform float uEdge,uTime,uBirch').replace('if(close<2.6&&vInfo.x>.5&&smoothstep(1.1,2.6,close)<', 'if(close<10.&&vInfo.x>.5&&smoothstep(5.,10.,close)<').replace('smoothstep(.12+along*.7,.2+along*1.6,', 'smoothstep(.5+along*1.6,.9+along*3.2,').replace('float close=length(vW-cameraPosition)', 'if(smoothstep(uEdge*.86,uEdge,length(vW-cameraPosition))>=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;float close=length(vW-cameraPosition)'); return m; }
+  // ease: { band, cam }. Trees that change their detail without anybody seeing it (slimo-taiga.js). No dots and no switch: the leaves of the next version
+  // grow inside the old one first, and only then the old ones shrink away. A tree in front of your eyes or of your slime draws its crown in and keeps a slimmer bare trunk.
+  const EASE = `uniform vec4 uBand;uniform vec3 uCam,uHero;
+    float ease9(float d){return smoothstep(uBand.x,mix(uBand.x,uBand.y,.5),d)*(1.-smoothstep(mix(uBand.z,uBand.w,.5),uBand.w,d));}
+    float free9(vec2 w,float r){vec2 a=cameraPosition.xz,l=uHero.xz-a;float u=clamp(dot(w-a,l)/max(dot(l,l),.01),0.,.8);return smoothstep(.2,2.8,length(w-a-l*u)-r);}
+    void main(){`;
+  function gentle(m, ease) {
+    const V = m.seen.vertexShader.replace('void main(){', EASE).replace('vec4(position,1.)', 'vec4(p9,1.)').replace('vec4 at=', `vec3 foot9=(modelMatrix*vec4(instanceMatrix[3].xyz,1.)).xyz,p9=position;float k9=ease9(distance(foot9,uCam)),o9=1.;
+      #ifndef LIGHT_VIEW
+        o9=free9(foot9.xz,length(instanceMatrix[0].xyz)*1.3);
+      #endif
+      float stem9=mix(mix(.05,.42,smoothstep(1.5,4.5,distance(foot9.xz,cameraPosition.xz))),1.,o9);
+      p9.xz*=(aInfo.x<.5?stem9:o9)*(aInfo.x<1.5?k9:1.);
+      vec4 at=`).replace('mvPosition.xy+=vec2(aCard.x*c', `size*=k9*o9;
+        mvPosition.xy+=vec2(aCard.x*c`).replace('gl_Position=projectionMatrix*mvPosition;', 'gl_Position=projectionMatrix*mvPosition;if(k9<.004)gl_Position=vec4(2.,2.,2.,1.);');
+    for (const q of [m.seen, m.shadow]) { q.vertexShader = V; q.uniforms.uBand = { value: ease.band }; q.uniforms.uCam = ease.cam; }
+    m.seen.fragmentShader = PAINT.replace(/float close=length[^\n]*\n/, 'float solid=1.;\n').replace(/if\(along>0\.&&along<\.97\)\{[^\n]*\n/, '\n'); return m; }
+  function foreign(k, edge, ease) { const m = paint(k), V = VERTEX.replace('vec4 at=instanceMatrix*vec4(position,1.);', 'vec4 at=modelMatrix*(instanceMatrix*vec4(position,1.));'); for (const q of [m.seen, m.shadow]) { q.vertexShader = V; q.uniforms.uEdge = edge; q.userData.level = true; } m.seen.fragmentShader = PAINT.replace('uniform float uTime,uBirch', 'uniform float uEdge,uTime,uBirch').replace('if(close<2.6&&vInfo.x>.5&&smoothstep(1.1,2.6,close)<', 'if(close<10.&&vInfo.x>.5&&smoothstep(5.,10.,close)<').replace('smoothstep(.12+along*.7,.2+along*1.6,', 'smoothstep(.5+along*1.6,.9+along*3.2,').replace('float close=length(vW-cameraPosition)', 'if(smoothstep(uEdge*.86,uEdge,length(vW-cameraPosition))>=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;float close=length(vW-cameraPosition)'); return ease ? gentle(m, ease) : m; }
   const shapeOf = (kind, d) => shapes[kind + d] ||= shape(kind, d);
   // How high and how wide such a tree is, leaves and all.
   const reach = kind => { const g = shapeOf(kind, 1), p = g.attributes.position.array, c = g.getAttribute('aCard')?.array; let high = 0, wide = 0; for (let i = 0; i < p.length / 3; i++) { const s = c ? c[i * 4 + 2] : 0; high = Math.max(high, p[i * 3 + 1] + s); wide = Math.max(wide, Math.hypot(p[i * 3], p[i * 3 + 2]) + s); } return { high, wide }; };
