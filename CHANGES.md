@@ -1,3 +1,7 @@
+# Veliky Morozgrad is a real town now
+
+No more perfect circles of the same house. Small cottages, log houses, tall narrow ones, manors, big blocks with courtyards and corner towers, on streets that bend, with little squares between them. Twice as many as before.
+
 # Your boat on tires drives like a real car
 
 Gas, brakes and a steering wheel: push forward to go, sideways to steer, back to brake and reverse. The tires grip the road, slide on ice, and every wheel has its own spring. The camera follows behind you.

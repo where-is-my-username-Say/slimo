@@ -13,8 +13,10 @@ globalThis.SlimoFarlife = (() => {
   let lines = null;
   function net() {
     if (lines) return lines; const L = [], city = (o) => { o.city = true; L.push(o); return o; };
-    const rings = K.RINGS.map(([r, w]) => city({ id: 'ring' + r, r, ring: true, from: -PI * r, to: PI * r, half: w - 1.1, at: s => { const a = s / r, [x, z] = K.at(a, r); return [x, z, a + PI / 2]; }, meets: [] })), rays = K.RAYS.map(q => city({ id: 'ray' + q.a.toFixed(2), a: q.a, from: 212, to: q.gate ? 512 : 478, half: q.w - 1.3, at: s => { const [x, z] = K.at(q.a, s); return [x, z, q.a]; }, meets: [] }));
-    for (const g of rings) for (const y of rays) { const s = wrap(y.a) * g.r; g.meets.push([s, y, g.r]); y.meets.push([g.r, g, s]); }
+    // Which way a street with corners runs, smoothly: whoever walks beside its line comes round the corner in a bow.
+    const soft9 = {}, runs = (r, a) => { const N = Math.ceil(TAU * r / 2), t = soft9[r] ||= (() => { const raw = Array.from({ length: N }, (_, i) => K.edge(r, -PI + i / N * TAU)[2]); return raw.map((_, i) => { let u = 0, v = 0; for (let k = -12; k <= 12; k++) { const b = raw[(i + k + N) % N]; u += S(b); v += C(b); } return [u, v]; }); })(), u = (((a + PI) / TAU % 1 + 1) % 1) * N, i = Math.floor(u) % N, p = t[i], q = t[(i + 1) % N], k = u - Math.floor(u); return Math.atan2(mix(p[0], q[0], k), mix(p[1], q[1], k)); };
+    const rings = K.RINGS.map(([r, w]) => city({ id: 'ring' + r, r, ring: true, from: -PI * r, to: PI * r, half: w - 1.1, at: s => { const [x, z, a] = K.edge(r, s / r); return [x, z, K.BEND[r] ? runs(r, s / r) : a]; }, meets: [] })), rays = K.RAYS.map(q => city({ id: 'ray' + q.a.toFixed(2), a: q.a, from: 212, to: q.gate ? 512 : 478, half: q.w - 1.3, at: s => { const [x, z] = K.at(q.a, s); return [x, z, q.a]; }, meets: [] }));
+    for (const g of rings) for (const y of rays) { const s = wrap(y.a) * g.r; const q = K.edge(g.r, y.a)[3]; g.meets.push([s, y, q]); y.meets.push([q, g, s]); }
     // Through the shopping halls, from the avenue to the far door. least: how far from the middle, where the fir and the carts stand.
     { const y = rays.find(q => q.a === K.MARKET); for (const m of K.MALLS) { const l = city({ id: 'hall ' + m.id, hall: m, from: -62, to: 78.9, half: 5.2, least: 2.9, at: s => { const [x, z] = m.place(m.e * s, 0); return [x, z, m.yaw + m.e * PI / 2]; }, meets: [[78.9, y, 426.4]] }); y.meets.push([426.4, l, 78.9]); } }
     // Outside of the walls: the ways, as far as people live there.
