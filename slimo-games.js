@@ -10,7 +10,7 @@ globalThis.SlimoGames = (() => {
     D('worm', 'desert', 'The Worm Is Hungry', -755, -133, 0.13, 45, 3, [8, 15, 23], 'dates', 'Eat the dates. The worm wants to eat you.'),
     D('clams', 'coral', 'Shy Clams', -1394, 634, 0, 45, 0, [20, 40, 62], 'pearls', 'Pearls grow while a clam is open. Slap to take one before it shuts.'),
     D('cake', 'candy', 'Cake For A Giant', -445, 780, 3.93, 0, 1, [6, 11, 17], 'layers', 'Slap to drop the cake. What hangs over falls off.', { view: 'side' }),
-    D('clown', 'carnival', 'Do Not Wake The Clown', 474, 670, 0, 55, 3, [8, 15, 23], 'balloons', 'Steal his balloons and carry them out. When he looks, do not move.'),
+    D('clown', 'carnival', 'Do Not Wake The Clown', 475, 665, 0, 55, 3, [8, 15, 23], 'balloons', 'Steal his balloons and carry them out. When he looks, do not move.'),
     D('hands', 'clock', 'Late Again', 1200, 1235, .52, 60, 3, [20, 38, 60], 'seconds', 'Jump over the hands of the clock.'),
     D('sheep', 'sky', 'Cloud Sheep', 980, -293, 2.88, 60, 0, [4, 6, 8], 'sheep', 'They run away from you. Push them into the pen.'),
     D('path', 'dark', 'The Path That Was', -1225, -1450, 1.44, 0, 3, [2, 4, 7], 'paths', 'Look at the light. Remember it. Walk it in the dark.'),

@@ -9,3 +9,5 @@ Always use Graphify (repository `where-is-my-username-Say/slimo`) first, to read
 3. Open a file only at the lines you will edit. Never read a whole big file, and never the generated ones.
 4. Each push to `main` should refresh the graph. `graph_stats` gives its commit: for anything changed after that commit, use grep. If it stays behind after a push, tell the owner to press Sync on Graphify's Repositories page.
 5. `.graphifyignore` lists what is left out of the graph: libraries, copies and leftovers.
+
+The owner also wants RTK (`rtk git status`, `rtk test …`: short command output, `cargo install --git https://github.com/rtk-ai/rtk rtk`) and the Ponytail skill (the smallest change that fully does the job).

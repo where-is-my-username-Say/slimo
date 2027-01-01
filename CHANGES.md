@@ -1,3 +1,7 @@
+# Islands with real coasts
+
+The islands are no longer round. Capes, bays, lagoons and small islets, and you can sail into the bays.
+
 # The great dragon
 
 Zimovey is three times as large. Fight him from far away: close to him the cold kills, and one blow takes 30,000. Hide behind the spires.
